@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ortho System In Rect &mdash; coolmaths</title>
+<meta name="description" content="Drag a point around a rectangle's circumcircle: do the four drops onto its side lines always form an orthocentric system?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/ortho-system-in-rect/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Ortho System In Rect">
+<meta property="og:description" content="Drag a point around a rectangle's circumcircle: do the four drops onto its side lines always form an orthocentric system?">
+<meta property="og:url" content="https://coolmaths.ai/ortho-system-in-rect/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 1rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .circumcircle { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  #board .rect-side { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+  #board .drop-line { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  #board .cross-line { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+  #board .cross-yw { stroke-dasharray: 7 5; }
+  #board .ortho-line { fill: none; stroke-width: 3; }
+  #board .line-xy { stroke: var(--good); }
+  #board .line-zw { stroke: var(--ink); }
+  #board .hint-line { fill: none; stroke: var(--highlight); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  #board .foot-dot { fill: var(--muted); stroke: var(--stage); stroke-width: 1.5; }
+  #board .k-dot { fill: var(--highlight); stroke: var(--ink); stroke-width: 2; }
+  #board .right-mark { fill: none; stroke: var(--good); stroke-width: 2; }
+  #board .glabel {
+    fill: var(--text); font-family: var(--font); font-size: 16px;
+    font-weight: 600; pointer-events: none;
+  }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { flex-wrap: wrap; gap: 0.5rem; }
+</style>
+</head>
+<body data-game="ortho-system-in-rect" data-kind="demo">
+<main id="main">
+  <h1>Ortho System In Rect</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move a point around a circle and watch four marks follow it so the lines between them meet at right angles.<br>
+    <strong>How to play:</strong> Drag A, B, C, D or P with a mouse or finger, or focus a point and press the arrow keys. Press the Show buttons to reveal helper lines, and press Check the claim to test what you see.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 450 400" role="group"
+         aria-label="A rectangle ABCD inside its circumcircle, a movable point P on the circle, and four marks X, Y, Z, W on the side lines"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="newBtn" type="button" class="primary" aria-label="Reset the rectangle and point P to their starting places">Reset</button>
+    <button id="namesBtn" type="button" aria-pressed="true" aria-label="Show or hide the point names">Hide names</button>
+    <button id="statementBtn" type="button" aria-pressed="false" aria-label="Show or hide the right angle at K">Show statement</button>
+    <button id="premiseBtn" type="button" aria-pressed="false" aria-label="Show or hide the right angles at X, Y, Z and W">Show premise</button>
+    <button id="hintBtn" type="button" aria-pressed="true" aria-label="Show or hide the dashed helping lines">Hide hint</button>
+    <button id="checkBtn" type="button" aria-label="Check that X, Y, Z and W form an orthocentric system">Check the claim</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Draw a rectangle, draw the circle passing through its four corners, and put P anywhere on that circle. Drop P straight onto each of the four side lines. The four landing spots look like a small cross, but where the crossing lines meet, every pair is square. Is that luck, or must it always happen?</p>
+
+      <h2>The four landing spots</h2>
+      <p>Let ABCD be a <a class="wiki-term" data-wiki="Rectangle" href="https://en.wikipedia.org/wiki/Rectangle" target="_blank" rel="noopener">rectangle</a> and let P lie on its <a class="wiki-term" data-wiki="Circumcircle" href="https://en.wikipedia.org/wiki/Circumcircle" target="_blank" rel="noopener">circumcircle</a>, but not at a corner. X, Y, Z and W are the <a class="wiki-term" data-wiki="Projection_(mathematics)" href="https://en.wikipedia.org/wiki/Projection_(mathematics)" target="_blank" rel="noopener">projections</a> of P on the lines AB, BC, CD and DA. Put the centre at (0, 0), with corners (<code>±a</code>, <code>±b</code>) and P = (<code>p</code>, <code>q</code>). Then X = (<code>−a</code>, <code>q</code>), Y = (<code>p</code>, <code>b</code>), Z = (<code>a</code>, <code>q</code>) and W = (<code>p</code>, <code>−b</code>). XZ runs across and YW runs up and down, so they are <a class="wiki-term" data-wiki="Perpendicular" href="https://en.wikipedia.org/wiki/Perpendicular" target="_blank" rel="noopener">perpendicular</a> at once.</p>
+
+      <h2>The less obvious pair</h2>
+      <p>Because P lies on the circle, <code>p² + q² = a² + b²</code>. Now compare the directions of XY and ZW:</p>
+      <blockquote><code>XY = (p + a, b − q)</code> and <code>ZW = (p − a, −b − q)</code>,<br>
+      so <code>XY · ZW = p² − a² + q² − b² = 0</code>.</blockquote>
+      <p>They are perpendicular. The third pair, XW and YZ, gives the same dot product, so each of the four points is the orthocentre of the triangle made by the other three: that is an <a class="wiki-term" data-wiki="Orthocentric_system" href="https://en.wikipedia.org/wiki/Orthocentric_system" target="_blank" rel="noopener">orthocentric system</a>. The line XY meets ZW at K; the statement button draws the right angle there.</p>
+
+      <h2>The angle argument on the page</h2>
+      <p>The page takes a different route. BD is a diameter of the circle, so by <a class="wiki-term" data-wiki="Thales%27_theorem" href="https://en.wikipedia.org/wiki/Thales%27_theorem" target="_blank" rel="noopener">Thales' theorem</a> <code>∠BPD = 90°</code>. In the small rectangles BXPY and DZPW, <code>∠BPX = ∠BYX</code> and <code>∠DWZ = ∠DPZ</code>. Those two angles sit against two perpendicular lines, so <code>∠BPX + ∠DWZ = 90°</code>. That makes XY and ZW meet at a right angle too. The test measures these equalities directly for every position of P; all of them hold wherever the applet's own construction runs.</p>
+
+      <h2>What the test checks, and small caveats</h2>
+      <p>The logic test compares this port with a second transcription of the applet's bytecode for every 9° step around the circle on six canvas sizes, and drags each of the five handles to many targets. It checks all three perpendicular pairs, the right angle at K and at the four projections, <code>∠BPD = 90°</code> and <code>∠BPX + ∠DWZ = 90°</code>; the page's claim survives every case. The applet stops drawing when a rectangle side or the distance from P to a corner is under 2 pixels, and this port keeps that guard. Two small differences from the original: the page adds a Reset button and a Check button, because the applet only had four checkboxes; and its hint starts on together with names, as the applet did when the page set <code>ShowNames=1</code>.</p>
+
+      <p class="tip">Drag P slowly all the way around the circle and watch the line XY turn while ZW turns with it; then turn on Show premise to see the four right angles that make the picture tick.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/OrthoSystemInRect.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="ortho-system-in-rect-core.js"></script>
+<script src="ortho-system-in-rect.js"></script>
+</body>
+</html>
