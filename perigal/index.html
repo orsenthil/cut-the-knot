@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Perigal's Proof &mdash; coolmaths</title>
+<meta name="description" content="A right triangle sits between three squares. Can four pieces of one leg's square really fill the square on the slanted side exactly? Drag the triangle and see the same cut work every time.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/perigal/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Perigal's Proof">
+<meta property="og:description" content="A right triangle sits between three squares. Can four pieces of one leg's square really fill the square on the slanted side exactly? Drag the triangle and see the same cut work every time.">
+<meta property="og:url" content="https://coolmaths.ai/perigal/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .square { fill: none; stroke: var(--ink); stroke-width: 2; }
+  #board .triangle { fill: var(--accent-soft); stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
+  #board .piece {
+    stroke: var(--ink); stroke-width: 1.3; stroke-linejoin: round;
+    fill-opacity: 0.72;
+  }
+  #board .piece.moved { fill-opacity: 0.9; }
+  #board .piece-red { fill: #c2362b; }
+  #board .piece-pink { fill: #d981a5; }
+  #board .piece-blue { fill: #3b74c4; }
+  #board .piece-orange { fill: #d98a24; }
+  #board .color-square { fill: #d8b43a; fill-opacity: 0.65; stroke: var(--ink); stroke-width: 1.3; }
+  #board .cut-line { stroke: var(--accent); stroke-width: 1.7; stroke-dasharray: 6 5; }
+  #board .centre-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 2; }
+  #board .hint-arm { stroke: var(--good); stroke-width: 2.6; }
+  #board .hint-mark { stroke: var(--good); stroke-width: 2.4; }
+  #board .vertex-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .hint-line { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+  .controls label {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    min-height: 2.75rem; padding: 0 0.35rem; font-size: 1rem;
+  }
+  .controls input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="perigal" data-kind="demo">
+<main id="main">
+  <h1>Perigal's Proof</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#area">Area</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the three corners of a right-angled triangle and watch how pieces of the squares on its sides fit together; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag A, B or C, or focus one and press the arrow keys (Shift for bigger steps). Tick names, colors or hint to see more, and press Reset for a fresh triangle.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 480 340" role="group"
+         aria-label="A right triangle with squares on all three sides. Two lines through the centre of the longer leg's square cut it into four pieces, which are also drawn moved into the square on the slanted side. Points A, B and C can be dragged."></svg>
+    <p class="hint-line">A slides sideways, B slides up and down, and C is free; the corner between them stays a right angle.</p>
+  </div>
+
+  <div class="controls">
+    <label for="namesBox"><input id="namesBox" type="checkbox"> Names</label>
+    <label for="colorsBox"><input id="colorsBox" type="checkbox"> Colors</label>
+    <label for="hintBox"><input id="hintBox" type="checkbox"> Hint</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A square on the slanted side of a right triangle has exactly the same area as the two squares on the other sides put together. Perigal's picture shows this by cutting one of those two squares into four pieces and sliding them across. The live <a href="https://www.cut-the-knot.org/pythagoras/Perigal.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds this same Java applet twice, and its explanation is unchanged, so the claims below are checked against that text.</p>
+
+      <h2>What the page says to look for</h2>
+      <p>Write the two shorter sides as <code>a</code> and <code>b</code>, with <code>b &gt; a</code>, and the slanted side as <code>c</code>. The page draws two lines through <code>M</code>, the middle of the square <code>ACB<sub>c</sub>B<sub>a</sub></code> on side <code>b</code>: one runs alongside the slanted side and one across it. It claims each piece of those lines inside the square is <code>c</code> long, split by <code>M</code> into two halves of <code>c/2</code>. The logic test checked this on 6,100 right triangles covering both dissection branches and all four orientations; the largest error was below <code>1e-9</code> of <code>c</code>.</p>
+      <p>The page also says the perpendicular from <code>M</code> to <code>CB<sub>c</sub></code> lands halfway along that side. It does: the triangle made by <code>M</code>, that foot and the cut point has sides <code>a/2</code>, <code>b/2</code> and <code>c/2</code>, a half-size copy of the original triangle. If the other leg is longer, the applet swaps to the mirror construction and the same half-size triangle uses the other side; the test checked that branch too.</p>
+
+      <h2>Where the side lengths come from</h2>
+      <p>Each side of the square on <code>b</code> is cut into two lengths</p>
+      <blockquote><code>(a + b)/2</code> and <code>(b - a)/2</code>.</blockquote>
+      <p>That is exactly what the four cut points do, whichever end of the side you measure from. Their difference is</p>
+      <blockquote><code>(a + b)/2 - (b - a)/2 = a</code>,</blockquote>
+      <p>so a square of side <code>a</code> is waiting to appear. The test measured all eight side pieces on every sampled triangle and confirmed the two lengths as an unordered pair; the page does not say which end gets the longer one, and indeed it changes when the triangle is turned around.</p>
+
+      <h2>Why the four pieces fit</h2>
+      <p>The square on <code>b</code> is divided into four equal pieces, each of area <code>b²/4</code>. The applet translates each piece, without turning or stretching it, so that together with the new <code>a</code>-square they fill the square on <code>c</code> exactly. That gives</p>
+      <blockquote><code>4 × b²/4 + a² = c²</code>, &nbsp; that is, &nbsp; <code>a² + b² = c²</code>.</blockquote>
+      <p>This is a <a class="wiki-term" data-wiki="Dissection_puzzle" href="https://en.wikipedia.org/wiki/Dissection_puzzle" target="_blank" rel="noopener">dissection</a> proof of the <a class="wiki-term" data-wiki="Pythagorean_theorem" href="https://en.wikipedia.org/wiki/Pythagorean_theorem" target="_blank" rel="noopener">Pythagorean theorem</a>: no similar triangles or algebra are needed, just equal <a class="wiki-term" data-wiki="Area" href="https://en.wikipedia.org/wiki/Area" target="_blank" rel="noopener">areas</a> and pieces that move rigidly. The test checked that the four original pieces cover the longer leg's square, that the four moved pieces plus the central <code>a</code>-square cover the <code>c</code>-square, and that every moved piece is a translate of its original.</p>
+
+      <h2>Small faithful details</h2>
+      <p>The applet constrains A to slide horizontally and B vertically, while dragging C moves both of them so the right angle survives; it has three checkboxes, <em>names</em>, <em>colors</em> and <em>hint</em>, all off at first. <em>Hint</em> draws the segment <code>MH</code> and puts matching ticks on the four sides of the <code>c</code>-square. It has no reset button, so the Reset here simply restores the opening triangle and keeps your checkbox choices. Two quirks are kept: at <code>a = b</code> the strict <code>b &gt; a</code> test takes the other branch, and a very thin triangle makes the applet's fixed <code>|determinant| &lt; 1</code> parallel test discard the cut points, so the status line asks you to drag the corners apart.</p>
+
+      <p class="tip">Tick Colors, drag C across to the far side of A, then drag B through the point where the longer leg changes: watch which square is cut and where the central <code>a</code>-square appears.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/pythagoras/Perigal.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="perigal-core.js"></script>
+<script src="perigal.js"></script>
+</body>
+</html>
