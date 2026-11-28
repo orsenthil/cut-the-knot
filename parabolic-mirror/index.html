@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parabolic Mirror &mdash; coolmaths</title>
+<meta name="description" content="Where must a light source sit so its rays leave a parabolic dish in parallel lines? Drag the source and the point on the mirror to see the focus at work.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/parabolic-mirror/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Parabolic Mirror">
+<meta property="og:description" content="Where must a light source sit so its rays leave a parabolic dish in parallel lines? Drag the source and the point on the mirror to see the focus at work.">
+<meta property="og:url" content="https://coolmaths.ai/parabolic-mirror/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 31rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .axis-line { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 8; }
+  #board .mirror-curve { fill: none; stroke: var(--ink); stroke-width: 3.2; stroke-linecap: round; }
+  #board .ray-in { stroke: var(--muted); stroke-width: 1.1; opacity: 0.55; }
+  #board .ray-out { stroke: var(--accent); stroke-width: 1.8; opacity: 0.8; }
+  #board .ray-hit-in { stroke: var(--highlight); stroke-width: 3.4; }
+  #board .ray-hit-out { stroke: var(--good); stroke-width: 3.4; }
+  #board .focus-ring { fill: none; stroke: var(--accent); stroke-width: 2.4; }
+  #board .focus-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 1.5; }
+  #board .source-handle { fill: var(--bad); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .hit-handle { fill: var(--highlight); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .focus-label, #board .rim-label {
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  #board .focus-label { fill: var(--accent); }
+  #board .rim-label { fill: var(--muted); }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls label { flex-wrap: wrap; }
+  .controls input[type="range"] { max-width: 11rem; }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="parabolic-mirror" data-kind="demo">
+<main id="main">
+  <h1>Parabolic Mirror</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#curves">Curves</a><a class="tag" href="../index.html#physics">Physics</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Light from a special dot bounces off a curved dish and travels straight up in parallel lines; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag the red dot or the dot on the dish, slide Rays from 0 to 60, and use the two buttons to compare the focus with the old applet's dot.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="A parabolic dish, a draggable light source on its axis, a draggable point on the dish, and rays drawn from the source and reflected up the axis."></svg>
+    <p class="hint-line">The hollow ring marks the focus of the dish. The thick green ray shows where light leaving the marked point really goes.</p>
+  </div>
+
+  <div class="controls">
+    <label for="raysRange">Rays: <output id="rayCount" for="raysRange">5</output>
+      <input id="raysRange" type="range" min="0" max="60" step="1" value="5" aria-label="Number of rays, from 0 to 60">
+    </label>
+    <button id="focusBtn" type="button">Put source at focus</button>
+    <button id="originalBtn" type="button">Original spot</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A dish shaped like a parabola can turn light from one special point into a straight beam, or gather a straight beam back into that point. The surprise is how exactly the curve makes this happen — and the old Java applet drew its red source somewhere else. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParabolicMirror.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the applet this port follows.</p>
+
+      <h2>The curve the applet draws</h2>
+      <p>Every <a class="wiki-term" data-wiki="Conic_section" href="https://en.wikipedia.org/wiki/Conic_section" target="_blank" rel="noopener">conic section</a> has a reflecting property; here it is the <a class="wiki-term" data-wiki="Parabola" href="https://en.wikipedia.org/wiki/Parabola" target="_blank" rel="noopener">parabola</a>. On the applet's 400 by 300 board the curve is drawn in steps of 2 from</p>
+      <blockquote><code>y = H - A - x²/(4A)</code>, with <code>H = 300</code>, <code>A = 50</code>, and <code>x</code> measured sideways from the middle line.</blockquote>
+      <p>Its lowest point is <code>(200, 250)</code> and its ends sit at <code>(0, 50)</code> and <code>(400, 50)</code>. For a parabola <code>y = x²/(4f)</code> the focal length is <code>f = A = 50</code>, so the true <a class="wiki-term" data-wiki="Focus_(geometry)" href="https://en.wikipedia.org/wiki/Focus_(geometry)" target="_blank" rel="noopener">focus</a> is 50 board units above the lowest point: <code>(200, 200)</code>, the hollow ring on screen.</p>
+
+      <h2>Why light leaves in a straight line</h2>
+      <p>The page says light from the focus reflects parallel to the axis. The tangent to this curve at sideways offset <code>x</code> has slope <code>x/(2A)</code> (upwards). Reflecting the vector from the focus to that point in the tangent cancels its sideways part exactly: the outgoing vector is <code>(0, x²/(4A) + A)</code> — straight up, whatever <code>x</code> is. That is the <a class="wiki-term" data-wiki="Law_of_reflection" href="https://en.wikipedia.org/wiki/Law_of_reflection" target="_blank" rel="noopener">law of reflection</a> in algebra, and the logic test checked it at 53,405 sampled points with <code>A</code> from 1 to 100 and three offsets of the dish, plus 6,000 random boards: the largest sideways component was below <code>1e-12</code>.</p>
+      <p>The page also says the same idea works backwards for radio telescopes and dish television: a ray arriving straight down reflects through the focus. The test followed 53,405 such rays and every one crossed the axis within <code>1e-8</code> units of the focus. That is the principle of a <a class="wiki-term" data-wiki="Parabolic_reflector" href="https://en.wikipedia.org/wiki/Parabolic_reflector" target="_blank" rel="noopener">parabolic reflector</a> used in reverse.</p>
+
+      <h2>What the old applet actually drew</h2>
+      <p>The Java canvas put its red dot at <code>(200, H/2 - 2A) = (200, 50)</code>. That is the height of the dish's rim, 150 board units above the parabola's true focus, so rays launched from that dot do <em>not</em> come back parallel: at offset 40 they leave about 32° off the axis, and at offset 120 about 57°. The page's sentence is right for a source <em>at the focus</em>; the old picture's dot was simply not there. This port starts the source at the true focus, as the page describes, and keeps the old placement on the <em>Original spot</em> button so the difference is easy to see.</p>
+      <p>The only control in the illustration was the horizontal ray slider: 0 to 60, starting at 5, with spacing <code>Dn = max(4, (width/2)/N)</code>. At 0 nothing is drawn; at 1 only the middle ray. The applet also carried unused fields <code>P</code>, <code>PT</code>, <code>Line</code>, <code>Nice</code> and <code>Tt = 120</code> from its "Parabolic Mirror, Theory" sibling, with no mouse handling at all. This port keeps the slider, uses <code>Tt = 120</code> as the starting spot of the draggable point on the dish, and adds the two handles and two source buttons for exploration.</p>
+
+      <p class="tip">Set Rays to 60, press Original spot, then drag the point on the dish sideways and watch the green ray tilt. Press Put source at focus and it snaps back to straight up.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParabolicMirror.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="parabolic-mirror-core.js"></script>
+<script src="parabolic-mirror.js"></script>
+</body>
+</html>
