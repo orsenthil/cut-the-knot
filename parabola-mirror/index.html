@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parabola Mirror &mdash; coolmaths</title>
+<meta name="description" content="A ray leaves the bright spot inside a curved mirror: can you make it bounce off the curve and come out straight? Move the point and watch the equal angles.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/parabola-mirror/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Parabola Mirror">
+<meta property="og:description" content="A ray leaves the bright spot inside a curved mirror: can you make it bounce off the curve and come out straight? Move the point and watch the equal angles.">
+<meta property="og:url" content="https://coolmaths.ai/parabola-mirror/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.5rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .curve-line { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+  #board .axis-line, #board .directrix-line {
+    stroke: var(--muted); stroke-width: 2; stroke-dasharray: 7 7;
+  }
+  #board .focus-dot { fill: var(--bad); stroke: var(--stage); stroke-width: 2; }
+  #board .foot-dot { fill: var(--highlight); stroke: var(--ink); stroke-width: 1.5; }
+  #board .ray-line { stroke: var(--bad); stroke-width: 2.4; }
+  #board .ray-out { stroke: var(--good); }
+  #board .tangent-line { stroke: var(--accent); stroke-width: 3; }
+  #board .angle-arc { fill: none; stroke-width: 2.5; }
+  #board .angle-mirror { stroke: var(--accent); }
+  #board .angle-tangent { stroke: var(--good); }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label, #board .small-label {
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  #board .small-label { font-size: 12px; fill: var(--muted); }
+  .slider-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 0.6rem 0;
+  }
+  .slider-row label { font-weight: 600; }
+  .slider-row input[type="range"] {
+    flex: 1 1 10rem;
+    min-width: 8rem;
+    accent-color: var(--accent);
+  }
+  .slider-row output { min-width: 3rem; font-variant-numeric: tabular-nums; }
+  .controls button { min-height: 2.75rem; }
+  .hint-line { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body data-game="parabola-mirror" data-kind="demo">
+<main id="main">
+  <h1>Parabola Mirror</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#curves">Curves</a><a class="tag" href="../index.html#physics">Physics</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture, not a game: move a point on a curved mirror and watch a ray from the bright spot bounce off it. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag the point on the curve or slide the slider; you can also focus the point and press the left and right arrow keys (Shift for bigger steps). Tick the boxes to show the guiding lines and the tangent, and press Reset to start again.
+  </div>
+
+  <div class="slider-row">
+    <label for="slider">Position on the mirror</label>
+    <input id="slider" type="range" min="-250" max="260" step="1" value="120">
+    <output id="tValue" for="slider">120</output>
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 -60 450 420" role="group"
+         aria-label="A parabola with a focus, a ray from the focus to a draggable point P on the curve, and the ray reflected straight up; optional axis, directrix and tangent lines."></svg>
+    <p class="hint-line">The purple dot is the point P on the mirror. The red ray arrives from the focus; the green ray leaves parallel to the axis. Tick <em>tangent</em> to see the line the ray bounces from.</p>
+  </div>
+
+  <div class="controls">
+    <button id="axesBtn" type="button" aria-pressed="false">Show axes</button>
+    <button id="tangentBtn" type="button" aria-pressed="false">Show tangent</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This applet illustrates one idea from a <a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParabolaMirror.shtml" target="_blank" rel="noopener">cut-the-knot page</a>: a dish shaped like a <a class="wiki-term" data-wiki="Parabola" href="https://en.wikipedia.org/wiki/Parabola" target="_blank" rel="noopener">parabola</a> sends every ray from its <a class="wiki-term" data-wiki="Focus_(optics)" href="https://en.wikipedia.org/wiki/Focus_(optics)" target="_blank" rel="noopener">focus</a> out in the same direction. The live "Parabolic Mirror, Theory" page at <code>ParabolaMirror.shtml</code> has replaced its Java applet with a GeoGebra model; the applet itself still sits on the companion "Parabolic Mirror, Illustration" page at <code>ParabolicMirror.shtml</code>, which is the address credited below. The rules and the drawing here follow the Java applet.</p>
+
+      <h2>Three claims, checked all the way along the curve</h2>
+      <p>The theory page says that a parabola is the set of points the same distance from the focus and the <a class="wiki-term" data-wiki="Directrix_(conic_section)" href="https://en.wikipedia.org/wiki/Directrix_(conic_section)" target="_blank" rel="noopener">directrix</a>; that the <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangent</a> at a point splits the angle between the segment to the focus and the segment down to the directrix; and therefore that a ray from the focus leaves parallel to the axis. The logic test walked all 511 slider settings from <code>-250</code> to <code>260</code>. The first two distances differ by at most <code>6e-14</code> board units on the smooth curve, and the two angles made with the tangent agree to the same precision. The drawn curve is rounded by the applet's integer division, so the plotted point can sit up to <code>0.98</code> units away from the exact curve; the claim is about the exact curve, not that rounding.</p>
+
+      <h2>Why the outgoing ray is straight up</h2>
+      <p>The applet uses <code>A = 50</code>, a vertex at <code>(225, 300)</code>, a focus at <code>(225, 250)</code> and a directrix at <code>y = 350</code>. Writing <code>t</code> for the horizontal distance from the axis, the exact curve is</p>
+      <blockquote><code>y = 300 - t² / (4A)</code></blockquote>
+      <p>so the distance to the focus is <code>sqrt(t² + (50 + t²/(4A))²) = 50 + t²/(4A)</code>, exactly the distance down to the directrix. The tangent has slope <code>-t/(2A)</code>, and reflecting the focus in that tangent lands at <code>(225 + t, 350)</code>: the point directly below P on the directrix. The tangent is therefore the perpendicular bisector of that pair, which is another way to say it splits the angle. Reflecting the incoming ray in the same line sends it straight upwards, parallel to the axis. The tangent also crosses the axis at <code>(225 + t/2, 300)</code>, the orange arc's target in the drawing.</p>
+
+      <h2>Controls, and two faithful quirks</h2>
+      <p>The scrollbar runs from <code>-250</code> to <code>260</code>, starts at <code>120</code> and has a page step of <code>10</code>. The two checkboxes only show or hide the axes and the tangent. The applet makes P and PT movable-looking points but never registers a mouse listener on the canvas, so neither can actually be dragged; this port adds a focusable handle on P that changes the very same integer <code>t</code>, plus a Reset button for a fresh picture. At <code>t = 0</code> the tangent is flat and its meeting point with the axis falls exactly on P, so the angle arcs are undefined and are hidden here. At the slider extremes the old canvas cut P off above its top edge; the SVG leaves a margin so the point stays visible. The four arc radii <code>20, 25, 30, 35</code> and the integer <code>t*t/4/A</code> rounding are kept.</p>
+
+      <p class="tip">Try ticking <em>tangent</em>, then drag P from one side of the axis to the other: the two purple arcs stay equal while the green reflected ray always points straight up. At the vertex, watch the arcs disappear.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParabolicMirror.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="parabola-mirror-core.js"></script>
+<script src="parabola-mirror.js"></script>
+</body>
+</html>
