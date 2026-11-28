@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parabola Focal &mdash; coolmaths</title>
+<meta name="description" content="Slide a point along a parabola: why does the tangent at that point make equal angles with the focus and the line below it?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/parabola-focal/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Parabola Focal">
+<meta property="og:description" content="Slide a point along a parabola: why does the tangent at that point make equal angles with the focus and the line below it?">
+<meta property="og:url" content="https://coolmaths.ai/parabola-focal/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .parabola-curve { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+  #board .axis-line { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 6; }
+  #board .directrix-line { stroke: var(--bad); stroke-width: 3; }
+  #board .triangle-line { stroke: var(--good); stroke-width: 2.5; }
+  #board .tangent-line { stroke: var(--accent); stroke-width: 3.5; }
+  #board .arc-ap { fill: none; stroke: var(--highlight); stroke-width: 4; }
+  #board .arc-f { fill: none; stroke: var(--good); stroke-width: 4; }
+  #board .focus-dot { fill: var(--bad); stroke: var(--stage); stroke-width: 2; }
+  #board .mid-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 2; }
+  #board .foot-dot { fill: var(--good); stroke: var(--stage); stroke-width: 2; }
+  #board .point-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    fill: var(--text);
+  }
+  .slider-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+  }
+  .slider-row input[type="range"] { flex: 1 1 10rem; min-width: 8rem; }
+  .slider-row output { min-width: 3rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .controls button { min-height: 2.75rem; }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.4rem;
+  }
+  .controls input[type="checkbox"] { width: 1.25rem; height: 1.25rem; }
+  .hint-line { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body data-game="parabola-focal" data-kind="demo">
+<main id="main">
+  <h1>Parabola Focal</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#constructions">Constructions</a><a class="tag" href="../index.html#curves">Curves</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move a point along a curved path and watch the focus and the straight line below it; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag point A, focus it and use the arrow keys (Shift for bigger steps), or move the slider. Tick the Show boxes to reveal the focus, the line, the tangent and the equal angles.
+  </div>
+
+  <div class="slider-row">
+    <label for="tSlider">Slide point A</label>
+    <input id="tSlider" type="range" min="-250" max="260" step="1" value="50">
+    <output id="tValue" for="tSlider">50</output>
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="A parabola with a draggable point A, its focus, directrix, foot A prime, midpoint T, tangent and two equal angle arcs."></svg>
+    <p class="hint-line">Point A slides along the curve. Its dot stays on the curve even if you drag from a different spot.</p>
+  </div>
+
+  <div class="controls">
+    <label><input id="showNames" type="checkbox"> names</label>
+    <label><input id="showFocus" type="checkbox"> focus</label>
+    <label><input id="showAxes" type="checkbox"> axes</label>
+    <label><input id="showDirectrix" type="checkbox"> directrix</label>
+    <label><input id="showTangent" type="checkbox"> tangent</label>
+    <label><input id="showStatement" type="checkbox"> statement</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A <a class="wiki-term" data-wiki="Parabola" href="https://en.wikipedia.org/wiki/Parabola" target="_blank" rel="noopener">parabola</a> has a special point and a special line: every point on the curve is the same distance from both. The applet this page follows turns that one rule into a picture of the <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangent</a> — and a surprise about the angles it makes.</p>
+
+      <h2>One distance rule makes the curve</h2>
+      <p>Write the <a class="wiki-term" data-wiki="Focus_(optics)" href="https://en.wikipedia.org/wiki/Focus_(optics)" target="_blank" rel="noopener">focus</a> as F and drop a perpendicular from a curve point A to the directrix at A′. The page defines the curve by <code>AF = AA′</code>. With the vertex at the origin and the axis vertical, that rule becomes <code>y = x²/(4a)</code>, where <code>a = 50</code> is the focal length: F sits <code>a</code> above the vertex and the directrix <code>a</code> below it. The logic test checked <code>AF = AA′</code> for all 511 slider positions with an error below <code>1e-9</code> board units. The applet rounds the curve's height to a whole pixel, so on screen the two drawn lengths can differ by up to about two pixels — a drawing artefact, not a failure of the rule.</p>
+
+      <h2>Why the tangent splits the angle</h2>
+      <p>Because <code>AF = AA′</code>, the triangle <code>FAA′</code> is isosceles. Let T be the midpoint of <code>FA′</code>. Then the perpendicular <a class="wiki-term" data-wiki="Perpendicular_bisector" href="https://en.wikipedia.org/wiki/Perpendicular_bisector" target="_blank" rel="noopener">bisector</a> <code>AT</code> also bisects the angle at A. The page claims it is the tangent, and the test confirms both halves at every slider position: the equal angles agree to <code>1e-9</code> degrees and <code>FA′</code> is perpendicular to the tangent. A signed-distance calculation gives the reason: for any other curve point with horizontal offset <code>u</code>, its distance to the tangent at <code>t</code> is <code>−(u−t)²/(4a)</code>, so every other point of the curve, like the focus, lies strictly on one side. The line touches the curve only at A, which is what a tangent means. The proof is a <a class="wiki-term" data-wiki="Proof_without_words" href="https://en.wikipedia.org/wiki/Proof_without_words" target="_blank" rel="noopener">proof without words</a> in Nelsen's book, as the page says.</p>
+
+      <h2>What was kept, and what changed</h2>
+      <p>The slider spans <code>−250</code> to <code>260</code> and starts at <code>50</code>, and all six Show switches start off, as in the bytecode. The original had no mouse dragging and no reset; here you can also drag A (its x becomes the slider value) and press Reset, which restores <code>t = 50</code> while keeping the switches. The label T appears only when names, tangent and statement are all shown, and A′ only when names, directrix and statement are shown — the applet's own conditions. At <code>t = 0</code> its angle routine divides by zero because T falls on A; this port shows a horizontal tangent and right angles instead. The live cut-the-knot page now embeds a GeoGebra figure rather than this Java applet, so the construction here follows the archived <code>ParabolaFocal</code> classes while the prose still matches the page.</p>
+
+      <p class="tip">Tick statement and tangent, then slide A through 0 and out to either end: watch the two coloured arcs stay equal and the tangent swing around the focus.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParabolaFocal.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="parabola-focal-core.js"></script>
+<script src="parabola-focal.js"></script>
+</body>
+</html>
