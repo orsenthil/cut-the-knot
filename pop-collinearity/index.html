@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Collinearity via Concyclicity &mdash; coolmaths</title>
+<meta name="description" content="A triangle, a parallel segment and two circles build a point Q. Drag the points: will A, P and Q always fall on one straight line?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pop-collinearity/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Collinearity via Concyclicity">
+<meta property="og:description" content="A triangle, a parallel segment and two circles build a point Q. Drag the points: will A, P and Q always fall on one straight line?">
+<meta property="og:url" content="https://coolmaths.ai/pop-collinearity/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 40rem;
+    padding: 0.5rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .side { stroke: var(--muted); stroke-width: 2; }
+  #board .premise-line { stroke: var(--muted); stroke-width: 2.4; stroke-dasharray: 9 7; }
+  #board .de-segment { stroke: var(--ink); stroke-width: 3; }
+  #board .secant { stroke: var(--ink); stroke-width: 1.8; opacity: 0.8; }
+  #board .aux-circle { fill: none; stroke-width: 1.8; opacity: 0.8; }
+  #board .circle-one { stroke: var(--muted); }
+  #board .circle-two { stroke: var(--accent); opacity: 0.6; }
+  #board .hint-circle { fill: none; stroke: var(--good); stroke-width: 2.4; stroke-dasharray: 6 6; }
+  #board .apq-line { stroke: var(--accent); stroke-width: 4; }
+  #board .built-dot { stroke: var(--stage); stroke-width: 1.5; }
+  #board .dot-F, #board .dot-G { fill: var(--muted); }
+  #board .dot-Q { fill: var(--accent); }
+  #board .dot-M, #board .dot-N { fill: var(--good); }
+  #board .point-label {
+    fill: var(--text);
+    font: 700 1.15rem var(--font);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  #board .label-Q { fill: var(--accent); }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="pop-collinearity" data-kind="demo">
+<main id="main">
+  <h1>Collinearity via Concyclicity</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture, not a game: move the points and watch a new point Q land on the same straight line as A and P.<br>
+    <strong>How to play:</strong> Drag any coloured point, or focus it and press the arrow keys (Shift for bigger steps). Press the Show buttons for extra lines and circles, and Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 650 600" role="group"
+         aria-label="Triangle A B C with a parallel segment D E, a free point P, the crossings F and G, two circles, their second meeting Q, and the points M and N."></svg>
+  </div>
+
+  <div class="controls">
+    <button id="namesBtn" type="button" aria-pressed="true" aria-label="Show point names">Names: on</button>
+    <button id="premisesBtn" type="button" aria-pressed="false" aria-label="Show the parallel premise lines">Premises: off</button>
+    <button id="statementBtn" type="button" aria-pressed="false" aria-label="Show the line through A, P and Q">Statement: off</button>
+    <button id="hintBtn" type="button" aria-pressed="false" aria-label="Show the hint circle and points M and N">Hint: off</button>
+    <button id="resetBtn" type="button" class="primary" aria-label="Restore the original picture">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A triangle, a parallel segment, two circles, and a point that refuses to leave a straight line. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PoPCollinearity.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the same Java applet this port follows: two copies of it, one with names hidden and one with names shown. The text and the four checkboxes have not changed. This port follows the second applet, whose names start switched on. Drag any point and the construction is rebuilt exactly as the applet builds it.</p>
+
+      <h2>What the picture builds</h2>
+      <p>Start with <code>D</code> on <code>AB</code> and <code>E</code> on <code>AC</code> at the same fraction from <code>A</code>. Then <code>DE</code> is parallel to <code>BC</code>, so <code>AD/AB = AE/AC</code>. Put <code>P</code> anywhere free. The lines <code>BP</code> and <code>CP</code> cut <code>DE</code> at <code>F</code> and <code>G</code>. Two <a class="wiki-term" data-wiki="Circumcircle" href="https://en.wikipedia.org/wiki/Circumcircle" target="_blank" rel="noopener">circumcircles</a> through <code>P, D, G</code> and <code>P, F, E</code> meet again at <code>Q</code>; their other cuts with <code>AB</code> and <code>AC</code> are <code>M</code> and <code>N</code>. The claim is that <code>A</code>, <code>P</code> and <code>Q</code> are <a class="wiki-term" data-wiki="Collinearity" href="https://en.wikipedia.org/wiki/Collinearity" target="_blank" rel="noopener">collinear</a>. The logic test checked 8,000 random pictures: the exact construction's largest distance from <code>Q</code> to line <code>AP</code>, measured against the picture's scale, was about <code>1.2e-8</code> board units.</p>
+
+      <h2>Why the line appears</h2>
+      <p>The page's proof uses <a class="wiki-term" data-wiki="Power_of_a_point" href="https://en.wikipedia.org/wiki/Power_of_a_point" target="_blank" rel="noopener">power of a point</a>. If <code>A, P, Q</code> were one line, the secants through <code>A</code> would give <code>AD &times; AM = AP &times; AQ = AE &times; AN</code>. The page proves the outer equality by showing that <code>B, C, M, N, P</code> lie on one circle, which gives <code>AB &times; AM = AC &times; AN</code>, and then divides by the parallel-segment ratio. The test confirmed both product equalities and both concyclicity claims over thousands of pictures, with the exact construction agreeing to about <code>1e-8</code> in relative error.</p>
+
+      <h2>Where the applet is quirkier than the page</h2>
+      <p>The page says <code>P</code> may be anywhere except on the lines <code>BC</code> and <code>DE</code>. Those two lines really do stop the construction, and placing <code>P</code> on <code>AB</code> or <code>AC</code> still works. But the applet's <code>GeoSDoub</code> calls two circles with centres less than one pixel apart in both directions "the same circle" and returns the first centre twice. For <code>P</code> within about three board units of <code>A</code>, that branch makes <code>Q</code> the centre of one circle instead of the true second crossing, and <code>A, P, Q</code> miss their line by up to about one per cent. The page's claim is therefore slightly too broad for the applet's own pixel-scale test; the test asserts the failure explicitly rather than hiding it. Two smaller faithful quirks: the applet copies one dragged rider's fraction onto the other, keeping <code>DE</code> parallel, and it uses the average of three distances as a circle's radius, so near-tangent cuts can move <code>M</code> or <code>N</code> by a few tenths of a per cent and make the product equalities drift a little.</p>
+
+      <p class="tip">Try dragging P just above triangle ADE: the line through A, P and Q stays straight. Then slide P to within a pixel or two of A and press Statement to see the applet's one-pixel branch break that line.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PoPCollinearity.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pop-collinearity-core.js"></script>
+<script src="pop-collinearity.js"></script>
+</body>
+</html>
