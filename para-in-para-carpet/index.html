@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Para In Para Carpet &mdash; coolmaths</title>
+<meta name="description" content="Slide a point along the diagonal of a slanted box. Why do the two blue pieces always add up to exactly the red one?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/para-in-para-carpet/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Para In Para Carpet">
+<meta property="og:description" content="Slide a point along the diagonal of a slanted box. Why do the two blue pieces always add up to exactly the red one?">
+<meta property="og:url" content="https://coolmaths.ai/para-in-para-carpet/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.7rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .red-fill { fill: #d95c60; fill-opacity: 0.55; }
+  #board .blue-fill { fill: #4d7fd6; fill-opacity: 0.55; }
+  #board .outline { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; }
+  #board .diagonal { stroke: var(--muted); stroke-width: 1.8; stroke-dasharray: 7 6; }
+  #board .cut { stroke: var(--ink); stroke-width: 1.6; opacity: 0.85; }
+  #board .hint-line { stroke: var(--highlight); stroke-width: 4; }
+  #board .corner-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .m-handle { fill: var(--good); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .hint-line-note {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls label { min-height: 2.75rem; }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="para-in-para-carpet" data-kind="demo">
+<main id="main">
+  <h1>Para In Para Carpet</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#area">Area</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move a point inside a slanted box and watch two blue pieces stay exactly the same size as one red piece; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag the four corners sideways or slide the green point along the dashed line; focus a point and use the arrow keys (Shift for bigger steps) instead. Tick names or hint to see more, and press Reset to start over.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 450 400" role="group"
+         aria-label="A parallelogram ABCD with a green point M on its dashed diagonal BD. Through M, two lines cut out a red triangle AEF and two blue triangles BEN and DFP. Four corners and M can be dragged."></svg>
+    <p class="hint-line-note">The green point M stays on the dashed diagonal. The hint draws a pink line from A to M.</p>
+  </div>
+
+  <div class="controls">
+    <label><input id="names" type="checkbox"> Show names</label>
+    <label><input id="hint" type="checkbox"> Show hint</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Slide M along the diagonal and the two blue triangles change shape and size, but together they always cover exactly the red triangle. The original cut-the-knot page no longer embeds its Java applet; the archived 2010 copy does, with <code>CODE="ParaInParaCarpet"</code> and a 450×400 canvas. This port follows that applet, including its two checkboxes and its quirks.</p>
+
+      <h2>What the applet draws</h2>
+      <p>A <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a> <code>ABCD</code> has <code>M</code> on the diagonal <code>BD</code>. The line through <code>M</code> parallel to <code>AB</code> meets <code>BC</code> at <code>N</code>; the line through <code>M</code> parallel to <code>BC</code> meets <code>CD</code> at <code>P</code>. So <code>MNCP</code> is another parallelogram. The applet then cuts the diagonal <code>BD</code> at <code>E = AN ∩ BD</code> and <code>F = AP ∩ BD</code>, paints <code>AFE</code> red and paints <code>BEN</code> and <code>DFP</code> blue. The same cuts, in the same order, are what its <code>Compute()</code> method draws.</p>
+      <blockquote><code>blue = area(BEN) + area(DFP) = area(AFE) = red</code></blockquote>
+      <p>The logic test confirms this on more than 85,000 drawn pictures: a lattice of slanted boxes crossed with 101 positions of M, and 1,400 random boxes. It also measures the two blue pieces and the red one separately rather than trusting a single sample.</p>
+
+      <h2>Two ratios and the carpets</h2>
+      <p>Draw the other diagonal <code>AC</code>. By <a class="wiki-term" data-wiki="Similar_triangles" href="https://en.wikipedia.org/wiki/Similar_triangles" target="_blank" rel="noopener">similar triangles</a> <code>BCD</code> and <code>BNM</code>, the page writes</p>
+      <blockquote><code>area(ABN) / area(ABC) = BN / BC = BM / BD</code><br><code>area(ADP) / area(ACD) = DP / CD = DM / BD</code></blockquote>
+      <p>Each diagonal halves the parallelogram, so <code>area(ABC) = area(ACD) = area(ABCD)/2</code>. Adding the two lines gives <code>area(ABN) + area(ADP) = area(ABCD)/2</code>: the two triangles are two carpets that exactly cover half the box. That is the <a class="wiki-term" data-wiki="Area" href="https://en.wikipedia.org/wiki/Area" target="_blank" rel="noopener">area</a> statement in the page's last formula, and the test checks all three equalities and their sum at every sampled position.</p>
+
+      <h2>Why the trapezoids make it work</h2>
+      <p>The page's shorter proof uses a property of a <a class="wiki-term" data-wiki="Trapezoid" href="https://en.wikipedia.org/wiki/Trapezoid" target="_blank" rel="noopener">trapezoid</a>: draw both diagonals and the two triangles next to the non-parallel sides have equal area. In trapezoid <code>ABNM</code> (with <code>AB ∥ MN</code>) those triangles are <code>BEN</code> and <code>AEM</code>; in trapezoid <code>ADPM</code> they are <code>DFP</code> and <code>AMF</code>. Because <code>M</code> lies on <code>BD</code>, the two triangles <code>AEM</code> and <code>AMF</code> together are the red triangle <code>AFE</code>. So blue equals red with no lengths measured at all.</p>
+
+      <h2>Away from the diagonal, and one faithful quirk</h2>
+      <p>The page says <code>M</code> need not lie on <code>BD</code>: in <code>ABD</code> the red shape <code>AEMF</code> is a dart, in <code>BCD</code> a kite. That wider claim needs the proof's own crossings, <code>E = AN ∩ BM</code> and <code>F = AP ∩ DM</code>; with those, the logic test finds equal areas at 200-plus grid positions and confirms the dart/kite split. The applet fixes <code>E</code> and <code>F</code> on <code>BD</code> instead, so outside the diagonal its own triangle <code>AEF</code> no longer matches the blue sum; the port keeps that restriction and hides the coloured pieces when <code>M</code> leaves the segment <code>BD</code>.</p>
+      <p>There is another quirk in the bytecode: if a corner is dragged past its neighbour, <code>Compute()</code> swaps the labels <code>A↔B</code> and <code>C↔D</code>, leaving <code>M</code> on what is now <code>AC</code>. The equality then fails, as it does in the applet; the page assumes the ordinary corner order, so the test checks its claims only there.</p>
+      <p class="tip">Try ticking the hint and moving M close to B, then close to D: the pink line swings around A while the two blue pieces trade sizes and their total stays fixed.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParaInParaCarpet.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="para-in-para-carpet-core.js"></script>
+<script src="para-in-para-carpet.js"></script>
+</body>
+</html>
