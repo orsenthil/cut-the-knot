@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Perp Indiameter &mdash; coolmaths</title>
+<meta name="description" content="A circle sits inside a triangle and the diameter MN is perpendicular to AC. If BM meets AC at L, will AN and CL always be the same length? Drag the corners to find out.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/perp-in-diameter/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Perp Indiameter">
+<meta property="og:description" content="A circle sits inside a triangle and the diameter MN is perpendicular to AC. If BM meets AC at L, will AN and CL always be the same length? Drag the corners to find out.">
+<meta property="og:url" content="https://coolmaths.ai/perp-in-diameter/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .triangle-side { stroke: var(--ink); stroke-width: 2.4; }
+  #board .bm-line { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 4; }
+  #board .mn-line { stroke: var(--good); stroke-width: 3.2; }
+  #board .incircle { fill: none; stroke: var(--accent); stroke-width: 2.8; }
+  #board .excircle { fill: none; stroke: var(--good); stroke-width: 2.4; stroke-dasharray: 7 5; }
+  #board .hint-edge { stroke: var(--ink); stroke-width: 1.8; opacity: 0.8; }
+  #board .hint-radius { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 3 4; }
+  #board .right-mark { fill: none; stroke: var(--good); stroke-width: 2.4; }
+  #board .equal-mark { stroke: var(--accent); stroke-width: 2.8; }
+  #board .aux-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 2; }
+  #board .center-dot { fill: var(--good); stroke: var(--stage); stroke-width: 2; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 16px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: center;
+  }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.5rem;
+  }
+  .controls input {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--accent);
+  }
+  .controls button { min-height: 2.75rem; }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body data-game="perp-in-diameter" data-kind="demo">
+<main id="main">
+  <h1>Perp Indiameter</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the corners of a triangle with a circle inside it and watch how the extra points change; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag A, B or C, or focus a corner and use the arrow keys (Shift for bigger steps); you can also drag the whole triangle. Tick names, premises, statement or hint to show more, then press Reset for a fresh picture.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 450" role="group"
+         aria-label="Triangle ABC with its incircle, the perpendicular diameter MN, the point L where BM meets AC, and optional tangency and excircle marks"></svg>
+    <p class="hint-line">The blue circle is inside the triangle. N is where it touches AC, M is the far end of the diameter through N, and L is where BM crosses AC.</p>
+  </div>
+
+  <div class="controls">
+    <label for="names"><input id="names" type="checkbox"> names</label>
+    <label for="premises"><input id="premises" type="checkbox"> premises</label>
+    <label for="statement"><input id="statement" type="checkbox"> statement</label>
+    <label for="hint"><input id="hint" type="checkbox"> hint</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PerpIndiameter.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet twice, at 500 by 450 pixels, so the opening triangle and all four checkboxes here follow that applet. It asks a small question with a surprising answer: after drawing the diameter of the <a class="wiki-term" data-wiki="Incircle_and_excircles" href="https://en.wikipedia.org/wiki/Incircle_and_excircles" target="_blank" rel="noopener">incircle</a> perpendicular to <code>AC</code> and joining <code>B</code> to the far end of that diameter, are the lengths <code>AN</code> and <code>CL</code> equal? Drag any corner and the status line shows them staying level with each other.</p>
+
+      <h2>The picture the applet draws</h2>
+      <p>Let <code>N</code> be the point where the incircle touches <code>AC</code>. The radius to <code>N</code> is at right angles to <code>AC</code>, so the diameter through <code>N</code> is perpendicular to <code>AC</code> too; its other end is <code>M</code>. The applet then draws <code>BM</code> and calls its crossing with <code>AC</code> point <code>L</code>. Tick <em>premises</em> to see the two right-angle marks at <code>N</code>, and <em>statement</em> to see matching crossbars on <code>AN</code> and <code>CL</code>. The logic test checked both marks on all 3,096 non-degenerate triangles of a 4-by-4 lattice, and <code>AN = CL</code> held with an error below <code>1e-9</code> board units scaled by the longest side.</p>
+
+      <h2>The tangent line and the hidden homothety</h2>
+      <p>Tick <em>hint</em>. The line through <code>M</code> parallel to <code>AC</code> is a <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangent</a> to the incircle at <code>M</code>; it meets <code>AB</code> at <code>E</code> and <code>BC</code> at <code>F</code>. Because <code>EF</code> is parallel to <code>AC</code>, triangles <code>ABC</code> and <code>EBF</code> are the same shape, scaled from <code>B</code> — a <a class="wiki-term" data-wiki="Homothety" href="https://en.wikipedia.org/wiki/Homothety" target="_blank" rel="noopener">homothety</a>. That scaling sends <code>M</code> to <code>L</code> and the incircle of <code>ABC</code> to the excircle of <code>ABC</code> opposite <code>B</code>. So <code>L</code> and <code>N</code> are the two touch points on <code>AC</code>, one for each circle. Equal tangents from one point then give <code>AY = AL</code>, <code>AX = AN</code>, <code>CW = CL</code>, <code>CN = CZ</code> and <code>XY = ZW</code>, and adding them gives <code>CL + CN = AL + AN</code>.</p>
+      <p>There is a slip in the page's written solution: after defining <code>E</code> and <code>F</code> on the tangent at <code>M</code>, it calls them the incircle's touch points on <code>AB</code> and <code>BC</code>. They are not. The applet names those touch points <code>X</code> and <code>Z</code>, and the equalities above are true for <code>X</code> and <code>Z</code>. On the opening triangle <code>E</code> is about 21 units from <code>X</code> and <code>F</code> about 24 units from <code>Z</code>; the test pins that difference and uses the applet's labels.</p>
+
+      <h2>The exact side-length formulas</h2>
+      <p>Write <code>a = BC</code>, <code>b = CA</code>, <code>c = AB</code> and <code>p = (a+b+c)/2</code>. The page claims <code>CN = p-c = AL</code>, <code>AN = p-a = CL</code> and <code>LN = |a-c|</code>. An independent construction from these side lengths confirmed all three on every non-degenerate lattice triangle and on thousands of random ones, including pictures with <code>a &gt; c</code> and with <code>a &lt; c</code>. The last identity makes the answer to the original question immediate: both lengths are <code>p-a</code>. Very thin triangles can lose a few decimal digits in floating point, but no counterexample appeared.</p>
+      <p>Two small changes serve the web page: handles are kept inside the drawing area (the Java canvas let them be dragged off-screen) and Reset is added, keeping the four checkbox states. The drawing uses SVG and the site's colours, and the core keeps the applet's pixel-scale parallel cut-off, so a nearly parallel <code>BM</code> still yields no point <code>L</code> in the drawing.</p>
+      <p class="tip">Drag <code>B</code> close to the circle until <code>a</code> and <code>c</code> are nearly equal, then watch <code>L</code> and <code>N</code> meet and <code>LN</code> shrink to nothing.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PerpIndiameter.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="perp-in-diameter-core.js"></script>
+<script src="perp-in-diameter.js"></script>
+</body>
+</html>
