@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two Circles on Angle Bisector &mdash; coolmaths</title>
+<meta name="description" content="Drag P along the bisector of a triangle until the two circles through B and C become one. When does that happen?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/parallel-to-base/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Two Circles on Angle Bisector">
+<meta property="og:description" content="Drag P along the bisector of a triangle until the two circles through B and C become one. When does that happen?">
+<meta property="og:url" content="https://coolmaths.ai/parallel-to-base/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .side { stroke: var(--ink); stroke-width: 2.6; }
+  #board .side-base { stroke: var(--muted); stroke-width: 2.2; }
+  #board .side-base.matched { stroke: var(--good); stroke-width: 4; }
+  #board .bisector { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 7 7; }
+  #board .center-line { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 3 5; }
+  #board .circle { fill: none; stroke-width: 2.6; }
+  #board .circle-incircle { stroke: var(--accent); }
+  #board .circle-up { stroke: var(--good); }
+  #board .circle-mongrel { stroke: var(--bad); opacity: 0.85; }
+  #board .circle-mongrelest { stroke: var(--highlight); opacity: 0.9; stroke-dasharray: 8 5; }
+  #board .tangent { stroke: var(--accent); stroke-width: 2.6; }
+  #board .chord { stroke: var(--ink); stroke-width: 1.8; opacity: 0.8; }
+  #board .guide-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 1.5; }
+  #board .vertex-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .p-handle { fill: var(--good); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 7; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls button { min-height: 2.75rem; }
+  #status { min-height: 3rem; }
+</style>
+</head>
+<body data-game="parallel-to-base" data-kind="demo">
+<main id="main">
+  <h1>Two Circles on Angle Bisector</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the points to make the two circles through B and C become one circle; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a coloured point, or focus it and press the arrow keys (Shift for bigger steps). Use Names and Hint to show extra marks, and Reset picture to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 560 500" role="group"
+         aria-label="Triangle ABC with the incircle, a circle centred at P on the bisector of angle A, and two circles through B and C with their tangent lines."></svg>
+    <p class="hint-line">The blue points move the triangle; the green point P slides along the angle bisector. The red circle touches the incircle, and the dotted one touches the circle at P.</p>
+  </div>
+
+  <div class="controls">
+    <button id="namesBtn" type="button" aria-pressed="false" aria-label="Show or hide point names">Names</button>
+    <button id="hintBtn" type="button" aria-pressed="false" aria-label="Show or hide extra guide lines">Hint</button>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the triangle and point P">Reset picture</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This picture illustrates a Sangaku theorem of J. Marshall Unger. Two different circles pass through B and C: one touches the <a class="wiki-term" data-wiki="Incircle" href="https://en.wikipedia.org/wiki/Incircle" target="_blank" rel="noopener">incircle</a> from inside and one touches the circle at P from outside. The surprise is that they merge for exactly one position of P. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParallelToBase.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the original Java applet, so this port follows that page and its bytecode.</p>
+
+      <h2>What the applet actually checks</h2>
+      <p>The <a class="wiki-term" data-wiki="Angle_bisector" href="https://en.wikipedia.org/wiki/Angle_bisector" target="_blank" rel="noopener">angle bisector</a> at A carries P; the circle at P has the same radius as P's distance to AB and to AC. The blue lines are the two <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangents</a> to the incircle through the points where the circle through B and C crosses AB and AC (and their mirror images in the bisector). The applet's little eyes light up when the two radii differ by less than <code>0.1</code> board units. That is weaker than the page's words "the two circles coincide": a logic sweep found positions where the radii match but the centres are far apart. The test keeps this quirk and separately checks true coincidence of both centres and radii.</p>
+
+      <h2>Unger's if and only if</h2>
+      <p>Write <code>r</code> for the incircle radius and <code>s</code> for the radius of the circle at P. The incircle touches BC, so a common internal tangent parallel to BC sits <code>2r</code> above BC. Its counterpart touches the circle at P exactly when <code>d(P, BC) = 2r + s</code>. Unger's theorem says that is the same condition under which the two circles through B and C are one. The logic test found that P by bisection for 700 randomly chosen triangles: both radii and both centres agreed to better than <code>1e-12</code> board units, and one internal tangent met BC at an angle below <code>1e-6</code> radians. Moving P away from that spot in 720 further positions never made the circles coincide.</p>
+
+      <h2>The other tangent, and every coaxal circle</h2>
+      <p>When one internal tangent is parallel to BC, the other is its mirror image in the bisector of A, so it is <a class="wiki-term" data-wiki="Antiparallel_lines" href="https://en.wikipedia.org/wiki/Antiparallel_lines" target="_blank" rel="noopener">antiparallel</a> to BC: it makes with AB the angle that BC makes with AC. The test measured that on 500 triangles, with a worst error of <code>1.6e-12</code> in the sine of the angle.</p>
+      <p>The page's second remark is broader: every circle through B and C (its centre is therefore on the perpendicular bisector of BC) meets AB and AC again in two points, and that chord is antiparallel to BC. This was checked on 3,000 random circles through B and C; the worst error was <code>3.4e-14</code>. Both claims hold, with no correction needed.</p>
+
+      <p class="tip">Try the Hint button, then drag P until the red and dotted circles sit on top of each other; compare the blue tangent with BC and with the reflected chord.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParallelToBase.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="parallel-to-base-core.js"></script>
+<script src="parallel-to-base.js"></script>
+</body>
+</html>
