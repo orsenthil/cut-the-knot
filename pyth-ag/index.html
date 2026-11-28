@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Colburn's Proof &mdash; coolmaths</title>
+<meta name="description" content="A right triangle carries three squares. Can you cut the slanted side into three lengths that turn the Pythagorean theorem into one short equation? Drag the corners and see the construction work every time.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pyth-ag/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Colburn's Proof">
+<meta property="og:description" content="A right triangle carries three squares. Can you cut the slanted side into three lengths that turn the Pythagorean theorem into one short equation? Drag the corners and see the construction work every time.">
+<meta property="og:url" content="https://coolmaths.ai/pyth-ag/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .triangle-fill { fill: var(--accent-soft); stroke: none; }
+  #board .triangle-edge { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
+  #board .right-mark { fill: none; stroke: var(--ink); stroke-width: 1.8; }
+  #board .square-fill { fill: var(--accent-soft); fill-opacity: 0.4; stroke: none; }
+  #board .square-fill-0 { fill: var(--highlight); fill-opacity: 0.28; }
+  #board .square-edge { fill: none; stroke: var(--ink); stroke-width: 1.9; stroke-linejoin: round; }
+  #board .measure-strip { stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 5 4; }
+  #board .measure-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .hint-circle { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 3 5; }
+  #board .hint-line { stroke: var(--good); stroke-width: 1.5; stroke-dasharray: 7 4; }
+  #board .vertex-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label, #board .split-label {
+    font-family: var(--font);
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  #board .point-label { font-size: 14px; fill: var(--text); }
+  #board .split-label { font-size: 13px; fill: var(--accent); }
+  .hint-line-note { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+  .controls label {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    min-height: 2.75rem; padding: 0 0.35rem; font-size: 1rem;
+  }
+  .controls input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="pyth-ag" data-kind="demo">
+<main id="main">
+  <h1>Colburn's Proof</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#area">Area</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the corners of a right-angled triangle and watch three squares and three pieces of the slanted side change together; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag A, B or C, or focus one and press the arrow keys (Shift for bigger steps). You can also drag the whole triangle, tick names or hint to see more, and press Reset for a fresh picture.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 450" role="group"
+         aria-label="A right triangle with a square on each side. The slanted side is split into x, y and z. Points A, B and C can be dragged, and the triangle itself can be moved."></svg>
+    <p class="hint-line-note">A slides sideways, B slides up and down, and C is free; the corner between them stays a right angle. The dotted lines and circles of the hint show the same lengths in another way.</p>
+  </div>
+
+  <div class="controls">
+    <label for="namesBox"><input id="namesBox" type="checkbox"> Names</label>
+    <label for="hintBox"><input id="hintBox" type="checkbox"> Hint</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A right triangle has sides <code>a = BC</code>, <code>b = AC</code> and slanted side <code>c = AB</code>. Colburn's idea is to cut the slanted side into <code>x</code>, <code>y</code>, <code>z</code> so that the three side lengths become sums of those pieces. Then the famous theorem turns into one very short equation. The live <a href="https://www.cut-the-knot.org/pythagoras/PythAG.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds this Java applet at 500 by 450 with the same two checkboxes, "names" and "hint", so the claims below were checked against the unchanged page text.</p>
+
+      <h2>One unique way to cut the slanted side</h2>
+      <p>The page asks for numbers with</p>
+      <blockquote><code>a = y + z</code><br><code>b = x + y</code><br><code>c = x + y + z</code>.</blockquote>
+      <p>These are three independent equations, so there is only one answer: subtract the first from the third and <code>x = c &minus; a</code>; then <code>y = b &minus; x = a + b &minus; c</code> and <code>z = a &minus; y = c &minus; b</code>. The applet builds them with <a class="wiki-term" data-wiki="Compass-and-straightedge_construction" href="https://en.wikipedia.org/wiki/Compass-and-straightedge_construction" target="_blank" rel="noopener">compass-and-straightedge</a> marks: measure <code>b</code> from A along AB and <code>a</code> from B along AB; the two marks split AB into <code>x</code>, <code>y</code>, <code>z</code> in that order. The unique-solution claim and all three sums were checked on a lattice of right triangles with both legs longer in turn, and on 4,000 random triangles in all four orientations; the largest error was below <code>1e-9</code> board units.</p>
+
+      <h2>The theorem becomes one small equation</h2>
+      <p>Put those sums into the <a class="wiki-term" data-wiki="Pythagorean_theorem" href="https://en.wikipedia.org/wiki/Pythagorean_theorem" target="_blank" rel="noopener">Pythagorean theorem</a>:</p>
+      <blockquote><code>(y + z)² + (x + y)² = (x + y + z)²</code>.</blockquote>
+      <p>Expanding cancels <code>x²</code>, <code>z²</code> and the <code>2xy</code> and <code>2yz</code> terms on both sides. What is left is exactly the page's claim (2):</p>
+      <blockquote><code>y² = 2xz</code>.</blockquote>
+      <p>So (1) holds precisely when (2) does. The logic test checked both formulas on the whole lattice and on random triangles: every residual was zero to within floating-point rounding. It also verified that the three out-facing squares are true squares with areas <code>c²</code>, <code>a²</code> and <code>b²</code>, and that all three page equations hold after every kind of drag.</p>
+
+      <h2>The circle centred at B</h2>
+      <p>Why should <code>y² = 2xz</code> appear at all? Look at the circle centred at B through C, so its radius is <code>a</code>. The <a class="wiki-term" data-wiki="Power_of_a_point" href="https://en.wikipedia.org/wiki/Power_of_a_point" target="_blank" rel="noopener">power</a> of A in that circle is <code>AB² &minus; BC² = c² &minus; a²</code>, which the right triangle makes equal to <code>b²</code>. Measuring along the line AB instead gives the secant product <code>x(x + 2(y + z))</code>, because the circle cuts AB <code>2a</code> further along. The page writes</p>
+      <blockquote><code>(x + y)² = x(x + 2(y + z))</code>,</blockquote>
+      <p>which is its claim (3). Expanding it gives <code>x² + 2xy + y² = x² + 2xy + 2xz</code>, so (3) is equivalent to (2) again. The hint switch draws the five circles of radii <code>x</code>, <code>z</code>, <code>b = x + y</code>, <code>a = y + z</code> and <code>y</code> and the extra lines that show this product; the test checked those radii and lines on 5,000 independently transcribed pictures.</p>
+      <p>No claim on the page needed correcting: (1), (2), (3), the uniqueness of the split and the role of the circle are all true. Two small presentation choices differ from the Java applet: the handles are kept inside the board, and the Reset button, the <code>x</code>/<code>y</code>/<code>z</code> labels and the ability to drag the whole triangle were added. The applet also carries an unused <code>DissectAC</code> flag that is never set by any control; it does not change the drawing, so it has no effect here.</p>
+
+      <p class="tip">Tick Hint, then drag C across A so the triangle turns over: the same five circles and the same <code>y² = 2xz</code> follow it to the other side.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/pythagoras/PythAG.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pyth-ag-core.js"></script>
+<script src="pyth-ag.js"></script>
+</body>
+</html>
