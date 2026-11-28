@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Perp Bi In Quadri &mdash; coolmaths</title>
+<meta name="description" content="Angle bisectors and perpendiculars in a quadrilateral: do the four crossings lie on one circle, and do the four perpendiculars share a second circle with the same centre?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/perp-bi-in-quadri/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Perp Bi In Quadri">
+<meta property="og:description" content="Angle bisectors and perpendiculars in a quadrilateral: do the four crossings lie on one circle, and do the four perpendiculars share a second circle with the same centre?">
+<meta property="og:url" content="https://coolmaths.ai/perp-bi-in-quadri/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 36rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .quad-side { stroke: var(--ink); stroke-width: 2.6; }
+  #board .bisector-ray { stroke: var(--accent); stroke-width: 1.8; opacity: 0.85; }
+  #board .perp-line { stroke: #d2649c; stroke-width: 2.2; opacity: 0.9; }
+  #board .circumcircle { fill: none; stroke: var(--bad); stroke-width: 2.4; }
+  #board .incircle { fill: none; stroke: var(--good); stroke-width: 2.4; stroke-dasharray: 7 5; }
+  #board .crossing-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 2; }
+  #board .foot-dot { fill: #d2649c; stroke: var(--stage); stroke-width: 1.5; }
+  #board .infoot-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .centre-dot { fill: var(--highlight); stroke: var(--ink); stroke-width: 1.5; }
+  #board .angle-arc { fill: none; stroke: var(--ink); stroke-width: 1.6; opacity: 0.65; }
+  #board .corner-handle { fill: var(--stage); stroke: var(--ink); stroke-width: 3.5; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 700;
+    pointer-events: none;
+    fill: var(--text);
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="perp-bi-in-quadri" data-kind="demo">
+<main id="main">
+  <h1>Perp Bi In Quadri</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the four corners of a shape and watch two circles appear; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a corner, or focus it and press the arrow keys (Shift for bigger steps). Try the line and label buttons, then press Reset to start the picture again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 560 500" role="group"
+         aria-label="Four draggable corners A, B, C and D, the lines through their angle bisectors, the crossings X, Y, Z and W on one circle, and the perpendiculars to the four sides."></svg>
+    <p class="hint-line">The blue lines come from the corners; the pink lines run straight from X, Y, Z and W to the sides. M is the middle of the red circle.</p>
+  </div>
+
+  <div class="controls">
+    <button id="externalBtn" type="button" aria-pressed="true">External bisectors</button>
+    <button id="internalBtn" type="button" aria-pressed="false">Internal bisectors</button>
+    <button id="namesBtn" type="button" aria-pressed="true">Show names</button>
+    <button id="anglesBtn" type="button" aria-pressed="false">Show angles</button>
+    <button id="incircleBtn" type="button" aria-pressed="false">Show incircle</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Surprises in geometry are often about things that stay true while you drag a picture. Here two separate circles keep turning up in the same quadrilateral, and they have the very same centre. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PerpBiInQuadri.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds this Java applet; its written <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PerpBiInQuadriSolution.shtml" target="_blank" rel="noopener">explanation</a> is on a separate page, which is where the claims below come from.</p>
+
+      <h2>Two circles, one centre</h2>
+      <p>Draw the <a class="wiki-term" data-wiki="Angle_bisector" href="https://en.wikipedia.org/wiki/Angle_bisector" target="_blank" rel="noopener">angle bisectors</a> at A, B, C and D. Let X be where the ones at A and B meet, Y where those at B and C meet, and so on. The page says that X, Y, Z and W form a <a class="wiki-term" data-wiki="Cyclic_quadrilateral" href="https://en.wikipedia.org/wiki/Cyclic_quadrilateral" target="_blank" rel="noopener">cyclic quadrilateral</a>, and that is what the red circle shows.</p>
+      <p>Now drop a <a class="wiki-term" data-wiki="Perpendicular" href="https://en.wikipedia.org/wiki/Perpendicular" target="_blank" rel="noopener">perpendicular</a> from each of X, Y, Z and W to the side opposite it: X′ to AB, Y′ to BC, Z′ to CD and W′ to DA. Those four pink lines bound a new quadrilateral. The page claims this one has an <a class="wiki-term" data-wiki="Incircle" href="https://en.wikipedia.org/wiki/Incircle" target="_blank" rel="noopener">incircle</a> — the orange circle shown when you press Show incircle — and that its centre is M, the centre of the red circle through X, Y, Z and W:</p>
+      <blockquote><code>MX1 = MY1 = MZ1 = MW1</code></blockquote>
+      <p>Here X1 is the foot from M to the pink line XX′, and the same goes for Y1, Z1 and W1. Both statements are said to hold for internal bisectors and for external ones, which are at right angles to the internal bisectors. The applet itself starts with the external ones, as this port does.</p>
+
+      <h2>Why the distances match</h2>
+      <p>The explanation uses the external lines because they make the angle bookkeeping easier. In the right triangles DWW′ and DZZ′, the angles at D are equal halves of the angle at D, so the other acute angles are equal too: <code>∠DWW′ = ∠DZZ′</code>. Since M is the circumcentre of XYZW, <code>MZ = MW</code>, so triangle ZMW is isosceles and <code>∠MZZ1 = ∠MWW1</code> after subtracting the equal pieces. The two right triangles MZZ1 and MWW1 now have equal angles and equal hypotenuses, so <code>MZ1 = MW1</code>. Going round the quadrilateral gives the other three equalities, and therefore one centre for both circles.</p>
+
+      <h2>What the test checked</h2>
+      <p>The logic test checked every ordered placement of the four corners on a 3 by 3 lattice (all 9 × 8 × 7 × 6 of them) and 6,000 random quadrilaterals, in both settings. It measured how far W sits from the circle through X, Y, Z, how much the four distances from M to the pink lines differ, and how well each blue ray bisects its corner angle; all scaled errors stayed below <code>1e-7</code>. So the page's claims, including "both external and internal", held in every non-degenerate case tested. Shapes with a straight corner or parallel bisectors were counted separately: in those the crossings can run off the board, which is one reason the page prefers the external case. No false claim was found.</p>
+      <p>Two faithful quirks: the applet's red radius is the average of just the three distances MX, MY and MZ (W is not used, though it lands on that circle), and its orange radius is the average of four distances. Also, the applet has no Reset button and starts with names hidden unless its ShowNames parameter is set; this port adds Reset and shows the names so the figure can be read. The page's closing remark about cyclic quadrilaterals has not been tested here.</p>
+
+      <p class="tip">Try switching between Internal and External, then drag one corner until two pink lines almost line up and watch the red circle rush off the screen.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PerpBiInQuadri.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="perp-bi-in-quadri-core.js"></script>
+<script src="perp-bi-in-quadri.js"></script>
+</body>
+</html>
