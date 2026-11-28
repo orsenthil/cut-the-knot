@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Peano Complete &mdash; coolmaths</title>
+<meta name="description" content="Can one unbroken line visit every small square of a grid? Turn the nine switches and watch a Peano curve grow finer.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/peano-complete/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Peano Complete">
+<meta property="og:description" content="Can one unbroken line visit every small square of a grid? Turn the nine switches and watch a Peano curve grow finer.">
+<meta property="og:url" content="https://coolmaths.ai/peano-complete/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 30rem; padding: 0.6rem; }
+  #board {
+    display: block; width: 100%; max-width: 22rem; height: auto;
+    margin: 0 auto; touch-action: none;
+  }
+  #board:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  #board .frame { fill: none; stroke: var(--ink); stroke-width: 2; }
+  #board .mesh { stroke: var(--muted); stroke-width: 0.6; }
+  #board .maze-wall {
+    fill: none; stroke: var(--muted); stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+  #board .curve {
+    fill: none; stroke: var(--accent); stroke-width: 2.6;
+    stroke-linejoin: round; stroke-linecap: round;
+  }
+  #board .curve.fine { stroke-width: 0.7; }
+  #board .end-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .end-dot.end { fill: var(--bad); }
+  .controls { flex-wrap: wrap; gap: 0.5rem; }
+  .switches { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+  #stage .switches { margin: 0 auto 0.5rem; max-width: 22rem; }
+  button.choice {
+    min-width: 2.25rem; min-height: 2.25rem; padding: 0.2rem 0.5rem;
+    border: 1px solid var(--border); background: var(--stage); color: var(--text);
+  }
+  button.choice[aria-pressed="true"] {
+    background: var(--highlight); border-color: var(--accent); color: var(--ink);
+  }
+  .controls label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.5rem; }
+  input:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--focus); outline-offset: 2px;
+  }
+</style>
+</head>
+<body data-game="peano-complete" data-kind="demo">
+<main id="main">
+  <h1>Peano Complete</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#curves">Curves</a><a class="tag" href="../index.html#sequences">Sequences</a><a class="tag" href="../index.html#algorithms">Algorithms</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a drawing to explore: one unbroken line winds through every small square of a grid.<br>
+    <strong>How to play:</strong> Press the numbered switches to change the path, tick Curve or Maze, then press Refine or click the picture. Focus the picture and press Enter to refine with the keyboard.
+  </div>
+
+  <div id="stage" class="stage">
+    <div class="switches" aria-label="The nine choices of the Peano curve">
+      <button type="button" class="choice" data-index="0" aria-pressed="false" aria-label="Toggle choice 1">1</button>
+      <button type="button" class="choice" data-index="1" aria-pressed="false" aria-label="Toggle choice 2">2</button>
+      <button type="button" class="choice" data-index="2" aria-pressed="false" aria-label="Toggle choice 3">3</button>
+      <button type="button" class="choice" data-index="3" aria-pressed="false" aria-label="Toggle choice 4">4</button>
+      <button type="button" class="choice" data-index="4" aria-pressed="false" aria-label="Toggle choice 5">5</button>
+      <button type="button" class="choice" data-index="5" aria-pressed="false" aria-label="Toggle choice 6">6</button>
+      <button type="button" class="choice" data-index="6" aria-pressed="false" aria-label="Toggle choice 7">7</button>
+      <button type="button" class="choice" data-index="7" aria-pressed="false" aria-label="Toggle choice 8">8</button>
+      <button type="button" class="choice" data-index="8" aria-pressed="false" aria-label="Toggle choice 9">9</button>
+    </div>
+    <svg id="board" viewBox="0 0 320 320" role="group" tabindex="0"
+         aria-label="Peano curve through the centres of the grid squares. Press Enter or click to refine."></svg>
+  </div>
+
+  <div class="controls">
+    <button id="newBtn" type="button" class="primary" aria-label="Refine to order 2">Refine</button>
+    <label><input id="curveBox" type="checkbox" checked> Curve</label>
+    <label><input id="mazeBox" type="checkbox"> Maze</label>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A Peano curve is one unbroken line that passes through every point of a square. The applet shows its polygonal stages: at each stage the line visits the middle of every small square, and finer stages are made by shrinking and turning copies of the same path. The nine switches choose those copies.</p>
+
+      <h2>Nine squares, two S shapes</h2>
+      <p>At the coarsest stage the line walks through the centres of a 3 by 3 grid in the order <code>up, up, right, down, down, right, up</code>. The applet stores that walk as the digit string <code>22100122</code>: 0 means down, 1 right, 2 up, 3 left. Its eight strings (<code>Strings[direction][variant]</code>) give two different S-shaped walks for each directed diagonal of the square, exactly as the page says. The logic test starts each of the eight strings at every corner and confirms that just one corner makes it visit all nine cells and end at the opposite one, with two strings for each diagonal. That is the first claim on the page, and it holds.</p>
+
+      <h2>The same mirror at every depth</h2>
+      <p>Each refinement replaces one digit of the walk by nine pieces, each a rotated or <a class="wiki-term" data-wiki="Reflection_(mathematics)" href="https://en.wikipedia.org/wiki/Reflection_(mathematics)" target="_blank" rel="noopener">reflection</a> of the smaller walk chosen by one of the nine switches. The page says that if the piece in square 3 is a reflection of the one in square 6 in <code>x</code> at the second step, the same is true at every step. This holds: with switches 3 and 6 equal, the core gives <code>piece3 = reflectInX(piece6)</code> at every level; with them different it gives a one-quarter turn instead. All 512 switch settings were checked at the first two refinements.</p>
+
+      <h2>How many curves?</h2>
+      <p>The page says there are 272 distinct curves. For the full family this is right: the nine switches give <code>2⁹ = 512</code> walks, 32 of them are palindromic and so already have <a class="wiki-term" data-wiki="Symmetry" href="https://en.wikipedia.org/wiki/Symmetry" target="_blank" rel="noopener">central symmetry</a>, and the other 480 pair up under a half-turn. Thus <code>(512 − 32)/2 + 32 = 272</code> essentially different walks; the test checks the pairing on every setting. <em>Correction:</em> in this applet switch 1 also chooses the base S shape, so switching all nine boxes at once draws the very same picture. Its 512 settings make only 256 different curves, and the half-turn of one of them need not be among them. The 272 count belongs to the general family described on the page, not to the applet's wiring.</p>
+
+      <h2>What changed from the original page</h2>
+      <p>The <a class="wiki-term" data-wiki="Space-filling_curve" href="https://en.wikipedia.org/wiki/Space-filling_curve" target="_blank" rel="noopener">space-filling curve</a> page no longer embeds PeanoComplete: its applet tag is commented out and a Wolfram Demonstration and a screenshot stand in for it. A 2017 Wayback capture still shows the live applet with its nine checkboxes, Curve and Maze boxes, and click-to-refine, which this port keeps. The applet's reach depends on its pixel size; this SVG uses a small board so the walk cycles through orders 1 to 3 instead of the original's 1 to 5. Its maze walls were painted in the background colour to cut gaps; here they are guide lines on the same coordinates. The applet's unused <code>Dirs</code> array is kept in the core as a harmless leftover.</p>
+
+      <p class="tip">Turn switches 3 and 6 together, then refine: the two matching pieces stay mirror images at every depth. Turn just one and watch the mirror become a turn.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PeanoComplete.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="peano-complete-core.js"></script>
+<script src="peano-complete.js"></script>
+</body>
+</html>
