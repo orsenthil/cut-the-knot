@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Necker Cube &mdash; coolmaths</title>
+<meta name="description" content="One flat drawing can be read as two different cubes. Can you make the cube flip by changing which face is nearer?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/necker/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Necker Cube">
+<meta property="og:description" content="One flat drawing can be read as two different cubes. Can you make the cube flip by changing which face is nearer?">
+<meta property="og:url" content="https://coolmaths.ai/necker/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 1rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .face { stroke: none; }
+  #board .face-gray { fill: var(--board-b); }
+  #board .face-light { fill: var(--board-a); }
+  #board .edge { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+  #board .edge-gray { stroke: var(--muted); opacity: 0.85; }
+  #board .pt-label { fill: var(--muted); font-size: 0.95rem; font-weight: 600; pointer-events: none; }
+  #board .peek-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .peek-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+
+  .controls { flex-wrap: wrap; align-items: center; }
+  .controls button { min-height: 2.5rem; min-width: 3rem; }
+  .mode-buttons { gap: 0.5rem; }
+  .mode-buttons button[aria-pressed="true"] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  #status { min-height: 3em; }
+</style>
+</head>
+<body data-game="necker" data-kind="demo">
+<main id="main">
+  <h1>Necker Cube</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#graph-theory">Graph Theory</a><a class="tag" href="../index.html#paradoxes">Paradoxes</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This wireframe cube can look like two different cubes, one facing you and one facing away.<br>
+    <strong>How to play:</strong> Press 0 or 2 to shade one face and make it flip, or 1 for the plain picture. Drag the small dot or use the arrow keys to visit the corners.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="A wireframe cube in an orthographic projection, with three drawing modes and an inspection dot on one corner"></svg>
+  </div>
+
+  <div class="controls mode-buttons" role="group" aria-label="Drawing mode">
+    <button type="button" data-mode="0" aria-pressed="false" aria-label="Mode 0: shade the upper square as the near face">0</button>
+    <button type="button" data-mode="1" aria-pressed="true" aria-label="Mode 1: plain wireframe with no shading">1</button>
+    <button type="button" data-mode="2" aria-pressed="false" aria-label="Mode 2: shade the lower square as the near face">2</button>
+    <button id="resetBtn" type="button" aria-label="Put the inspection dot back on corner 0">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Stare at the wireframe long enough and it seems to turn inside out. Bogomolny's applet gives three buttons: 0, 1 and 2. Here is what the drawing really contains, and why two answers can fit the same lines.</p>
+
+      <h2>One drawing, two readings</h2>
+      <p>The original page says: <em>“When you stare at the wire frame model of a cube for a while, the cube seems to flip its orientation between two possible interpretations of the picture.”</em> That is exactly what the two shaded modes do: mode 0 lights up the upper square, mode 2 lights up the lower one, while every line stays where it was. This is the classic <a class="wiki-term" data-wiki="Necker_cube" href="https://en.wikipedia.org/wiki/Necker_cube" target="_blank" rel="noopener">Necker cube</a>, an <a class="wiki-term" data-wiki="Optical_illusion" href="https://en.wikipedia.org/wiki/Optical_illusion" target="_blank" rel="noopener">optical illusion</a> published in 1832 by the Swiss crystallographer Louis Albert Necker. The live cut-the-knot page still carries the Java <code>&lt;applet&gt;</code> tag, but no ordinary browser runs Java now, so the rules and paint order here were read from the archived <code>Necker.zip</code> bytecode; Wikipedia confirms the 1832 attribution.</p>
+
+      <h2>Why a flat picture cannot decide</h2>
+      <p>The applet uses an <a class="wiki-term" data-wiki="Orthographic_projection" href="https://en.wikipedia.org/wiki/Orthographic_projection" target="_blank" rel="noopener">orthographic projection</a>: there is no shrinking with distance. Its own formulas are <code>a = round((min(w,h) &minus; 40)/(1 + &radic;2/2))</code> and <code>b = round((min(w,h) &minus; 40)/((1 + &radic;2/2)&radic;2))/2</code>. The back square is just the front square moved down by <code>a</code>, so every matching pair of edges has exactly the same length — checked over 7,744 canvas sizes. Without the perspective clues of a <a class="wiki-term" data-wiki="Perspective_(geometry)" href="https://en.wikipedia.org/wiki/Perspective_(geometry)" target="_blank" rel="noopener">perspective drawing</a>, the eye has no way to tell which square is nearer, and the brain takes turns guessing.</p>
+
+      <h2>The cube hiding in the lines</h2>
+      <p>Nothing in the picture is impossible. The eight numbered corners and twelve edges form an ordinary <a class="wiki-term" data-wiki="Cube" href="https://en.wikipedia.org/wiki/Cube" target="_blank" rel="noopener">cube</a>: three edges meet at every corner, the lines split into two four-edge squares joined in pairs, and the whole thing is a bipartite <a class="wiki-term" data-wiki="Graph_theory" href="https://en.wikipedia.org/wiki/Graph_theory" target="_blank" rel="noopener">graph</a>. The logic test walks that graph and checks all six four-sided faces. Only the <em>reading</em> is ambiguous; the geometry is perfectly consistent.</p>
+
+      <h2>What the three buttons change</h2>
+      <p>Mode 1 draws all twelve edges in black with no filled faces — the plain wireframe. Mode 0 fills the upper square and the two side walls, and makes three edges gray; mode 2 fills the lower square and the same side walls, with a different three edges gray. Those gray edges are the <a class="wiki-term" data-wiki="Depth_perception" href="https://en.wikipedia.org/wiki/Depth_perception" target="_blank" rel="noopener">depth cues</a> that tip your eye towards one reading. The test confirms each mode paints every edge exactly once and that no fourth mode exists. One deliberate deviation from the old applet: the radio buttons were labelled 0, 1, 2 with no explanation, so here they keep those digits but say what each one does in their accessible labels.</p>
+
+      <p class="tip">Try pressing 0, 1, 2 in quick succession, or put the dot on a corner and step around with the arrow keys: the dot stays on the same corner in both readings.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Necker.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="necker-core.js"></script>
+<script src="necker.js"></script>
+</body>
+</html>
