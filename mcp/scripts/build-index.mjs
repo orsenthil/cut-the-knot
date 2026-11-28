@@ -413,6 +413,8 @@ const CORE_GLOBALS = {
   "perm-group/perm-group-core.js": ["PermGroupCore"],
   "perm-on-circle/perm-on-circle-core.js": ["PermCircleCore"],
   "perm-product/perm-product-core.js": ["PermProductCore"],
+  "perp-bisect-quadri/perp-bisect-quadri-core.js": ["PerpBisectQuadriCore"],
+  "perp-in-diameter/perp-in-diameter-core.js": ["PerpInDiameterCore"],
   "pick/pick-core.js": ["PickCore"],
   "pigeonhole/pigeonhole-core.js": ["PigeonholeCore"],
   "plain-monty-hall/plain-monty-hall-core.js": ["PlainMontyHallCore"],
@@ -1008,6 +1010,14 @@ const CORE_GLOBALS = {
   "pa-torus-knot/pa-torus-knot-core.js": ["PaTorusKnotCore"],
   "patruno/patruno-core.js": ["PatrunoCore"],
   "peano/peano-core.js": ["PeanoCore"],
+  "pedoe-theorem/pedoe-theorem-core.js": ["PedoeTheoremCore"],
+  "perigal/perigal-core.js": ["PerigalCore"],
+  "perp-bisector/perp-bisector-core.js": ["PerpBisectorCore"],
+  "pentagon-in-semicircle/pentagon-in-semicircle-core.js": ["PentagonInSemicircleCore"],
+  "perp-bi-in-quadri/perp-bi-in-quadri-core.js": ["PerpBiInQuadriCore"],
+  "perp-bisect-poly/perp-bisect-poly-core.js": ["PerpBisectPolyCore"],
+  "perspective-2/perspective-2-core.js": ["Perspective2Core"],
+  "phantom-circle/phantom-circle-core.js": ["PhantomCircleCore"],
 };
 
 const games = [];

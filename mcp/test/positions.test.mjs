@@ -5060,6 +5060,498 @@ check("a nonsense position throws, for my_position to report", threw);
     deg.F_on_lower_line < 1e-8 && deg.PQR.collinear === true && deg.conicResidual !== null);
 }
 
+// Perigal: the tutor actions re-measure the page's dissection with the real core.
+{
+  const saved = read["perigal"];
+  check("perigal: the page's saved position is re-measured by the core",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.explored === true &&
+    saved.reading.triangle.a === 68 && saved.reading.triangle.b === 124 &&
+    saved.reading.dissection.pieces === 4 && saved.reading.dissection.pythagoras === true &&
+    saved.result === "done");
+
+  const picture = examples["perigal"].state;
+  const chords = runGameLogic("perigal", "chords_and_half_triangle", picture);
+  check("perigal/chords_and_half_triangle: each cut is a c-chord split into c/2 about M",
+    chords.triangle.a === 68 && chords.triangle.b === 124 &&
+    Math.abs(chords.triangle.c - 141.421356) < 1e-6 &&
+    chords.chords.bothEqualC === true &&
+    Math.abs(chords.chords.parallel.length - chords.chords.c) < 1e-6 &&
+    Math.abs(chords.chords.perpendicular.half - 70.710678) < 1e-6 &&
+    chords.halfTriangle.isHalfSize === true &&
+    JSON.stringify(chords.halfTriangle.sides) === "[62,34,70.710678]" &&
+    chords.result === "done");
+
+  const split = runGameLogic("perigal", "side_split", picture);
+  check("perigal/side_split: all eight side pieces are 28 and 96 for legs 68 and 124",
+    split.allSidesMatch === true && split.worstError === 0 &&
+    JSON.stringify(split.split.expected) === "[28,96]" &&
+    Object.keys(split.sides).length === 4 &&
+    Object.values(split.sides).every((s) =>
+      JSON.stringify(s.pieces) === "[28,96]" || JSON.stringify(s.pieces) === "[96,28]"));
+
+  const mirror = runGameLogic("perigal", "side_split", {
+    A: { x: 260, y: 200 }, B: { x: 200, y: 120 }, C: { x: 200, y: 200 },
+  });
+  check("perigal/side_split: the mirror branch splits legs 80 and 60 into 70 and 10",
+    mirror.triangle.dissectAC === false && mirror.allSidesMatch === true &&
+    JSON.stringify(mirror.split.expected) === "[10,70]" &&
+    mirror.split.difference === 60);
+
+  const tiling = runGameLogic("perigal", "tiling_check", picture);
+  check("perigal/tiling_check: four translated b²/4 pieces plus the a-square fill the c-square",
+    tiling.dissection.pieceCount === 4 && tiling.dissection.allTranslated === true &&
+    tiling.dissection.piecesTotal === 15376 && tiling.dissection.centralSquareArea === 4624 &&
+    tiling.dissection.hypArea === 20000 && tiling.fillsHypSquare === true &&
+    tiling.pythagoras === true && Math.abs(tiling.dissection.a2PlusB2 - 20000) < 1e-6);
+
+  const threeFourFive = runGameLogic("perigal", "tiling_check", {
+    A: { x: 280, y: 200 }, B: { x: 200, y: 140 }, C: { x: 200, y: 200 },
+  });
+  check("perigal/tiling_check: a 60-80-100 triangle tiles exactly too",
+    threeFourFive.dissection.quarterArea === 1600 &&
+    threeFourFive.dissection.allTranslated === true &&
+    threeFourFive.fillsHypSquare === true && threeFourFive.pythagoras === true);
+}
+
+
+// The perspective-2 tutor actions all run the real room core, not just saved positions.
+{
+  const saved = read["perspective-2"];
+  check("perspective-2: the page's saved room is re-measured by the core",
+    saved?.stateVersion === 1 && saved.saved.moves === 1 && saved.saved.explored === true &&
+    saved.saved.width === 360 && saved.saved.height === 460 &&
+    saved.saved.near.x === 14 && saved.saved.near.y === 311 &&
+    saved.saved.far.x === 150 && saved.saved.far.y === 31 &&
+    saved.reading.box.x === 194 && saved.reading.box.y === 103 &&
+    saved.reading.box.w === 36 && saved.reading.box.h === 46 &&
+    saved.reading.figures.sameSize === true && saved.reading.farWallLargerThanCanvas === false &&
+    saved.reading.result === "done");
+
+  const sizes = runGameLogic("perspective-2", "same_size_figures", examples["perspective-2"].state);
+  check("perspective-2/same_size_figures: neither figure resizes, even at the slider extremes",
+    sizes.imgSize === "109x148" && sizes.atSavedPosition.sameSize === true &&
+    sizes.sweep.settings === 24 && sizes.sweep.sizesSeen.length === 1 &&
+    sizes.sweep.sizesSeen[0] === "109x148" && sizes.alwaysSameSize === true);
+
+  const wall = runGameLogic("perspective-2", "far_wall_geometry", {});
+  check("perspective-2/far_wall_geometry: Java trunc gives 194,103 for the opening wall",
+    wall.box.x === 194 && wall.box.y === 103 && wall.box.w === 36 && wall.box.h === 46 &&
+    wall.exact.x === 194.4 && wall.exact.y === 103.5 &&
+    wall.truncated.x === true && wall.truncated.y === true &&
+    wall.largerThanCanvas === false);
+  const huge = runGameLogic("perspective-2", "far_wall_geometry", { RelSize: 110, XPos: 0, YPos: 110 });
+  check("perspective-2/far_wall_geometry: RelSize 110 makes the 'far' wall larger than the canvas",
+    huge.extreme.box.w === 396 && huge.extreme.box.h === 506 &&
+    huge.extreme.largerThanCanvas === true &&
+    huge.extreme.figures.near.w === 109 && huge.extreme.figures.far.h === 148);
+
+  const rays = runGameLogic("perspective-2", "perspective_rays", {});
+  check("perspective-2/perspective_rays: 50 spokes, geometric steps and duplicated wall spokes",
+    rays.counts.spokes === 50 && rays.counts.rays === 202 && rays.counts.nan === 0 &&
+    rays.wallSpokesPerSide === 22 && rays.wallSpokesDoubled === true &&
+    rays.stepRatios.wall === 0.85 && rays.stepRatios.floorCeiling === 0.9 &&
+    Math.abs(rays.denominators.wallSide0 - 5.122554) < 1e-6);
+
+  const cutoffs = runGameLogic("perspective-2", "trunc_and_parallel_cutoffs", {});
+  check("perspective-2/trunc_and_parallel_cutoffs: trunc toward zero and the |det| < 1 NaN cut-off",
+    cutoffs.truncExamples[0].javaInt === 4 && cutoffs.truncExamples[1].javaInt === -4 &&
+    cutoffs.parallelEpsilon === 1 &&
+    cutoffs.nearParallel.dropped === true && cutoffs.nearParallel.point === null &&
+    cutoffs.crossing.drawn === true && cutoffs.crossing.point.x === 0 && cutoffs.crossing.point.y === 0);
+}
+
+// The perp-bi-in-quadri tutor actions all run the real core, not just saved positions.
+{
+  const corners = { A: [204, 226], B: [352, 286], C: [400, 146], D: [260, 146], internal: false };
+  const cyclic = runGameLogic("perp-bi-in-quadri", "cyclic_crossings", corners);
+  check("perp-bi-in-quadri/cyclic_crossings: XYZW is cyclic in the applet's external setting",
+    cyclic.mode === "external" && cyclic.degenerate === false &&
+    cyclic.claims.allHold === true && Number.isFinite(cyclic.errors.cyclic) &&
+    cyclic.errors.cyclic < cyclic.tolerance && cyclic.crossings.X.x === 237.20768 &&
+    cyclic.circumcentre.x === 323.559372);
+
+  const inc = runGameLogic("perp-bi-in-quadri", "incircle_shared_centre", corners);
+  const distances = Object.values(inc.centreToInFeet);
+  check("perp-bi-in-quadri/incircle_shared_centre: four equal distances from M and one centre",
+    inc.claims.incircleTangent === true && inc.claims.sameCentre === true &&
+    distances.length === 4 && distances.every((d) => typeof d === "number" && Math.abs(d - 38.49) < 1e-6) &&
+    Number.isFinite(inc.errors.tangent) && inc.errors.tangent < inc.tolerance &&
+    Number.isFinite(inc.errors.sharedCentre) && inc.errors.sharedCentre < inc.tolerance &&
+    inc.inFeet.X1.x === 287.889995 && Math.abs(inc.inradius - 38.489118) < 1e-6);
+
+  const both = runGameLogic("perp-bi-in-quadri", "compare_bisectors", corners);
+  check("perp-bi-in-quadri/compare_bisectors: both bisector settings give both circles",
+    both.bothHold === true && both.internal.claims.allHold === true &&
+    both.external.claims.allHold === true && both.internal.mode === "internal" &&
+    both.external.mode === "external" && both.internal.crossings.X.x !== both.external.crossings.X.x);
+
+  const saved = read["perp-bi-in-quadri"];
+  check("perp-bi-in-quadri: the page's saved position is re-measured by the core",
+    saved?.stateVersion === 1 && saved.mode === "external" && saved.width === 560 &&
+    saved.A.x === 204 && saved.moves === 1 && saved.explored === true &&
+    saved.reading.degenerate === false && saved.reading.claims.allHold === true &&
+    Number.isFinite(saved.reading.errors.cyclic) &&
+    saved.reading.errors.cyclic < saved.reading.tolerance && saved.reading.result === "done");
+}
+
+// The perp-bisect-quadri tutor actions all run the real core, not just saved positions.
+{
+  const sim = runGameLogic("perp-bisect-quadri", "second_iterate_similarity", {});
+  check("perp-bisect-quadri/second_iterate_similarity: two rounds give a homothetic copy",
+    sim.similar === true && sim.homothety.fitted === true &&
+    Math.abs(sim.homothety.factor - 2.795156) < 1e-5 && sim.sideRatioSpread < 1e-8 &&
+    sim.parallelResiduals.every((v) => v === null || v < 1e-8) &&
+    sim.appletRotation.appletA1IsPageD1 === true &&
+    sim.kingsNonDegeneracy.nonDegenerate === true);
+
+  const diag = runGameLogic("perp-bisect-quadri", "perpendicular_bisector_diagonals", {});
+  check("perp-bisect-quadri/perpendicular_bisector_diagonals: A1C1 and B2D2 bisect diagonals at right angles",
+    diag.diagonals.holds === true &&
+    diag.diagonals.perpendicular.BD_vs_A1C1 < 1e-8 &&
+    diag.diagonals.perpendicular.B2D2_vs_A1C1 < 1e-8 &&
+    diag.diagonals.perpendicular.BD_vs_B2D2 !== null &&
+    diag.diagonals.perpendicular.BD_vs_B2D2 < 1e-8 &&
+    diag.diagonals.midpointOn.BD_on_A1C1 < 1e-8 &&
+    diag.diagonals.midpointOn.A1C1_on_B2D2 < 1e-8 &&
+    diag.diagonals.circumcentres.A1.x === 180.25 &&
+    diag.diagonals.circumcentres.circleThroughABD.x === 180.25 &&
+    Math.abs(diag.diagonals.equidistantFromBAndD.A1B - 90.914537) < 1e-5);
+
+  const moved = runGameLogic("perp-bisect-quadri", "drag_changes_ratio", {
+    A: [127, 188], B: [173, 168], C: [243, 118], D: [248, 198],
+    handle: "D", target: [300, 240],
+  });
+  check("perp-bisect-quadri/drag_changes_ratio: D moves, similarity holds, ratio changes",
+    moved.ratioChanged === true && moved.bothSimilar === true &&
+    moved.placedCorner.x === 300 && moved.placedCorner.y === 240 &&
+    Math.abs(moved.before.ratio - 3.006181) < 1e-5 &&
+    Math.abs(moved.after.ratio - 1.908262) < 1e-5 &&
+    moved.moves === 1 && moved.result === "done");
+
+  const cyc = runGameLogic("perp-bisect-quadri", "cyclic_collapse", {});
+  check("perp-bisect-quadri/cyclic_collapse: a cyclic quad collapses; King's non-cyclic case does not",
+    cyc.cyclic.cyclicMeasure === 0 && cyc.cyclic.collapsed === true &&
+    cyc.cyclic.commonCentre.x === 200 && cyc.cyclic.commonCentre.y === 150 &&
+    cyc.cyclic.cornerSpread === 0 && cyc.cyclic.secondIterateDrawn === false &&
+    cyc.king.nonDegenerate === true && cyc.king.secondIterateDrawn === true);
+
+  const saved = read["perp-bisect-quadri"];
+  check("perp-bisect-quadri: the page's saved position is re-measured by the core",
+    saved?.width === 400 && saved.height === 300 && saved.moves === 1 && saved.explored === true &&
+    saved.D.x === 248 && saved.reading.similar === true &&
+    Math.abs(saved.reading.sideRatios[0] - 3.006181) < 1e-5 && saved.reading.result === "done");
+}
+
+// The perp-bisector tutor actions all run the real core, not just saved positions.
+{
+  const saved = read["perp-bisector"];
+  check("perp-bisector: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.saved.moves === 1 && saved.saved.explored === true &&
+    saved.reading.reason === "crossings" && saved.reading.radius === 143.561833 &&
+    saved.reading.EIsMidpoint === true && saved.reading.perpendicularToAB === true &&
+    saved.reading.CDLength === saved.reading.predictedCDLength && saved.reading.result === "done");
+
+  const c = runGameLogic("perp-bisector", "construct_bisector", { A: [153, 200], B: [300, 200], R: [180, 59] });
+  check("perp-bisector/construct_bisector: CD is the perpendicular bisector",
+    c.reason === "crossings" && c.E.x === 226.5 && c.perpendicularToAB === true &&
+    c.equalRadii === true && c.crossingsOnBisector === true &&
+    Math.abs(c.CDLength - c.predictedCDLength) < 1e-5);
+
+  const sweep = runGameLogic("perp-bisector", "radius_sweep", {});
+  check("perp-bisector/radius_sweep: every radius keeps one line and the crossings leave E",
+    sweep.samples.length === 5 && sweep.samples[0].reason === "no-crossings" &&
+    sweep.samples[1].reason === "crossings" && sweep.samples[1].distanceFromE === 0 &&
+    sweep.samples.every((s) => s.offBisector === null || Math.abs(s.offBisector) < 1e-6) &&
+    sweep.allCrossingsOnOneBisector === true && sweep.crossingsMoveAwayFromE === true);
+
+  const tri = runGameLogic("perp-bisector", "circumcenter_from_bisectors", {});
+  check("perp-bisector/circumcenter_from_bisectors: three bisectors meet at equal distances",
+    tri.equalDistances === true && tri.onAllThreeBisectors === true &&
+    tri.bisectors.every((b) => b.crossingsOnBisector === true) &&
+    Math.abs(tri.distancesToVertices[0] - tri.distancesToVertices[2]) < 1e-5);
+
+  const edge = runGameLogic("perp-bisector", "applet_edge_cases", {});
+  check("perp-bisector/applet_edge_cases: tangency, miss, too-close and the one-pixel shortcut",
+    edge.cases.length === 4 && edge.cases[0].crossingsCoincide === true &&
+    edge.cases[1].reason === "no-crossings" && edge.cases[2].reason === "too-close" &&
+    edge.cases[3].crossingIsA === true && edge.cases[3].E.x === 200.5);
+}
+
+
+// PerpBisectPoly: the iterated bisectors, the quadrilateral homothety, the
+// open n > 4 question and the applet's two ways of stopping the sequence.
+{
+  const saved = examples["perp-bisect-poly"].state;
+  const reading = read["perp-bisect-poly"];
+  check("perp-bisect-poly: the page's saved position is re-measured by the core",
+    reading?.stateVersion === 1 && reading.N === 4 && reading.K === 0 && reading.L === 2 &&
+    reading.moves === 1 && reading.explored === true && reading.showBisectors === true &&
+    reading.P.length === 4 && reading.P[0].x === 442.924095 &&
+    reading.reading.quadrilateral === true && reading.reading.shownIterates.join() === "0" &&
+    reading.reading.stopped === false && reading.reading.result === "done" &&
+    reading.reading.homothety.scaledCopy === true);
+
+  const steps = runGameLogic("perp-bisect-poly", "iterated_bisectors", { ...saved, K: 2 });
+  check("perp-bisect-poly/iterated_bisectors: consecutive bisectors build Q1 and Q2",
+    steps.N === 4 && steps.K === 2 && steps.steps.length === 3 &&
+    steps.steps.map((st) => st.multiplicity).join() === "1,2,4" &&
+    steps.steps.map((st) => st.shown).join() === "true,true,true" &&
+    steps.firstBisectors.length === 4 && steps.drawnBisectorSteps === 2 &&
+    steps.steps[1].corners[0].x === 309.781984 &&
+    steps.steps[2].corners[0].x === 309.399487 &&
+    steps.stopped === false && steps.result === "done");
+
+  const quad = runGameLogic("perp-bisect-poly", "quadrilateral_homothety", {
+    P: [
+      { x: 487, y: 154 }, { x: 358, y: 314 },
+      { x: 151, y: 250 }, { x: 423, y: 395 },
+    ],
+    N: 4,
+  });
+  check("perp-bisect-poly/quadrilateral_homothety: Q2 is one scaled copy of Q0",
+    quad.N === 4 && quad.firstNewPolygon.length === 4 && quad.secondNewPolygon.length === 4 &&
+    quad.homothety.scaledCopy === true && quad.homothety.xScale === 1.177177 &&
+    Math.abs(quad.homothety.xScale - quad.homothety.yScale) < 1e-6 &&
+    quad.homothety.scaledResidual < quad.homothety.tolerance &&
+    quad.circumcentreEquidistanceError !== null);
+
+  const five = runGameLogic("perp-bisect-poly", "beyond_four_sides", { N: 5, K: 2 });
+  check("perp-bisect-poly/beyond_four_sides: a pentagon's Q2 is not one scaled copy",
+    five.N === 5 && five.secondNewPolygon.length === 5 && five.homothety.scaledCopy === false &&
+    five.homothety.xScale !== five.homothety.yScale &&
+    five.homothety.scaledResidual > five.homothety.tolerance &&
+    five.circumcentreEquidistanceError < five.homothety.tolerance);
+
+  const stopped = runGameLogic("perp-bisect-poly", "stop_conditions", {});
+  check("perp-bisect-poly/stop_conditions: |det| < 1 and (0,0) both stop the core",
+    stopped.determinantCutoff === 1 && stopped.determinant === -0.1 &&
+    stopped.drawnCrossing.drawn === false && stopped.drawnCrossing.point === null &&
+    stopped.origin.firstCrossing.x === 0 && stopped.origin.firstCrossing.y === 0 &&
+    stopped.origin.rejectedAtOrigin === true && stopped.origin.iterateExists === false &&
+    stopped.stopped === true && stopped.drawnIterates === 0);
+
+  const badVersion = (() => {
+    try {
+      describePosition("perp-bisect-poly", saved, 2);
+      return false;
+    } catch {
+      return true;
+    }
+  })();
+  check("perp-bisect-poly: an unknown state version is refused", badVersion);
+}
+
+
+// Phantom Circle: the page's saved picture, the equal angles and the hidden circle.
+{
+  const saved = read["phantom-circle"];
+  check("phantom-circle: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.explored === true &&
+    saved.A.x === 240 && saved.A.y === 270 && saved.B.y === 100 &&
+    saved.reading.equalAngles === true && saved.reading.rightAngles.atO === true &&
+    saved.reading.rightAngles.atP === true && saved.reading.sameArc === true &&
+    saved.reading.phantomCircle.concyclic === true && saved.reading.result === "done");
+
+  const eq = runGameLogic("phantom-circle", "equal_angles", {});
+  check("phantom-circle/equal_angles: BQP = BOP and the two marked angles are right",
+    eq.equalAngles === true && Math.abs(eq.angles.BQP.rad - eq.angles.BOP.rad) < 1e-8 &&
+    eq.rightAngles.atO === true && eq.rightAngles.atP === true &&
+    eq.angleGap !== null && eq.angleGap < 1e-8 && eq.sameArc === true);
+
+  const sweep = runGameLogic("phantom-circle", "equal_angles", { samples: 8 });
+  check("phantom-circle/equal_angles: sweeping P around k keeps the equality",
+    sweep.sweep.length === 8 && sweep.allEqual === true && sweep.allSameArc === true &&
+    sweep.worstAngleGap !== null && sweep.worstAngleGap < 1e-8 &&
+    sweep.worstRightAngleError !== null && sweep.worstRightAngleError < 1e-8);
+
+  const ph = runGameLogic("phantom-circle", "phantom_circle", {});
+  check("phantom-circle/phantom_circle: B, O, P, Q share a circle with BQ as diameter",
+    ph.phantomCircle.concyclic === true && ph.phantomCircle.radiusIsHalfBQ === true &&
+    Math.abs(ph.phantomCircle.r - ph.phantomCircle.halfBQ) < 1e-6 &&
+    ph.phantomCircle.midpointGap !== null && ph.phantomCircle.midpointGap < 1e-6 &&
+    Object.values(ph.phantomCircle.distancesFromCenter).every((d) => d !== null));
+
+  const swapped = runGameLogic("phantom-circle", "degenerate_cases", { case: "swapped" });
+  check("phantom-circle/degenerate_cases: the page's a < b assumption is stronger than needed",
+    swapped.case === "swapped" && swapped.degenerate === false && swapped.equalAngles === true &&
+    swapped.angles.BQP.rad === swapped.angles.BOP.rad);
+
+  const aAtO = runGameLogic("phantom-circle", "degenerate_cases", { case: "A_at_O" });
+  check("phantom-circle/degenerate_cases: A at O collapses Q onto O and the circumcircle",
+    aAtO.degenerate === true && aAtO.equalAngles === true &&
+    aAtO.phantomCircle.center === null && aAtO.phantomCircle.radiusSpread === null);
+
+  const pAtA = runGameLogic("phantom-circle", "degenerate_cases", { case: "P_at_A" });
+  check("phantom-circle/degenerate_cases: P at A gives no Q and no angle at Q",
+    pAtA.degenerate === true && pAtA.qOk === false && pAtA.Q === null &&
+    pAtA.angles.BQP.rad === null && pAtA.sameArc === false);
+
+  const ab = runGameLogic("phantom-circle", "degenerate_cases", { case: "A_equals_B" });
+  check("phantom-circle/degenerate_cases: A = B collapses k and breaks the equality",
+    ab.degenerate === true && ab.circleK.r === 0 && ab.equalAngles === false && ab.qOk === true);
+
+  check("phantom-circle/degenerate_cases: an unknown case name is rejected", (() => {
+    try {
+      runGameLogic("phantom-circle", "degenerate_cases", { case: "nope" });
+      return false;
+    } catch {
+      return true;
+    }
+  })());
+  check("phantom-circle: an unsupported state version is rejected", (() => {
+    try {
+      describePosition("phantom-circle", examples["phantom-circle"].state, 2);
+      return false;
+    } catch {
+      return true;
+    }
+  })());
+}
+
+
+// Pentagon in a Semicircle: the tutor actions re-measure the page's saved picture.
+{
+  const saved = read["pentagon-in-semicircle"];
+  check("pentagon-in-semicircle: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.saved.moves === 1 && saved.saved.explored === true &&
+    saved.saved.anglesFromB.X === 145.733838 && saved.saved.anglesFromB.Y === 123.75 &&
+    Math.abs(saved.reading.centralAngleXozDeg - 89.483838) < 1e-5 &&
+    saved.reading.halfOfXozDeg === saved.reading.anglePQ_RS_Deg &&
+    saved.reading.holds.halfAngleIdentity === true &&
+    saved.reading.holds.feetOnDiameter === true &&
+    saved.reading.holds.PQThroughI === true && saved.reading.holds.RSThroughI === true &&
+    saved.reading.crossing.I.y === 375 && saved.reading.result === "done");
+
+  const picture = examples["pentagon-in-semicircle"].state;
+  const half = runGameLogic("pentagon-in-semicircle", "half_angle_and_simson", picture);
+  check("pentagon-in-semicircle/half_angle_and_simson: the acute angle is half of XOZ",
+    half.centralAngleXozDeg === 89.483838 && half.halfOfXozDeg === 44.741919 &&
+    half.anglePQ_RS_Deg === 44.741919 && Math.abs(half.halfAngleResidualDeg) < 1e-9 &&
+    half.holds.convexPentagon === true && half.holds.cyclicQuadrilaterals === true &&
+    half.arcsDeg.AY === 56.25 && half.arcsDeg.BY === 123.75 && half.result === "done");
+
+  const arc = runGameLogic("pentagon-in-semicircle", "arc_identity", picture);
+  check("pentagon-in-semicircle/arc_identity: the two inscribed angles add to half the arc XZ",
+    arc.semicircle.arcAYPlusBYDeg === 180 && arc.semicircle.arcAXPlusBZPlusXZDeg === 180 &&
+    arc.semicircle.bothAre180 === true &&
+    arc.inscribed.XAYDeg === arc.inscribed.halfArcXYDeg &&
+    arc.inscribed.ZBYDeg === arc.inscribed.halfArcZYDeg &&
+    arc.inscribed.sumDeg === arc.inscribed.halfArcXZDeg &&
+    arc.inscribed.inscribedSumMatchesHalfArcXZ === true &&
+    arc.identity.arcAYPlusBYMinusAXMinusBZDeg === arc.identity.arcXZDeg &&
+    arc.identity.residualDeg === 0 && arc.identity.exact === true);
+
+  const sign = runGameLogic("pentagon-in-semicircle", "solution2_signed_vs_absolute", picture);
+  check("pentagon-in-semicircle/solution2_signed_vs_absolute: the page's signed form is negative",
+    sign.pageExpressionNegative === true && sign.pageSignedExpressionDeg === -44.741919 &&
+    sign.inscribedDeg.PQY === 28.125 && sign.inscribedDeg.SRY === 61.875 &&
+    sign.halfOfXozDeg === 44.741919 && sign.correctedMatchesHalfAngle === true);
+
+  const dragged = runGameLogic("pentagon-in-semicircle", "drag_handle", {
+    handle: "Y", to: 132, angles: { X: 135, Z: 63 }, explored: true, moves: 1,
+  });
+  check("pentagon-in-semicircle/drag_handle: the handle is projected onto the arc and re-measured",
+    dragged.applied === true && dragged.after.anglesFromB.Y === 132 &&
+    dragged.snappedToCircleError === 0 && dragged.movesAfter === 2 &&
+    dragged.after.centralAngleXozDeg === 72 && dragged.after.halfOfXozDeg === 36 &&
+    dragged.after.anglePQ_RS_Deg === 36 && dragged.after.holds.halfAngleIdentity === true &&
+    /36\.00/.test(dragged.after.status));
+
+  check("pentagon-in-semicircle: a target at the centre is rejected", (() => {
+    try {
+      runGameLogic("pentagon-in-semicircle", "drag_handle", { handle: "Y", to: [300, 375] });
+      return false;
+    } catch {
+      return true;
+    }
+  })());
+}
+
+// Pedoe's theorem: the page's saved picture has no E,F at coef 0.6, while the
+// actions measure the tangencies, the collinear chain and both CU regimes.
+{
+  const saved = read["pedoe-theorem"];
+  check("pedoe-theorem: the page's saved position is rebuilt by the core",
+    saved?.stateVersion === 1 && saved.M?.x === 176.719708 &&
+    saved.Am.x === 93 && saved.coef === 0.6 && saved.moves === 1 &&
+    saved.explored === true && saved.result === "done" &&
+    saved.reading.noDraw === true && saved.reading.good === false &&
+    saved.reading.crossings.E === null);
+
+  const pic = runGameLogic("pedoe-theorem", "construct_picture", {
+    Am: [93, 288], Bm: [270, 288], Cm: [360, 72], Dm: [183, 72], coef: 0.9,
+  });
+  check("pedoe-theorem/construct_picture: two circles meet the diagonal at E and F",
+    pic.good === true && pic.noDraw === false && pic.crossings.E !== null &&
+    pic.crossings.F !== null && pic.circles.C.r === 190.280292 &&
+    pic.tangency.holds === true && pic.onBisectorAtA < 1e-8);
+
+  const tan = runGameLogic("pedoe-theorem", "tangent_identities", { coef: 0.9 });
+  check("pedoe-theorem/tangent_identities: DU = DG and BV = BH are the tangent lengths",
+    tan.tangency.holds === true && tan.tangentLengths.holds === true &&
+    tan.tangentLengths.atD.DU === tan.tangentLengths.atD.DG &&
+    tan.tangentLengths.atB.BH === tan.tangentLengths.atB.BV &&
+    Math.abs(tan.tangentLengths.residuals.DU_minus_DG) < 1e-6);
+
+  const col = runGameLogic("pedoe-theorem", "collinear_chain", { coef: 0.9 });
+  check("pedoe-theorem/collinear_chain: U,G,H,V line up but E does not lie on GH",
+    col.collinearity.UGVH === true && col.collinearity.pageEGClaim === false &&
+    col.collinearity.E_off_line_GH > 1 && col.angles.isoscelesWithAngleA === true &&
+    col.angles.verticesUDG_GAH_HBV.every((a) => Math.abs(a - col.angles.angleA) < 1e-6) &&
+    Math.abs(col.angles.baseAngles[0] - col.angles.expectedBaseAngle) < 1e-6);
+
+  const cu = runGameLogic("pedoe-theorem", "cu_relation", {});
+  check("pedoe-theorem/cu_relation: the page's equality holds past D but not on CD",
+    cu.bothHold === true && cu.cases[0].cu.where === "beyond D" &&
+    cu.cases[0].cu.formula === "CU = CD + DG" &&
+    cu.cases[1].cu.where === "between D and C" &&
+    cu.cases[1].cu.formula === "CU = CD - DG" &&
+    cu.cases[1].cu.CU < cu.cases[1].cu.CD);
+}
+
+// The perp-in-diameter tutor actions also run the real core, not just saved positions.
+{
+  const saved = read["perp-in-diameter"];
+  check("perp-in-diameter: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.A.x === 253 && saved.A.y === 393.75 &&
+    saved.moves === 1 && saved.explored === true &&
+    saved.reading.sides.p === 303.829272 &&
+    saved.reading.lengths.AN === 134.865334 && saved.reading.lengths.AN === saved.reading.lengths.CL &&
+    saved.reading.formulas["AN = CL"].holds === true && saved.reading.allHold === true &&
+    saved.reading.result === "done");
+
+  const eq = runGameLogic("perp-in-diameter", "an_equals_cl", {});
+  check("perp-in-diameter/an_equals_cl: AN = CL = p-a with the exact side formulas",
+    eq.handles.A.x === 250 && eq.sides.a === 168.963938 && eq.sides.p === 301.233557 &&
+    eq.lengths.AN === 132.269619 && eq.lengths.AN === eq.lengths.CL &&
+    eq.expected["AN = CL = p-a"] === 132.269619 &&
+    eq.expected["LN = |a-c|"] === 18.536062 &&
+    Object.values(eq.formulas).every((c) => c.holds === true) && eq.holds === true);
+
+  const tan = runGameLogic("perp-in-diameter", "tangent_equalities", examples["perp-in-diameter"].state);
+  check("perp-in-diameter/tangent_equalities: equal tangents, EF parallel AC and MN perpendicular AC",
+    Object.values(tan.tangentEqualities).every((c) => c.holds === true) &&
+    tan.geometry["EF || AC"].holds === true && tan.geometry["MN perpendicular to AC"].holds === true &&
+    tan.geometry["tangent at M is one radius away"].holds === true &&
+    tan.excircleB.radius === 288.910469 && tan.incircle.radius === 52.90286 &&
+    tan.holds === true && tan.result === "done");
+
+  const labels = runGameLogic("perp-in-diameter", "corrected_labels", {});
+  check("perp-in-diameter/corrected_labels: E and F are not the incircle's touch points",
+    labels.labelCheck.dist_E_X === 20.852749 && labels.labelCheck.dist_F_Z === 24.251287 &&
+    labels.labelCheck.E_is_not_X === true && labels.labelCheck.F_is_not_Z === true &&
+    labels.geometry["EF || AC"].holds === true && labels.mislabelConfirmed === true);
+
+  check("perp-in-diameter: a non-finite corner is rejected", (() => {
+    try {
+      runGameLogic("perp-in-diameter", "an_equals_cl", { A: [Number.NaN, 393.75] });
+      return false;
+    } catch {
+      return true;
+    }
+  })());
+}
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);
