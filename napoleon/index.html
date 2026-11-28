@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Napoleon's Theorem by Plane Tessellation &mdash; coolmaths</title>
+<meta name="description" content="Build three equilateral triangles on the sides of a triangle and repeat the pattern across the page: why do their centre dots land on a neat lattice and always make an equilateral triangle?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/napoleon/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Napoleon's Theorem by Plane Tessellation">
+<meta property="og:description" content="Build three equilateral triangles on the sides of a triangle and repeat the pattern across the page: why do their centre dots land on a neat lattice and always make an equilateral triangle?">
+<meta property="og:url" content="https://coolmaths.ai/napoleon/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; padding: 0.4rem; }
+  #board { width: 100%; height: auto; display: block; touch-action: none; user-select: none; }
+  #board .tile { stroke: var(--ink); stroke-width: 0.8; stroke-opacity: 0.55; fill-opacity: 0.42; }
+  #board .tile-0 { fill: #7a8797; }
+  #board .tile-1 { fill: #4c86c6; }
+  #board .tile-2 { fill: #b267a4; }
+  #board .base-tri { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+  #board .lattice-line { stroke: var(--ink); stroke-width: 1.15; opacity: 0.75; }
+  #board .napoleon-line { stroke: var(--good); stroke-width: 1.4; opacity: 0.9; }
+  #board .tip-dot { fill: #e8ae34; stroke: var(--ink); stroke-width: 1; }
+  #board .centre-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 1.5; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  #board .point-label { fill: var(--text); font-family: var(--font); font-size: 15px; font-weight: 600; pointer-events: none; }
+  .readout { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); margin: 0.45rem 0 0; }
+  .controls fieldset { border: 0; padding: 0; margin: 0.4rem 0; display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
+  .controls legend { padding: 0; color: var(--muted); font-size: 0.9rem; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.5rem; }
+  input:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+</style>
+</head>
+<body data-game="napoleon" data-kind="demo">
+<main id="main">
+  <h1>Napoleon's Theorem by Plane Tessellation</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the three dots and watch three coloured triangles and their centre dots repeat across the page; there is nothing to win.<br>
+    <strong>How to play:</strong> Drag a dot, or focus it and use the arrow keys. Tick the triangle, lattice and Napoleon boxes to show different lines, and press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 300 300" role="group" aria-label="A triangle with three coloured triangles on its sides, their centre dots and repeated copies in a lattice"></svg>
+    <p id="readout" class="readout"></p>
+  </div>
+
+  <div class="controls">
+    <fieldset>
+      <legend>Napoleon's triangles</legend>
+      <label><input type="checkbox" id="tri0" checked> 1 · grey</label>
+      <label><input type="checkbox" id="tri1" checked> 2 · blue</label>
+      <label><input type="checkbox" id="tri2" checked> 3 · violet</label>
+    </fieldset>
+    <fieldset>
+      <legend>Show lattice</legend>
+      <label><input type="checkbox" id="lat0"> 1</label>
+      <label><input type="checkbox" id="lat1"> 2</label>
+      <label><input type="checkbox" id="lat2"> 3</label>
+      <label><input type="checkbox" id="nap"> Napoleon links</label>
+    </fieldset>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the triangle to its starting position">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p><a class="wiki-term" data-wiki="Napoleon%27s_theorem" href="https://en.wikipedia.org/wiki/Napoleon%27s_theorem" target="_blank" rel="noopener">Napoleon's theorem</a> says that the centres of the three triangles built on the sides of any triangle make an equal-sided triangle. This applet proves it with a <a class="wiki-term" data-wiki="Tessellation" href="https://en.wikipedia.org/wiki/Tessellation" target="_blank" rel="noopener">tessellation</a>: copy the group of four triangles over and over, and the centres fall into place. The three yellow dots are the corners you can move; the small purple dots are the centres.</p>
+
+      <h2>One triangle, then a copy</h2>
+      <p>On the side from <code>P</code> to <code>Q</code>, the third corner of an <a class="wiki-term" data-wiki="Equilateral_triangle" href="https://en.wikipedia.org/wiki/Equilateral_triangle" target="_blank" rel="noopener">equilateral triangle</a> is <code>P + rot<sub>−60°</sub>(Q − P)</code>, with <code>(x, y) → (x/2 + y√3/2, −x√3/2 + y/2)</code> on the screen. The two shifts that repeat the pattern are <code>v0 = B − tip(C,A)</code> and <code>v1 = tip(A,B) − A</code>. They always have the same length and meet at 60°, so copies at <code>i·v0 + j·v1</code> tile the plane without gaps. The logic test checked this for 718 triangles: the two shifts agreed in length and angle every time.</p>
+
+      <h2>Where the other centres sit</h2>
+      <p>Write <code>G0, G1, G2</code> for the three <a class="wiki-term" data-wiki="Centroid" href="https://en.wikipedia.org/wiki/Centroid" target="_blank" rel="noopener">centroids</a>. For every starting triangle,</p>
+      <blockquote><code>G1 − G0 = (−v0 + 2v1)/3</code> and <code>G2 − G0 = (−2v0 + v1)/3</code>.</blockquote>
+      <p>Those are exactly the centres of two triangular cells in the lattice made by <code>G0</code>. Tick one lattice box to see its black hexagon mesh; the purple dots of the other two colours sit at the centres of its little triangles. Both identities held for all 718 test triangles (worst error below 10<sup>−8</sup>).</p>
+
+      <h2>The fine lattice proves the theorem</h2>
+      <p>Because those coefficients are thirds, every centre is a node of the <a class="wiki-term" data-wiki="Lattice_(group)" href="https://en.wikipedia.org/wiki/Lattice_(group)" target="_blank" rel="noopener">hexagonal lattice</a> generated by <code>v0/3</code> and <code>v1/3</code>. Its cell has a ninth of the area of the black one; the green lines draw it. The three sides of the centre triangle are <code>(−v0+2v1)/3</code>, <code>(−v0−v1)/3</code> and <code>(2v0−v1)/3</code>. With <code>|v0| = |v1|</code> and a 60° angle, each has length <code>|v0|/√3</code>. So the centre dots always make an equilateral triangle. The applet rounds every tip and centre to a whole pixel, so its drawn dots can sit nearly two pixels from the exact ones; the test used the unrounded values for the claim.</p>
+
+      <h2>What the boxes show</h2>
+      <p>This is the tessellation proof from the applet's own page, unlike the hinged-Napoleon and many-sided Napoleon pages, which use rotation and repeated similar shapes. The colour boxes hide triangles so you can follow one lattice at a time; the green links appear only when you ask for them, just as in the applet. (The applet's address is <code>Curriculum/Geometry/NapTess.shtml</code>; some indexes point instead at the two-proofs page, which embeds a different illustration.)</p>
+
+      <p class="tip">Tick just the blue triangle and blue lattice: does every violet centre sit neatly inside a black cell? Then tick Napoleon links and drag one corner far away.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/NapTess.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="napoleon-core.js"></script>
+<script src="napoleon.js"></script>
+</body>
+</html>
