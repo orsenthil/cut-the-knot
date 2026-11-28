@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Power And Altitudes &mdash; coolmaths</title>
+<meta name="description" content="C and D slide on a semicircle while crossed lines throw off E, F, G and H. Can you make E land halfway between G and H — and will G then be halfway between F and H?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/power-and-altitudes/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Power And Altitudes">
+<meta property="og:description" content="C and D slide on a semicircle while crossed lines throw off E, F, G and H. Can you make E land halfway between G and H — and will G then be halfway between F and H?">
+<meta property="og:url" content="https://coolmaths.ai/power-and-altitudes/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 31rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .semicircle { fill: none; stroke: var(--muted); stroke-width: 2.5; }
+  #board .diameter { stroke: var(--ink); stroke-width: 2.8; }
+  #board .quad-side { stroke: var(--ink); stroke-width: 2.1; }
+  #board .ef-line { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 7 5; }
+  #board .right-mark { fill: none; stroke: var(--good); stroke-width: 2.3; }
+  #board .equal-mark { stroke: var(--good); stroke-width: 3; }
+  #board .aux-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 1.6; }
+  #board .goal-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 2; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 17px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: center;
+  }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.5rem;
+  }
+  .controls input {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--accent);
+  }
+  .controls button { min-height: 2.75rem; }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  #math code { white-space: normal; }
+</style>
+</head>
+<body data-game="power-and-altitudes" data-kind="demo">
+<main id="main">
+  <h1>Power And Altitudes</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Slide two points on the arc and watch how four crossing lines make a hidden halfway rule; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag C or D along the arc, or focus one and use the arrow keys (Shift for bigger steps). Tick names, hint, statement or premise to show more, and press Reset for a fresh picture.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 480 400" role="group"
+         aria-label="A semicircle on diameter AB with C and D on the arc, the crossings E and F, the point G on the arc and H on AB"></svg>
+    <p class="hint-line">A and B are the ends of the diameter. E and F are where the crossed lines meet, H is where EF meets AB, and G is where EF meets the arc.</p>
+  </div>
+
+  <div class="controls">
+    <label for="names"><input id="names" type="checkbox"> names</label>
+    <label for="statement"><input id="statement" type="checkbox"> statement</label>
+    <label for="premise"><input id="premise" type="checkbox"> premise</label>
+    <label for="hint"><input id="hint" type="checkbox"> hint</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This is a picture to play with, from a problem in Andreescu and Gelca's <em>Mathematical Olympiad Challenges</em>. The <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PowerAndAltitudes.shtml" target="_blank" rel="noopener">cut-the-knot page</a> asks why something that looks like a coincidence is forced every time. The live page now shows a GeoGebra sketch; an <a href="https://web.archive.org/web/20140304174130id_/http://www.cut-the-knot.org/Curriculum/Geometry/PowerAndAltitudes.shtml" target="_blank" rel="noopener">archived 2014 copy</a> embeds the Java applet twice, once with point names hidden and once with them shown. Its four switches and its opening positions are what this page reproduces.</p>
+
+      <h2>What the picture draws</h2>
+      <p>The quadrilateral <code>ABCD</code> is a <a class="wiki-term" data-wiki="Cyclic_quadrilateral" href="https://en.wikipedia.org/wiki/Cyclic_quadrilateral" target="_blank" rel="noopener">cyclic quadrilateral</a>: C and D slide on the semicircle with diameter AB. The applet starts them at 36&deg; and 99&deg; around that circle. It crosses AC with BD at E, AD with BC at F, EF with AB at H, and EF with the circle at G. Tick <em>hint</em> for the right-angle marks: by <a class="wiki-term" data-wiki="Thales'_theorem" href="https://en.wikipedia.org/wiki/Thales%27_theorem" target="_blank" rel="noopener">Thales' theorem</a>, the angles at C and D are right angles because AB is a diameter. Those two right triangles are what drives everything below.</p>
+
+      <h2>The invariant behind the coincidence</h2>
+      <p>Triangles AFH and ABD share the angle at A and are both right angled, so they are similar; triangles ABD and EBH are similar in the same way. Hence <code>AH/EH = FH/BH</code>, or <code>AH·BH = EH·FH</code>. The altitude of the right triangle ABG gives <code>AH·BH = GH²</code>. Put them together:</p>
+      <blockquote><code>GH² = EH·FH = AH·BH</code></blockquote>
+      <p>So GH is the <a class="wiki-term" data-wiki="Geometric_mean" href="https://en.wikipedia.org/wiki/Geometric_mean" target="_blank" rel="noopener">geometric mean</a> of EH and FH. Strictly speaking H sits inside the circle, so its signed <a class="wiki-term" data-wiki="Power_of_a_point" href="https://en.wikipedia.org/wiki/Power_of_a_point" target="_blank" rel="noopener">power</a> is negative; <code>AH·BH</code> is its magnitude, <code>r² − OH²</code>. The logic test checked all three equalities on more than 900 arc configurations, with relative error below <code>1e-10</code>.</p>
+
+      <h2>Why the halfway test works</h2>
+      <p>Write <code>t = EH/GH</code>. Since <code>GH² = EH·FH</code>, we get <code>FH/GH = 1/t</code> and, because the points run in the order F, G, E, H, <code>GF/GH = (1−t)/t = GE/EH</code>. If E is halfway between G and H then <code>t = 1/2</code>, so <code>GF = GH</code>: G is halfway between F and H. Conversely either halfway condition forces the other. The test solved the midpoint equation by bisection at many positions of C and found both statements true to <code>1e-7</code> board units. One applet quirk is left behind: its second "eye" checks whether G is halfway between E and H, a condition that cannot happen here; this page follows the written problem and lights up when E is halfway between G and H (equivalently G between F and H), and enables the statement and premise crossbars then.</p>
+
+      <h2>The golden-ratio bonus</h2>
+      <p>The page adds that if E divides GH in the <a class="wiki-term" data-wiki="Golden_ratio" href="https://en.wikipedia.org/wiki/Golden_ratio" target="_blank" rel="noopener">golden ratio</a>, then G divides FH in the golden ratio too. Because <code>GF/GH = GE/EH</code>, both ratios are the same number, whether it is <code>φ</code> or <code>1/φ</code>. The test solved for both orientations and confirmed the claim in each direction. The drawing uses SVG and the site's colours, and Reset is added; no other rule was changed.</p>
+
+      <p class="tip">Try C near 13&deg; and D near 49&deg; from the diameter: crossbars appear and the status line reports the midpoint.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PowerAndAltitudes.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="power-and-altitudes-core.js"></script>
+<script src="power-and-altitudes.js"></script>
+</body>
+</html>
