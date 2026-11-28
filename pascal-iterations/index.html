@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pascal Iterations &mdash; coolmaths</title>
+<meta name="description" content="Six chords hop around a circle, from A to B', C, A', B, C' and back to X. Drag P, Q and R: can you make X land on A?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pascal-iterations/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Pascal Iterations">
+<meta property="og:description" content="Six chords hop around a circle, from A to B', C, A', B, C' and back to X. Drag P, Q and R: can you make X land on A?">
+<meta property="og:url" content="https://coolmaths.ai/pascal-iterations/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .guide-circle { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+  #board .pqr-line { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 7 6; }
+  #board .chain-link { stroke: var(--ink); stroke-width: 2; opacity: 0.85; }
+  #board .chain-last { stroke: var(--accent); stroke-width: 3.4; opacity: 1; }
+  #board .chain-dot { fill: var(--ink); stroke: var(--stage); stroke-width: 1.2; }
+  #board .chain-final { fill: var(--accent); }
+  #board .move-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.4; cursor: grab; }
+  #board .x-handle { fill: var(--good); }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 16px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  #board .fixed-label { fill: var(--muted); }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls { flex-wrap: wrap; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .controls input[type="checkbox"] { width: 1.25rem; height: 1.25rem; }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="pascal-iterations" data-kind="demo">
+<main id="main">
+  <h1>Pascal Iterations</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#constructions">Constructions</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture to explore: six straight lines hop around a circle, and you can see when the last one lands back on your starting point.<br>
+    <strong>How to play:</strong> Drag the four points, or focus one and use the arrow keys (hold Shift for bigger steps). Tick Show names to label the points, and press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 600 550" role="group"
+         aria-label="A circle with four draggable points P, Q, R and A and six joined chords that end at a point called X."></svg>
+    <p class="hint-line">The green point A and the three blue points P, Q and R can move. A stays on the circle; the six chords are drawn for you.</p>
+  </div>
+
+  <div class="controls">
+    <label for="namesBox">Show names <input type="checkbox" id="namesBox" checked></label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Six hops around one circle might be expected to end anywhere at all. Sometimes the last point lands exactly on the first one, and the reason is a straight line through P, Q and R. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PascalIterations.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds this Java applet (twice, with names on and off); the rules below come from the applet's bytecode and the proof from the page.</p>
+
+      <h2>One lap around the circle</h2>
+      <p>Start with <code>A</code> on the circle. Draw the line from A to P and take its second meeting with the circle, <code>B'</code>. Then take the second meeting of <code>B'Q</code>, called <code>C</code>, then of <code>CR</code> called <code>A'</code>, then <code>A'P</code> called <code>B</code>, <code>BQ</code> called <code>C'</code>, and finally <code>C'R</code> called <code>X</code>. In the applet's own words the points are <code>PP[0]</code> through <code>PP[6]</code>, and step <code>k</code> uses <code>PP[k+2] mod 3</code> of <code>[P,Q,R]</code>.</p>
+      <p>The bytecode declares <code>Finished</code> when <code>dist(PP[0], PP[6]) &lt; 2</code> pixels. It also has a one-pixel rule for choosing which of the two crossings of a line with the circle is new. Both thresholds are kept. The logic test compares a second transcription of this construction, written from the chord's midpoint rather than a quadratic formula, with the port over a lattice and 3,000 random positions; all seven points agreed.</p>
+
+      <h2>Why a straight line is enough</h2>
+      <p>Look at the six <a class="wiki-term" data-wiki="Hexagon" href="https://en.wikipedia.org/wiki/Hexagon" target="_blank" rel="noopener">hexagon</a> vertices <code>A, B', C, A', B, C'</code> on the circle. The crossing of sides <code>AB'</code> and <code>A'B</code> is P; the crossing of <code>B'C</code> and <code>BC'</code> is Q; call the crossing of <code>CA'</code> and <code>C'A</code> by the name R'. <a class="wiki-term" data-wiki="Pascal%27s_theorem" href="https://en.wikipedia.org/wiki/Pascal%27s_theorem" target="_blank" rel="noopener">Pascal's theorem</a> says these three crossings lie on one line. So if X equals A, R' lies both on <code>A'C</code> and on <code>AC'</code>, which forces R' to be R: P, Q and R are <a class="wiki-term" data-wiki="Collinearity" href="https://en.wikipedia.org/wiki/Collinearity" target="_blank" rel="noopener">collinear</a>. That is the page's necessary direction.</p>
+      <p>The page proves the converse too: if P, Q and R are collinear but X is not A, Pascal applied to the same hexagon puts R' on PQ and on <code>A'C</code>; R and R' are therefore the same point. Then <code>AC'</code> and <code>XC'</code> are one line, so X must be A after all. The logic test checked the Pascal line on up to 1,500 non-degenerate hexagons and checked the converse on thousands of starting A values with P, Q and R on one line.</p>
+
+      <h2>Where the pixels blur the claim</h2>
+      <p>Two details of the original matter when you try this yourself. First, P, Q and R do not start on the drawn circle: the applet puts them on a smaller circle centred near (286, 239), while X starts at a random point on the big circle. This port opens with one fixed starting point so the picture is repeatable. Second, the exact statement "X = A if and only if P, Q, R are collinear" is about exact points. The applet accepts a two-pixel miss, so a nearly collinear set of P, Q, R can light up as finished, and a nearly tangent chord can leave X about a pixel short even when P, Q, R are exactly collinear. The test found both kinds of case; the page's claim is true in exact geometry and approximate at the applet's pixel thresholds.</p>
+      <p class="tip">Try dragging R until the dashed line through P and Q appears: the last chord should now close the hexagon back at A. Then nudge R just off the line and watch X slip away.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PascalIterations.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pascal-iterations-core.js"></script>
+<script src="pascal-iterations.js"></script>
+</body>
+</html>
