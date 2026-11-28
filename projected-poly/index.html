@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Projected Polygons &mdash; coolmaths</title>
+<meta name="description" content="Points on a circle, a point P that travels round it, and a slanted line through each radius: will the polygon of feet change as P moves? Drag the handles and watch what stays the same.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/projected-poly/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Projected Polygons">
+<meta property="og:description" content="Points on a circle, a point P that travels round it, and a slanted line through each radius: will the polygon of feet change as P moves? Drag the handles and watch what stays the same.">
+<meta property="og:url" content="https://coolmaths.ai/projected-poly/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 28rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .main-circle { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+  #board .aux-circle { fill: none; stroke: var(--highlight); stroke-width: 2; }
+  #board .radius { stroke: var(--muted); stroke-width: 1.3; }
+  #board .slant { stroke: var(--accent); stroke-width: 1.6; opacity: 0.85; }
+  #board .incline-arc { fill: none; stroke: var(--good); stroke-width: 1.5; }
+  #board .projected {
+    fill: var(--accent);
+    fill-opacity: 0.13;
+    stroke: var(--accent);
+    stroke-width: 2.4;
+    stroke-linejoin: round;
+  }
+  #board .projected.angles-on { fill: none; stroke: var(--good); }
+  #board .centre-dot { fill: var(--ink); }
+  #board .foot-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1; }
+  #board .pt-label {
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  #board .geom-handle { stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .p-handle { fill: var(--accent); }
+  #board .a-handle { fill: var(--good); }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--highlight); stroke-width: 6; }
+  .knobs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 0.55rem 1rem;
+    width: 100%;
+    max-width: 38rem;
+    margin-top: 1rem;
+  }
+  .knobs label { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+  .knobs .knob-head { display: flex; justify-content: space-between; gap: 0.4rem; font-size: 0.85rem; }
+  .knobs output { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .knobs input[type="range"] { width: 100%; min-height: 2rem; margin: 0; accent-color: var(--accent); }
+  .knobs label.check { flex-direction: row; align-items: center; gap: 0.5rem; min-height: 2.6rem; }
+  .knobs label.check input { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
+  .controls button { min-height: 2.75rem; }
+  .hint-line { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body data-game="projected-poly" data-kind="demo">
+<main id="main">
+  <h1>Projected Polygons</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Points on a circle send slanted lines from a moving point P; the feet of those lines make a shape that keeps its size and form, and there is nothing to win.<br>
+    <strong>How to play:</strong> Drag P or any green point round the circle, or focus one and use the arrow keys (Shift for bigger steps). Change the angle or the number of points, tick Show angles, and press Reset for fresh points.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 500" role="group"
+         aria-label="A circle with a centre O, several draggable green points A on it, a draggable purple point P, and the polygon formed by the feet of lines drawn through P."></svg>
+    <p class="hint-line">The purple dot is P. Each green dot is an A point. The coloured shape joins the feet where the slants meet the radii.</p>
+  </div>
+
+  <div class="controls knobs" aria-label="Construction options">
+    <label for="opt-angle"><span class="knob-head"><span>Angle of the slants</span><output id="val-angle" for="opt-angle">90°</output></span><input id="opt-angle" type="range" min="10" max="170" step="1" value="90"></label>
+    <label for="opt-n"><span class="knob-head"><span>Number of points</span><output id="val-n" for="opt-n">3</output></span><input id="opt-n" type="range" min="2" max="20" step="1" value="3"></label>
+    <label class="check" for="opt-showAngles"><input id="opt-showAngles" type="checkbox"> Show angles</label>
+  </div>
+
+  <div class="controls">
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This is a mathematical droodle from Bogomolny's applet: move a point P around a <a class="wiki-term" data-wiki="Circle" href="https://en.wikipedia.org/wiki/Circle" target="_blank" rel="noopener">circle</a> and the polygon made by the projected feet keeps its shape. The live cut-the-knot page still embeds ProjectedPoly (checked November 2026); the rule below comes from its text and the applet's bytecode. The logic test checks all 19 sizes and every whole-number angle from 10 to 170 degrees.</p>
+
+      <h2>How a foot is built</h2>
+      <p>The applet puts N points A<sub>i</sub> on a circle of centre O and radius R, and another point P on that circle. For each radius OA<sub>i</sub> it turns that radius by the chosen angle &alpha;, draws through P a line parallel to the turned radius, and calls the crossing with OA<sub>i</sub> the foot M<sub>i</sub>. Write &phi;<sub>i</sub> for the direction of OA<sub>i</sub> and p for the direction of OP. Working through the two line intersections gives</p>
+      <blockquote><code>M<sub>i</sub> = O + (R / sin &alpha;) &middot; (cos &phi;<sub>i</sub>, sin &phi;<sub>i</sub>) &middot; sin(&phi;<sub>i</sub> + &alpha; &minus; p)</code></blockquote>
+      <p>Every term depends on p, so the feet themselves move. What does not depend on p is how far apart they are: for any two of them, <code>|M<sub>i</sub>M<sub>j</sub>| = R &middot; |sin(&phi;<sub>i</sub> &minus; &phi;<sub>j</sub>)| / sin &alpha;</code>.</p>
+
+      <h2>What stays the same, and what the page overstates</h2>
+      <p>Because every pair of feet keeps its distance, the polygon is <a class="wiki-term" data-wiki="Congruence_(geometry)" href="https://en.wikipedia.org/wiki/Congruence_(geometry)" target="_blank" rel="noopener">congruent</a> to the one you started with: same sides, same angles, just turned and shifted. The page says the polygon "does not depend on the position of P"; taken literally that is wrong, and the test found feet moving more than a whole radius/tenth as P travelled. The true statement is that its shape and size do not depend on P. For N = 3 the sides fix the triangle by SSS; for N > 3 both the sides and the angles are fixed. The shape comes from the A<sub>i</sub> directions, while the size scales by <code>1 / sin &alpha;</code>.</p>
+
+      <h2>Two points and the circle through four of them</h2>
+      <p>With N = 2 the four points P, M<sub>1</sub>, O and M<sub>2</sub> always lie on one circle, a <a class="wiki-term" data-wiki="Cyclic_quadrilateral" href="https://en.wikipedia.org/wiki/Cyclic_quadrilateral" target="_blank" rel="noopener">cyclic quadrilateral</a>, whose radius is <code>R / (2 sin &alpha;)</code>. At the applet's opening angle of 90&deg; that is R/2 and OP is a diameter. The page also says the angles PM<sub>1</sub>O and PM<sub>2</sub>O always add to 180&deg;; the test found that false. Each is either &alpha; or 180&deg; &minus; &alpha;, so their sum is 2&alpha;, 180&deg; or 360&deg; &minus; 2&alpha; depending on where P sits. Likewise M<sub>1</sub>PM<sub>2</sub> and M<sub>1</sub>OM<sub>2</sub> are equal or supplementary, not always supplementary. The circle radius, the chord length and the congruence are the parts that survive.</p>
+
+      <h2>The applet's little habits</h2>
+      <p>Reset spreads the A<sub>i</sub> almost evenly around the circle, jittering each by at most a fifth of a step, then places P at 0.8&pi; with the canvas's mirrored y direction. Changing N calls the same Reset. The angle slider runs from 10 to 170 degrees and N from 2 to 20, exactly as in the panel. The Show angles checkbox only adds marks; it never changes the construction. The port uses a Reset button to repeat that random placement, which the Java panel did not have.</p>
+
+      <p class="tip">Try N = 2 with the angle near 10&deg; and walk P round the circle: the two feet sweep a long way while their distance stays fixed. Then switch Show angles on to see where the inclination is measured.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ProjectedPoly.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="projected-poly-core.js"></script>
+<script src="projected-poly.js"></script>
+</body>
+</html>
