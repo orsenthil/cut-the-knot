@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NBalls At Bottom &mdash; coolmaths</title>
+<meta name="description" content="Stack equal balls in a rack until only one fits on top. Does its centre always land above the middle of the bottom row?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/n-balls-at-bottom/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="NBalls At Bottom">
+<meta property="og:description" content="Stack equal balls in a rack until only one fits on top. Does its centre always land above the middle of the bottom row?">
+<meta property="og:url" content="https://coolmaths.ai/n-balls-at-bottom/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; padding: 0.75rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .rack-line { stroke: var(--ink); stroke-width: 2.5; }
+  #board .ball { fill: var(--accent); fill-opacity: 0.12; stroke: var(--ink); stroke-width: 1.6; }
+  #board .ball.hinted { fill-opacity: 0.24; stroke: var(--accent); }
+  #board .touch-line { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+  #board .heavy-line { stroke: var(--accent); stroke-width: 3.5; }
+  #board .statement-line { stroke: var(--good); stroke-width: 1.8; }
+  #board .mid-line { stroke: var(--good); stroke-width: 1.6; stroke-dasharray: 4 4; }
+  #board .key-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 1; }
+  #board .ball-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 1.5; cursor: grab; }
+  #board .ball-handle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 3.5; }
+  #board .point-label { fill: var(--text); font-size: 11px; pointer-events: none; }
+  .controls { flex-wrap: wrap; gap: 0.5rem; align-items: center; max-width: 100%; }
+  .controls .option { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.95rem; flex-wrap: wrap; max-width: 100%; }
+  .controls button { min-height: 2.5rem; }
+  .controls input[type="number"] { width: 4rem; font-size: 1rem; padding: 0.35rem; }
+  .controls input[type="range"] { width: min(12rem, 55vw); }
+  .controls input[type="checkbox"] { width: 1.15rem; height: 1.15rem; }
+  #status { min-height: 2.5rem; }
+</style>
+</head>
+<body data-game="n-balls-at-bottom" data-kind="demo">
+<main id="main">
+  <h1>NBalls At Bottom</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Equal balls sit in a rack, and more are stacked above until just one fits: see where its centre lands.<br>
+    <strong>How to play:</strong> Drag a bottom ball, or focus it and move it with the arrow keys. Change the count and spacing, and tick Hint to see how the layers join.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 340" role="group"
+         aria-label="Equal balls in a rack with a pyramid of balls above them. The bottom balls can be dragged left or right."></svg>
+  </div>
+
+  <div class="controls">
+    <label class="option" for="nInput">Balls on the bottom
+      <input id="nInput" type="number" min="3" max="10" step="1" value="4" aria-label="Number of balls in the bottom row, from 3 to 10">
+    </label>
+    <button id="minusBtn" type="button" aria-label="Use one fewer ball in the bottom row">&minus;</button>
+    <button id="plusBtn" type="button" aria-label="Use one more ball in the bottom row">+</button>
+    <label class="option" for="percentInput">Spacing
+      <input id="percentInput" type="range" min="0" max="105" step="1" value="50" aria-label="Applet spacing value, from 0 to 105; a larger value makes the balls smaller">
+      <span id="percentValue">50%</span>
+    </label>
+    <label class="option" for="hintChk"><input id="hintChk" type="checkbox"> Hint</label>
+    <label class="option" for="statementChk"><input id="statementChk" type="checkbox"> Statement</label>
+    <label class="option" for="namesChk"><input id="namesChk" type="checkbox"> Names</label>
+    <button id="resetBtn" type="button" class="primary" aria-label="Put the balls back in their starting places">New diagram</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Stack equal <a class="wiki-term" data-wiki="Circle" href="https://en.wikipedia.org/wiki/Circle" target="_blank" rel="noopener">circles</a> in rows and the top one seems to find the middle of the rack all by itself. Even moving a bottom ball leaves that landing point put.</p>
+
+      <h2>How the rows are built</h2>
+      <p>Every ball in a higher row touches the two below it. Its centre is therefore on the perpendicular bisector of their centres, and when the two lower balls touch, the three centres form an <a class="wiki-term" data-wiki="Equilateral_triangle" href="https://en.wikipedia.org/wiki/Equilateral_triangle" target="_blank" rel="noopener">equilateral triangle</a>. For radius <code>r</code> the upper centre sits <code>r</code> across and <code>r&radic;3</code> above the lower pair. Repeating this makes rows of <code>N, N&minus;1, ..., 1</code> balls.</p>
+
+      <h2>Where the top ball lands</h2>
+      <p>Let the first and last centres of the bottom row be <code>L</code> and <code>R</code>, touching the two walls of the rack. Each new centre is a <a class="wiki-term" data-wiki="Midpoint" href="https://en.wikipedia.org/wiki/Midpoint" target="_blank" rel="noopener">midpoint</a> calculation on the row below, so after all the layers the top centre is a weighted average of the bottom centres. In a tightly packed row those weights are <a class="wiki-term" data-wiki="Binomial_coefficient" href="https://en.wikipedia.org/wiki/Binomial_coefficient" target="_blank" rel="noopener">binomial coefficients</a>, and</p>
+      <blockquote><code>x_top = (&sum; C(N&minus;1, i) x_i) / 2^(N&minus;1) = L.x + (N&minus;1)r = (L.x + R.x)/2</code></blockquote>
+      <p>So the top centre lies above the middle of the base, at the same distance from the two end centres — A. Brown's circle-stacking theorem. The logic test confirms it for every <code>N = 3..10</code> and every slider setting with a complete pyramid, and after thousands of random drags. It survives gaps too: the calculation uses the perpendicular bisector of each pair, not only the horizontal midpoint.</p>
+
+      <h2>The heavy broken lines</h2>
+      <p>Tick Hint to see the chain joining the first ball of each layer and the chain joining the last ball of each layer. When the bottom row is snug, each step along the left chain is the same translate <code>(r, &minus;r&radic;3)</code>; the right chain is its <a class="wiki-term" data-wiki="Reflection_(mathematics)" href="https://en.wikipedia.org/wiki/Reflection_(mathematics)" target="_blank" rel="noopener">reflection</a> in the vertical line through the middle. That is the page's stronger claim, and the test checks it for every <code>N = 3..10</code>. With gaps in the row the two chains need not match, although the top ball still lands in the middle.</p>
+
+      <h2>A quirk of the Java slider</h2>
+      <p>The page describes a rack holding <code>N</code> bottles but not <code>N+1</code>. The applet's radius formula is <code>r = W/(2(N+1)) + (W/(2(N+1)) &minus; W/(2N)) &times; p/100</code> with <code>p</code> from 0 to 105, so raising <code>p</code> makes the balls <em>smaller</em>: at <code>p = 0</code> the rack holds <code>N+1</code> balls snugly, and no setting makes the rack in the page's theorem. This port keeps the original formula and range. Two more Java quirks stay: <code>DownTangentToTwo</code> has the same code as <code>TangentToTwo</code>, and centres less than one unit apart are returned unchanged instead of being intersected. When a gap is wider than <code>4r</code> no ball can bridge it; the applet has nothing to draw, and this page says so in the status line.</p>
+
+      <p class="tip">Try dragging one bottom ball far from its neighbours: the broken lines change, but the top ball stays above the middle. Then press New diagram to put the row back.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/NBallsAtBottom.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="n-balls-at-bottom-core.js"></script>
+<script src="n-balls-at-bottom.js"></script>
+</body>
+</html>
