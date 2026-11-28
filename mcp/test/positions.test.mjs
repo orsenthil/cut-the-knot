@@ -4608,6 +4608,458 @@ check("a nonsense position throws, for my_position to report", threw);
     saved.reading.result === "done");
 }
 
+
+// The Peano Complete tutor actions run the real string-and-reflection core.
+{
+  const base = runGameLogic("peano-complete", "base_s_paths", {});
+  check("peano-complete/base_s_paths: eight base walks, one corner each, two per direction",
+    base.pathsCount === 8 && base.allVisitAllNine === true && base.allEndOpposite === true &&
+    base.allValidDigits === true && base.twoStringsPerDirection === true &&
+    base.byDirection[0].variants[0].str === "22100122" &&
+    JSON.stringify(base.byDirection[0].variants[0].startCorner) === "[0,2]" &&
+    JSON.stringify(base.byDirection[0].variants[0].endCorner) === "[2,0]");
+
+  const reflect = runGameLogic("peano-complete", "reflection_at_every_level", {
+    selections: [0, 0, 0, 1, 0, 0, 1, 0, 0], order: 3,
+  });
+  check("peano-complete/reflection_at_every_level: mirror at every level for equal 3/6 switches",
+    reflect.switch3 === 1 && reflect.switch6 === 1 && reflect.relation === "reflectInX" &&
+    reflect.levels.length === 2 && reflect.allLevelsHold === true &&
+    reflect.sweep.settings === 512 && reflect.sweep.equalChecks === 512 &&
+    reflect.sweep.reflectHolds === 512 && reflect.sweep.differentChecks === 512 &&
+    reflect.sweep.quarterTurnHolds === 512 && reflect.sweep.universalRuleHolds === true);
+
+  const space = runGameLogic("peano-complete", "space_filling_all_settings", { order: 2 });
+  check("peano-complete/space_filling_all_settings: all 512 settings visit all 81 cells once",
+    space.order === 2 && space.cells === 81 && space.segments === 80 &&
+    space.settingsChecked === 512 && space.lengthOK === 512 && space.selfAvoiding === 512 &&
+    space.visitsEveryCell === 512 && space.failures.length === 0 &&
+    space.allSettingsFillTheGrid === true && space.sample.distinctCentres === 81);
+
+  const count = runGameLogic("peano-complete", "curve_count_256_vs_272", { order: 2 });
+  check("peano-complete/curve_count_256_vs_272: 256 applet curves, 272 in the general family",
+    count.settingsTried === 512 && count.distinctCurves === 256 && count.complementPairs === 256 &&
+    count.allPairsAreAllNineFlipped === true && count.palindromicSettings === 32 &&
+    count.palindromicDistinctCurves === 16 && count.generalFamilyCount === 272 &&
+    count.halfTurnInside === 0 && count.halfTurnOutside === 256);
+
+  const saved = read["peano-complete"];
+  check("peano-complete: the page's saved stage is re-measured by the core",
+    saved?.stateVersion === 1 && saved.order === 2 && saved.cells === 81 &&
+    saved.summaryMatchesCore === true && saved.reading.visitsEveryCell === true &&
+    saved.reading.selfAvoiding === true && saved.reading.strLength === 80 &&
+    saved.reading.switchRelation === "reflectInX");
+}
+
+// The pascal-lines tutor actions run the real core on six points and their hexagons.
+{
+  const counts = runGameLogic("pascal-lines", "sixty_hexagons", {});
+  check("pascal-lines/sixty_hexagons: 720 written orders give 60 distinct hexagons",
+    counts.writtenOrders === 720 && counts.distinctHexagons === 60 && counts.allDistinct === true &&
+    counts.firstRepresentatives.join(",") === "012345,012354,012435,012453,012534,012543");
+
+  const line = runGameLogic("pascal-lines", "pascal_collinearity", {});
+  check("pascal-lines/pascal_collinearity: the three crossings of ABCDEF are collinear",
+    line.hexagonName === "ABCDEF" && line.collinear === true &&
+    line.residualInRadii < 1e-8 && line.degenerate === false &&
+    line.exactCrossings.length === 3 && line.crossingsOnBoard === 3 &&
+    line.drawnThrough.join() === "side1∩side4,side2∩side5");
+
+  const concurrent = runGameLogic("pascal-lines", "concurrent_triples", { mode: "kirkman" });
+  check("pascal-lines/concurrent_triples: Kirkman's three lines concur, 20/60 theorem triples",
+    concurrent.view === "kirkman" && concurrent.concurrent === true &&
+    concurrent.finitePairwiseIntersections === 3 && Math.abs(concurrent.lineDeterminant) < 1e-8 &&
+    concurrent.hexagonNames.red === "ABFDCE" &&
+    concurrent.hexagonNames.green === "AEFBDC" && concurrent.hexagonNames.blue === "ABDFEC" &&
+    concurrent.theoremTriples.steiner.count === 20 &&
+    concurrent.theoremTriples.kirkman.count === 60 &&
+    concurrent.theoremTriples.steiner.perHexagon.min === 1 &&
+    concurrent.theoremTriples.steiner.perHexagon.max === 1 &&
+    concurrent.theoremTriples.kirkman.perHexagon.min === 3 &&
+    concurrent.theoremTriples.kirkman.perHexagon.max === 3);
+
+  const saved = read["pascal-lines"];
+  check("pascal-lines: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.explored === true &&
+    saved.mode === "steiner" && saved.result === "done" &&
+    saved.reading.hexagonNames.red === "ABCDEF" &&
+    saved.reading.lines.red.degenerate === false &&
+    saved.reading.status.startsWith("Steiner view"));
+}
+
+
+// The Patruno actions run the real broken-chord core, including the tie rule.
+{
+  const picture = examples["patruno"].state;
+  const half = runGameLogic("patruno", "broken_chord_halves", picture);
+  check("patruno/broken_chord_halves: the foot halves the broken chord",
+    half.chords.longer === "AC" && half.chords.AC === 159.476802 &&
+    half.chords.BC === 61.518479 && half.identity.holds === true &&
+    Math.abs(half.lengths.longPart - half.lengths.halfBrokenChord) < 1e-5 &&
+    half.perpendicular.holds === true);
+
+  const proof = runGameLogic("patruno", "patruno_proof", picture);
+  check("patruno/patruno_proof: AP=BP, AF=BC, FP=CP and FM=MC",
+    proof.allHold === true && proof.congruentTrianglesAndIsosceles === true &&
+    proof.PMisAltitudeAndMedian === true &&
+    Object.values(proof.equalities).every((v) => v.holds === true) &&
+    proof.inscribedAngles.equal === true &&
+    Math.abs(proof.inscribedAngles.difference) < 1e-7);
+
+  const tie = runGameLogic("patruno", "equal_chord_tie", {});
+  check("patruno/equal_chord_tie: equal chords take the B branch",
+    tie.chords.equalWithinTolerance === true && tie.chords.longer === "BC" &&
+    tie.chords.AC === tie.chords.BC && tie.identity.holds === true &&
+    tie.arcMidpointIsC === true);
+
+  const drag = runGameLogic("patruno", "drag_corner", {
+    ...picture, moves: 0, explored: false, handle: "C", to: [150, 60],
+  });
+  check("patruno/drag_corner: moving C across the tie flips the foot",
+    drag.branchFlipped === true && drag.before.chords.longer === "AC" &&
+    drag.after.chords.longer === "BC" && drag.after.identity.holds === true &&
+    drag.after.perpendicular.holds === true && drag.moves === 1 &&
+    drag.explored === true && drag.result === "done");
+}
+
+// The pa-torus-knot tutor actions also run the real core, not just the saved position.
+{
+  const surf = runGameLogic("pa-torus-knot", "torus_surface", {});
+  check("pa-torus-knot/torus_surface: R=2, r=1 and the knot sits 0.202 outside",
+    surf.radii.R === 2 && surf.radii.r === 1 && surf.radii.knotMinorRadius === 1.202 &&
+    surf.distanceFromSurface === 0.202 && surf.statedOffset === 0.202 &&
+    Math.abs(surf.surfaceEquationResidual) < 1e-9 && Math.abs(surf.knotRadiusEquationResidual) < 1e-9 &&
+    surf.grid.rows === 19 && surf.grid.columns === 31);
+
+  const curve = runGameLogic("pa-torus-knot", "curve_windings", { uWindings: 5, zWindings: 4, discr: 120 });
+  check("pa-torus-knot/curve_windings: U=5 Z=4 close once as a torus knot",
+    curve.measured.uTurns === 5 && curve.measured.vTurns === 4 && curve.measured.matchesSettings === true &&
+    curve.gcd === 1 && curve.torusKnot === true && curve.continuousLoops === 1 &&
+    curve.closed === true && curve.curvePoints === 120 && curve.surfaceOffset === 0.202);
+
+  const repeated = runGameLogic("pa-torus-knot", "curve_windings", { uWindings: 5, zWindings: 5, discr: 121 });
+  check("pa-torus-knot/curve_windings: five loops show when 5 divides discr-1",
+    repeated.gcd === 5 && repeated.continuousLoops === 5 && repeated.polygonShowsRepeats === true &&
+    repeated.distinctPolygonVertices === 24 && repeated.closed === true);
+
+  const sweep = runGameLogic("pa-torus-knot", "winding_sweep", {});
+  check("pa-torus-knot/winding_sweep: gcd decides the number of loops",
+    sweep.allWindingsMatch === true && sweep.cases[0].gcd === 5 && sweep.cases[0].continuousLoops === 5 &&
+    sweep.cases[1].coprime === true && sweep.cases.at(-1).measured.vTurns === 3);
+
+  let rejected = false;
+  try { runGameLogic("pa-torus-knot", "curve_windings", { uWindings: 21 }); } catch { rejected = true; }
+  check("pa-torus-knot/curve_windings: out-of-range windings are rejected", rejected);
+
+  const saved = read["pa-torus-knot"];
+  check("pa-torus-knot: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.explored === true &&
+    saved.uWindings === 5 && saved.zWindings === 4 && saved.spin === 0.72472 &&
+    saved.reading.measured.uTurns === 5 && saved.reading.measured.vTurns === 4 &&
+    saved.reading.gcd === 1 && saved.reading.result === "done");
+}
+
+// Pascal Iterations: the six-chord chain, the collinearity iff and the pixel rules.
+{
+  const saved = examples["pascal-iterations"].state;
+  const chords = runGameLogic("pascal-iterations", "six_chords", saved);
+  check("pascal-iterations/six_chords: six hops P,Q,R,P,Q,R close at X",
+    chords.steps.map((st) => st.via).join(",") === "P,Q,R,P,Q,R" &&
+    chords.points.length === 7 && chords.points.every((p) => p.onCircle === true) &&
+    chords.points[6].name === "X" && chords.points[6].point.x === 431.079511 &&
+    chords.points[6].point.y === 146.823275 &&
+    chords.distanceAtoX === 289.956879 && chords.finished === false &&
+    chords.collinear === false);
+
+  const iff = runGameLogic("pascal-iterations", "closes_iff_collinear", saved);
+  check("pascal-iterations/closes_iff_collinear: R on PQ closes, half a pixel off still reads closed",
+    iff.given.exactlyCollinear === false && iff.given.finishedWithin2px === false &&
+    iff.rAtMidpointOfPQ.exactlyCollinear === true &&
+    iff.rAtMidpointOfPQ.distanceAtoX === 0 &&
+    iff.rAtMidpointOfPQ.finishedWithin2px === true &&
+    iff.rHalfPixelOffPQ.exactlyCollinear === false &&
+    iff.rHalfPixelOffPQ.distanceAtoX > 0 && iff.rHalfPixelOffPQ.distanceAtoX < 2 &&
+    iff.rHalfPixelOffPQ.finishedWithin2px === true);
+  const coincident = (() => {
+    try {
+      runGameLogic("pascal-iterations", "closes_iff_collinear", { P: [10, 10], Q: [10, 10] });
+      return false;
+    } catch {
+      return true;
+    }
+  })();
+  check("pascal-iterations/closes_iff_collinear: coincident P and Q are rejected", coincident);
+
+  const pixels = runGameLogic("pascal-iterations", "pixel_thresholds", saved);
+  check("pascal-iterations/pixel_thresholds: the six Other() roots rebuild the core's chain",
+    pixels.otherEpsilon === 1 && pixels.coincideEpsilon === 2 &&
+    pixels.steps.length === 6 && pixels.chainMatchesCore === true &&
+    pixels.steps.every((st) => st.rootTaken === "second" && st.firstRootDistance === 0) &&
+    pixels.distanceAtoX === 289.956879 && pixels.finished === false);
+
+  const savedReading = read["pascal-iterations"];
+  check("pascal-iterations: the page's saved picture is re-measured by the core",
+    savedReading?.stateVersion === 1 && savedReading.explored === true &&
+    savedReading.radius === 183.333333 && savedReading.X.x === 391.221359 &&
+    savedReading.angle === 1.05 && savedReading.reading.finished === false &&
+    savedReading.reading.collinear === false &&
+    savedReading.reading.distanceAtoX === 289.956879 &&
+    savedReading.reading.result === "done");
+  const badVersion = (() => {
+    try {
+      describePosition("pascal-iterations", saved, 2);
+      return false;
+    } catch {
+      return true;
+    }
+  })();
+  check("pascal-iterations: an unknown state version is refused", badVersion);
+}
+
+
+// The Peano actions run the real digit-string core on levels, ends and mirrors.
+{
+  const word = runGameLogic("peano", "digit_word", { author: "peano", order: 2 });
+  check("peano/digit_word: level 2 has 9^2 - 1 = 80 digits and 81 cells",
+    word.levelOneWord === "22100122" && word.wordLength === 80 && word.expectedSteps === 80 &&
+    word.gridSide === 9 && word.cellCount === 81 && word.expectedCells === 81 &&
+    word.distinctCells === 81 && word.visitsEveryCellOnce === true &&
+    JSON.stringify(word.end) === '{"x":8,"y":0}' && word.step === 54);
+
+  const grid = runGameLogic("peano", "grid_and_ends", { order: 2 });
+  check("peano/grid_and_ends: three switch-backs and one meander on a 9 by 9 grid",
+    grid.gridSide === 9 && grid.expectedCells === 81 && grid.curves.length === 4 &&
+    grid.curves.filter((c) => c.measuredType === "switch-back").length === 3 &&
+    grid.curves.find((c) => c.author === "w3").measuredType === "meandering" &&
+    grid.curves.every((c) => c.matchesCoreType === true && c.visitsEveryCellOnce === true &&
+      c.step === 54 && c.gridLines === 20 && c.mazeWalls === 82));
+
+  const mirror = runGameLogic("peano", "mirror_curve", { author: "w3", order: 3 });
+  check("peano/mirror_curve: the diagonal mirror is a new curve that fills the grid from its corner",
+    mirror.involution === true && mirror.differentFromShown === true &&
+    mirror.fromMirroredCorner.visitsEveryCellOnce === true &&
+    mirror.fromMirroredCorner.outOfGridSteps === 0 &&
+    mirror.fromMirroredCorner.cellsInsideGrid === 729 &&
+    JSON.stringify(mirror.fromMirroredCorner.end) === '{"x":26,"y":26}' &&
+    mirror.fromAppletCorner.outOfGridSteps > 0);
+
+  const count = runGameLogic("peano", "count_curves", {});
+  check("peano/count_curves: 512 words, 32 palindromes, 272 curves up to symmetry",
+    count.words === 512 && count.palindromes === 32 && count.palindromesByFormula === 32 &&
+    count.asymmetric === 480 && count.distinctUpToCentralSymmetry === 272 &&
+    count.burnsideCount === 272 && count.matchesPage === true);
+
+  const saved = read.peano;
+  check("peano: the page's saved level-2 picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.order === 2 && saved.step === 54 &&
+    saved.curve === true && saved.maze === false && saved.clicks === 1 && saved.explored === true &&
+    saved.reading.savedStepMatchesOrder === true && saved.reading.cellCount === 81 &&
+    saved.reading.digitCount === 80 && saved.reading.mazeWalls === 82 &&
+    saved.reading.visitsEveryCellOnce === true && saved.reading.result === "done");
+}
+
+// The Pascal-in-a-Quadrilateral tutor actions run the real core on the saved
+// quadrilateral and on the parallel-side infinity case.
+{
+  const picture = examples["pascal-in-quadrilateral"].state;
+  const col = runGameLogic("pascal-in-quadrilateral", "collinearity", picture);
+  check("pascal-in-quadrilateral/collinearity: X and O lie on EF",
+    col.collinearity.holds === true && col.collinearity.distanceOfXToEF < 1e-6 &&
+    col.collinearity.distanceOfOToEF < 1e-6 &&
+    col.crossings.E.x === 420 && col.crossings.F.x === 183 &&
+    col.circle.center.x === 301.5 && col.result === "done");
+
+  const mid = runGameLogic("pascal-in-quadrilateral", "midpoint", picture);
+  check("pascal-in-quadrilateral/midpoint: O is the midpoint of EF and GH",
+    mid.midpoint.holds === true &&
+    Object.values(mid.midpoint.gaps).every((d) => d < 1e-6) &&
+    mid.midpoint.ofEF.x === 301.5 && mid.midpoint.ofGH.x === 301.5);
+
+  const hexagon = runGameLogic("pascal-in-quadrilateral", "pascal_hexagon", picture);
+  check("pascal-in-quadrilateral/pascal_hexagon: the Pascal crossings are X, E and O on EF",
+    hexagon.allOnEF === true && hexagon.allIdentified === true &&
+    hexagon.crossings.X.identifiesAs === "X" &&
+    hexagon.crossings.E.identifiesAs === "E" &&
+    hexagon.crossings.O.identifiesAs === "O");
+
+  const parallel = runGameLogic("pascal-in-quadrilateral", "parallel_ab_cd", picture);
+  check("pascal-in-quadrilateral/parallel_ab_cd: AB parallel CD hides X but O stays on EF",
+    Math.abs(parallel.determinant) < parallel.parallelEpsilon &&
+    parallel.x.drawn === false && parallel.x.point === null &&
+    parallel.picture.hidden.X === true && parallel.eAndO.holds === true &&
+    parallel.picture.midpoint.holds === true);
+
+  const saved = read["pascal-in-quadrilateral"];
+  check("pascal-in-quadrilateral: the page's saved quadrilateral is re-measured by the core",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.explored === true &&
+    saved.names === true && saved.statement === false && saved.hint === false &&
+    saved.A.x === 183 && saved.D.y < 107 &&
+    saved.reading.collinearity.holds === true &&
+    saved.reading.midpoint.holds === true &&
+    saved.reading.result === "done");
+}
+
+
+// The Pascal Hexagon actions run the real applet-geometry core.
+{
+  const saved = read["pascal-hexagon"];
+  check("pascal-hexagon: the page's saved hexagon re-measures as collinear",
+    saved?.stateVersion === 1 && saved.order.join() === "A,B,C,D,E,F" &&
+    saved.moves === 1 && saved.explored === true && saved.circle.radius === 56.25 &&
+    saved.reading.collinear === true && saved.reading.result === "done" &&
+    saved.reading.crossings.J.exact.x === 279.596953 &&
+    saved.reading.crossings.K.exact.x === 236.054158 &&
+    saved.reading.crossings.L.exact.x === 265.644777 &&
+    saved.reading.collinearityError < saved.reading.tolerance);
+
+  const line = runGameLogic("pascal-hexagon", "crossings_collinear", examples["pascal-hexagon"].state);
+  check("pascal-hexagon/crossings_collinear: J, K and L lie on one core-measured line",
+    line.hexagon.join() === "AB,BC,CD,DE,EF,FA" &&
+    ["J", "K", "L"].every((n) => line.crossings[n].drawn === true && line.crossings[n].exact !== null) &&
+    line.crossings.J.sides.join() === "AB,DE" && line.crossings.K.sides.join() === "EF,BC" &&
+    line.crossings.L.sides.join() === "CD,FA" && line.pascalLine.drawn === true &&
+    line.pascalLine.distanceFromL < line.tolerance && line.collinear === true &&
+    line.moves === 1 && line.explored === true && line.result === "done");
+
+  const fresh = runGameLogic("pascal-hexagon", "crossings_collinear", {});
+  check("pascal-hexagon/crossings_collinear: a fresh hexagon is collinear but not explored",
+    fresh.board.width === 500 && fresh.board.height === 450 && fresh.circle.radius === 56.25 &&
+    fresh.collinear === true && fresh.result === null && fresh.explored === false);
+
+  const counts = runGameLogic("pascal-hexagon", "hexagon_counts", {});
+  check("pascal-hexagon/hexagon_counts: 720 orders, 60 hexagons, 15 quadrilaterals, all collinear",
+    counts.sideOrdersChecked === 720 && counts.distinctHexagons === 60 &&
+    counts.quadrilaterals === 15 && counts.firstQuadrilateral === "ABCD" &&
+    counts.allOrdersCollinear === true && counts.largestCollinearityError < counts.tolerance &&
+    counts.pageClaim.slip === true && counts.pageClaim.claimedNumberIsTheHexagonCount === true);
+
+  const parallel = runGameLogic("pascal-hexagon", "parallel_side_caveat", { offset: 0.0003 });
+  check("pascal-hexagon/parallel_side_caveat: J hidden by the pixel test but exact and far away",
+    parallel.nearParallel.oppositeSides.hiddenByPixelTest === true &&
+    parallel.nearParallel.crossings.J.drawn === false &&
+    parallel.nearParallel.crossings.J.point === null &&
+    parallel.nearParallel.crossings.J.exact.x === 375249.997188 &&
+    parallel.nearParallel.pascalLine.sineWithAB < 1e-3 &&
+    parallel.nearParallel.collinearityError < parallel.nearParallel.tolerance);
+  check("pascal-hexagon/parallel_side_caveat: exact parallelism has no Euclidean J",
+    parallel.exactlyParallel.oppositeSides.cross === 0 &&
+    parallel.exactlyParallel.crossings.J.exact === null &&
+    parallel.exactlyParallel.collinearityError === null &&
+    parallel.exactlyParallel.pascalLine.sineWithAB < 1e-12);
+  check("pascal-hexagon/crossings_collinear: a bad hexagon order is rejected", (() => {
+    try {
+      runGameLogic("pascal-hexagon", "crossings_collinear", { order: ["A", "B", "C", "D", "E", "A"] });
+      return false;
+    } catch {
+      return true;
+    }
+  })());
+}
+
+
+// Pascal in Ellipse: the tutor actions all run the page's real ellipse core.
+{
+  const opening = {
+    angles: [-2.356194490192345, 1.5707963267948966, -0.5235987755982988,
+      2.356194490192345, -1.5707963267948966, 1.0471975511965976],
+    explored: true, moves: 0,
+  };
+  const line = runGameLogic("pascal-in-ellipse", "pascal_line", opening);
+  check("pascal-in-ellipse/pascal_line: P, Q and R line up inside the core tolerance",
+    line.collinear === true && line.distanceROnPQ < line.tolerance &&
+    line.crossings.P.point.x === 162.867966 &&
+    line.crossings.Q.point.x === 221.385888 &&
+    line.crossings.R.point.x === 279.903811 && line.result === "done");
+
+  const page = examples["pascal-in-ellipse"].state;
+  const fromPage = runGameLogic("pascal-in-ellipse", "pascal_line", page);
+  check("pascal-in-ellipse/pascal_line: the page's saved hexagon is re-measured",
+    fromPage.crossings.P.point.x === 163.239001 &&
+    fromPage.crossings.Q.point.x === 221.352704 &&
+    fromPage.crossings.R.point.x === 279.623897 &&
+    fromPage.moves === 1 && fromPage.explored === true &&
+    Math.abs(fromPage.pascalLine.p.x - page.lastLine.p.x) < 1e-6 &&
+    fromPage.collinear === true);
+
+  const dragged = runGameLogic("pascal-in-ellipse", "drag_and_check", { handle: "V0", to: [90, 340] });
+  check("pascal-in-ellipse/drag_and_check: the corners mirror and every dot stays on the ellipse",
+    dragged.applied === true && dragged.cornerDrag === true &&
+    dragged.after.corners.map((c) => `${c.point.x},${c.point.y}`).join(" ") === "90,340 360,340 360,60 90,60" &&
+    dragged.oppositeCornerMidpointError === 0 &&
+    dragged.maxSnapErrorFromEllipse < 1e-6 && dragged.after.collinear === true &&
+    dragged.after.distanceROnPQ < dragged.after.tolerance);
+
+  const image = runGameLogic("pascal-in-ellipse", "projective_image", {
+    matrix: [1.2, 0.1, -20, -0.05, 0.9, 30, 0.001, -0.0005, 1],
+  });
+  check("pascal-in-ellipse/projective_image: the mapped hexagon is still Pascal-collinear",
+    image.determinant === 1.124 && image.before.collinear === true &&
+    image.after.collinear === true && image.after.crossings.P.point.x === 183.881315 &&
+    image.after.distanceROnPQ < image.after.tolerance);
+
+  const parallel = runGameLogic("pascal-in-ellipse", "applet_quirks", { preset: "parallel" });
+  check("pascal-in-ellipse/applet_quirks: parallel sides hide P with the core's NaN cut-off",
+    parallel.after.nanCrossing === true && parallel.after.crossings.P.point === null &&
+    parallel.after.collinear === false && /nearly parallel/.test(parallel.after.status) &&
+    parallel.parallelCutoff === 1);
+  const coincident = runGameLogic("pascal-in-ellipse", "applet_quirks", { preset: "coincident" });
+  check("pascal-in-ellipse/applet_quirks: P and Q collide so the old blue line stays",
+    coincident.after.freshLine === false && coincident.after.staleLine === true &&
+    coincident.after.crossings.P.point.x === coincident.after.crossings.Q.point.x &&
+    coincident.before.pascalLine.p.x === coincident.after.pascalLine.p.x &&
+    coincident.after.distanceROnDisplayedLine < coincident.after.tolerance &&
+    coincident.staleLineCutoff === 0.1);
+
+  const saved = read["pascal-in-ellipse"];
+  check("pascal-in-ellipse: the page's saved position is re-measured by the core",
+    saved?.stateVersion === 1 && saved.valid === true &&
+    saved.saved.moves === 1 && saved.saved.explored === true &&
+    saved.saved.view.width === 450 && saved.saved.V[0].x === 78 &&
+    saved.saved.P.A.x === 120.010713 &&
+    saved.crossings.R.point.x === 279.623897 &&
+    saved.lastLineMatchesDrawnLine === true && saved.result === "done");
+}
+
+// The pascal-conics tutor actions all run the real core, not just saved positions.
+{
+  const saved = read["pascal-conics"];
+  check("pascal-conics: the page's saved picture is re-measured by the core",
+    saved?.width === 500 && saved.moves === 1 && saved.A.x === 128.280042 &&
+    saved.reading.PQR.collinear === true && saved.reading.conic.onConic === true &&
+    saved.reading.lineIncidence.Q_on_CD < saved.reading.PQR.tolerance &&
+    saved.reading.result === "done");
+
+  const pqr = runGameLogic("pascal-conics", "pqr_collinear", {});
+  check("pascal-conics/pqr_collinear: P, Q, R line up and every join hits its line",
+    pqr.PQR.collinear === true && pqr.PQR.collinearityError < pqr.PQR.tolerance &&
+    Object.values(pqr.lineIncidence).every((d) => d !== null && d < pqr.PQR.tolerance) &&
+    Object.values(pqr.drawn).every(Boolean));
+
+  const picture = examples["pascal-conics"].state;
+  const f = runGameLogic("pascal-conics", "f_on_conic", { ...picture, samples: 8 });
+  check("pascal-conics/f_on_conic: F stays on the fitted conic as X moves",
+    f.FOnConic === true && f.allOnConic === true && f.around.length === 8 &&
+    f.alongPX.every((s) => s.FDrift < 1e-8) &&
+    f.around.every((s) => s.onConic === true && Math.abs(s.PDrift) < 1e-8));
+
+  const target = [333, 354.9038105676658];
+  const atTarget = runGameLogic("pascal-conics", "reach_target", { ...picture, target });
+  check("pascal-conics/reach_target: both backward routes recover a point on the conic",
+    atTarget.targetOnConic === true && atTarget.viaQ.reached === true &&
+    atTarget.viaR.reached === true && atTarget.viaQ.error < atTarget.tolerance &&
+    atTarget.viaR.error < atTarget.tolerance);
+  const atA = runGameLogic("pascal-conics", "reach_target", { ...picture, target: picture.A });
+  const atE = runGameLogic("pascal-conics", "reach_target", { ...picture, target: picture.E });
+  check("pascal-conics/reach_target: AF collapses at A and ER at E, the page's exceptions",
+    atA.viaQ.lineCollapsed === true && atA.viaR.reached === true &&
+    atE.viaR.lineCollapsed === true && atE.viaQ.reached === true);
+
+  const deg = runGameLogic("pascal-conics", "degenerate_conic", {});
+  check("pascal-conics/degenerate_conic: the conic splits into (y - 100)(y - 350) = 0",
+    deg.matchesPairOfLines === true && deg.equation === "(y - 100)(y - 350) = 0" &&
+    deg.F_on_lower_line < 1e-8 && deg.PQR.collinear === true && deg.conicResidual !== null);
+}
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);

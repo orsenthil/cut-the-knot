@@ -406,6 +406,7 @@ const CORE_GLOBALS = {
   "kochs-snowflake/kochs-snowflake-core.js": ["KochCore"],
   "pascal-triangle/pascal-triangle-core.js": ["PascalTriangleCore"],
   "peasant-multiplication/peasant-multiplication-core.js": ["PeasantCore"],
+  "peano-complete/peano-complete-core.js": ["PeanoCompleteCore"],
   "pendula-chaos/pendula-chaos-core.js": ["PendulaCore"],
   "perm/perm-core.js": ["PermCore"],
   "perm-by-trans/perm-by-trans-core.js": ["PermTransCore"],
@@ -998,6 +999,15 @@ const CORE_GLOBALS = {
   "parallels-in-triangle/parallels-in-triangle-core.js": ["ParallelsInTriangleCore"],
   "parallels-through-point/parallels-through-point-core.js": ["ParallelsThroughPointCore"],
   "parpolygon/parpolygon-core.js": ["ParpolygonCore"],
+  "pascal-conics/pascal-conics-core.js": ["PascalConicsCore"],
+  "pascal-hexagon/pascal-hexagon-core.js": ["PascalHexagonCore"],
+  "pascal-in-ellipse/pascal-in-ellipse-core.js": ["PascalInEllipseCore"],
+  "pascal-iterations/pascal-iterations-core.js": ["PascalIterationsCore"],
+  "pascal-in-quadrilateral/pascal-in-quadrilateral-core.js": ["PascalInQuadrilateralCore"],
+  "pascal-lines/pascal-lines-core.js": ["PascalLinesCore"],
+  "pa-torus-knot/pa-torus-knot-core.js": ["PaTorusKnotCore"],
+  "patruno/patruno-core.js": ["PatrunoCore"],
+  "peano/peano-core.js": ["PeanoCore"],
 };
 
 const games = [];
