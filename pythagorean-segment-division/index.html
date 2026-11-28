@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pythagorean Segment Division &mdash; coolmaths</title>
+<meta name="description" content="Can two circles find exactly one N-th of a segment without measuring it? Drag the endpoints and change N to see why a pair of similar triangles makes the construction work.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pythagorean-segment-division/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Pythagorean Segment Division">
+<meta property="og:description" content="Can two circles find exactly one N-th of a segment without measuring it? Drag the endpoints and change N to see why a pair of similar triangles makes the construction work.">
+<meta property="og:url" content="https://coolmaths.ai/pythagorean-segment-division/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.75rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .circle-ab { fill: none; stroke: var(--accent); stroke-width: 2; }
+  #board .circle-ac { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-dasharray: 6 5; }
+  #board .diameter { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+  #board .chord { stroke: var(--accent); stroke-width: 1.7; stroke-dasharray: 4 4; }
+  #board .hint-line { stroke: var(--good); stroke-width: 1.8; }
+  #board .tick { stroke: var(--highlight); stroke-width: 2; stroke-linecap: round; }
+  #board .division-dot { fill: var(--muted); }
+  #board .special-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.2; }
+  #board .point-label {
+    fill: var(--text);
+    font-size: 0.9rem;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  .controls { align-items: center; }
+  .control-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .control-row button { min-width: 2.5rem; min-height: 2.5rem; }
+  #nOut { min-width: 4rem; text-align: center; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; }
+</style>
+</head>
+<body data-game="pythagorean-segment-division" data-kind="demo">
+<main id="main">
+  <h1>Pythagorean Segment Division</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Watch two circles find the point that splits a segment into equal pieces; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag A or B (or focus one and use the arrow keys, Shift for bigger steps). Change N and tick Show names or Show hint to see what the circles do.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 250" role="group"
+         aria-label="A horizontal segment from A through B to C, with a circle centred at A and a circle on AC as diameter. They cross at E above the line and D below it, both projecting to P on the line."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="control-row">
+      <button id="minusBtn" type="button" aria-label="Use one less part">&minus;</button>
+      <output id="nOut" aria-label="Number of equal parts">N = 3</output>
+      <button id="plusBtn" type="button" aria-label="Use one more part">+</button>
+    </div>
+    <label><input id="namesBox" type="checkbox" checked> Show names</label>
+    <label><input id="hintBox" type="checkbox" checked> Show hint</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A <a class="wiki-term" data-wiki="Line_segment" href="https://en.wikipedia.org/wiki/Line_segment" target="_blank" rel="noopener">segment</a> and two circles are enough to cut it into N equal parts, with no measuring ruler. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PythagoreanSegmentDivision.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds this applet (once with Show=0 and once with Show=1) and still prints the whole argument, so the construction below was checked against the applet's bytecode and that text.</p>
+
+      <h2>The two circles</h2>
+      <p>Start with AB and put C on the same line so that <code>AC = N·AB</code>. Draw the <a class="wiki-term" data-wiki="Circle" href="https://en.wikipedia.org/wiki/Circle" target="_blank" rel="noopener">circle</a> A(B), centred at A through B, and the circle on AC as diameter, centred at O with radius <code>AC/2</code>. They cross at E above the line and D below it. Because E sits on the diameter circle, the angle AEC is a <a class="wiki-term" data-wiki="Thales%27_theorem" href="https://en.wikipedia.org/wiki/Thales%27_theorem" target="_blank" rel="noopener">right angle</a> at E. P is the point directly below E on the line, so APE is right at P too.</p>
+
+      <h2>Two matching triangles</h2>
+      <p>Triangles AEC and APE are both right and share the angle at A, so they are <a class="wiki-term" data-wiki="Similar_triangles" href="https://en.wikipedia.org/wiki/Similar_triangles" target="_blank" rel="noopener">similar</a>. Matching sides therefore give</p>
+      <blockquote><code>AP / AE = AE / AC = EP / EC</code>.</blockquote>
+      <p>The logic test measured all three ratios for every N from 2 to 20 on more than 2,000 positions (a lattice sweep plus 2,200 seeded random pairs of points): each ratio was exactly <code>1/N</code>, and both right angles were zero to within rounding.</p>
+
+      <h2>One N-th of the segment</h2>
+      <p>E lies on the circle A(B), so <code>AE = AB</code>, and C was placed so that <code>AC = N·AB = N·AE</code>. Substitute into the proportion:</p>
+      <blockquote><code>AP = AE² / AC = AE / N = AB / N</code>.</blockquote>
+      <p>The page's formula is correct wherever the circles really cross. For <code>N = 2</code> the diameter circle is centred at B, and P is the midpoint of AB &mdash; the familiar way to bisect a segment, which the page calls the case this construction generalizes. The test also checked the applet's own dots: they mark <code>2·AB, 3·AB, …, N·AB</code> from A, so A, B and the dots make N equal steps ending at C.</p>
+
+      <h2>Two cases the page does not mention</h2>
+      <p>First, the applet's circle-intersection routine returns the first centre twice when the two centres are within one pixel in both coordinates. Here that means <code>N·AB/2 ≤ 1</code>: then <code>E = D = P = A</code> and <code>AP = 0</code>, not <code>AB/N</code>. Second, dragging A to the right of B leaves B on the left while C is still placed to the right of A; the identity <code>AP = AB/N</code> still holds, but B is no longer one of the equal steps along AC. The math test asserts both corrected statements instead of the page's unqualified "always". Two faithful details: D is drawn but only A, B, C, P and E get names, and Reset is an addition (the applet only reallocates its dot array when N changes). The <a class="wiki-term" data-wiki="Pythagorean_theorem" href="https://en.wikipedia.org/wiki/Pythagorean_theorem" target="_blank" rel="noopener">Pythagorean theorem</a> is the source of the applet's name and of Maor's book cited on the page, but this construction needs only similar triangles.</p>
+
+      <p class="tip">Set N to 2 and drag A left and right: P is always the midpoint of AB. Then drag A past B and watch the dots stop describing the steps from A to C.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PythagoreanSegmentDivision.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pythagorean-segment-division-core.js"></script>
+<script src="pythagorean-segment-division.js"></script>
+</body>
+</html>
