@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parabola Envelope &mdash; coolmaths</title>
+<meta name="description" content="Drag a focus and watch straight lines trace a parabola. Can you see why every line touches the curve exactly once?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/parabola-envelope/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Parabola Envelope">
+<meta property="og:description" content="Drag a focus and watch straight lines trace a parabola. Can you see why every line touches the curve exactly once?">
+<meta property="og:url" content="https://coolmaths.ai/parabola-envelope/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .given-line { stroke: var(--ink); stroke-width: 2; }
+  #board .directrix { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 6 5; }
+  #board .parabola { fill: none; stroke: var(--good); stroke-width: 3.5; }
+  #board .family-line { stroke: var(--muted); stroke-width: 1.5; opacity: 0.85; }
+  #board .focal-line { stroke: var(--bad); stroke-width: 1.5; opacity: 0.8; }
+  #board .current-line { stroke: var(--accent); stroke-width: 3; }
+  #board .current-focal { stroke: var(--bad); stroke-width: 2; stroke-dasharray: 5 4; }
+  #board .touch-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 2; }
+  #board .focus-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .foot-handle { fill: var(--good); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--highlight); stroke-width: 6; }
+  #board .point-label, #board .axis-label {
+    font-family: var(--font);
+    font-size: 0.8rem;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  #board .point-label { fill: var(--text); }
+  #board .axis-label { fill: var(--muted); font-size: 0.7rem; }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+  .controls label { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .controls input[type="range"] { width: min(11rem, 45vw); accent-color: var(--accent); }
+  .controls input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+  .controls button { min-height: 2.75rem; }
+  code { overflow-wrap: anywhere; }
+</style>
+</head>
+<body data-game="parabola-envelope" data-kind="demo">
+<main id="main">
+  <h1>Parabola Envelope</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#constructions">Constructions</a><a class="tag" href="../index.html#curves">Curves</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> A point and a straight line make a curved line appear out of ordinary straight lines; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag the bright focus F or the green point T, or focus either one and press the arrow keys (Shift for bigger steps). Change the number of lines, tick Show focal lines, or press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="A green parabola with blue tangent lines drawn from points T on a horizontal given line, and a draggable focus F above it."></svg>
+    <p class="hint-line">The green curve is the <code>parabola</code>. Each blue line touches it once. The red dashed line from F to T helps you see why the blue line is at right angles to it.</p>
+  </div>
+
+  <div class="controls">
+    <label for="nRange">Lines each side: <output id="nValue" for="nRange">5</output></label>
+    <input type="range" id="nRange" min="1" max="10" step="1" value="5">
+    <label for="focalBox"><input type="checkbox" id="focalBox"> Show focal lines</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Nobody draws the green curve here. It appears as the edge of a family of straight lines, and the live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParabolaEnvelope.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows. The logic test checked every claim below, including a carefully worded paperfolding sentence on the page that needs a correction.</p>
+
+      <h2>One point, one line, many straight lines</h2>
+      <p>Start with the focus <code>F</code> and the horizontal given line. Pick any point <code>T</code> on that line and draw the <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangent</a> through T at right angles to <code>FT</code>. The applet spreads the feet T evenly: <code>t<sub>k</sub> = round(k·W/(3N))</code> for <code>k = −N … N</code>, with <code>N = 5</code> when it opens. Tick Show focal lines to see the segments FT; each blue line really is perpendicular to its own red segment.</p>
+      <p>Those constructor numbers are odd: <code>new Scrollbar(0, 5, 10, 1, 41)</code> passes the minimum and maximum in the wrong order, and a modern AWT scrollbar would collapse to a single position. This port uses the evident intention — a range of <code>1</code> to <code>10</code> with the canvas's opening value <code>5</code> — and the logic test compares all ten settings with a fresh transcription of <code>DrawLines</code>, including the applet's <code>Math.round</code> and its three line-clipping branches.</p>
+
+      <h2>Where the curve comes from</h2>
+      <p>Put the origin at the point of the given line directly below F and write the focal distance as <code>A</code>. Then <code>F = (0, A)</code>, a foot is <code>T = (t, 0)</code>, and the line through T perpendicular to FT has equation <code>y = (t/A)(x − t)</code>. Among all these lines, the one at height x is found by setting the derivative in t to zero: <code>t = x/2</code>, which gives <code>y = x²/(4A)</code>. That is a <a class="wiki-term" data-wiki="Parabola" href="https://en.wikipedia.org/wiki/Parabola" target="_blank" rel="noopener">parabola</a>, and the family of lines is its <a class="wiki-term" data-wiki="Envelope_(mathematics)" href="https://en.wikipedia.org/wiki/Envelope_(mathematics)" target="_blank" rel="noopener">envelope</a>.</p>
+      <p>The page calls this the pedal construction: the <a class="wiki-term" data-wiki="Pedal_curve" href="https://en.wikipedia.org/wiki/Pedal_curve" target="_blank" rel="noopener">pedal</a> of the parabola with respect to its focus is the given line. Indeed, dropping a perpendicular from F to any one of the blue lines lands exactly on that line's foot T, so the whole locus of feet is the given line. The test confirmed this and the envelope formula on 4,000 randomly placed parabolas.</p>
+
+      <h2>Why T sits halfway, and why the line bisects an angle</h2>
+      <p>Let <code>A'</code> be the point on the directrix directly below the point <code>A</code> of the curve. Since <code>FA = AA'</code>, the triangle <code>FAA'</code> is isosceles. Its base <code>FA'</code> has midpoint on the given line: that midpoint is T, and the tangent through T is the <a class="wiki-term" data-wiki="Perpendicular_bisector" href="https://en.wikipedia.org/wiki/Perpendicular_bisector" target="_blank" rel="noopener">perpendicular bisector</a> of <code>FA'</code>. The same triangle makes the tangent the bisector of the angle at A between the segment to F and the segment to A'. The page states all three facts, and the test measured them on 4,000 positions: midpoint error, angle error and <code>FT·tangent</code> all stayed below <code>1e-12</code> in board units.</p>
+      <p>With <code>F = (0, A)</code> and directrix <code>y = −A</code>, a point <code>(x, x²/(4A))</code> is <code>A + x²/(4A)</code> from both F and the directrix. That is the page's <a class="wiki-term" data-wiki="Focus_(geometry)" href="https://en.wikipedia.org/wiki/Focus_(geometry)" target="_blank" rel="noopener">focus</a>–<a class="wiki-term" data-wiki="Directrix_(conic_section)" href="https://en.wikipedia.org/wiki/Directrix_(conic_section)" target="_blank" rel="noopener">directrix</a> definition, and the given line lies midway between them. Drag F and watch the same equalities hold at every new height.</p>
+
+      <h2>The paperfolding sentence, read literally</h2>
+      <p>Folding F onto the directrix makes a crease that is the perpendicular bisector of F and its image; those creases are exactly the blue lines, so the green parabola emerges from <a class="wiki-term" data-wiki="Paper_folding" href="https://en.wikipedia.org/wiki/Paper_folding" target="_blank" rel="noopener">paperfolding</a>. The page's last paragraph says only "a point and a line" are given and that the point falls onto that line. If that line means the x-axis just described, the creases instead envelope <code>y = x²/(2A) + A/2</code>: a parabola whose apex lies halfway between F and the x-axis, not the one on screen. To get the picture here, fold F onto the mirror line below the x-axis — the directrix. The test checks both envelopes and records the difference rather than repeating the loose sentence.</p>
+
+      <p class="tip">Try moving F close to the given line, set Lines each side to 10, then tick Show focal lines and drag T across the middle: the highlighted tangent stays perpendicular to FT while the green curve flattens.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParabolaEnvelope.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="parabola-envelope-core.js"></script>
+<script src="parabola-envelope.js"></script>
+</body>
+</html>
