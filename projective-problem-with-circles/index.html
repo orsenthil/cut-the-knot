@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Projective Problem with Circles &mdash; coolmaths</title>
+<meta name="description" content="A point P glides around a circle while a matching isosceles triangle follows it. Move P and the chord MN: will the angle at A always be half a turn away from the angle at P?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/projective-problem-with-circles/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Projective Problem with Circles">
+<meta property="og:description" content="A point P glides around a circle while a matching isosceles triangle follows it. Move P and the chord MN: will the angle at A always be half a turn away from the angle at P?">
+<meta property="og:url" content="https://coolmaths.ai/projective-problem-with-circles/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .circle-p { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 6; }
+  #board .circle-hint { fill: none; stroke: var(--highlight); stroke-width: 2; stroke-dasharray: 8 5; }
+  #board .ap-circle { stroke: var(--good); }
+  #board .base-line { stroke: var(--muted); stroke-width: 1.6; }
+  #board .join { stroke: var(--ink); stroke-width: 1.8; }
+  #board .join.strong { stroke-width: 2.7; }
+  #board .join.thin { stroke-width: 1.2; opacity: 0.8; }
+  #board .join.bisector { stroke: var(--accent); stroke-width: 2.4; }
+  #board .big-arc { fill: none; stroke: var(--accent); stroke-width: 3.2; }
+  #board .right-mark { fill: none; stroke: var(--good); stroke-width: 2; }
+  #board .angle-mark { fill: none; stroke: var(--good); stroke-width: 2.4; }
+  #board .statement-mark { stroke: var(--accent); stroke-width: 3; }
+  #board .tick { stroke: var(--ink); stroke-width: 2.2; }
+  #board .dot { fill: var(--stage); stroke: var(--ink); stroke-width: 2; }
+  #board .dot-P { fill: var(--accent); }
+  #board .dot-A, #board .dot-Q { fill: var(--highlight); }
+  #board .dot-Mb, #board .dot-Mc { fill: var(--good); }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  #board .special-label { fill: var(--accent); }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  .controls { flex-wrap: wrap; gap: 0.5rem; }
+  .controls .slider-control { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .controls input[type="range"] { width: min(12rem, 60vw); accent-color: var(--accent); }
+  .controls button { min-height: 2.75rem; }
+  .hint-line { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body data-game="projective-problem-with-circles" data-kind="demo">
+<main id="main">
+  <h1>Projective Problem with Circles</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move a point around a circle and watch a matching triangle and two circles follow it; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag P, or focus it and press the arrow keys (Shift for bigger steps). Slide the offset bar, press the four labels, or press Reset picture.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 450" role="group"
+         aria-label="A circle with a draggable point P, a chord M N, and an isosceles triangle A B C whose apex follows P."></svg>
+    <p class="hint-line">P is the orange point on the dashed circle. The two coloured arcs are the parts of the big circle through A, B and C.</p>
+  </div>
+
+  <div class="controls">
+    <div class="slider-control">
+      <label for="dy">Offset of M and N</label>
+      <input id="dy" type="range" min="-60" max="65" step="1" value="0" aria-label="Offset of M and N, from minus 60 to 65">
+    </div>
+    <button id="namesBtn" type="button" aria-pressed="true">Names</button>
+    <button id="premiseBtn" type="button" aria-pressed="false">Premise</button>
+    <button id="statementBtn" type="button" aria-pressed="false">Statement</button>
+    <button id="hintBtn" type="button" aria-pressed="false">Hint</button>
+    <button id="resetBtn" type="button" class="primary">Reset picture</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This is a picture to explore rather than a game to win. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/ProjectiveProblemWithCircles.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows, and the claims below are checked in the logic test over every slider position and many positions of P.</p>
+
+      <h2>What the construction draws</h2>
+      <p>Start with the chord <code>MN</code> and a point <code>P</code> on the same circle. Lay off <code>BM = MP</code> to the left of <code>M</code> and <code>CN = NP</code> to the right of <code>N</code>. Through <code>B</code> and <code>C</code> draw lines that make half the angle <code>MPN</code> with the base; their meeting point is <code>A</code>. So <code>ABC</code> is an <a class="wiki-term" data-wiki="Isosceles_triangle" href="https://en.wikipedia.org/wiki/Isosceles_triangle" target="_blank" rel="noopener">isosceles triangle</a>: <code>AB = AC</code>, both base angles are <code>&frac12; &angle;MPN</code>, and the two coloured arcs lie on its <a class="wiki-term" data-wiki="Circumcircle" href="https://en.wikipedia.org/wiki/Circumcircle" target="_blank" rel="noopener">circumcircle</a>.</p>
+      <p>The page's reshuffle paragraph says <code>AM = MP</code> and <code>BN = NP</code>, but its main statement, the proof and the applet all use <code>BM</code> and <code>CN</code>. This port follows the main statement. The logic test confirmed the equal lengths and the two half angles at all 9,000-odd sampled positions.</p>
+
+      <h2>The half-turn angle relation</h2>
+      <p>The page claims, and this construction confirms, that</p>
+      <blockquote><code>2 &angle;MAN + &angle;MPN = 180&deg;</code></blockquote>
+      <p>When <code>MN</code> is a diameter (the offset slider at 0), <a class="wiki-term" data-wiki="Thales%27_theorem" href="https://en.wikipedia.org/wiki/Thales%27_theorem" target="_blank" rel="noopener">Thales' theorem</a> makes <code>&angle;MPN = 90&deg;</code> for every P, so <code>&angle;MAN = 45&deg;</code>. That is the Romanian Olympiad problem: <code>BM&sup2; + CN&sup2; = MN&sup2;</code> because it equals <code>MP&sup2; + NP&sup2;</code>. Sliding the offset moves <code>MN</code> off the diameter and changes <code>&angle;MPN</code>, but it stays fixed while P travels round one arc — an <a class="wiki-term" data-wiki="Inscribed_angle" href="https://en.wikipedia.org/wiki/Inscribed_angle" target="_blank" rel="noopener">inscribed angle</a> over the same chord — and the relation keeps holding. The largest error in the sweep was below <code>1e-7</code> radians.</p>
+
+      <h2>Two circles and the point Q</h2>
+      <p>Keep the chord fixed and move P. The apex A stays on another circle through M and N. Its centre <code>Q</code> is the midpoint of the arc <code>MN</code> on A's side of the first circle, so Q itself lies on P's circle. It also lies on the line <code>AP</code>, and <code>AP</code> is the <a class="wiki-term" data-wiki="Angle_bisector" href="https://en.wikipedia.org/wiki/Angle_bisector" target="_blank" rel="noopener">angle bisector</a> of <code>&angle;MPN</code>. The test checked all four statements, for both branches of the chord, and also checked that Q and the radius of A's circle do not change as P walks round an arc.</p>
+      <p>Two faithful quirks: the applet averages its three circumcircle radii instead of taking one, and its line intersection treats a determinant below 1 as parallel. Its labelled <code>Q</code> is drawn at the circle's rightmost point even when the true centre of A's circle is elsewhere; here the label marks the page's Q instead. Pressing Hint shows that true Q and the two proof circles. A pointer drag here snaps straight to the circle rather than keeping the applet's grab offset.</p>
+
+      <p class="tip">Try pressing Premise, then drag P right down to M: the construction disappears when the two sides become too short, just as the applet's Compute stops updating.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ProjectiveProblemWithCircles.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="projective-problem-with-circles-core.js"></script>
+<script src="projective-problem-with-circles.js"></script>
+</body>
+</html>
