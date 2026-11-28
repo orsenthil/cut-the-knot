@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parallel Lines In Crossing Circles &mdash; coolmaths</title>
+<meta name="description" content="Two circles cross at P and Q. Draw one line through P and a parallel line through Q: why are the two pieces cut off by the circles the same length?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/parallel-lines-in-crossing-circles/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Parallel Lines In Crossing Circles">
+<meta property="og:description" content="Two circles cross at P and Q. Draw one line through P and a parallel line through Q: why are the two pieces cut off by the circles the same length?">
+<meta property="og:url" content="https://coolmaths.ai/parallel-lines-in-crossing-circles/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.5rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .cross-circle { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+  #board .first-circle { stroke: var(--accent); }
+  #board .second-circle { stroke: var(--good); }
+  #board .common-chord { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 3 4; }
+  #board .main-chord { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+  #board .second-chord { stroke: var(--good); }
+  #board .statement-line { fill: none; stroke: var(--highlight); stroke-width: 2; stroke-dasharray: 6 5; }
+  #board .hint-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 4; }
+  #board .end-dot { fill: var(--good); stroke: var(--stage); stroke-width: 2; }
+  #board .guide-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 2; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  #board .pt-label {
+    fill: var(--text);
+    font-family: var(--font);
+    font-size: 0.78rem;
+    font-weight: 600;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .hint-line-text, .statement {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .statement { color: var(--text); }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; }
+  .controls fieldset { display: inline-flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; margin: 0; padding: 0.25rem 0.6rem; }
+</style>
+</head>
+<body data-game="parallel-lines-in-crossing-circles" data-kind="demo">
+<main id="main">
+  <h1>Parallel Lines In Crossing Circles</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture, not a game: two circles cross, and the two straight pieces through the crossings always come out the same length.<br>
+    <strong>How to play:</strong> Drag P, Q, A or D, or focus one and use the arrow keys. Tick the boxes to show names, the claim and the helper lines, and choose what A and D may adjust.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 640 436" role="group"
+         aria-label="Two circles crossing at P and Q, with a line from A through P to B and a parallel line from C through Q to D. Drag the four named points or focus them and use the arrow keys."></svg>
+    <p class="hint-line-text">Drag P or Q to change the crossing and the circles; drag A or D to swing the two lines. Arrow keys move a focused point; Shift makes a bigger step.</p>
+    <p id="statementText" class="statement" hidden>AB = CD: the two lines are parallel and pass through the two crossings, so the pieces cut off by the circles are equal.</p>
+  </div>
+
+  <div class="controls">
+    <fieldset>
+      <legend>Adjust</legend>
+      <label><input type="radio" name="adjust-mode" value="chord" aria-label="Keep the circles and slide A and D along them"> chord</label>
+      <label><input type="radio" name="adjust-mode" value="circles" aria-label="Let A and D change the circles"> circles</label>
+    </fieldset>
+    <label><input id="namesCheck" type="checkbox" aria-label="Show point names"> Names</label>
+    <label><input id="statementCheck" type="checkbox" aria-label="Show the claim on the picture"> Statement</label>
+    <label><input id="hintCheck" type="checkbox" aria-label="Show the helper lines and midpoints"> Hint</label>
+    <button id="resetBtn" type="button" class="primary" aria-label="Back to the opening circles and lines">Reset picture</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Two circles cross at P and Q. One straight line goes through P and leaves the circles at A and B; another, parallel to it, goes through Q and leaves them at C and D. The surprising part is that the two <a class="wiki-term" data-wiki="Chord_(geometry)" href="https://en.wikipedia.org/wiki/Chord_(geometry)" target="_blank" rel="noopener">chords</a> AB and CD are always the same length.</p>
+
+      <h2>The old book's claim</h2>
+      <p>The page quotes problem 12 from Hall and Stevens's 1904 edition of Euclid: <em>If two circles cut one another, any two parallel straight lines drawn through the points of intersection to cut the circles, are equal.</em> The logic test drew more than two hundred different proper layouts, with slanted, horizontal and vertical common chords, and found <code>AB = CD</code> every time to within a millionth of a drawing unit. The claim is about proper chords: if a line only grazes a circle at a crossing, one end collapses onto that crossing and there is no chord to measure.</p>
+
+      <h2>Perpendiculars and midpoints</h2>
+      <p>Drop perpendiculars from the centres E and F to the two parallel lines. The old book's <a class="wiki-term" data-wiki="Euclid" href="https://en.wikipedia.org/wiki/Euclid" target="_blank" rel="noopener">Euclid</a> III.3 says a line from a circle's centre that cuts a chord at right angles also cuts it in half. So U, V, W and X are the midpoints of AP, CQ, BP and DQ: each is the meet of a chord with the <a class="wiki-term" data-wiki="Perpendicular_bisector" href="https://en.wikipedia.org/wiki/Perpendicular_bisector" target="_blank" rel="noopener">perpendicular bisector</a> from its circle's centre. The test checked this on every layout as well.</p>
+      <blockquote><code>UW = UP + PW</code> and <code>VX = VQ + QX</code> (signed lengths)</blockquote>
+      <p>These are just the midpoint identities written along the two lines. Because the lines are <a class="wiki-term" data-wiki="Parallel_(geometry)" href="https://en.wikipedia.org/wiki/Parallel_(geometry)" target="_blank" rel="noopener">parallel</a>, the four feet make a <a class="wiki-term" data-wiki="Rectangle" href="https://en.wikipedia.org/wiki/Rectangle" target="_blank" rel="noopener">rectangle</a> UVXW, so <code>UW = VX</code>. Then <code>AB = 2·UW = 2·VX = CD</code>. Read without signs there are three cases to separate; with signed lengths the same equation covers them all.</p>
+
+      <h2>How the applet keeps the lines parallel</h2>
+      <p>The circles are drawn through the three points P, Q, A and P, Q, D. When A or P is dragged, FixD() places D where the line through Q parallel to PA meets the second circle; a drag of D or Q does the same for A. Each chord's far end is then the other crossing of its line with the other circle. The logic test transcribed these steps straight from the bytecode and compared them with the port stroke by stroke, in both adjust modes.</p>
+
+      <h2>What the checks found</h2>
+      <p>The equal-chords claim and the midpoint identities held on every valid configuration the test generated. Two quirks stay from the original: its about box still calls itself "Pythagorean Theorem, Proof #36", and its <code>Other()</code> routine switches to a second circle crossing when the first is within three drawing units of the reference. For a very short chord that can pick the crossing itself; the page's theorem does not apply there, and the status line says the picture has collapsed instead of reporting a false equality.</p>
+
+      <p class="tip">Tick Hint and then drag P. The dashed lines through E and F stay at right angles to the chords, and the two lengths in the status line keep agreeing.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParallelLinesInCrossingCircles.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="parallel-lines-in-crossing-circles-core.js"></script>
+<script src="parallel-lines-in-crossing-circles.js"></script>
+</body>
+</html>
