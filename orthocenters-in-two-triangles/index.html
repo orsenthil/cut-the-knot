@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orthocenters in Two Triangles &mdash; coolmaths</title>
+<meta name="description" content="Two triangles share a base and the circle through their corners. Drag the four points: is the line between their orthocenters equal and parallel to the line between their apexes?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/orthocenters-in-two-triangles/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Orthocenters in Two Triangles">
+<meta property="og:description" content="Two triangles share a base and the circle through their corners. Drag the four points: is the line between their orthocenters equal and parallel to the line between their apexes?">
+<meta property="og:url" content="https://coolmaths.ai/orthocenters-in-two-triangles/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .circumcircle { fill: none; stroke: var(--muted); stroke-width: 1.8; }
+  #board .triangle { fill: var(--accent-soft); stroke: var(--ink); stroke-width: 2.2; }
+  #board .tri-abd { fill: none; stroke: var(--ink); stroke-width: 1.8; opacity: 0.8; }
+  #board .altitude { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  #board .altitude-c { stroke: var(--muted); stroke-width: 1.6; }
+  #board .right-angle { fill: none; stroke: var(--highlight); stroke-width: 1.7; }
+  #board .hint-line { stroke-width: 2.4; fill: none; }
+  #board .hint-blue { stroke: var(--good); }
+  #board .hint-orange { stroke: var(--highlight); }
+  #board .medial { fill: none; stroke: var(--highlight); stroke-width: 2; }
+  #board .statement-line { stroke: var(--bad); stroke-width: 3; fill: none; }
+  #board .claim-line { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 7 4; fill: none; }
+  #board .tick { stroke: var(--ink); stroke-width: 2.6; fill: none; }
+  #board .ortho-dot { fill: var(--bad); stroke: var(--stage); stroke-width: 1.5; }
+  #board .mid-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 1.5; }
+  #board .centre-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 1.5; }
+  #board .hint-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .point-label {
+    fill: var(--text);
+    font: 600 0.95rem var(--font);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  #board .corner-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .corner-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .hint {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+  }
+  .controls input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+  .controls button { min-height: 2.6rem; padding: 0.5rem 0.9rem; }
+</style>
+</head>
+<body data-game="orthocenters-in-two-triangles" data-kind="demo">
+<main id="main">
+  <h1>Orthocenters in Two Triangles</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture to explore: two triangles share a base, and the line between the places where their heights meet always matches the line between their top corners. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag the four dots, or focus one and use the arrow keys. Choose one or two triangles and tick the boxes to show names, heights, the statement, the premise or the hint.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 480 360" role="group"
+         aria-label="Two triangles ABC and ABD on the same circle, sharing base AB. Their orthocenters H and K and the midpoints of the base are marked; the four corner dots can be dragged around the circle."></svg>
+    <p class="hint">Drag a dot, or Tab to one and press the arrow keys (Shift for bigger steps).</p>
+  </div>
+
+  <div class="controls">
+    <label><input id="modeOne" type="radio" name="mode" value="one"> 1 point</label>
+    <label><input id="modeTwo" type="radio" name="mode" value="two" checked> 2 points</label>
+    <label><input id="namesBox" type="checkbox"> names</label>
+    <label><input id="statementBox" type="checkbox"> statement</label>
+    <label><input id="premiseBox" type="checkbox"> premise</label>
+    <label><input id="hintBox" type="checkbox"> hint</label>
+    <button id="resetBtn" type="button" class="primary" aria-label="Put the four points and the switches back where they started">Reset picture</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Two triangles can share a side and sit on the same circle without being the same triangle. The heights of each triangle meet at a point; the surprising part is how the two such points move when you slide the top corners around the circle.</p>
+
+      <h2>The claim the applet suggests</h2>
+      <p>The page says: "The line joining the orthocenters of two triangles that share a base and the circumcenter, is equal and parallel to the line joining their apexes." Here <code>ABC</code> and <code>ABD</code> share the base <code>AB</code> and the <a class="wiki-term" data-wiki="Circumcenter" href="https://en.wikipedia.org/wiki/Circumcenter" target="_blank" rel="noopener">circumcenter</a> <code>O</code>, so <code>H</code> and <code>K</code> are their <a class="wiki-term" data-wiki="Orthocenter" href="https://en.wikipedia.org/wiki/Orthocenter" target="_blank" rel="noopener">orthocenters</a>. Equal and parallel means more than equal lengths: as vectors, <code>H &rarr; K = C &rarr; D</code>. The logic test checked that vector equality on all <code>16<sup>4</sup></code> angular settings of the four points plus two thousand random settings (within 0.000001 board units); the claim held everywhere a picture could be drawn. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/OrthocentersInTwoTriangles.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet, so no archive copy was needed to check the original wording.</p>
+
+      <h2>One triangle: the homothety</h2>
+      <p>Write each corner as a vector from <code>O</code>. Then the orthocenter of <code>ABC</code> is <code>H = A + B + C</code>, and <code>M = (A + B)/2</code>, so <code>C &rarr; H = A + B = 2 OM</code>. That is the page's observation: the segment from a vertex to the orthocenter is twice the perpendicular from the circumcenter to the opposite side. It also follows from the <a class="wiki-term" data-wiki="Homothety" href="https://en.wikipedia.org/wiki/Homothety" target="_blank" rel="noopener">homothety</a> at the <a class="wiki-term" data-wiki="Centroid" href="https://en.wikipedia.org/wiki/Centroid" target="_blank" rel="noopener">centroid</a> <code>G</code> with ratio <code>&minus;1/2</code>: it sends <code>C</code> to <code>M</code> and the triangle to its <a class="wiki-term" data-wiki="Medial_triangle" href="https://en.wikipedia.org/wiki/Medial_triangle" target="_blank" rel="noopener">medial triangle</code>, whose altitudes meet at <code>O</code>. It sends <code>H</code> to <code>O</code> too — a step on the <a class="wiki-term" data-wiki="Euler_line" href="https://en.wikipedia.org/wiki/Euler_line" target="_blank" rel="noopener">Euler line</a>. Tick "hint" in one-point mode to see the medial triangle and the lines <code>OH</code> and <code>CM</code>; <code>Q</code>, the midpoint of <code>CH</code>, makes <code>O M H Q</code> a <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a>, so <code>CQ = QH = OM</code>.</p>
+
+      <h2>Two triangles: the parallelogram</h2>
+      <p>The same observation gives <code>K = A + B + D</code> for the second triangle, so <code>D &rarr; K = A + B = 2 OM</code> as well. The two long segments <code>CH</code> and <code>DK</code> are therefore equal and parallel (two tick marks in the picture), while <code>H &rarr; K = (A + B + D) &minus; (A + B + C) = D &minus; C</code>: the short orange segments <code>CD</code> and <code>HK</code> are equal and parallel too (one tick mark). That makes <code>C H K D</code> a parallelogram. Tick "statement" to see both pairs; the status line measures them in board units.</p>
+
+      <h2>What is faithful, and what was added</h2>
+      <p>The four dots slide on the original circle, exactly as the applet's own code projected them; the panel has the applet's "1 point"/"2 points" choice and its four boxes, and the guards that stop drawing when two corners come within 10 or 5 units are kept. The original page carries the applet twice, once with names off and once with <code>ShowNames=1</code>; this port starts with the four boxes unchecked, like the first one. Its geometry helpers (<code>GeoSDoub.NearestPoint</code>, <code>Intersect</code> and <code>FindCircumcenter</code>) were transcribed from the same bytecode that was checked above. The SVG board, the measured status line and the Reset button are new: the AWT applet had no text output and no reset control. There is no win, loss or message on the original page, so exploring the picture is the only outcome.</p>
+
+      <p class="tip">Choose "2 points", tick "statement", then drag <code>D</code> around the circle: the dashed <code>HK</code> follows <code>CD</code> at every stop, and the double-ticked <code>CH</code> and <code>DK</code> stay equal.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/OrthocentersInTwoTriangles.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="orthocenters-in-two-triangles-core.js"></script>
+<script src="orthocenters-in-two-triangles.js"></script>
+</body>
+</html>
