@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Possible Impossible &mdash; coolmaths</title>
+<meta name="description" content="A flat sheet of blue and green squares looks like three rings threaded through one another. Turn and tilt the paper: can you see how it was cut and folded?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/possible-impossible/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Possible Impossible">
+<meta property="og:description" content="A flat sheet of blue and green squares looks like three rings threaded through one another. Turn and tilt the paper: can you see how it was cut and folded?">
+<meta property="og:url" content="https://coolmaths.ai/possible-impossible/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  /* Blue and green are the paper's own colours; the rest use site tokens. */
+  #board .tile {
+    stroke: var(--ink);
+    stroke-width: 0.45;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  #board .tile-blue { fill: #2564a6; }
+  #board .tile-green { fill: #2d8b58; }
+  #board .see-through .tile { fill-opacity: 0.45; }
+  #board .dial-rail {
+    stroke: var(--muted);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  #board .dial-label {
+    fill: var(--muted);
+    font-family: var(--font);
+    font-size: 13px;
+    pointer-events: none;
+  }
+  #board .dial-handle {
+    fill: var(--accent);
+    stroke: var(--stage);
+    stroke-width: 2.5;
+    cursor: grab;
+  }
+  #board .tilt-handle { fill: var(--good); }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible {
+    outline: none;
+    stroke: var(--highlight);
+    stroke-width: 6;
+  }
+  .hint-line {
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.8rem;
+  }
+  .controls fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.7rem;
+    margin: 0;
+    padding: 0.2rem 0.6rem 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+  }
+  .controls legend { padding: 0 0.2rem; font-size: 0.9rem; }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 2.25rem;
+  }
+  .controls input[type="radio"] { min-height: 1.5rem; }
+  .controls button { min-height: 2.75rem; }
+  .readout { color: var(--muted); font-size: 0.95rem; }
+</style>
+</head>
+<body data-game="possible-impossible" data-kind="demo">
+<main id="main">
+  <h1>Possible Impossible</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#coordinates">Coordinates</a><a class="tag" href="../index.html#paradoxes">Paradoxes</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This drawing looks like three rings threaded together, but it is really flat strips of paper; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag the picture or the two coloured dots to turn and tilt it (arrow keys work too; Shift makes bigger steps), and scroll to come closer. Switch transparency On or Off to see how the strips meet.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 420 380" role="group"
+         aria-label="A checkerboard paper construction that looks like three linked rings, with Turn and Tilt dials below it"></svg>
+    <p class="hint-line">The blue and green squares are two sides of the same sheet. Drag the paper to orbit it, or use the dials under the picture.</p>
+  </div>
+
+  <div class="controls">
+    <fieldset>
+      <legend>Set transparent</legend>
+      <label for="transparentOn"><input id="transparentOn" type="radio" name="transparent"> On</label>
+      <label for="transparentOff"><input id="transparentOff" type="radio" name="transparent" checked> Off</label>
+    </fieldset>
+    <button id="zoomOut" type="button" aria-label="Move the camera farther away">Farther</button>
+    <button id="zoomIn" type="button" aria-label="Move the camera closer">Closer</button>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the view to the opening position">Reset</button>
+    <span class="readout" id="viewReadout">Turn &minus;35° · tilt 20° · 1.0×</span>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The object looks like three rings that could not be cut from one piece of paper. Yet the original applet builds it out of flat squares only, and the page explains a way to make it with one fold and three cuts. Nothing here is impossible; the trick is in which edges your eyes decide are joined.</p>
+
+      <h2>Five flat patches, one square sheet</h2>
+      <p>The applet's variable <code>NSize</code> is 24. It lays out five rectangles of unit squares: a 12×12 square and a 6×12 half-square for each arm, plus one 12×12 middle strip. That is <code>144 + 72 + 144 + 72 + 144 = 576</code> little squares, split into 288 blue and 288 green. A square at grid position <code>(i, j)</code> is blue when <code>(i + j)</code> is even and green when it is odd — the same <a class="wiki-term" data-wiki="Parity_(mathematics)" href="https://en.wikipedia.org/wiki/Parity_(mathematics)" target="_blank" rel="noopener">parity</a> rule a chessboard uses. The logic test replays all five patches from the bytecode, checks every tile and confirms those counts.</p>
+      <p>Where a square sits is described by three <a class="wiki-term" data-wiki="Cartesian_coordinate_system" href="https://en.wikipedia.org/wiki/Cartesian_coordinate_system" target="_blank" rel="noopener">coordinates</a>: the upright arms lie in the plane <code>z = 0</code> and the middle strip in <code>y = 0</code>. The applet then scales the whole scene by <code>0.4</code>.</p>
+
+      <h2>Why three rings appear</h2>
+      <p>One arm is turned 90° clockwise about the crease and the other 90° counterclockwise, exactly the two moves the page tells you to make with the paper. Those turns are the maps <code>(x, y, z) → (x, z, −y)</code> and <code>(x, y, z) → (x, −z, y)</code>. After them, every tile still lies in one of the three coordinate planes. The test checks all 576 tiles, their shared edges and the contact graph: the left arm, right arm and middle strip meet along whole edges and form one connected sheet. So the page's phrase "three linked pieces of paper" describes three <em>apparent</em> loops, not three separate rings floating through each other.</p>
+      <p>Aided by an <a class="wiki-term" data-wiki="Orthographic_projection" href="https://en.wikipedia.org/wiki/Orthographic_projection" target="_blank" rel="noopener">orthographic projection</a>, the eye has no shadow or occlusion cue to say which flat piece is in front. The picture is an <a class="wiki-term" data-wiki="Impossible_object" href="https://en.wikipedia.org/wiki/Impossible_object" target="_blank" rel="noopener">impossible object</a> only in the drawing: rotate it and the joins become plain again. The test compares this port's projection with an independent matrix product over 5,000 random views and checks that zoom only changes the size, never the joins.</p>
+
+      <h2>What the page says, then and now</h2>
+      <p>The <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PossibleImpossible.shtml" target="_blank" rel="noopener">live cut-the-knot page</a> no longer embeds the Java applet: it shows a GeoGebra model instead. An <a href="https://web.archive.org/web/20090817230827/http://www.cut-the-knot.org/Curriculum/Geometry/PossibleImpossible.shtml" target="_blank" rel="noopener">archived 2009 capture</a> does embed <code>code="PossibleImpossible"</code>, and the rules and "Do It Yourself" text come from those two versions. The old text said the object moved away when the Alt key was held; the current text says to use the mouse wheel. This port keeps the applet's construction and follows the current page's wheel instruction, with buttons for keyboard users. The old text also has the typos "grease" and "but the light lines", corrected to "crease" and "indicated by the light lines" on the current page.</p>
+      <p>The applet's "Set transparent" radio starts at Off, as here; On sets a 0.5 blend. Its page passes lowercase <code>fcolor</code> and <code>bcolor</code> parameters while the code asks for uppercase ones, so the panel falls back to black on light grey — a harmless quirk we keep only in spirit by using the site's own theme colours. The page makes no numerical claim beyond "one fold, three cuts" and the two 90° turns; those instructions are checked against the applet's scene graph rather than treated as a formula. There is no claim here that the object is a physical impossibility, and the test confirms it is not.</p>
+
+      <p class="tip">Try turning until the middle strip seems to pass through an upright arm, then switch transparency On and drag the paper: the "crossing" is only an edge shared by two flat patches.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PossibleImpossible.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="possible-impossible-core.js"></script>
+<script src="possible-impossible.js"></script>
+</body>
+</html>
