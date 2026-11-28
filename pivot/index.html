@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pivot &mdash; coolmaths</title>
+<meta name="description" content="Pick a point on each side of a triangle: will the three circles through a corner and its two side points always meet at one more point? Drag the points and see the Pivot theorem hold.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pivot/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Pivot">
+<meta property="og:description" content="Pick a point on each side of a triangle: will the three circles through a corner and its two side points always meet at one more point? Drag the points and see the Pivot theorem hold.">
+<meta property="og:url" content="https://coolmaths.ai/pivot/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .triangle-side { stroke: var(--ink); stroke-width: 2.6; }
+  #board .spoke { stroke: var(--muted); stroke-width: 1.5; }
+  #board .pivot-circle { fill: none; pointer-events: none; opacity: 0.85; }
+  #board .circle-A { stroke: var(--accent); stroke-width: 2.4; }
+  #board .circle-B { stroke: var(--good); stroke-width: 2.4; }
+  #board .circle-C { stroke: var(--highlight); stroke-width: 2.4; }
+  #board .circle-centre { fill: var(--accent); stroke: var(--stage); stroke-width: 1.5; }
+  #board .pivot-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 2.5; }
+  #board .pivot-halo { fill: none; stroke: var(--highlight); stroke-width: 1.5; opacity: 0.55; }
+  #board .corner-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .side-handle { fill: var(--good); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label, #board .pivot-label {
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  #board .point-label { fill: var(--text); }
+  #board .pivot-label { fill: var(--highlight); }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="pivot" data-kind="demo">
+<main id="main">
+  <h1>Pivot</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the six points of a triangle and watch three circles keep meeting in one shared spot; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a coloured point, or focus it and use the arrow keys (Shift for bigger steps). Press Mark meeting point to show the shared spot, or New picture for a fresh triangle.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 250" role="group"
+         aria-label="A triangle with three corners A, B, C and a point D, E or F on each side, with three circles through a corner and the two side points beside it."></svg>
+    <p class="hint-line">The blue points are the corners. The green points D, E and F slide only along their own side; moving a corner slides its two side points with it.</p>
+  </div>
+
+  <div class="controls">
+    <button id="markBtn" type="button" aria-pressed="false">Mark meeting point</button>
+    <button id="newBtn" type="button" class="primary">New picture</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Three circles, one for each corner of a triangle, all pass through the same extra point. That is surprising because the points on the sides can be moved almost anywhere. The live <a href="https://www.cut-the-knot.org/proofs/Pivot.shtml" target="_blank" rel="noopener">cut-the-knot page</a> now shows a GeoGebra version instead of the Java applet; an archived 2014 page embeds the original <code>Pivot.class</code>, whose six draggable points and construction this port follows. The statement of the theorem on the page is unchanged.</p>
+
+      <h2>Three circles from one triangle</h2>
+      <p>Put <code>D</code> on side <code>BC</code>, <code>E</code> on side <code>AC</code> and <code>F</code> on side <code>AB</code>. The page asks for the circle through each corner and the two side points next to it:</p>
+      <blockquote><code>(A, E, F)</code>, <code>(B, D, F)</code>, <code>(C, D, E)</code></blockquote>
+      <p>The page says there is "a single circle through these three points". That is true whenever the three points are different and not in a straight line. The logic test checked it on more than 54,000 lattice pictures and thousands of random ones. It also found the honest exception: if you drag a side point onto a corner, only two distinct points remain and no circle is determined. The page does not mention that case, so this port hides the unfinished circle and says what happened.</p>
+
+      <h2>The point they all share</h2>
+      <p>The theorem says the three circles meet at one further point <code>O</code>. The test computed each circle's centre exactly and measured how far <code>O</code> sits from all three circles on the whole lattice sweep, on about 9,000 random pictures and after long sequences of drags. The largest relative error stayed below <code>1e-7</code> board units, so the page's claim holds for every ordinary picture tested. Each pair of circles also shares its side point and the very same <code>O</code>: for example the circles at <code>A</code> and <code>C</code> meet at <code>E</code> and <code>O</code>, just as the page's proof says.</p>
+
+      <h2>Why the circles agree</h2>
+      <p>The page proves the result by <a class="wiki-term" data-wiki="Converse_(logic)" href="https://en.wikipedia.org/wiki/Converse_(logic)" target="_blank" rel="noopener">converse</a> reasoning. It first uses a known theorem about three circles through one point: the lines they give form a triangle whose corners lie on those circles. Running that theorem backwards shows that the circle through <code>O</code>, <code>D</code> and <code>F</code> must also pass through <code>B</code>. The angle facts behind it are the <a class="wiki-term" data-wiki="Inscribed_angle" href="https://en.wikipedia.org/wiki/Inscribed_angle" target="_blank" rel="noopener">inscribed angle</a> rules: points on the same circle see the same chord at the same angle. The result is also known as a case of <a class="wiki-term" data-wiki="Miquel%27s_theorem" href="https://en.wikipedia.org/wiki/Miquel%27s_theorem" target="_blank" rel="noopener">Miquel's theorem</a>.</p>
+
+      <h2>The original's small habits</h2>
+      <p>The Java applet has no buttons or sliders: you only drag its six dots. Its side points are kept on their sides; dragging one beyond an endpoint leaves it stuck at the corner, and dragging a corner slides its two side points while keeping their places along the sides. This port keeps both habits. The Mark meeting point and New picture buttons are presentation aids added here; the applet never had them. Its circle for corner <code>C</code> lists the two side points in the opposite order, which draws exactly the same circle, so this port keeps that harmless quirk too.</p>
+
+      <p class="tip">Try moving a green side point right up to a blue corner: one circle disappears. Slide it back and press Mark meeting point to watch all three circles agree again.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/proofs/Pivot.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pivot-core.js"></script>
+<script src="pivot.js"></script>
+</body>
+</html>
