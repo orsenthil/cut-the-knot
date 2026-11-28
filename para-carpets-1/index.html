@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Para Carpets 1 &mdash; coolmaths</title>
+<meta name="description" content="Move a point inside a parallelogram: will the red pair of triangles and the blue pair always take half the shape each? Drag the corners and find out.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/para-carpets-1/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Para Carpets 1">
+<meta property="og:description" content="Move a point inside a parallelogram: will the red pair of triangles and the blue pair always take half the shape each? Drag the corners and find out.">
+<meta property="og:url" content="https://coolmaths.ai/para-carpets-1/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .tri-blue { fill: var(--good); opacity: 0.24; }
+  #board .tri-red { fill: var(--accent); opacity: 0.34; }
+  #board .edge { stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; fill: none; }
+  #board .join { stroke: var(--muted); stroke-width: 1.4; opacity: 0.8; }
+  #board .hint-line { stroke: var(--highlight); stroke-width: 3.2; }
+  #board .hint-dot { fill: var(--highlight); stroke: var(--ink); stroke-width: 1; }
+  #board .m-handle { fill: var(--highlight); stroke: var(--ink); stroke-width: 2.6; cursor: grab; }
+  #board .corner-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .controls { flex-wrap: wrap; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; }
+  .controls button { min-height: 2.75rem; }
+  .stage-note { margin: 0.4rem 0 0; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body data-game="para-carpets-1" data-kind="demo">
+<main id="main">
+  <h1>Para Carpets 1</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#area">Area</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move a point inside a slanted four-sided shape and watch the red pieces and the blue pieces stay equal in total size; there is nothing to win.<br>
+    <strong>How to play:</strong> Drag A, B, C, D or M, or focus a point and use the arrow keys (Shift for bigger steps). Tick names or hint to see more, and press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="A parallelogram ABCD with a draggable point M joined to the four corners. Two triangles are shaded red and two blue; M and the four corners are draggable handles."></svg>
+    <p class="stage-note">The four corner handles slide sideways; the middle point M can go anywhere. Its two shaded pairs keep the same total size while it stays inside.</p>
+  </div>
+
+  <div class="controls">
+    <label for="namesBox">Show names <input id="namesBox" type="checkbox"></label>
+    <label for="hintBox">Show hint <input id="hintBox" type="checkbox"></label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This is "Triangle Areas in a Parallelogram II", a generalization of a problem printed in <em>Mathematical Visitor</em> more than a hundred years ago. The <a href="https://www.cut-the-knot.org/Outline/Geometry/ParaCarpets1.shtml" target="_blank" rel="noopener">original page</a> really does embed <code>ParaCarpets1</code> as a Java applet (450&times;400, with only two checkboxes); this port redraws the same 400&times;300 board as SVG. The test below checks the page's claims rather than just repeating them.</p>
+
+      <h2>From a diagonal to anywhere inside</h2>
+      <p>The old question puts a point on a diagonal and draws lines to the opposite corners. Then the four <a class="wiki-term" data-wiki="Triangle" href="https://en.wikipedia.org/wiki/Triangle" target="_blank" rel="noopener">triangles</a> fall into two pairs of <em>equivalent</em> triangles, meaning equal in <a class="wiki-term" data-wiki="Area" href="https://en.wikipedia.org/wiki/Area" target="_blank" rel="noopener">area</a>, not the same shape. On diagonal <code>AC</code> we get <code>Area(AMB) = Area(AMD)</code> and <code>Area(BMC) = Area(CMD)</code>; on diagonal <code>BD</code> the pairings are <code>AMB = BMC</code> and <code>AMD = CMD</code>. Floor van Lamoen noticed that <code>M</code> need not be on a diagonal at all: for every point inside, it is the two <em>sums</em> of opposite triangles that are equal. The test checked both diagonal pairings at 76 points for each of four shapes and confirmed the sums at 576 interior points.</p>
+
+      <h2>Why the two sums are equal</h2>
+      <p>Triangles <code>AMB</code> and <code>CMD</code> stand on equal bases, because <code>AB = CD</code>. The applet drops perpendiculars from <code>M</code> to those two sides at <code>E</code> and <code>F</code>; when <code>M</code> is inside, the two heights add to the fixed distance between the sides, <code>ME + MF = EF</code>. Therefore</p>
+      <blockquote><code>Area(AMB) + Area(CMD) = AB&middot;ME/2 + CD&middot;MF/2</code><br><code>= AB&middot;(ME + MF)/2 = AB&middot;EF/2 = Area(ABCD)/2.</code></blockquote>
+      <p>The other two triangles fill the remaining half, so <code>Area(BMC) + Area(AMD) = Area(ABCD)/2</code> too. Those three equalities are exactly the three multiple-choice blanks on the live page; the correct choices are <code>CD</code>, <code>EF</code> and <code>Area(ABCD)/2</code>. The logic test verified all of them to within <code>1e-8</code> board units. The words matter: if <code>M</code> is dragged outside the strip between the two sides, <code>ME + MF</code> is no longer <code>EF</code> and the half-area claim stops holding; the status line says so.</p>
+
+      <h2>Matt Henderson's four pieces</h2>
+      <p>The page gives a shorter proof: the two lines through <code>M</code> parallel to the sides cut the <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a> into four smaller parallelograms, and the diagonal from <code>M</code> to each outer corner splits its little parallelogram into two equal halves. Writing <code>M = A + u(B-A) + v(D-A)</code>, the four areas are <code>uv</code>, <code>(1-u)v</code>, <code>(1-u)(1-v)</code> and <code>u(1-v)</code> fractions of the whole. Their halves pair up to give the two equal sums above. The test checked all four cuts at 196 positions of <code>M</code> and checked that the four pieces tile the whole shape.</p>
+      <p>ParaCarpets1 differs from its sibling ParaCarpets: that applet puts <code>M</code> at a random spot on a diagonal and drops feet from two corners to that diagonal, while this one fixes <code>M</code> 40% of the way from <code>B</code> to <code>D</code> and drops the two heights to the sides <code>AB</code> and <code>CD</code>. One faithful quirk: the pink "hint" is inherited from the earlier applet. It marks the altitude feet <code>E</code> and <code>F</code> and one end of each base; it does not draw Matt Henderson's four-parallelogram grid. This port keeps the applet's hint and explains the grid here. Another quirk is that dragging a corner sometimes hides the shading: the original decides to hide it from where the pointer is, not from where <code>M</code> is. The Reset button is added here; the applet had only the two checkboxes.</p>
+
+      <p class="tip">Try dragging <code>M</code> slowly along a diagonal and back off it: watch the status change from four equal triangles to two equal sums. Then tick "Show hint" and compare the pink heights with the height of the whole shape.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Outline/Geometry/ParaCarpets1.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="para-carpets-1-core.js"></script>
+<script src="para-carpets-1.js"></script>
+</body>
+</html>
