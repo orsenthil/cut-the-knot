@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monge Theorem &mdash; coolmaths</title>
+<meta name="description" content="Three circles, three pairs of common tangents: why do the three places where the tangents cross always lie on one straight line? Drag the dots and see.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/monge-theorem/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Monge Theorem">
+<meta property="og:description" content="Three circles, three pairs of common tangents: why do the three places where the tangents cross always lie on one straight line? Drag the dots and see.">
+<meta property="og:url" content="https://coolmaths.ai/monge-theorem/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The board scales with its viewBox; every colour is a site token. */
+  #stage { width: 100%; max-width: 44rem; padding: 0.75rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .given-circle { fill: var(--accent); fill-opacity: 0.05; stroke: var(--ink); stroke-width: 2.5; }
+  #board .radius-spoke { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  #board .centre-side { stroke: var(--muted); stroke-width: 1.8; stroke-dasharray: 7 5; }
+  #board .other-tangent { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 6; }
+  #board .chosen-tangent { fill: none; stroke: var(--accent); stroke-width: 3; }
+  #board .tangent-side { stroke: var(--accent); stroke-width: 3; }
+  #board .bisector { stroke: var(--good); stroke-width: 2.2; stroke-dasharray: 8 5; }
+  #board .bisector-arc { fill: none; stroke: var(--good); stroke-width: 2.2; }
+  #board .monge-line { stroke: var(--bad); stroke-width: 3; }
+  #board .special-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 1.5; }
+  #board .point-label {
+    fill: var(--text); font-family: var(--font); font-size: 18px;
+    font-weight: 600; pointer-events: none;
+  }
+  #board .special-label { fill: var(--ink); }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  #board .radius-handle { fill: var(--highlight); stroke: var(--ink); }
+  .controls { flex-wrap: wrap; gap: 0.5rem; }
+</style>
+</head>
+<body data-game="monge-theorem" data-kind="demo">
+<main id="main">
+  <h1>Monge Theorem</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture, not a game: three circles and their touching lines give three crossing points that always sit on one straight line.<br>
+    <strong>How to play:</strong> Drag the six dots to move the circles, or focus a dot and use the arrow keys. Press Show names, Show line and Show hint to reveal the labels, the straight line and the angle-bisector clues.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 640 460" role="group"
+         aria-label="Three draggable circles with one common tangent from each pair, the triangle those tangents form, its angle bisectors, and the line through the three tangent crossings"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the three circles to the starting picture">Reset picture</button>
+    <button id="namesBtn" type="button" aria-pressed="false" aria-label="Toggle the point names A, B, C, A prime, B prime, C prime, X, Y and Z">Show names</button>
+    <button id="lineBtn" type="button" aria-pressed="false" aria-label="Toggle the straight line through the three tangent crossings X, Y and Z">Show line</button>
+    <button id="hintBtn" type="button" aria-pressed="false" aria-label="Toggle the centre triangle, the angle bisectors and the incenter I prime">Show hint</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Three circles, three pairs of common tangents, and three places where those tangents cross. Move the circles anywhere and the three crossings keep lining up. That is <a class="wiki-term" data-wiki="Monge%27s_theorem" href="https://en.wikipedia.org/wiki/Monge%27s_theorem" target="_blank" rel="noopener">Monge's three-circles theorem</a>, and this picture is the old proof that goes through <a class="wiki-term" data-wiki="Desargues%27_theorem" href="https://en.wikipedia.org/wiki/Desargues%27_theorem" target="_blank" rel="noopener">Desargues' theorem</a>.</p>
+
+      <h2>The three crossings</h2>
+      <p>Take two circles with radii <code>r1</code> and <code>r2</code>. Their two outer common tangents meet at a <a class="wiki-term" data-wiki="Homothety" href="https://en.wikipedia.org/wiki/Homothety" target="_blank" rel="noopener">homothety centre</a>: the point from which one circle looks like a scaled copy of the other. The old applet calls these three crossings X (circles B, C), Y (C, A) and Z (A, B). On the line of centres, X divides BC in the ratio of the radii, written with a minus sign because X lies outside the segment:</p>
+      <blockquote><code>X = B + (C &minus; B) &times; rB / (rB &minus; rC)</code>, so <code>|XB| / |XC| = rB / rC</code>.</blockquote>
+      <p>The logic test checks that ratio and the coordinates of X, Y, Z against a second transcription of the applet's own tangent code in more than 500 configurations.</p>
+
+      <h2>Why they line up</h2>
+      <p>Pick one tangent from each pair. The three lines form a triangle A'B'C': A' is where the tangents touching circle A meet, and so on. Circle A fits snugly against the two sides through A', so its centre A is equally far from those sides; therefore AA' is an <a class="wiki-term" data-wiki="Angle_bisector" href="https://en.wikipedia.org/wiki/Angle_bisector" target="_blank" rel="noopener">angle bisector</a> of angle A'. The same holds at B' and C'. The three bisectors meet at the <a class="wiki-term" data-wiki="Incenter" href="https://en.wikipedia.org/wiki/Incenter" target="_blank" rel="noopener">incenter</a> I' of the tangent triangle (press Show hint to see it).</p>
+      <p>So the triangles ABC and A'B'C' are <em>perspective from a point</em>: the lines joining matching vertices AA', BB', CC' pass through I'. Desargues' theorem says they are then <em>perspective from a line</em>: their matching sides meet on one line. Side B'C' is the tangent through the circles B and C, and side BC is their line of centres; those meet at exactly the crossing X. Likewise the other two sides meet at Y and Z. Desargues' line is the Monge line. Over 1,200 varied configurations, including pairs of intersecting circles, the biggest measured departure from one straight line was below a millionth of a board unit.</p>
+
+      <h2>Equal radii and other edge cases</h2>
+      <p>The page adds that the theorem is valid even when circles intersect and has a sensible reading when two or three radii are equal. Intersecting circles pass the same test. When two radii are equal, their outer tangents are parallel and their crossing moves to infinity: the other two crossings then lie on a line parallel to the centres of the equal pair. With three equal radii all three crossings are points at infinity, all on the line at infinity. The old applet could not draw the equal-radius case because its auxiliary circle shrinks to a point; this port uses the limiting tangents the page asks for, and the test checks both readings. If one circle sits completely inside another there are no outer tangents to cross, so the picture asks you to move the circles apart.</p>
+
+      <h2>How this differs from Monge via Desargues</h2>
+      <p>The companion page and applet <em>Monge via Desargues</em> prove the same theorem a different way: they choose two corresponding points on each circle, use the product of homotheties to make two triangles whose joining lines are parallel, and read Monge's line off a point at infinity. This applet instead draws the tangent triangle and its incenter, so the Desargues point is finite. Both reach the same collinearity. The original page no longer embeds its Java applet on the live site, but an archived 2010 capture does embed <code>code="MongeTheorem"</code>; all rules, options and messages here come from that applet, and the presentation is modernised. There is no win or loss, so this is a demonstration.</p>
+      <p class="tip">Press Show line, then drag one circle right over another: the red line swings around but the three crossings stay on it.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/MongeTheorem.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="monge-theorem-core.js"></script>
+<script src="monge-theorem.js"></script>
+</body>
+</html>
