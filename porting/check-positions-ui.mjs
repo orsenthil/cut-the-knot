@@ -1426,6 +1426,22 @@ const GAMES = {
   "napoleon-properties": (page) => dragFirstHandle(page),
   "napoleon-relative": (page) => dragFirstHandle(page),
   "napoleon-smyth": (page) => dragFirstHandle(page),
+  "n-balls-at-bottom": (page) => dragFirstHandle(page),
+  "n-circle-parts": async (page) => {
+    await page.locator("#board .probe-handle").first().focus();
+    await page.keyboard.press("ArrowRight");
+  },
+  "n-circle-rack": (page) => dragFirstHandle(page),
+  "necker": async (page) => {
+    await page.locator("#board .peek-handle").first().focus();
+    await page.keyboard.press("ArrowRight");
+  },
+  "neuberg-sangaku": (page) => dragFirstHandle(page),
+  "newton-conics": (page) => dragFirstHandle(page),
+  "newton-theorem": (page) => dragFirstHandle(page),
+  "nians": (page) => dragFirstHandle(page),
+  "nine-point-bradley": (page) => dragFirstHandle(page),
+  "nine-point-circle": (page) => dragFirstHandle(page),
   "binomial-option-tree": async (page) => {
     await page.selectOption("#nIn", "6");
   },

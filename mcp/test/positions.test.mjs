@@ -2535,6 +2535,16 @@ check("napoleon-by-transformation: saved three-turn identity holds", read["napol
 check("napoleon-properties: saved Napoleon triangle shares ABC's centroid", read["napoleon-properties"]?.valid === true && read["napoleon-properties"].saved.measures.centroidError === 0 && read["napoleon-properties"].saved.measures.equilateralError < 1e-6);
 check("napoleon-relative: saved signed areas sum to a quarter", read["napoleon-relative"]?.valid === true && read["napoleon-relative"].claims.relativesEquilateral === true && read["napoleon-relative"].reading.areaSentence.signedIdentityHolds === true && read["napoleon-relative"].reading.areaSentence.ordinaryIsQuarter === false);
 check("napoleon-smyth: saved centre triangle is equilateral", read["napoleon-smyth"]?.claims.centreEquilateral === true && read["napoleon-smyth"].claims.ratios === true && read["napoleon-smyth"].claims.kappaLength === true);
+check("n-balls-at-bottom: top ball centre is equidistant from the ends", read["n-balls-at-bottom"]?.equidistant === true && read["n-balls-at-bottom"].snugRackEquidistant === true && read["n-balls-at-bottom"].sliderIsInverted === true);
+check("n-circle-parts: semicircle division conserves the circle's area", read["n-circle-parts"]?.areaConserved === true && read["n-circle-parts"].probeMatchesBand === true && read["n-circle-parts"].partCount === 4);
+check("n-circle-rack: saved rack rebuilds with a level top", read["n-circle-rack"]?.rebuiltMatchesSaved === true && read["n-circle-rack"].savedRack.layerCount === 7 && read["n-circle-rack"].savedRack.top.level === true);
+check("necker: saved wireframe has the cube graph and two readings", read["necker"]?.savedMatchesCore === true && read["necker"].reading.wireframeEdges === 12 && read["necker"].reading.bothReadingsFitTheSameLines === true);
+check("neuberg-sangaku: saved acute triangle has r' = 2R + r", read["neuberg-sangaku"]?.valid === true && read["neuberg-sangaku"].rPrime === read["neuberg-sangaku"].twoRPlusR && read["neuberg-sangaku"].circleRole === "incircle of A'B'C'");
+check("newton-conics: saved angle pair generates a conic", read["newton-conics"]?.reading.kind === "conic" && read["newton-conics"].reading.degenerate === false && read["newton-conics"].saved.angleA === 30);
+check("newton-theorem: incircle centre lies on Newton's line", read["newton-theorem"]?.valid === true && read["newton-theorem"].claims.centreOnNewton === true && read["newton-theorem"].measures.lineError < read["newton-theorem"].measures.tol);
+check("nians: saved middle triangle has Routh ratio 1/7", read["nians"]?.reading.matchesFormula === true && Math.abs(read["nians"].reading.measuredRatio - 1 / 7) < 1e-6 && read["nians"].reading.predictedFraction.denominator === 7);
+check("nine-point-bradley: saved Fermat configuration satisfies all claims", read["nine-point-bradley"]?.usable === true && read["nine-point-bradley"].claims.eulerParallel === true && read["nine-point-bradley"].claims.fiveConcyclic === true && read["nine-point-bradley"].claims.isFermat === true);
+check("nine-point-circle: saved nine points all lie on one circle", read["nine-point-circle"]?.onCircleMaxResidual < 1e-8 && read["nine-point-circle"].commonCentreWithN === 0 && read["nine-point-circle"].degenerate === false);
 {
   const wg = read.wgraphs;
   check("wgraphs: the cheapest edge is the only legal first mark", wg?.markedCount === 0 && wg.legalMoves.join() === "2" && wg.minimumSpanningTreeWeight === 16);
@@ -3309,6 +3319,30 @@ check("delta-hedging: one day in, 0.52 shares held", read["delta-hedging"]?.day 
   check("napoleon-relative/signed_area_quarter: signed quarter, ordinary areas not", area.signedCheck.holds === true && area.ordinaryCheck.isQuarter === false && area.distinctTriangles === true);
   const smyth = runGameLogic("napoleon-smyth", "smyth_proof", {});
   check("napoleon-smyth/smyth_proof: kappa lengths, parallel and full proof at 30 degrees", smyth.fullProof === true && smyth.centreTriangle.equilateral === true && smyth.lengths.kappaLengthHolds === true && smyth.parallelToCC2.holds === true);
+}
+
+// The batch-46 tutor actions also run their real cores, not just saved positions.
+{
+  const top = runGameLogic("n-balls-at-bottom", "top_ball", {});
+  check("n-balls-at-bottom/top_ball: top centre equidistant from the end balls", top.equidistant === true && top.snugRack.equidistant === true && top.distanceDifference < 1e-8);
+  const parts = runGameLogic("n-circle-parts", "divide_circle", {});
+  check("n-circle-parts/divide_circle: equal areas conserved under whole-pixel radii", parts.areaConserved === true && parts.radiiAreWholePixels === true && parts.maxAreaErrorPercent < 1);
+  const rack = runGameLogic("n-circle-rack", "build_rack", { n: 5, percent: 50 });
+  check("n-circle-rack/build_rack: 2N-1 alternating layers with a level top", rack.layerCount === 9 && rack.layerSizes.length === 9 && rack.top.level === true && rack.alternatingLayers === true);
+  const cube = runGameLogic("necker", "cube_graph", {});
+  check("necker/cube_graph: cube graph with an unshaded translation cue", cube.isCubeGraph === true && cube.lowerIsTranslateOfUpper === true && cube.euler.characteristic === 2);
+  const sang = runGameLogic("neuberg-sangaku", "sangaku_radii", { A: [228, 160], B: [180, 165], C: [197, 125] });
+  check("neuberg-sangaku/sangaku_radii: r' = 2R+r = half the exradii sum", sang.radii.rPrime === sang.radii.tangentRadius && sang.identities.byCircumradius.holds === true && sang.identities.twoFormsAgree === true && sang.acuteObtuse.circleRole === "incircle of A'B'C'");
+  const conic = runGameLogic("newton-conics", "conic_from_pencils", {});
+  check("newton-conics/conic_from_pencils: intersections form a conic through both vertices", conic.kind === "conic" && conic.conicThroughBothVertices === true && conic.maxResidual === 0 && conic.conicType === "ellipse");
+  const nt = runGameLogic("newton-theorem", "newton_line_and_pitot", {});
+  check("newton-theorem/newton_line_and_pitot: centre on Newton line with Pitot and Anne", nt.newtonLine.centreOnNewton === true && nt.pitot.holds === true && nt.anne.holds === true && nt.tangentCircle.holds === true);
+  const ratio = runGameLogic("nians", "routh_ratio", {});
+  check("nians/routh_ratio: middle area is 1/7 at N=3", ratio.matchesFormula === true && Math.abs(ratio.predictedFraction.value - 1 / 7) < 1e-6 && Math.abs(ratio.measuredRatio - 1 / 7) < 1e-6);
+  const brad = runGameLogic("nine-point-bradley", "bradley_configuration", {});
+  check("nine-point-bradley/bradley_configuration: Euler lines, equilateral centres and five concyclic points", brad.claims.eulerParallel === true && brad.claims.eulerConcurrent === true && brad.claims.tEquilateral === true && brad.claims.fiveConcyclic === true);
+  const nine = runGameLogic("nine-point-circle", "nine_points", {});
+  check("nine-point-circle/nine_points: all nine points share one radius", nine.onCircleMaxResidual < 1e-8 && Object.values(nine.distancesFromN).every((d) => Math.abs(d - nine.radius) < 1e-8));
 }
 
 // A game with no reader, and a position that makes no sense.

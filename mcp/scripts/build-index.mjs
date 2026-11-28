@@ -929,6 +929,16 @@ const CORE_GLOBALS = {
   "napoleon-properties/napoleon-properties-core.js": ["NapoleonPropertiesCore"],
   "napoleon-relative/napoleon-relative-core.js": ["NapoleonRelativeCore"],
   "napoleon-smyth/napoleon-smyth-core.js": ["NapoleonSmythCore"],
+  "n-balls-at-bottom/n-balls-at-bottom-core.js": ["NBallsAtBottomCore"],
+  "n-circle-parts/n-circle-parts-core.js": ["NCirclePartsCore"],
+  "n-circle-rack/n-circle-rack-core.js": ["NCircleRackCore"],
+  "necker/necker-core.js": ["NeckerCore"],
+  "neuberg-sangaku/neuberg-sangaku-core.js": ["NeubergSangakuCore"],
+  "newton-conics/newton-conics-core.js": ["NewtonConicsCore"],
+  "newton-theorem/newton-theorem-core.js": ["NewtonTheoremCore"],
+  "nians/nians-core.js": ["NiansCore"],
+  "nine-point-bradley/nine-point-bradley-core.js": ["NinePointBradleyCore"],
+  "nine-point-circle/nine-point-circle-core.js": ["NinePointCircleCore"],
 };
 
 const games = [];
