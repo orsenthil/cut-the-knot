@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parabola Mesh &mdash; coolmaths</title>
+<meta name="description" content="Drag the point where two tangents meet and watch a crowd of straight lines trace a smooth curve. How many lines does it take to see the parabola?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/parabola-mesh/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Parabola Mesh">
+<meta property="og:description" content="Drag the point where two tangents meet and watch a crowd of straight lines trace a smooth curve. How many lines does it take to see the parabola?">
+<meta property="og:url" content="https://coolmaths.ai/parabola-mesh/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 40rem;
+    padding: 0.6rem;
+    overflow-x: auto;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    min-width: 600px;
+    height: auto;
+    touch-action: none;
+  }
+  #board .spoke { stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; }
+  #board .mesh-line { stroke-width: 1.9; stroke-linecap: round; }
+  #board .mesh-base { stroke: var(--accent); }
+  #board .mesh-green { stroke: var(--good); }
+  #board .mesh-red { stroke: var(--bad); }
+  #board .mesh-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 4; cursor: grab; }
+  #board .centre-handle { fill: var(--good); }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--highlight); stroke-width: 10; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 20px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+  .controls button { min-height: 2.75rem; }
+  .controls input[type="number"] { font-size: 1rem; min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="parabola-mesh" data-kind="demo">
+<main id="main">
+  <h1>Parabola Mesh</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#curves">Curves</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Straight lines are drawn between two moving arms and a smooth curved path appears in the gaps; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag the three dots, or focus one and use the arrow keys (Shift for bigger steps). Change the line count with the box or buttons, add or take away points, and try the colour switches.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 600 500" role="group"
+         aria-label="A centre S and two or more draggable points, with numbered straight lines joining every neighbouring pair of rays. Their envelope is a parabola."></svg>
+    <p class="hint-line">On a small screen the picture slides sideways inside this panel. The green dot is S; the other dots are A, B and any points you add.</p>
+  </div>
+
+  <div class="controls">
+    <label for="nInput">Lines per mesh (n)</label>
+    <button id="minusBtn" type="button" aria-label="Fewer lines per mesh">&minus;</button>
+    <input id="nInput" type="number" min="2" max="100" step="1" value="5" aria-label="Number of lines per mesh, from 2 to 100">
+    <button id="plusBtn" type="button" aria-label="More lines per mesh">+</button>
+    <button id="addBtn" type="button">Add point</button>
+    <button id="removeBtn" type="button" disabled>Remove last</button>
+    <label for="alt1"><input id="alt1" type="checkbox"> Alternate colours</label>
+    <label for="alt2"><input id="alt2" type="checkbox"> Recolour meshes</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A stack of straight lines can draw a smooth curve. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParabolaMesh.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows. It puts numbered dots on two rays from a centre S and joins dots with the same number; the lines leave a curve behind them, like string wrapped round a template.</p>
+
+      <h2>How the mesh is numbered</h2>
+      <p>Choose a number <code>n</code> from 2 to 100. The applet splits each ray into <code>n</code> equal steps. Line number <code>k</code> (starting at 1) joins the <code>k</code>-th dot from S on ray <code>SA</code> to the <code>k</code>-th dot from B on ray <code>SB</code>. So the first line starts near S and ends at B, while the last starts at A and ends near S. Adding a point makes a new neighbouring pair, and each pair gets its own whole mesh of lines. The logic test re-transcribed the applet's <code>Math.round</code> endpoints and matched them for every <code>n</code> and thousands of point positions.</p>
+
+      <h2>Why a curve appears</h2>
+      <p>Measure a point by two fractions: <code>u = SP/SA</code> along the first ray and <code>v = SQ/SB</code> along the second. Measuring this way is an <a class="wiki-term" data-wiki="Affine_transformation" href="https://en.wikipedia.org/wiki/Affine_transformation" target="_blank" rel="noopener">affine change of coordinates</a>, which sends parabolas to parabolas. Line <code>k</code> joins <code>u = k/n</code> to <code>v = (n+1-k)/n</code>, so it satisfies</p>
+      <blockquote><code>u / (k/n) + v / ((n+1-k)/n) = 1</code></blockquote>
+      <p>The two intercepts always add to <code>c = (n+1)/n</code>. Writing <code>t = k/(n+1)</code>, every line is a <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangent</a> to the same <a class="wiki-term" data-wiki="Parabola" href="https://en.wikipedia.org/wiki/Parabola" target="_blank" rel="noopener">parabola</a> at <code>u = c·t², v = c·(1-t)²</code>, i.e. to <code>√u + √v = √c</code>. That is <a class="wiki-term" data-wiki="Apollonius_of_Perga" href="https://en.wikipedia.org/wiki/Apollonius_of_Perga" target="_blank" rel="noopener">Apollonius'</a> construction of an <a class="wiki-term" data-wiki="Envelope_(mathematics)" href="https://en.wikipedia.org/wiki/Envelope_(mathematics)" target="_blank" rel="noopener">envelope</a>. The test checked both the point of contact and the matching slope on more than 2,500 random figures at every scale, with a residual below <code>1e-9</code>.</p>
+
+      <h2>The touch point, corrected</h2>
+      <p>The page says the emerging parabola touches the two segments at A and B. That is the limit, not what the finite drawing gives. The envelope above touches the rays at <code>c·A</code> and <code>c·B</code>, a fraction <code>1/n</code> beyond them: <code>c = 1.5</code> at <code>n = 2</code>, <code>1.2</code> at <code>n = 5</code>, and <code>1.01</code> at <code>n = 100</code>. What does pass exactly through B and A are the first and last drawn lines; the crossings of neighbouring lines approach A and B as <code>n</code> grows. A construction with intercept sum exactly 1 would use <code>n-1</code> lines joining <code>k/n</code> to <code>(n-k)/n</code>. The test asserts the honest finite-<code>n</code> statement and the limit separately.</p>
+      <p>Two small deviations from the applet: its two checkboxes have no captions, so they are named here — the first makes every second line green, the second swaps blue and red between neighbouring meshes (the applet's own second colour argument is unused). The applet lets a point be dragged off the canvas and has no reset button; here points stay in view and Reset restores the opening spots while keeping your choices.</p>
+
+      <p class="tip">Try <code>n = 2</code>, press Add point and drag the new dot: every neighbouring pair now draws its own <a class="wiki-term" data-wiki="Conic_section" href="https://en.wikipedia.org/wiki/Conic_section" target="_blank" rel="noopener">conic</a>, and the two envelopes meet at the shared point.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParabolaMesh.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="parabola-mesh-core.js"></script>
+<script src="parabola-mesh.js"></script>
+</body>
+</html>
