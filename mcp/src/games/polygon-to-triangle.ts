@@ -214,7 +214,7 @@ export function actions(): GameActions {
   return {
     ear_shear: {
       describe:
-        "For a polygon given as points ([x,y] or {x,y}; omit to use the core's seeded n-gon, with optional n and seed), slide corner 'index' (default 0) parallel to the diagonal joining its neighbours. With no 'to' target the core's exact ear target is used so a neighbour drops; give 'to' to slide to your own point. Reports the ear's area before and after against the same two neighbours, the whole polygon's shoelace area, the slide line, whether a neighbour was removed with its coefficient, and core-measured convexity.",
+        "For a polygon given as points ([x, y] or { x, y }; omit to use the core's seeded n-gon with optional n and seed), slide corner 'index' (default 0) parallel to the diagonal joining its neighbours; with no 'to' target the core's exact ear target is used so a neighbour drops, and with 'to' you choose your own slide point. Reports the ear's area before and after against the same two neighbours, the whole polygon's shoelace area, the slide line, whether a neighbour was removed with its coefficient, and core-measured convexity.",
       args: SAVED_ARGS,
       run: (args) => {
         const C = core();
