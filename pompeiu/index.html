@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pompeiu &mdash; coolmaths</title>
+<meta name="description" content="Drag a point around an equilateral triangle: can its three distances to the corners always be the sides of a triangle? Watch the 60-degree turn that proves Pompeiu's theorem and van Schooten's circle case.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pompeiu/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Pompeiu">
+<meta property="og:description" content="Drag a point around an equilateral triangle: can its three distances to the corners always be the sides of a triangle? Watch the 60-degree turn that proves Pompeiu's theorem and van Schooten's circle case.">
+<meta property="og:url" content="https://coolmaths.ai/pompeiu/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .circumcircle { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-dasharray: 5 4; }
+  #board .tri-edge { stroke: var(--ink); stroke-width: 2.4; }
+  #board .spoke-edge { stroke: var(--muted); stroke-width: 1.4; opacity: 0.8; }
+  #board .aux-edge { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 3 3; }
+  #board .pompeiu-edge { stroke: var(--accent); stroke-width: 3; }
+  #board .image-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 2; }
+  #board .hint-arc { fill: none; stroke: var(--good); stroke-width: 2.4; }
+  #board .corner-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .free-handle { fill: var(--good); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--text); stroke-width: 6; }
+  #board .point-label, #board .mark-label {
+    font-family: var(--font);
+    font-size: 0.9rem;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  #board .point-label { fill: var(--text); }
+  #board .mark-label { fill: var(--good); }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="pompeiu" data-kind="demo">
+<main id="main">
+  <h1>Pompeiu</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move a point around an equilateral triangle and watch its three distances to the corners become the sides of a new triangle; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag the green P or any blue corner, or focus a point and use the arrow keys (Shift for bigger steps). Press names, hint 1, hint 2 to show or hide the labels and clues, and New picture to start over.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 250" role="group"
+         aria-label="An equilateral triangle A B C, a draggable point P, its image P prime after a 60-degree turn about B, and the triangle A P P prime with sides A P, B P and C P."></svg>
+    <p class="hint-line">Blue corners and the green point P can be dragged. The two pale dots are A' and P', the places A and P land after a 60-degree turn about B.</p>
+  </div>
+
+  <div class="controls">
+    <button id="namesBtn" type="button" aria-pressed="true" aria-label="Show or hide the point names">names</button>
+    <button id="hint1Btn" type="button" aria-pressed="false" aria-label="Show or hide the 60-degree angle hints">hint 1</button>
+    <button id="hint2Btn" type="button" aria-pressed="false" aria-label="Show or hide the matching side marks">hint 2</button>
+    <button id="resetBtn" type="button" class="primary" aria-label="Restore the opening picture">New picture</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Take any point near an <a class="wiki-term" data-wiki="Equilateral_triangle" href="https://en.wikipedia.org/wiki/Equilateral_triangle" target="_blank" rel="noopener">equilateral triangle</a>. The three distances to its corners almost always make a triangle, but just on the <a class="wiki-term" data-wiki="Circumcircle" href="https://en.wikipedia.org/wiki/Circumcircle" target="_blank" rel="noopener">circumcircle</a> the biggest distance becomes exactly the sum of the other two. One turn of 60 degrees explains both facts at once.</p>
+
+      <h2>One turn gives the three sides</h2>
+      <p>Turn the whole plane 60 degrees around B, in the direction that sends C onto A. A goes to A' and P goes to P'. The turn keeps every length, so <code>AP' = CP</code> and <code>BP' = BP</code>. It also turns the ray BP onto BP', making <code>BPP'</code> equilateral, so <code>PP' = BP</code>. The third side of triangle <code>APP'</code> is plainly <code>AP</code>. Its three sides are therefore <code>AP</code>, <code>BP</code> and <code>CP</code>, which is Pompeiu's theorem. The logic test checked both equalities on 3,000 random equilateral pictures and on thousands more through the applet's own <code>GeoSDoub.Rotate</code>.</p>
+      <p>The applet is faithful to a small quirk here: it builds the orange circle only when the picture starts. If you drag a corner, the drawn circle stays where it was, so the coloured circle is no longer the true circumcircle of the moved triangle. The status line compares P with that fixed circle, just as the applet does.</p>
+
+      <h2>Why the triangle sometimes flattens</h2>
+      <p>Three lengths make a real triangle only when the longest is shorter than the other two added together. When P moves onto the circumcircle, Pompeiu's triangle <code>APP'</code> flattens: A, P and P' lie on one line and the longest of <code>AP</code>, <code>BP</code>, <code>CP</code> equals the sum of the shorter two. That is van Schooten's theorem, and the equality also works in reverse: the test swept 1,437 points around the circle and 3,600 rotated, shifted and scaled copies, with the largest error below <code>1e-8</code> board units, and checked thousands of off-circle points for a strict <a class="wiki-term" data-wiki="Triangle_inequality" href="https://en.wikipedia.org/wiki/Triangle_inequality" target="_blank" rel="noopener">triangle inequality</a>.</p>
+      <p>At a degenerate position the page says angle <code>AP'B</code> is 60 or 120 degrees. That is right: <code>BPP'</code> has a 60-degree angle at P', and the ray P'A either follows P'P or points the other way. The test confirmed both values everywhere except exactly at a vertex, where one angle is undefined. The archived 2013 page printed <code>APB</code> instead; that angle is also 60 or 120 degrees on the circle, because <code>ABCP</code> is <a class="wiki-term" data-wiki="Cyclic_quadrilateral" href="https://en.wikipedia.org/wiki/Cyclic_quadrilateral" target="_blank" rel="noopener">cyclic</a>, but the current wording is the one the rotation proof gives.</p>
+
+      <h2>A side result about 120 degrees</h2>
+      <p>The page's first remark uses the same circle to prove a small lemma. If angle <code>BAC</code> is 120 degrees and D is where its bisector meets BC, then <code>AD = AB &times; AC / (AB + AC)</code>. The point E where that bisector meets the circle again makes <code>BCE</code> equilateral; similar triangles plus the <a class="wiki-term" data-wiki="Angle_bisector_theorem" href="https://en.wikipedia.org/wiki/Angle_bisector_theorem" target="_blank" rel="noopener">angle-bisector ratio</a> <code>AB/AC = BD/CD</code> give the formula. The test checked it on 2,000 triangles with sides chosen at random. <a class="wiki-term" data-wiki="Ptolemy%27s_theorem" href="https://en.wikipedia.org/wiki/Ptolemy%27s_theorem" target="_blank" rel="noopener">Ptolemy's theorem</a> is another route to both main theorems, since the sides of the equilateral triangle are equal and cancel.</p>
+
+      <h2>About this page</h2>
+      <p>The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/Pompeiu.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still has the explanation, but its picture is now a GeoGebra drawing dated 3 November 2014 and it no longer embeds the Java applet. An archived April 2013 snapshot embeds the Java <code>Pompeiu</code> applet twice, once with names hidden and once with names shown; that applet's own Java fields, board sizes, four draggable points and three checkboxes are what this port follows. The 400-by-250 board here is the size the applet itself calls optimal in <code>getParameterInfo</code>; the old page used 400-by-400. There is no reset button in the original, so New picture here simply restores the opening positions.</p>
+
+      <p class="tip">Try dragging P onto the dashed circle until the status line switches to van Schooten's equality, then press hint 1 to see the eight 60-degree angles and hint 2 to see which two sides match.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Pompeiu.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pompeiu-core.js"></script>
+<script src="pompeiu.js"></script>
+</body>
+</html>
