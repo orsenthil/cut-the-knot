@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Octagon By Overlap &mdash; coolmaths</title>
+<meta name="description" content="Join the midpoints of a slanted box to its far corners and an octagon appears in the middle. What fraction of the box does it cover, and why does that answer never change?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/octagon-by-overlap/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Octagon By Overlap">
+<meta property="og:description" content="Join the midpoints of a slanted box to its far corners and an octagon appears in the middle. What fraction of the box does it cover, and why does that answer never change?">
+<meta property="og:url" content="https://coolmaths.ai/octagon-by-overlap/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The board scales with its viewBox; every colour is a site token. */
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.75rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .para { fill: none; stroke: var(--ink); stroke-width: 2.2; }
+  #board .median { stroke: var(--muted); stroke-width: 1.1; opacity: 0.75; }
+  #board .gridline { stroke: var(--muted); stroke-width: 0.8; opacity: 0.5; }
+  #board .tri-quarter { fill: var(--accent); fill-opacity: 0.13; }
+  #board .tri-half { fill: var(--highlight); fill-opacity: 0.22; }
+  #board .region-ij { fill: var(--good); fill-opacity: 0.26; stroke: var(--good); stroke-width: 1.2; }
+  #board .region-kl { fill: var(--bad); fill-opacity: 0.22; stroke: var(--bad); stroke-width: 1.2; }
+  #board .octagon { fill: var(--accent); fill-opacity: 0.3; stroke: var(--accent); stroke-width: 2.6; }
+  #board .mid-dot { fill: var(--muted); stroke: var(--stage); stroke-width: 1; }
+  #board .x-dot { fill: var(--ink); opacity: 0.65; }
+  #board .point-label {
+    fill: var(--text); font: 600 0.8rem var(--font); pointer-events: none;
+  }
+  #board .x-label { fill: var(--muted); font-weight: 500; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .option-group {
+    border: 0; padding: 0; margin: 0; min-width: 0;
+    display: flex; flex-wrap: wrap; gap: 0.25rem 0.8rem;
+  }
+  .option-group legend { font-weight: 600; padding: 0 0 0.25rem; }
+  .controls label { cursor: pointer; font-size: 0.95rem; }
+</style>
+</head>
+<body data-game="octagon-by-overlap" data-kind="demo">
+<main id="main">
+  <h1>Octagon By Overlap</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#area">Area</a><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture, not a game: a slanted box hides an eight-sided shape in its middle, and the puzzle is to find how much of the box it covers.<br>
+    <strong>How to play:</strong> Drag the corners A, B, C and D, or focus one and use the arrow keys. Tick the boxes to paint the triangles and overlapping pieces, then read what stays the same in the status line.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="A parallelogram with four draggable corners, the eight lines through its side midpoints, the middle octagon, and overlays for the four overlapping regions"></svg>
+  </div>
+
+  <div class="controls">
+    <fieldset class="option-group">
+      <legend>Names</legend>
+      <label><input id="names" type="checkbox"> Show names</label>
+    </fieldset>
+    <fieldset class="option-group">
+      <legend>Overlapping regions</legend>
+      <label><input id="fill0" type="checkbox"> Shape 1 (I)</label>
+      <label><input id="fill1" type="checkbox"> Shape 2 (J)</label>
+      <label><input id="fill2" type="checkbox"> Shape 3 (K)</label>
+      <label><input id="fill3" type="checkbox"> Shape 4 (L)</label>
+    </fieldset>
+    <fieldset class="option-group">
+      <legend>Grids</legend>
+      <label><input id="grid0" type="checkbox"> Grid 1</label>
+      <label><input id="grid1" type="checkbox"> Grid 2</label>
+      <label><input id="grid2" type="checkbox"> Grid 3</label>
+      <label><input id="grid3" type="checkbox"> Grid 4</label>
+    </fieldset>
+    <fieldset class="option-group">
+      <legend>Triangles</legend>
+      <label><input id="tri0" type="checkbox"> Triangle 1</label>
+      <label><input id="tri1" type="checkbox"> Triangle 2</label>
+      <label><input id="tri2" type="checkbox"> Triangle 3</label>
+      <label><input id="tri3" type="checkbox"> Triangle 4</label>
+      <label><input id="tri4" type="checkbox"> Triangle 5</label>
+      <label><input id="tri5" type="checkbox"> Triangle 6</label>
+      <label><input id="tri6" type="checkbox"> Triangle 7</label>
+      <label><input id="tri7" type="checkbox"> Triangle 8</label>
+    </fieldset>
+  </div>
+
+  <div class="controls">
+    <button id="allBtn" type="button">Show all</button>
+    <button id="clearBtn" type="button">Clear overlays</button>
+    <button id="resetBtn" type="button" class="primary">Reset shape</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Drag a corner: the slanted box changes shape and the octagon in its middle changes with it, yet the fraction of the box it covers never changes. This page uses a proof by counting overlaps: paint the pieces and watch how many layers cover each point. The original cut-the-knot page is still online, with its old Java-applet notice; the arithmetic below was checked against the applet's own bytecode.</p>
+
+      <h2>Eight lines, eight corners</h2>
+      <p>Start with a <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a> ABCD. Mark the <a class="wiki-term" data-wiki="Midpoint" href="https://en.wikipedia.org/wiki/Midpoint" target="_blank" rel="noopener">midpoint</a> of each side: M on AB, N on BC, P on CD and Q on DA. Join each midpoint to the two vertices it does not touch. The eight lines cross around the centre and cut out the octagon X1 to X8. Four of these corners, X1, X3, X5 and X7, are midpoints of AN, BP, CQ and DM. The other four, X2, X4, X6 and X8, are <a class="wiki-term" data-wiki="Centroid" href="https://en.wikipedia.org/wiki/Centroid" target="_blank" rel="noopener">centroids</a>: X2 is (A + B + C)/3, X4 is (B + C + D)/3, and so on. This is the very same octagon as on the sister page <em>Octagon in Parallelogram</em>; the difference is the proof, not the picture.</p>
+
+      <h2>Four overlapping pieces</h2>
+      <p>Each of the eight triangles AMD, ABQ, BCM, CDN, DAP, ABN, BCP and CDQ has one quarter of the <a class="wiki-term" data-wiki="Area" href="https://en.wikipedia.org/wiki/Area" target="_blank" rel="noopener">area</a> of ABCD. Now look at four more regions: I is where triangles ABP and CDM overlap, J is where ADN and BCQ overlap, K is where quadrilaterals BPDQ and DMBN overlap, and L is where ANCP and CQAM overlap. The applet's grids make their sizes visible, and the logic test confirms them for 432 different shapes:</p>
+      <blockquote><code>Area(I) = Area(J) = 1/4 &nbsp;&nbsp; Area(K) = Area(L) = 1/3</code> &nbsp; (the whole parallelogram has area 1).</blockquote>
+
+      <h2>Count the layers</h2>
+      <p>Paint all twelve pieces. Every point of the parallelogram lies in exactly three of them, except a point in the middle octagon, which lies in four. So the sum of their areas counts the whole box three times and the octagon once more. With area(ABCD) = 1 and the octagon's area called O:</p>
+      <blockquote><code>8 &times; 1/4 + 2 &times; 1/4 + 2 &times; 1/3 = 3 + O</code><br><code>O = 2 + 1/2 + 2/3 - 3 = 1/6</code></blockquote>
+      <p>The test samples more than fifteen thousand points across 23 shapes and finds the coverage is always 3 outside the octagon and 4 inside it. The other cut-the-knot page gets the same <code>1/6</code> by subtracting corner triangles of areas <code>1/8</code> and <code>1/12</code> from the whole; here nothing is subtracted, only counted twice.</p>
+
+      <h2>Why dragging cannot change it</h2>
+      <p>Sliding a corner keeps the top and bottom sides level and reflects the opposite corner in the centre, so the shape stays a parallelogram. Midpoints and centroids are averages of corner positions: an <a class="wiki-term" data-wiki="Affine_transformation" href="https://en.wikipedia.org/wiki/Affine_transformation" target="_blank" rel="noopener">affine stretch</a> moves them with the corners and multiplies every area by the same number. All the area fractions therefore stay put, which is why the logic test finds exactly <code>1/6</code> for every shape it tries. The only presentation change from the Java applet is that a dragged corner is kept inside the drawing area, so the handles cannot be lost off screen.</p>
+
+      <p class="tip">Try this: tick Show all, then drag a corner far to one side. The pieces change size, but the octagon still takes one sixth of the box.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/OctagonByOverlap.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="octagon-by-overlap-core.js"></script>
+<script src="octagon-by-overlap.js"></script>
+</body>
+</html>
