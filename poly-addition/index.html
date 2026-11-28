@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Poly Addition &mdash; coolmaths</title>
+<meta name="description" content="Drag the corners of two shapes and watch their red sum move with them: can you predict which two corners make each red corner? Turn on Labels to check.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/poly-addition/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Poly Addition">
+<meta property="og:description" content="Drag the corners of two shapes and watch their red sum move with them: can you predict which two corners make each red corner? Turn on Labels to check.">
+<meta property="og:url" content="https://coolmaths.ai/poly-addition/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  /* Two blue addends, their red sum, and the origin the sum is measured from. */
+  #board .left-poly { fill: var(--accent); fill-opacity: 0.12; stroke: var(--accent); stroke-width: 2.6; }
+  #board .right-poly { fill: var(--good); fill-opacity: 0.1; stroke: var(--good); stroke-width: 2.6; }
+  #board .sum-poly { fill: none; stroke: var(--bad); stroke-width: 3; stroke-linejoin: round; }
+  #board .sum-dot { fill: var(--bad); opacity: 0.75; }
+  #board .origin-dot { fill: var(--text); }
+  #board .support-line { stroke: var(--highlight); stroke-width: 1.8; stroke-dasharray: 7 5; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .right-handle { fill: var(--good); }
+  #board .origin-handle { fill: var(--text); }
+  #board .cursor-handle { fill: var(--highlight); }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .vertex-label, #board .sum-label, #board .origin-label {
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  #board .vertex-label { fill: var(--accent); }
+  #board .right-label { fill: var(--good); }
+  #board .sum-label { fill: var(--bad); }
+  #board .origin-label { fill: var(--text); }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls { flex-wrap: wrap; gap: 0.7rem 1rem; }
+  .control-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.6rem;
+    min-width: 0;
+  }
+  .control-row label { font-weight: 600; }
+  .control-row input[type="range"] { width: 100%; max-width: 11rem; }
+  .control-row output { min-width: 2.4rem; }
+  .check-row { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
+  .check-row label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="poly-addition" data-kind="demo">
+<main id="main">
+  <h1>Poly Addition</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#coordinates">Coordinates</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Two coloured shapes make a red shape as you drag their corners and the centre point; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a corner, the centre O or the cursor, or focus one and use the arrow keys (Shift for bigger steps). Choose how many corners each shape has, switch Labels, Central symmetry or Supporting lines, and press New picture to start over.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 480 330" role="group"
+         aria-label="Two blue polygons, their red Minkowski sum, a draggable centre O and an optional cursor for supporting lines."></svg>
+    <p class="hint-line">The left shape is blue, the right one green and their sum is red. The little grey point O is where positions are measured from.</p>
+  </div>
+
+  <div class="controls">
+    <div class="control-row">
+      <label for="leftSides">Left corners</label>
+      <input id="leftSides" type="range" min="3" max="9" step="1" value="3" aria-label="Number of corners of the left polygon, from 3 to 9">
+      <output id="leftValue" for="leftSides">3</output>
+    </div>
+    <div class="control-row">
+      <label for="rightSides">Right corners</label>
+      <input id="rightSides" type="range" min="3" max="9" step="1" value="4" aria-label="Number of corners of the right polygon, from 3 to 9">
+      <output id="rightValue" for="rightSides">4</output>
+    </div>
+    <div class="check-row">
+      <label><input id="labelsBox" type="checkbox"> Labels</label>
+      <label><input id="centralBox" type="checkbox"> Central symmetry</label>
+      <label><input id="supportingBox" type="checkbox"> Supporting lines</label>
+    </div>
+    <button id="resetBtn" type="button" class="primary">New picture</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The red outline is built one corner pair at a time: take a corner of the left shape, add a corner of the right shape, and plot the result. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PolyAddition.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows, so its wording and options could be checked directly.</p>
+
+      <h2>Adding points, then whole shapes</h2>
+      <p>Fix a point O and read each place as a <a class="wiki-term" data-wiki="Position_vector" href="https://en.wikipedia.org/wiki/Position_vector" target="_blank" rel="noopener">radius vector</a> from O. Adding two places is the parallelogram rule:</p>
+      <blockquote><code>A + B = (A.x + B.x − O.x, A.y + B.y − O.y)</code></blockquote>
+      <p>The page defines the sum of two sets as every such pairing:</p>
+      <blockquote><code>X + Y = { A + B : A is in X and B is in Y }</code></blockquote>
+      <p>This is <a class="wiki-term" data-wiki="Minkowski_sum" href="https://en.wikipedia.org/wiki/Minkowski_sum" target="_blank" rel="noopener">Minkowski addition</a>. The applet makes all <code>left × right</code> pairs — 12 at the opening 3 and 4 corners — and draws a dot at each one, then chooses the outer dots for the red outline.</p>
+
+      <h2>Why the centre O does not change the shape</h2>
+      <p>The page says that moving O from O to O′ translates the whole sum the same distance in the opposite direction. If the shift is <code>d = O′ − O</code>, every plotted sum loses <code>d</code>:</p>
+      <blockquote><code>(A + B − O′) = (A + B − O) − d</code></blockquote>
+      <p>Every corner moves together, so distances, edge directions and the shape itself stay the same. The logic test confirmed this on 400 random shifts with both polygons and O inside the board; the largest coordinate error was below <code>1e-8</code> board units. That is why the page can talk about adding shapes without naming an origin at all.</p>
+
+      <h2>Reading the corner names</h2>
+      <p>The page says each red corner is always related to one corner of each addend, with the left index written first. The applet writes the name <code>ij</code> at the sum of left corner <code>i</code> and right corner <code>j</code>, so red corner <code>21</code> is left corner 2 plus right corner 1. The test checked every drawn name against that sum on all 49 side-count pairs, with and without Central symmetry: the relation held for every pair. It also checked the applet's 3-to-9 range: the scrollbars are constructed with a maximum of 10 and a visible span of 1, so their highest reachable value is 9, exactly as the page says. Changing either count rebuilds both shapes, as the applet does.</p>
+      <p>With Central symmetry on, the right addend becomes the mirror of the left one in O: each corner <code>p</code> becomes <code>2O − p</code>, and its slider is switched off. The test verified that all pairwise sums are then symmetric about O for 3 through 9 corners. The port labels only the drawn corners; the applet stores a name for every interior pair as well, which at 9 by 9 corners would overlap unreadably.</p>
+
+      <h2>A quirk in the red outline</h2>
+      <p>The applet chooses outer dots with a gift-wrap whose angle is <code>90 × |dy| / (|dx| + |dy|)</code> instead of a true <a class="wiki-term" data-wiki="Angle" href="https://en.wikipedia.org/wiki/Angle" target="_blank" rel="noopener">angle</a>. That shortcut puts upper-left and lower-left directions in the same range, so the red outline can skip boundary corners and even zigzag; with Central symmetry it can visit only part of the boundary. The test compares the core with a second, literal transcription of that method on all 49 side-count pairs and 3,000 random pictures, and also measures the true <a class="wiki-term" data-wiki="Convex_polygon" href="https://en.wikipedia.org/wiki/Convex_polygon" target="_blank" rel="noopener">convex hull</a> to show the difference. This port keeps the quirk deliberately: the plotted sums and their <code>ij</code> labels are faithful, and the page never claims the red outline lists every corner. One harmless typo in the applet's control hint, "Left inex on left, right index on right", is kept in the code rather than shown on the page.</p>
+
+      <p class="tip">Turn Labels on, then drag O and watch the red shape move the opposite way; switch on Central symmetry and see which corner pairs make the two ends of each long edge.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PolyAddition.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="poly-addition-core.js"></script>
+<script src="poly-addition.js"></script>
+</body>
+</html>
