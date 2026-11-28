@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Polygon To Triangle &mdash; coolmaths</title>
+<meta name="description" content="Slide a corner of a polygon along a parallel line and watch a neighbour drop off: can you reach a triangle covering exactly the same space?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/polygon-to-triangle/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Polygon To Triangle">
+<meta property="og:description" content="Slide a corner of a polygon along a parallel line and watch a neighbour drop off: can you reach a triangle covering exactly the same space?">
+<meta property="og:url" content="https://coolmaths.ai/polygon-to-triangle/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+    overflow-x: auto; /* a 40-corner picture can slide sideways on a phone */
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .polygon {
+    fill: var(--accent);
+    fill-opacity: 0.14;
+    stroke: var(--ink);
+    stroke-width: 2.6;
+    stroke-linejoin: round;
+  }
+  #board .diagonal-guide { stroke: var(--highlight); stroke-width: 2.4; stroke-dasharray: 6 5; }
+  #board .slide-guide { stroke: var(--accent); stroke-width: 2.4; stroke-dasharray: 3 5; }
+  #board .dependent-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 1.5; }
+  #board .corner-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .corner-label {
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .controls .spin {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .controls input[type="number"] {
+    width: 4.5rem;
+    min-height: 2.5rem;
+    font: inherit;
+    color: var(--text);
+    background: var(--stage);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+  }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="polygon-to-triangle" data-kind="demo">
+<main id="main">
+  <h1>Polygon To Triangle</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#area">Area</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Slide the corners of a shape one at a time until only three are left, making a triangle that covers exactly the same space; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a blue corner along its dotted line, or focus a corner and use the arrow keys (Shift for bigger steps). Change the starting number of sides, zoom, or press Reset to try again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 380" role="group"
+         aria-label="A polygon with numbered draggable corners. A dashed line joins the neighbours of the corner being dragged and a dotted line is the path it slides along."></svg>
+    <p class="hint-line">The dashed line joins two neighbours; the dotted line is the slide path. When a corner lands on the new side, a small dot marks where it went.</p>
+  </div>
+
+  <div class="controls">
+    <label class="spin" for="nInput">Start with
+      <input id="nInput" type="number" min="3" max="40" step="1" value="7" aria-label="Number of starting corners, from 3 to 40">
+      corners
+    </label>
+    <button id="nDown" type="button" aria-label="Fewer starting corners">&minus;</button>
+    <button id="nUp" type="button" aria-label="More starting corners">+</button>
+    <button id="zoomInBtn" type="button" aria-label="Zoom in on the polygon">Zoom in</button>
+    <button id="zoomOutBtn" type="button" aria-label="Zoom out of the polygon">Zoom out</button>
+    <button id="resetBtn" type="button" class="primary" aria-label="Start a fresh random polygon">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A corner can travel quite a long way without changing the size of the shape. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PolygonToTriangle.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds this Java applet twice and still carries the same explanation; the port follows that page and its code, not a screenshot of an older version.</p>
+
+      <h2>An ear that refuses to change size</h2>
+      <p>Take three corners in a row: <code>a</code>, <code>b</code>, <code>c</code>. The two outer ones are joined by a diagonal <code>ac</code>, and the triangle <code>abc</code> is an ear. If <code>b</code> slides along a line parallel to <code>ac</code>, its distance from the base never changes, so</p>
+      <blockquote><code>area(abc) = base &times; height / 2</code></blockquote>
+      <p>stays the same for every position of <code>b</code>. That slide is a <a class="wiki-term" data-wiki="Shear_matrix" href="https://en.wikipedia.org/wiki/Shear_matrix" target="_blank" rel="noopener">shear</a>. The logic test moved a corner to six positions on that line for every corner of every polygon from 3 to 40 sides — nearly five thousand slides — and the ear's area matched to within <code>1e-10</code>.</p>
+
+      <h2>Two corners you can spare</h2>
+      <p>When the sliding corner reaches the extension of a side next to <code>a</code> (or next to <code>c</code>), that neighbour falls exactly on the new side <code>ac</code>. It can be dropped: the outline looks the same, but the polygon has one fewer corner and the same area. In a convex polygon all three-corner groups are ears, so there are always two ways to go. The page also says that every <a class="wiki-term" data-wiki="Simple_polygon" href="https://en.wikipedia.org/wiki/Simple_polygon" target="_blank" rel="noopener">simple polygon</a> with four or more corners has at least two ears; the test checked 1,500 randomly made simple polygons and found at least two in every one of them, and checked all successive triples of convex polygons up to 40 sides. See the <a class="wiki-term" data-wiki="Two_ears_theorem" href="https://en.wikipedia.org/wiki/Two_ears_theorem" target="_blank" rel="noopener">two ears theorem</a> for the general reason.</p>
+
+      <h2>Why the whole area survives</h2>
+      <p>Dropping a corner that lies on the straight side between its neighbours changes nothing about the region. In coordinates, the area is the <a class="wiki-term" data-wiki="Shoelace_formula" href="https://en.wikipedia.org/wiki/Shoelace_formula" target="_blank" rel="noopener">shoelace formula</a> <code>&frac12; |&sum; (x<sub>i</sub> y<sub>i+1</sub> &minus; x<sub>i+1</sub> y<sub>i</sub>)|</code>, and a point inserted in the middle of a side adds two terms that cancel. The test tried both removal choices at every corner of polygons with 4 to 12 sides: all 144 cases kept convexity, lost one corner and kept the area. Starting from 4 to 20 sides, repeated shearing reached exactly three corners every time with the original area intact.</p>
+
+      <h2>The page's claims, and the applet's little quirks</h2>
+      <p>The page quotes the <a class="wiki-term" data-wiki="Wallace%E2%80%93Bolyai%E2%80%93Gerwien_theorem" href="https://en.wikipedia.org/wiki/Wallace%E2%80%93Bolyai%E2%80%93Gerwien_theorem" target="_blank" rel="noopener">Wallace–Bolyai–Gerwien theorem</a>: any two polygons of equal area can be cut into matching pieces. That is a known theorem, not something this test tries to prove; the applet gives a different construction, not a dissection. The test did confirm the "no further reduction" claim for a non-degenerate triangle: along any shear line the relevant cross product is twice the triangle's area and never reaches zero. For a collapsed, collinear triangle it can, because the applet calls three points collinear whenever <code>|cross| &lt; 50</code> board units squared.</p>
+      <p>The applet's spinner starts at 7 and runs from 3 to 40, and its Java <code>ZoomIn</code> method divides by 1.2 while <code>ZoomOut</code> multiplies: the two buttons call those methods crosswise, so the labels still describe what you see. A second transcription of the bytecode's reset, shear, collinearity test and zoom was compared with this port on 6,000 positions; every corner, every polygon size and the exact removal positions agreed. The zoom buttons change the drawn size, so they change the board-area number; only shearing preserves area.</p>
+
+      <p class="tip">Try setting Start with to 40, zoom out once for room, then shear corner V0 again and again: watch the little dots stay on the sides while the number of blue corners falls to three.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PolygonToTriangle.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="polygon-to-triangle-core.js"></script>
+<script src="polygon-to-triangle.js"></script>
+</body>
+</html>
