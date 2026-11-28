@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Projective Quadri &mdash; coolmaths</title>
+<meta name="description" content="Drag the corners and side points of a quadrilateral: will E, P and E' always land on one straight line? Watch a projective idea turn the picture into a parallelogram.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/projective-quadri/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Projective Quadri">
+<meta property="og:description" content="Drag the corners and side points of a quadrilateral: will E, P and E' always land on one straight line? Watch a projective idea turn the picture into a parallelogram.">
+<meta property="og:url" content="https://coolmaths.ai/projective-quadri/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .side { stroke: var(--ink); stroke-width: 2.2; }
+  #board .diagonal { stroke: var(--muted); stroke-width: 1.8; stroke-dasharray: 6 5; }
+  #board .cevian { stroke: var(--accent); stroke-width: 1.7; opacity: 0.8; }
+  #board .chord { stroke: var(--good); stroke-width: 3; opacity: 0.85; }
+  #board .primed-chord { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 8 4; }
+  #board .collinear-line { stroke: var(--highlight); stroke-width: 4; }
+  #board .main-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 2; }
+  #board .prime-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 1.5; }
+  #board .corner-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .rider-handle { fill: var(--good); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 17px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="projective-quadri" data-kind="demo">
+<main id="main">
+  <h1>Projective Quadri</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the corners of a four-sided shape and watch three crossings stay on one straight line; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag A, B, C, D or K, L, M, N, or focus a point and use the arrow keys (Shift for bigger steps). Press Show names to change the labels and Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 450" role="group"
+         aria-label="Four draggable corners A, B, C and D and four side points K, L, M, N, with the diagonals, the lines through P to K prime, L prime, M prime and N prime, and the crossings E, P and E prime."></svg>
+    <p class="hint-line">The green points K, L, M, N slide along their sides. The violet points are K', L', M', N' on the far sides; the highlighted line runs through E, P and E'.</p>
+  </div>
+
+  <div class="controls">
+    <button id="namesBtn" type="button" aria-pressed="true">Show names</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Drag one corner of a four-sided shape and four new crossings move with it, yet three of the points never leave one straight line. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/ProjectiveQuadri.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows, twice: once with names hidden and once with names shown.</p>
+
+      <h2>Building the picture</h2>
+      <p>Pick K, L, M, N on sides <code>AB</code>, <code>BC</code>, <code>CD</code> and <code>DA</code>. Let <code>P = AC ∩ BD</code>. The line <code>PK</code> meets the opposite side <code>CD</code> at <code>K'</code>; likewise <code>L'</code> lies on <code>DA</code>, <code>M'</code> on <code>AB</code> and <code>N'</code> on <code>BC</code>. All four lines <code>KK'</code>, <code>LL'</code>, <code>MM'</code> and <code>NN'</code> pass through <code>P</code>. Now put <code>E = KM ∩ LN</code> and <code>E' = K'M' ∩ L'N'</code> (the applet calls these two points <code>I</code> and <code>O</code>). The page claims that <code>E</code>, <code>P</code> and <code>E'</code> are <a class="wiki-term" data-wiki="Collinearity" href="https://en.wikipedia.org/wiki/Collinearity" target="_blank" rel="noopener">collinear</a>.</p>
+      <p>The logic test checked that claim with exact line intersections on 77,649 lattice pictures and 4,000 random ones. The scaled distance from <code>E</code> to the line <code>PE'</code> stayed below <code>1e-8</code>; if two lines run parallel, their crossing is treated as a point at infinity and the test skips that picture. It also checked that each prime point lies on the opposite side and that all four cevians pass through <code>P</code>.</p>
+
+      <h2>The parallelogram case</h2>
+      <p>Let <code>X = AB ∩ CD</code> and <code>Y = BC ∩ AD</code>. If <code>AB || CD</code> and <code>BC || AD</code>, both points are at infinity and the shape is a <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a>. Then <code>P</code> is the middle of both diagonals, so the whole picture has half-turn symmetry about <code>P</code>: <code>K'</code> mirrors <code>K</code>, <code>L'</code> mirrors <code>L</code>, and so on, hence <code>E'</code> mirrors <code>E</code>. Three points connected by a half-turn are plainly on one line. On 1,854 random parallelograms the test found <code>P</code> at the diagonal midpoint and every mirrored point matching to <code>1e-8</code> of the board's scale.</p>
+
+      <h2>Why every other quadrilateral works</h2>
+      <p>If <code>X</code> or <code>Y</code> is finite, a <a class="wiki-term" data-wiki="Projective_transformation" href="https://en.wikipedia.org/wiki/Projective_transformation" target="_blank" rel="noopener">projective transformation</a> can send the line <code>XY</code> to infinity. Straight lines stay straight and crossings stay crossings, so the image is a parallelogram; since incidences survive the transformation, <code>E</code>, <code>P</code> and <code>E'</code> must have lined up before it too. The test confirmed this on 1,680 pictures with <code>AB || CD</code> but the other pair not parallel. In <a class="wiki-term" data-wiki="Projective_geometry" href="https://en.wikipedia.org/wiki/Projective_geometry" target="_blank" rel="noopener">projective geometry</a> the parallel case is not an exception: the missing crossing is simply a point at infinity, which the applet's <code>|det| &lt; 1</code> test reports as <code>NaN</code> instead.</p>
+      <p>Two faithful quirks: the applet's "midpoints" start at <code>0.3</code>, <code>0.3</code>, <code>0.5</code> and <code>0.7</code> of the way along their sides, and a dragged side point is clamped to stay on the side segment. The original has no Reset button and keeps the drag's grab offset; this port adds Reset and snaps a handle to the pointer, but the construction and the starting picture are the same. The original's two copies differ only in the Show names setting, which here is one button.</p>
+
+      <p class="tip">Try dragging <code>A</code>, <code>B</code>, <code>C</code> and <code>D</code> into a parallelogram, then move only <code>K</code>: watch <code>K'</code>, <code>E</code> and <code>E'</code> mirror each other across <code>P</code> while the highlighted line pivots around it.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ProjectiveQuadri.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="projective-quadri-core.js"></script>
+<script src="projective-quadri.js"></script>
+</body>
+</html>
