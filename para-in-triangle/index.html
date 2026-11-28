@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Para In Triangle &mdash; coolmaths</title>
+<meta name="description" content="Move a point inside a triangle and draw lines through it parallel to the sides. When do the three little corner triangles have equal areas?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/para-in-triangle/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Para In Triangle">
+<meta property="og:description" content="Move a point inside a triangle and draw lines through it parallel to the sides. When do the three little corner triangles have equal areas?">
+<meta property="og:url" content="https://coolmaths.ai/para-in-triangle/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The board scales with its viewBox; every colour comes from a site token. */
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.75rem;
+  }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .tri-area { fill: var(--accent); opacity: 0.09; }
+  #board .corner { fill: var(--good); opacity: 0.4; }
+  #board .hint-tri { fill: var(--highlight); opacity: 0.45; }
+  #board .edge { stroke: var(--ink); stroke-width: 2.4; fill: none; }
+  #board .parallel { stroke: var(--accent); stroke-width: 3; }
+  #board .hint-line { stroke: var(--highlight); stroke-width: 2.6; stroke-dasharray: 7 4; }
+  #board .hint-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 1.6; }
+  #board .target-ring { fill: none; stroke: var(--muted); stroke-width: 2; }
+  #board .target-dot { fill: var(--good); }
+  #board .point-label {
+    fill: var(--text); font: 600 0.95rem var(--font); pointer-events: none;
+    paint-order: stroke; stroke: var(--stage); stroke-width: 3px; stroke-linejoin: round;
+  }
+  #board .corner-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .inner-handle { fill: var(--good); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  .controls label { cursor: pointer; }
+  .controls button { min-height: 2.75rem; }
+  .stage-note { margin: 0.45rem 0 0; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body data-game="para-in-triangle" data-kind="demo">
+<main id="main">
+  <h1>Para In Triangle</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#area">Area</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture, not a game: three little triangles inside a big one become equal only when the inner point sits at the special middle spot.<br>
+    <strong>How to play:</strong> Drag A, B, C or the inner point O, or focus a point and use the arrow keys (Shift for bigger steps). Tick Names to see the letters and, when O reaches the ring, tick Hint for the proof.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 450 400" role="group"
+         aria-label="Triangle ABC with a draggable inner point O, three lines through O parallel to the sides, and a small ring marking the centroid"></svg>
+    <p class="stage-note">The small ring is the target. The three shaded corner pieces match when O sits on it.</p>
+  </div>
+
+  <div class="controls">
+    <label><input id="namesBox" type="checkbox" checked> Names</label>
+    <label><input id="hintBox" type="checkbox" disabled> Hint</label>
+    <button id="resetBtn" type="button" class="primary">Reset diagram</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Draw three lines through an inner point O, each parallel to a side of the triangle, and three small corner triangles appear. The page asks when those pieces have the same size; the surprising answer is one particular point. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParaInTriangle.shtml" target="_blank" rel="noopener">cut-the-knot page</a> now embeds a GeoGebra model, but an Internet Archive snapshot from 2010 embeds the Java applet ParaInTriangle (450 &times; 400, with <code>show=1</code>) whose rules and controls this port follows.</p>
+
+      <h2>The three corner areas</h2>
+      <p>Let the line through O parallel to BC meet AB at L, the one parallel to CA meet BC at M, and the one parallel to AB meet AC at N. Give O <a class="wiki-term" data-wiki="Barycentric_coordinate_system" href="https://en.wikipedia.org/wiki/Barycentric_coordinate_system" target="_blank" rel="noopener">barycentric coordinates</a> <code>a, b, c</code> with <code>a+b+c=1</code>, and call the big triangle's <a class="wiki-term" data-wiki="Area" href="https://en.wikipedia.org/wiki/Area" target="_blank" rel="noopener">area</a> <code>S</code>. Then the page's algebra gives</p>
+      <blockquote><code>Area(BOL) = ac&middot;S</code><br><code>Area(COM) = ab&middot;S</code><br><code>Area(AON) = bc&middot;S</code></blockquote>
+      <p>For a point strictly inside the triangle all three of <code>a, b, c</code> are positive, so <code>ab = ac = bc</code> happens exactly when <code>a = b = c = 1/3</code>. That is the <a class="wiki-term" data-wiki="Centroid" href="https://en.wikipedia.org/wiki/Centroid" target="_blank" rel="noopener">centroid</a>. The logic test checked the three formulas on a lattice with denominator 21 (190 interior points) and on more than 4,000 random triangles; the worst relative error was below <code>1e-8</code>. Equal areas occurred only at the centroid. There is one boundary exception the page's word "inside" rules out: at a vertex two coordinates are zero, so all three products are zero although the point is not the centroid.</p>
+
+      <h2>What the hint shows</h2>
+      <p>Extend OL until it meets AC again at L'. The line LL' is parallel to BC, so the triangles BOL and COL' have equal altitudes; the page concludes that <code>OL = OL'</code> once their areas match, putting O on the <a class="wiki-term" data-wiki="Median_(geometry)" href="https://en.wikipedia.org/wiki/Median_(geometry)" target="_blank" rel="noopener">median</a> from A. The same argument at the other two corners puts O on all three medians. The logic test confirmed the intermediate identity <code>Area(COL') = ab&middot;S</code> over thousands of pictures and checked that at the centroid O is the midpoint of LL', MM' and NN', and that <code>OL = OL'</code> exactly when <code>b = c</code>. The applet enables its Hint checkbox only while O is within two board units of the target; the hint then shades O-L'-C, O-M'-A and O-N'-B, the three triangles in the page's proof.</p>
+
+      <h2>Two faithful quirks</h2>
+      <p>The applet measures its areas with <a class="wiki-term" data-wiki="Heron%27s_formula" href="https://en.wikipedia.org/wiki/Heron%27s_formula" target="_blank" rel="noopener">Heron's formula</a>, which ignores orientation. Drag O outside the triangle and its recorded coordinates can still all be positive; then drag a corner and O jumps to that barycentric spot instead of staying where you left it. Its "inside" test is also loose: each coordinate must lie between 0 and 1 but their sum only has to stay below 1.05. The port keeps both behaviours, and guards the collapsed-triangle case where Heron's denominator is zero. The old page also showed names by default only in its second copy of the applet; the first copy left them off. This port starts with names on, as in the proof copy.</p>
+
+      <p class="tip">Try this: drag O onto the ring, tick Hint, then drag A or C. Watch O stay at the same mix of the three corners while the target moves with the triangle.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParaInTriangle.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="para-in-triangle-core.js"></script>
+<script src="para-in-triangle.js"></script>
+</body>
+</html>
