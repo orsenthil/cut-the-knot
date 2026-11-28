@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Occluded Wheel &mdash; coolmaths</title>
+<meta name="description" content="A wheel turns behind a moving picket fence. Do you see one wheel, or a spider of loose spokes? Change the speeds and find out.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/occluded-wheel/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Occluded Wheel">
+<meta property="og:description" content="A wheel turns behind a moving picket fence. Do you see one wheel, or a spider of loose spokes? Change the speeds and find out.">
+<meta property="og:url" content="https://coolmaths.ai/occluded-wheel/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.5rem;
+    margin: 0 auto;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .wheel-rim { fill: var(--ink); }
+  #board .wheel-hole { fill: var(--stage); }
+  #board .spoke { stroke: var(--ink); stroke-linecap: butt; }
+  #board .picket { fill: var(--ink); }
+  #board .turn-mark { fill: var(--good); stroke: var(--stage); stroke-width: 2; }
+  #board .geom-handle {
+    fill: var(--accent);
+    stroke: var(--stage);
+    stroke-width: 2.5;
+    cursor: grab;
+  }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .hint { color: var(--muted); font-size: 0.9rem; margin: 0.4rem 0 0; }
+  .controls { flex-wrap: wrap; gap: 0.5rem; }
+  .options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 0.5rem 1rem;
+    margin: 0.9rem 0;
+  }
+  .opt { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: 0.95rem; }
+  .opt input[type="range"] { flex: 1 1 7rem; min-width: 6rem; accent-color: var(--accent); }
+  .opt output { min-width: 2.5rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .opt.check { align-items: baseline; }
+</style>
+</head>
+<body data-game="occluded-wheel" data-kind="demo">
+<main id="main">
+  <h1>Occluded Wheel</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#paradoxes">Paradoxes</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> A wheel turns behind a row of upright pickets, and your eyes may see a whole wheel or a spider of loose spokes. There is nothing to win.<br>
+    <strong>How to play:</strong> Press Start to set both moving, or drag the two dots to slide the fence and turn the wheel. Change the sliders, press Step to look one moment at a time, and press Reset to begin again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 600 560" role="group"
+         aria-label="A spoked wheel behind a moving row of vertical pickets, with a handle for the fence and one for the wheel's turn"></svg>
+    <p class="hint">Drag a dot or focus it and use the arrow keys (Shift for bigger steps).</p>
+  </div>
+
+  <div class="controls">
+    <button id="toggleBtn" type="button" class="primary" aria-label="Start the wheel and fence moving" aria-pressed="false">Start</button>
+    <button id="stepBtn" type="button" aria-label="Move the picture forward by one frame">Step</button>
+    <button id="newBtn" type="button" aria-label="Reset every option to the original settings">Reset</button>
+  </div>
+
+  <div class="options">
+    <label class="opt" for="rim">Rim width <input id="rim" type="range" min="0" max="20" step="1" value="5"><output id="rimVal" for="rim">5</output></label>
+    <label class="opt" for="spoke">Spoke width <input id="spoke" type="range" min="1" max="12" step="1" value="1"><output id="spokeVal" for="spoke">1</output></label>
+    <label class="opt" for="spokes">Number of spokes <input id="spokes" type="range" min="4" max="44" step="1" value="20"><output id="spokesVal" for="spokes">20</output></label>
+    <label class="opt" for="transparency">Transparency <input id="transparency" type="range" min="0" max="255" step="1" value="0"><output id="transparencyVal" for="transparency">0</output></label>
+    <label class="opt" for="wheelSpeed">Wheel speed <input id="wheelSpeed" type="range" min="0" max="50" step="1" value="3"><output id="wheelSpeedVal" for="wheelSpeed">3</output></label>
+    <label class="opt" for="fenceSpeed">Fence speed <input id="fenceSpeed" type="range" min="0" max="50" step="1" value="3"><output id="fenceSpeedVal" for="fenceSpeed">3</output></label>
+    <label class="opt" for="picketWidth">Picket width <input id="picketWidth" type="range" min="1" max="50" step="1" value="20"><output id="picketWidthVal" for="picketWidth">20</output></label>
+    <label class="opt" for="picketGap">Picket gap <input id="picketGap" type="range" min="1" max="50" step="1" value="4"><output id="picketGapVal" for="picketGap">4</output></label>
+    <label class="opt check" for="opposite"><input id="opposite" type="checkbox"> Opposite directions</label>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>One wheel, one fence, and yet two different pictures. What is on the screen is easy to measure; what the eye reports is not.</p>
+
+      <h2>The claim, word for word</h2>
+      <p>Bogomolny's page says: <q>The applet shows a wheel that may rotate and a picket fence that may move horizontally. Depending on several parameters, the eye may indeed see the wheel or a spider like design. This is known as Roget's &ldquo;Palisade&rdquo; Illusion. I would think that Poggendorff's illusion lies at the root of the present one. However, the latter does not appear if only the fence or only the fence move. When draw thickly, the spokes seem (to me) to acquire a bluish cue.</q> The repeated &ldquo;fence&rdquo; is in the original; nearby pages make the intended contrast wheel versus fence. <q>Spider</q>, <q>seem</q> and <q>bluish</q> are reports about <a class="wiki-term" data-wiki="Visual_perception" href="https://en.wikipedia.org/wiki/Visual_perception" target="_blank" rel="noopener">seeing</a>, so no coordinate test can confirm them. The <a class="wiki-term" data-wiki="Poggendorff_illusion" href="https://en.wikipedia.org/wiki/Poggendorff_illusion" target="_blank" rel="noopener">Poggendorff illusion</a> is named as a guess, not proven here.</p>
+      <p>This is <em>not</em> the claim of the sibling applet Occluder Importance. That page says you see either a wobbling regular n-gon or moving, stretching and shrinking line segments, depending on whether occluders hide the corners: the <a class="wiki-term" data-wiki="Binding_problem" href="https://en.wikipedia.org/wiki/Binding_problem" target="_blank" rel="noopener">motion binding</a> effect. Here the object is one wheel and the occluders are pickets that slide across it; the alternatives are a wheel and a spider, in Roget's palisade illusion.</p>
+
+      <h2>What the applet actually draws</h2>
+      <p>On the page's 600&times;560 board, <a class="wiki-term" data-wiki="Geometry" href="https://en.wikipedia.org/wiki/Geometry" target="_blank" rel="noopener">geometry</a> fixes the first radius: <code>R = round(min(600, 560)/2 &minus; 50) = 230</code>. A disc of radius <code>R</code> is painted in the foreground colour, then a disc of radius <code>Ri = R &minus; rim</code> in the background colour, leaving a ring. <code>N</code> lines run from the centre to <code>Ri</code> at angles <code>Angle + i&middot;2&pi;/N</code>. After that, vertical rectangles are painted over everything: <code>fillRect(x, Cy &minus; R &minus; 10, Wp, 2(R + 10))</code>, for <code>x</code> from <code>X0</code> in steps of <code>Wp + Gp</code>, in black with alpha <code>255 &minus; T</code>.</p>
+      <p>The eight sliders keep the applet's own ranges: rim 0&ndash;20, spoke 1&ndash;12, spokes 4&ndash;44, transparency 0&ndash;255, both speeds 0&ndash;50, picket width 1&ndash;50 and gap 1&ndash;50. Only the positions change; the wheel and the pickets keep their shapes.</p>
+
+      <h2>The two motions</h2>
+      <p>Every 40 ms the applet adds <code>&pi;/(70 &minus; WheelSpeed)</code> to the angle (zero when the speed is zero) and adds <code>+FenceSpeed</code> or <code>&minus;FenceSpeed</code> to <code>X0</code>, depending on the Opposite checkbox. The fence pattern repeats every <code>P = Wp + Gp</code> units, so from the same picture it comes back after <code>P / gcd(FenceSpeed, P)</code> frames. If the fence speed is a multiple of <code>P</code>, nothing appears to move even though <code>X0</code> changes. The wheel returns to the same angle after <code>2(70 &minus; WheelSpeed)</code> frames.</p>
+      <p>Turning either speed to zero leaves the other motion untouched. That is the testable half of the page's claim that one motion alone is different: the two fields are independent. Whether that changes what you <em>see</em> is for your eyes, not for the code.</p>
+
+      <h2>Checked, and what changed</h2>
+      <p>The logic test keeps a second, literal transcription of the applet's constructor, <code>init()</code>, <code>DrawFence()</code>, <code>DrawWheel()</code> and <code>run()</code>. It compares every spoke endpoint, every visible picket and every motion step with the core over all values of each option and over 20,000 random configurations. It checks the wheel's and fence's repeat times, the fixed picket band, and the fact that the spoke colour never changes with width: the &ldquo;bluish&rdquo; in the page is a perception, not a different colour in the code.</p>
+      <p><strong>Deviations:</strong> the Java thread is now a 40 ms browser animation with a Step button; the fence phase is kept in the repeating interval instead of letting <code>X0</code> grow without bound (the visible picture is identical); the two dots stand in for editing <code>X0</code> and the angle by hand; and foreground, background and highlight colours come from the site's theme tokens, so the wheel is light on a dark page. The options, their ranges and the motion formulas are unchanged.</p>
+
+      <p class="tip">Try 40 thick spokes with a narrow gap and both speeds high, then set the wheel speed to zero: the spokes stop, but the fence still cuts across them. Which picture do you see now?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/OccludedWheel.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="occluded-wheel-core.js"></script>
+<script src="occluded-wheel.js"></script>
+</body>
+</html>
