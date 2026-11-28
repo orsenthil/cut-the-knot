@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Poncelet 3E &mdash; coolmaths</title>
+<meta name="description" content="Two circles can hide a whole family of triangles. Drag one corner around the big circle and watch the excircle's touch points: do their own centre and corner stay put?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/poncelet-3e/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Poncelet 3E">
+<meta property="og:description" content="Two circles can hide a whole family of triangles. Drag one corner around the big circle and watch the excircle's touch points: do their own centre and corner stay put?">
+<meta property="og:url" content="https://coolmaths.ai/poncelet-3e/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .big-circle { fill: none; stroke: var(--muted); stroke-width: 2; }
+  #board .small-circle { fill: none; stroke: var(--accent); stroke-width: 2; opacity: 0.85; }
+  #board .abc-triangle { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+  #board .klm-triangle { fill: none; stroke: var(--good); stroke-width: 2.4; stroke-linejoin: round; }
+  #board .altitude { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 6 5; opacity: 0.75; }
+  #board .median { fill: none; stroke: var(--highlight); stroke-width: 1.5; stroke-dasharray: 3 4; opacity: 0.8; }
+  #board .point-dot { fill: var(--ink); stroke: var(--stage); stroke-width: 1.5; }
+  #board .special-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .mid-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 1; }
+  #board .drag-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 700;
+    pointer-events: none;
+    fill: var(--text);
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    width: 100%;
+    min-width: 0;
+    gap: 0.75rem 1.25rem;
+  }
+  .controls button { min-height: 2.75rem; }
+  .option {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.6rem;
+    min-width: 0;
+    flex: 1 1 14rem;
+  }
+  .option label { font-size: 0.95rem; white-space: normal; min-width: 0; flex: 1 1 100%; }
+  .option input[type="range"] {
+    flex: 1 1 9rem;
+    min-width: 0;
+    max-width: 18rem;
+    accent-color: var(--accent);
+  }
+  .option output { font-variant-numeric: tabular-nums; }
+  .checks {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    min-width: 0;
+    gap: 0.35rem 1rem;
+  }
+  .checks label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; white-space: normal; }
+  .checks input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body data-game="poncelet-3e" data-kind="demo">
+<main id="main">
+  <h1>Poncelet 3E</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag one corner of the triangle around the big circle and watch the little triangle made by the other circle's touch points; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag A, or focus it and use the arrow keys (Shift for bigger steps). Move the slider, tick names, altitudes or medians, and press New triangle or Reset.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 450" role="group"
+         aria-label="A triangle in a large circle, an excircle to its right, and the three touch points forming a second triangle; point A can be dragged around the circle."></svg>
+    <p class="hint-line">The coloured circle touches all three sides of the dark triangle. A rides on the grey circle; the green triangle joins the touch points.</p>
+  </div>
+
+  <div class="controls">
+    <div class="option">
+      <label for="ioRange">Distance between circle centres</label>
+      <output id="ioValue" for="ioRange">200</output>
+      <input id="ioRange" type="range" min="5" max="280" step="1" value="200" aria-label="Distance between the two circle centres, from 5 to 280">
+    </div>
+    <div class="checks">
+      <label><input id="namesBtn" type="checkbox"> names</label>
+      <label><input id="altitudesBtn" type="checkbox"> altitudes</label>
+      <label><input id="mediansBtn" type="checkbox"> medians</label>
+    </div>
+    <button id="shuffleBtn" type="button">New triangle</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The surprise in this applet is that a triangle can move while some of its points refuse to move at all. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/Poncelet3E.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the same Java applet, twice, so the rules and options below come from the applet itself.</p>
+
+      <h2>The formula for the two circles</h2>
+      <p>The page gives the distance <code>d</code> between the centres of the big circle <code>O(R)</code> and the smaller <code>I(r)</code> as</p>
+      <blockquote><code>1/(d &minus; R) &minus; 1/(d + R) = 1/r</code></blockquote>
+      <p>Adding the fractions gives <code>2R/(d² &minus; R²) = 1/r</code>, so the claim is exactly <code>d² = R² + 2Rr</code>. The applet builds its second circle with <code>r = |(d² &minus; R²)/(2R)|</code>, so the page's signed equation holds whenever <code>d &gt; R</code>, the case of a genuine <a class="wiki-term" data-wiki="Incircle_and_excircles_of_a_triangle" href="https://en.wikipedia.org/wiki/Incircle_and_excircles_of_a_triangle" target="_blank" rel="noopener">excircle</a>. The logic test checked every whole-number slider position from 5 to 280: the formula holds to round-off for <code>d = 113…280</code>, but the applet's absolute value flips its sign for <code>d = 5…110</code>. That corner of the slider is not the configuration the page describes. The slider also starts at 200 and its upper limit is quietly changed to <code>2.5R = 280</code>, which is why this applet never shows its original maximum of 360.</p>
+
+      <h2>A continuum of triangles</h2>
+      <p>Pick any point <code>A</code> on <code>O(R)</code> that lies outside the excircle. The two tangents from <code>A</code> to <code>I(r)</code> cut the big circle again at <code>B</code> and <code>C</code>. This is the <a class="wiki-term" data-wiki="Poncelet%27s_porism" href="https://en.wikipedia.org/wiki/Poncelet%27s_porism" target="_blank" rel="noopener">Poncelet porism</a> in a small case: once the two circles satisfy the formula, one such triangle gives a whole family of them. Dropping perpendiculars from <code>I</code> to <code>BC</code>, <code>CA</code> and <code>AB</code> gives the three touch points <code>K</code>, <code>L</code>, <code>M</code>. The test rebuilt the figure at 720 positions of <code>A</code> for every slider value and compared <code>B</code>, <code>C</code>, <code>K</code>, <code>L</code> and <code>M</code> against an independent tangent-length calculation; the two descriptions agree everywhere except within a pixel of tangency, where the Java's own one-pixel intersection tests give up.</p>
+
+      <h2>The fixed Euler line</h2>
+      <p>All three touch points lie on the excircle, so <code>I</code> is the circumcentre of triangle <code>KLM</code>. Its <a class="wiki-term" data-wiki="Centroid" href="https://en.wikipedia.org/wiki/Centroid" target="_blank" rel="noopener">centroid</a> is <code>G</code> and its <a class="wiki-term" data-wiki="Orthocenter" href="https://en.wikipedia.org/wiki/Orthocenter" target="_blank" rel="noopener">orthocenter</a> is <code>H</code>. For any triangle, <code>H = 3G &minus; 2I</code>, so once <code>G</code> is fixed everything on the <a class="wiki-term" data-wiki="Euler_line" href="https://en.wikipedia.org/wiki/Euler_line" target="_blank" rel="noopener">Euler line</a> is fixed point by point. The test swept whole circles of triangles for five separations of the centres: <code>G</code>, <code>H</code> and the <a class="wiki-term" data-wiki="Nine-point_circle" href="https://en.wikipedia.org/wiki/Nine-point_circle" target="_blank" rel="noopener">nine-point centre</a> each moved less than a millionth of a board unit. The page calls <code>KLM</code> the "intouch" triangle, but with an excircle its feet are more precisely extouch points; the construction is the same either way.</p>
+
+      <h2>Small faithful quirks</h2>
+      <p>The applet starts <code>A</code> at a random angle between 180° and 240°; this port uses the middle of that range so the opening picture is repeatable, and New triangle repeats the random choice. Its names, altitudes and medians boxes all start unchecked even though the page passes a ShowNames parameter, so this port leaves them unchecked too. For <code>d = 111</code> or <code>112</code> the radius falls to one pixel or less and the Java draws nothing; when <code>A</code> slips inside the excircle it also skips the tangent step and leaves the old triangle on screen. Both are reproduced rather than hidden. Reset is the one addition: the original applet has no reset button.</p>
+
+      <p class="tip">Try ticking altitudes and medians, then drag A all the way round: the dashed lines pivot, but their meeting points G and H never budge.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Poncelet3E.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="poncelet-3e-core.js"></script>
+<script src="poncelet-3e.js"></script>
+</body>
+</html>
