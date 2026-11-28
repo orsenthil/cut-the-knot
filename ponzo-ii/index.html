@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ponzo II &mdash; coolmaths</title>
+<meta name="description" content="Five equal red circles sit on one straight line under a row of slanted V shapes. Why do they seem out of line? Drag the handles and move the sliders to see the trick.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/ponzo-ii/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Ponzo II">
+<meta property="og:description" content="Five equal red circles sit on one straight line under a row of slanted V shapes. Why do they seem out of line? Drag the handles and move the sliders to see the trick.">
+<meta property="og:url" content="https://coolmaths.ai/ponzo-ii/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .v-strokes {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1;
+    opacity: 0.8;
+  }
+  /* Red is the circles' own colour, as in the applet; the inner spot uses
+     the panel colour and the handles use the site's tokens. */
+  #board .outer-disc { fill: #d94841; }
+  #board .inner-disc { fill: var(--stage); }
+  #board .geom-handle { stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .lean-handle { fill: var(--accent); }
+  #board .ring-handle { fill: var(--good); }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--highlight); stroke-width: 6; }
+  .knobs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: 0.55rem 1rem;
+    width: 100%;
+    max-width: 38rem;
+    margin-top: 1rem;
+  }
+  .knobs label { display: flex; flex-direction: column; gap: 0.2rem; white-space: normal; min-width: 0; }
+  .knobs .knob-head { display: flex; justify-content: space-between; gap: 0.4rem; font-size: 0.85rem; }
+  .knobs output { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .knobs input[type="range"] { width: 100%; min-height: 2rem; margin: 0; accent-color: var(--accent); }
+  .controls button { min-height: 2.75rem; }
+  .hint-line { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body data-game="ponzo-ii" data-kind="demo">
+<main id="main">
+  <h1>Ponzo II</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Five red circles sit on one straight line, but the slanted shapes around them make them look as if they are not; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a coloured dot, or focus it and press the arrow keys (Shift for bigger steps). Move the sliders to change the picture, then press Reset to start over.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 224" role="group"
+         aria-label="Five equal red circles on one horizontal line, crossed by slanted V shaped lines, with two focusable handles."></svg>
+    <p class="hint-line">The blue dot changes how much the V shapes lean; the green dot changes the size of the pale centres. Every circle still sits on the same line.</p>
+  </div>
+
+  <div class="controls knobs" aria-label="Ponzo II options">
+    <label for="opt-N"><span class="knob-head"><span>Circles</span><output id="val-N" for="opt-N">5</output></span><input id="opt-N" type="range" min="3" max="9" step="1" value="5"></label>
+    <label for="opt-r"><span class="knob-head"><span>Red ring %</span><output id="val-r" for="opt-r">10</output></span><input id="opt-r" type="range" min="5" max="100" step="1" value="10"></label>
+    <label for="opt-A"><span class="knob-head"><span>V lean</span><output id="val-A" for="opt-A">10</output></span><input id="opt-A" type="range" min="0" max="40" step="1" value="10"></label>
+    <label for="opt-E"><span class="knob-head"><span>Line thickness</span><output id="val-E" for="opt-E">2</output></span><input id="opt-E" type="range" min="1" max="9" step="1" value="2"></label>
+  </div>
+
+  <div class="controls">
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PonzoII.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds this Java applet twice (checked November 2026). Its whole text is the claim that the circles "do not necessarily look aligned, although they always are", plus a reference to A. Seckel's book. No formula is printed, so the formula below comes from the bytecode. The applet has no draggable objects and no Reset; the two handles and the button here are additions for exploring, and they cannot change the alignment or the circle sizes.</p>
+
+      <h2>The claim: one shared line</h2>
+      <p><code>PonzoIICanvas.Draw()</code> computes the spacing from the canvas width <code>w</code> and the circle count <code>N</code>, then paints circle <code>i</code> at</p>
+      <blockquote><code>R = round(w / (3N + 1))</code><br><code>x0 = trunc((w − R(3N + 1)) / 2)</code><br><code>centre = (x0 + R + 3iR, trunc(h / 2))</code></blockquote>
+      <p>The second coordinate never mentions <code>i</code> or any scrollbar: it is the same integer for every circle. The logic test read the method a second time from <code>javap -c -p</code> and compared both versions over all <code>7 × 96 × 41 × 9 = 247,968</code> settings of N, red ring, lean and thickness, and over 2,000 random canvas sizes. Every centre agreed, every radius agreed, and not one circle was off the line. The page's "always" is therefore true of the drawing code; whether the circles <em>look</em> aligned is a claim about perception, which no geometry test can settle.</p>
+
+      <h2>What makes them look out of line</h2>
+      <p>Around the circles the applet draws V shapes. For each even <code>i</code> it makes two Vs, one above the row and one below, with their points leaning by the scrollbar <code>A</code>. Their arms reach three radii left and right, so the eye reads them as converging <a class="wiki-term" data-wiki="Perspective_(graphical)" href="https://en.wikipedia.org/wiki/Perspective_(graphical)" target="_blank" rel="noopener">perspective</a> lines crossing the row. That is the depth clue behind the <a class="wiki-term" data-wiki="Ponzo_illusion" href="https://en.wikipedia.org/wiki/Ponzo_illusion" target="_blank" rel="noopener">Ponzo illusion</a>: a context of slanted lines changes perceived position and size even when the objects on it are unchanged. Here the objects really are <a class="wiki-term" data-wiki="Collinearity" href="https://en.wikipedia.org/wiki/Collinearity" target="_blank" rel="noopener">collinear</a>.</p>
+
+      <h2>Faithful quirks and reachable ranges</h2>
+      <p>The four scrollbars are constructed as <code>(orientation, value, visible, minimum, maximum)</code> with <code>(0,5,1,3,10)</code>, <code>(0,10,10,5,110)</code>, <code>(0,10,10,0,50)</code> and <code>(0,2,2,1,11)</code>. AWT stops the value at maximum minus visible, so the reachable ranges are N 3–9, ring 5–100, lean 0–40 and thickness 1–9, opening at 5, 10, 10 and 2. The port keeps two odd details: when N is even the V loop runs to <code>N+1</code>, drawing one extra V to the right of the last circle; and at N = 7 or 9 the rounding makes <code>x0</code> negative, so the leftmost circle hangs slightly off the board. <code>DrawFatLine</code> thickens a line by copying it at offsets from <code>1−E</code> to <code>E−1</code>, which is not symmetric about the original. Those are arithmetic consequences, not mistakes in this port.</p>
+
+      <p class="tip">Try putting the lean at 0 and the thickness at 1: the V shapes become thin upright chevrons. Do the circles look aligned now? Then drag the green handle to make the pale centres vanish and compare the red circles again.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PonzoII.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="ponzo-ii-core.js"></script>
+<script src="ponzo-ii.js"></script>
+</body>
+</html>
