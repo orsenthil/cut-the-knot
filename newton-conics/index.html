@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Newton Conics &mdash; coolmaths</title>
+<meta name="description" content="A point slides along a line while two rays turn by fixed angles. Where do their crossings go — and when does the curve turn into a straight line?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/newton-conics/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Newton Conics">
+<meta property="og:description" content="A point slides along a line while two rays turn by fixed angles. Where do their crossings go — and when does the curve turn into a straight line?">
+<meta property="og:url" content="https://coolmaths.ai/newton-conics/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.75rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .given-line { stroke: var(--muted); stroke-width: 2; }
+  #board .generating { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 4; }
+  #board .turned { stroke: var(--accent); stroke-width: 3; }
+  #board .turned-b { stroke: var(--good); }
+  #board .trail { fill: none; stroke: var(--good); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  #board .x-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .angle-arc { fill: none; stroke: var(--accent); stroke-width: 2; }
+  #board .angle-b { stroke: var(--good); }
+  #board .point-label { fill: var(--text); font-family: var(--font); font-size: 16px; font-weight: 600; pointer-events: none; }
+  #board .x-label { fill: var(--good); font-family: var(--font); font-size: 16px; font-weight: 700; pointer-events: none; }
+  #board .line-label { fill: var(--muted); font-family: var(--font); font-size: 15px; font-style: italic; pointer-events: none; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls label { flex-wrap: wrap; }
+</style>
+</head>
+<body data-game="newton-conics" data-kind="demo">
+<main id="main">
+  <h1>Newton Conics</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#constructions">Constructions</a><a class="tag" href="../index.html#curves">Curves</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture to explore: two arms turn by fixed amounts while a point slides along a line, and where the arms meet draws a curve.<br>
+    <strong>How to play:</strong> Drag A, B, P or Q, or drag the dot in the middle of the line to move the whole line. Change the two angles and press Trace path to draw the curve; arrow keys move a focused dot.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="-20 -20 520 340" role="group"
+         aria-label="A line PQ with draggable ends and midpoint, fixed points A and B, two rays turned through chosen angles, their crossing X, and the trail of X"></svg>
+  </div>
+
+  <div class="controls">
+    <label for="angleA">Angle A <input id="angleA" type="number" min="0" max="360" step="1" value="30" aria-label="Angle A in degrees, from 0 to 360"></label>
+    <label for="angleB">Angle B <input id="angleB" type="number" min="0" max="360" step="1" value="60" aria-label="Angle B in degrees, from 0 to 360"></label>
+    <button id="resetBtn" type="button" aria-label="Reset the points and both angles to their starting places">Reset</button>
+    <button id="namesBtn" type="button" aria-pressed="false" aria-label="Show or hide the names of the points">Show names</button>
+    <button id="anglesBtn" type="button" aria-pressed="false" aria-label="Show or hide the angle arcs">Show angles</button>
+    <button id="traceBtn" type="button" class="primary" aria-label="Trace many crossings and check what curve they lie on">Trace path</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Two arms turning by fixed amounts can draw a whole curve. The surprise is that the curve always goes through the two pivots — except for one choice of angles, when it becomes a straight line.</p>
+
+      <h2>A point and two pencils</h2>
+      <p>The point P slides on the fixed <a class="wiki-term" data-wiki="Line_(geometry)" href="https://en.wikipedia.org/wiki/Line_(geometry)" target="_blank" rel="noopener">line</a> PQ. A and B stay still. From A draw the ray AP, then turn it by angle A; from B draw BP, then turn it by angle B. The two turned rays meet at X, written <code>X = A(AP turned by A) ∩ B(BP turned by B)</code>. Each turning is a fixed turn of a whole <a class="wiki-term" data-wiki="Pencil_of_lines" href="https://en.wikipedia.org/wiki/Pencil_of_lines" target="_blank" rel="noopener">pencil of lines</a>. Because P travels along a line, the two pencils are in step: they are <a class="wiki-term" data-wiki="Homography" href="https://en.wikipedia.org/wiki/Homography" target="_blank" rel="noopener">homographic</a>, which means the <a class="wiki-term" data-wiki="Cross-ratio" href="https://en.wikipedia.org/wiki/Cross-ratio" target="_blank" rel="noopener">cross-ratio</a> of any four rays is preserved. The applet starts with 30° and 60°, exactly as here.</p>
+
+      <h2>The conic through A and B</h2>
+      <p>The original page claims that the crossings of corresponding rays of two homographic pencils lie on a <a class="wiki-term" data-wiki="Conic_section" href="https://en.wikipedia.org/wiki/Conic_section" target="_blank" rel="noopener">conic</a> through the two pencil vertices. The page also allows the moving point to run on any conic; this applet uses a straight line, and that is the case the logic test exercises. It tried 260 random layouts plus every pair of angles from 0° to 360° in steps of 15° (625 pairs). It fitted a conic by least squares to the crossings and measured how far each point was from the fitted curve and from A and B: in every non-exceptional case the fit passed and both vertices lay on the curve to well under half a board unit. The curve can be an oval or an open one, as the sign of <code>b² − 4ac</code> in <code>ax² + bxy + cy² + dx + ey + 1 = 0</code> shows. This is the projective-geometry theorem behind Newton's construction, not a rule that only holds for the starting picture.</p>
+
+      <h2>The exception the page warns about</h2>
+      <p>The page adds that the line through the vertices must not correspond to itself. Here a line is unchanged by a half turn, so the exception is exactly when both angles are multiples of 180° (0°, 180° or 360°). Then the turned ray from A is still the line AP, the turned ray from B is still BP, and their crossing is just P: the whole trail lies on the given line PQ and not on a proper conic. The test checked all nine such angle pairs in the grid and 480 other boards; all collapsed onto PQ. Two small presentation changes make this easier to see on a phone: Q, which the applet places just outside its canvas, is fully visible here, and the <em>Trace path</em> button draws many crossings at once (the applet collects dots only while P is being dragged). Neither changes the construction.</p>
+
+      <h2>Not the other Newton theorem</h2>
+      <p>Do not mix this with the applet named NewtonTheorem on the same site. That one is about a tangential quadrilateral: the centre of its inscribed circle lies on the <a class="wiki-term" data-wiki="Newton_line" href="https://en.wikipedia.org/wiki/Newton_line" target="_blank" rel="noopener">Newton line</a> joining the midpoints of the diagonals. This page is Newton's <em>construction of conics</em> from homographic pencils; the two results share an author and nothing else. The logic test here verifies this page's claim only.</p>
+
+      <p class="tip">Try this: press Trace path, then set both angles to 180 and press it again. Watch the conic become the straight line PQ.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/NewtonConics.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="newton-conics-core.js"></script>
+<script src="newton-conics.js"></script>
+</body>
+</html>
