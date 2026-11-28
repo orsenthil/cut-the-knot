@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Poly Star &mdash; coolmaths</title>
+<meta name="description" content="What happens when the dots of a star polygon slide in opposite directions around a circle? Press Go to turn a {14/2} pair of heptagons into a {14/5} star, or drag the dots yourself.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/poly-star/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Poly Star">
+<meta property="og:description" content="What happens when the dots of a star polygon slide in opposite directions around a circle? Press Go to turn a {14/2} pair of heptagons into a {14/5} star, or drag the dots yourself.">
+<meta property="og:url" content="https://coolmaths.ai/poly-star/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .guide-circle {
+    fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 5;
+    opacity: 0.7;
+  }
+  #board .radius-line { stroke: var(--muted); stroke-width: 1.3; }
+  #board .star-shape {
+    fill: var(--accent-soft);
+    stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round;
+  }
+  #board .centre-dot { fill: var(--ink); }
+  #board .geom-handle {
+    fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab;
+  }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  .stage-note {
+    margin: 0.4rem 0 0; color: var(--muted); font-size: 0.9rem;
+  }
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
+  }
+  .controls label { display: inline-flex; align-items: center; gap: 0.3rem; }
+  .controls input[type="number"] {
+    width: 4rem; min-height: 2.5rem; font: inherit;
+    color: var(--text); background: var(--stage); border: 1px solid var(--border);
+    border-radius: 0.5rem; padding: 0.2rem 0.4rem;
+  }
+  .controls input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="poly-star" data-kind="demo">
+<main id="main">
+  <h1>Poly Star</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#parity">Parity</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture, not a game to win: dots on a circle are joined into a star that can be turned inside out.<br>
+    <strong>How to play:</strong> Press Go to slide the dots, or tick Drag manually and drag one (or focus it and use the arrow keys; Shift makes bigger steps). Change n and d for other stars, then press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 400" role="group"
+         aria-label="Dots on a circle joined into a star polygon. Go slides alternating dots in opposite directions; with Drag manually ticked a dot can be dragged or moved with the arrow keys.">
+    </svg>
+    <p class="stage-note">The grey circle is the track; the line from its centre to one dot shows the angle that changes.</p>
+  </div>
+
+  <div class="controls" aria-label="Star settings">
+    <label for="nInput">n (dots)</label>
+    <input id="nInput" type="number" min="3" max="34" step="1" value="5" aria-label="Number of dots n, from 3 to 34">
+    <label for="dInput">d (skip)</label>
+    <input id="dInput" type="number" min="1" max="4" step="1" value="2" aria-label="Step d between joined dots, from 1 to n minus 1">
+    <button id="goBtn" type="button">Go</button>
+    <button id="stopBtn" type="button" disabled>Stop</button>
+    <label><input id="manualInput" type="checkbox"> Drag manually</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The cut-the-knot page asks what a polygon really is when its corners overlap. Its applet keeps every corner on one circle and moves them in two opposing groups, so a single star can pass through shapes that look like several smaller stars. The live page still embeds the Java applet (<code>APPLET CODE="PolyStar" WIDTH=500 HEIGHT=400</code>), so this port follows the bytecode rather than an archived copy.</p>
+
+      <h2>Building a star from n and d</h2>
+      <p>Start with <code>n</code> equally spaced dots on a circle. Number them <code>0</code> to <code>n-1</code>, put dot <code>i</code> at angle <code>d·2π·i/n</code>, and join the dots in index order. That is the <a class="wiki-term" data-wiki="Star_polygon" href="https://en.wikipedia.org/wiki/Star_polygon" target="_blank" rel="noopener">star polygon</a> written <code>{n/d}</code>: each edge skips <code>d-1</code> dots along the circle.</p>
+      <p>The page says an <code>{n/d}</code> star is normally reduced until <code>n</code> and <code>d</code> share no factor, while a non-reduced pair draws <a class="wiki-term" data-wiki="Greatest_common_divisor" href="https://en.wikipedia.org/wiki/Greatest_common_divisor" target="_blank" rel="noopener">gcd</a>(n,d) overlapping copies of a star with <code>n/gcd(n,d)</code> dots. The logic test walks every one of the 560 settings with <code>3 ≤ n ≤ 34</code> and <code>1 ≤ d ≤ n-1</code>: following the step <code>d</code> always closes after exactly <code>n/gcd(n,d)</code> dots, and <code>{14/2}</code> really is two heptagons sharing seven physical positions.</p>
+
+      <h2>Sliding the dots in opposite directions</h2>
+      <p>Pressing Go repeats the applet's <code>UpdatePoints(k)</code> for <code>k = 1, 2, ..., 8n</code>. At step <code>k</code>, dot <code>i</code> sits at angle</p>
+      <blockquote><code>d·2π·i/n ± k·2π/(8n)</code>, plus when <code>i</code> is odd and minus when it is even.</blockquote>
+      <p>So the two <a class="wiki-term" data-wiki="Parity_(mathematics)" href="https://en.wikipedia.org/wiki/Parity_(mathematics)" target="_blank" rel="noopener">parity</a> classes slide apart and back together; after <code>8n</code> steps each dot has turned a full circle and the original picture returns. In manual mode the applet measures an unsigned angle <code>t</code> from the dot's starting place to the pointer, then adds <code>t</code> to one parity class and subtracts it from the other. Here the sign depends on the parity <em>of the dot you dragged</em>: grabbing an even dot gives the mirror image of the automatic twist. The test checks all 8n steps of every setting and a thousand random drags against a second transcription of those formulas.</p>
+      <p>Two small wording changes are deliberate. The page calls the checkbox "Auto update", but the applet labels it "Drag manually"; this page keeps the applet's label. The applet leaves Go disabled until that checkbox is toggled, which hides the animation the page describes; here Go is available from the start.</p>
+
+      <h2>From {14/2} to {14/5}, and the multiples of four</h2>
+      <p>The page claims a continuous twist can turn <code>{14/2}</code> into <code>{14/5}</code>. Sweeping all <code>112</code> steps confirms it: at step <code>25</code> the dots sit one per position and joining them in index order advances <code>9</code> places each time. That star is <code>{14/9}</code>, the same edges as <code>{14/5}</code> traversed backwards, because <code>14 - 9 = 5</code>. At step <code>8</code> the dots coincide in pairs, exactly the kind of overlap Grünbaum calls one polygon with shared vertices.</p>
+      <p>"Works best when n equals twice a prime" also holds in this sweep: for <code>n = 2p</code> with <code>p</code> an odd prime up to 17, the only new single star has step <code>p+2</code> and is coprime to <code>n</code>. The page's remark about multiples of four is more a visual impression than a new exact star: in the whole sweep for <code>n = 8, 12, ..., 32</code> no index-order step is constant, while at the halfway twist the dots fall into only <code>n/4</code> distinct places. The test asserts that corrected statement rather than a non-existent <code>{n/q}</code> endpoint.</p>
+
+      <h2>The billiard aside on the same page</h2>
+      <p>The page also describes a ball shot at 60° from the base of an <a class="wiki-term" data-wiki="Equilateral_triangle" href="https://en.wikipedia.org/wiki/Equilateral_triangle" target="_blank" rel="noopener">equilateral triangle</a>: it returns to its start after a trip whose length does not depend on the starting point, except at the midpoint, where the trip is half as long. Unfolding the reflections into a straight line through a triangular tiling explains both facts. The logic test simulates the rebounds for 19 starting points: the trip is three side-lengths everywhere and one and a half side-lengths from the midpoint. This paragraph is a claim on the page, not part of the applet.</p>
+
+      <p class="tip">Try <code>n = 14</code>, <code>d = 2</code>, press Go and watch the moment around step 25 when the crossing lines suddenly look like a new star; then tick Drag manually and drag an even-numbered dot to see the mirror-image twist.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Generalization/PolyStar.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="poly-star-core.js"></script>
+<script src="poly-star.js"></script>
+</body>
+</html>
