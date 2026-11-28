@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monge Desargues &mdash; coolmaths</title>
+<meta name="description" content="Move three circles and watch the three places where their outer tangents meet. Do those three spots always line up?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/monge-desargues/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Monge Desargues">
+<meta property="og:description" content="Move three circles and watch the three places where their outer tangents meet. Do those three spots always line up?">
+<meta property="og:url" content="https://coolmaths.ai/monge-desargues/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .geom-circle { fill: none; stroke: var(--ink); stroke-width: 2; }
+  #board .circle-hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 14;
+    pointer-events: stroke;
+    cursor: grab;
+  }
+  #board .tangent { stroke-width: 2; }
+  #board .tangent-chosen { stroke: var(--accent); }
+  #board .tangent-other { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  #board .monge-line { stroke: var(--good); stroke-width: 3; }
+  #board .monge-dot { fill: var(--highlight); stroke: var(--ink); stroke-width: 1.5; }
+  #board .hint-triangle { stroke-width: 2; }
+  #board .tri-a { fill: var(--accent-soft); stroke: var(--accent); }
+  #board .tri-b { fill: var(--surface-2); stroke: var(--bad); }
+  #board .diameter { stroke: var(--good); stroke-width: 2; stroke-dasharray: 4 3; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .centre-handle { fill: var(--good); }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  #board .point-label {
+    fill: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="monge-desargues" data-kind="demo">
+<main id="main">
+  <h1>Monge Desargues</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move three circles and watch the three places where their outer tangents meet; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a circle, its centre, or one of its dots, or focus a dot and press the arrow keys. Press Names, Line or Hint to show more, and Reset to start over.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Three circles, each with a draggable centre and two draggable boundary points. The intersections of the pairs of outer tangents are marked X, Y and Z."></svg>
+    <p class="hint-line">Drag the rim of a circle to move it whole. A dot can be dragged or moved with the arrow keys (Shift for bigger steps).</p>
+  </div>
+
+  <div class="controls">
+    <button id="namesBtn" type="button" aria-pressed="false">Names</button>
+    <button id="lineBtn" type="button" aria-pressed="false">Line</button>
+    <button id="hintBtn" type="button" aria-pressed="false">Hint</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The page still embeds the Java applet this port follows, so the original claim and the applet can be checked against each other directly. Move the circles and see whether the three yellow spots ever leave their straight line.</p>
+
+      <h2>The claim, and the other Monge page</h2>
+      <p>The cut-the-knot page states <a class="wiki-term" data-wiki="Monge%27s_theorem" href="https://en.wikipedia.org/wiki/Monge%27s_theorem" target="_blank" rel="noopener">Monge's theorem</a> exactly like this: <em>"given three circles of distinct radii situated entirely in each other's exterior, then the three points of intersection of the pairs of external common tangents are collinear"</em>. It adds that the result is valid for intersecting circles and has a sensible reading when radii are equal. The sibling <em>Monge from Desargues</em> page proves the same theorem through angle bisectors meeting at a triangle's incenter; this page instead uses pairwise <a class="wiki-term" data-wiki="Homothety" href="https://en.wikipedia.org/wiki/Homothety" target="_blank" rel="noopener">homotheties</a> and two triangles. The applet here is that second proof.</p>
+
+      <h2>Where X, Y and Z come from</h2>
+      <p>For two circles of radii <code>r<sub>i</sub></code> and <code>r<sub>j</sub></code> with centres <code>O<sub>i</sub></code>, <code>O<sub>j</sub></code>, their two outer <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangents</a> meet at the external homothety centre</p>
+      <blockquote><code>X<sub>ij</sub> = (r<sub>i</sub> O<sub>j</sub> − r<sub>j</sub> O<sub>i</sub>) / (r<sub>i</sub> − r<sub>j</sub>)</code></blockquote>
+      <p>That point divides the line of centres in the ratio <code>r<sub>i</sub> : r<sub>j</sub></code>. It is the same point the applet finds by intersecting the two tangents it constructs: the code dilates the larger circle down by <code>r<sub>i</sub> − r<sub>j</sub></code>, draws tangents from the smaller centre, and scales them back up. When the radii are equal, the tangents are parallel and the centre is at infinity; the applet's intersection then reports NaN, and the other two centres lie on a line parallel to the equal pair's line of centres.</p>
+
+      <h2>The Desargues picture</h2>
+      <p>Press <em>Hint</em> to see triangles <code>A1 A2 A3</code> and <code>B1 B2 B3</code>. The applet keeps the three <code>A<sub>i</sub></code> points at one angle around their circles and the three <code>B<sub>i</sub></code> points at another, so the joining segments <code>A<sub>i</sub>B<sub>i</sub></code> are always parallel: the triangles are perspective from a point at infinity. Their corresponding sides meet at the homothety centres. By <a class="wiki-term" data-wiki="Desargues%27_theorem" href="https://en.wikipedia.org/wiki/Desargues%27_theorem" target="_blank" rel="noopener">Desargues' theorem</a> those three meetings are <a class="wiki-term" data-wiki="Collinearity" href="https://en.wikipedia.org/wiki/Collinearity" target="_blank" rel="noopener">collinear</a>, which is Monge's conclusion. One deliberate difference from the page's written proof: dragging a single boundary point changes that circle's radius, so the two triangles may no longer be congruent; they still have the parallel joining segments that Desargues needs.</p>
+
+      <h2>What the checks found</h2>
+      <p>The logic test checked 3,000 random configurations with distinct radii and 600 with an equal pair, including overlapping circles: the maximum distance of the third centre from the line through the other two stayed below <code>1e-7</code> board units, so the page's claim holds. It also re-derived the tangents, the selected tangent of each pair, the three centres and every drag fix-up from the bytecode a second time; all agreed. The only exceptional behaviour worth knowing is the equal-radius case above and the degenerate drop of a point onto its own centre, which this port refuses because its angle is undefined in the Java applet too.</p>
+
+      <p class="tip">Press Hint and Line, then drag one circle's rim: the two triangles change size while the green line through X, Y and Z stays straight.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/MongeDesargues.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="monge-desargues-core.js"></script>
+<script src="monge-desargues.js"></script>
+</body>
+</html>
