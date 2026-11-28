@@ -69,7 +69,7 @@ export default async ({ page, first, log, shot, idle, text }) => {
   await page.click("#stopBtn");
   const held = await text("#status");
   log("Stop:", held);
-  if (!held.includes("Stop: the wheel holds its angle") || (await pressed("stop")) !== "true")
+  if (!held.includes("The wheel holds its angle.") || (await pressed("stop")) !== "true")
     throw new Error("Stop did not hold the angle");
 
   await page.click("#hintBtn");

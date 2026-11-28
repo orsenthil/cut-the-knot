@@ -296,6 +296,8 @@ const PythDroodleCore = (() => {
       base, rotated, squares, water, branches, finiteGeometry,
       waterLevel: center.y,
       triangle: [A, B, C],
+      demo: !!state.demo,             // whether canvas.update draws the rotor
+      showWater: !!state.water,       // whether the water polygons are painted
       // The applet draws three squares in this cyclic order.
       sideNames: SQUARE_NAMES,
     };
