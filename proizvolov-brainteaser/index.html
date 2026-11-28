@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Proizvolov Brainteaser &mdash; coolmaths</title>
+<meta name="description" content="In a rectangle, join the midpoints of two sides to the opposite corners. Are the two angles at the crossing always equal, and what circle does the applet draw?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/proizvolov-brainteaser/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Proizvolov Brainteaser">
+<meta property="og:description" content="In a rectangle, join the midpoints of two sides to the opposite corners. Are the two angles at the crossing always equal, and what circle does the applet draw?">
+<meta property="og:url" content="https://coolmaths.ai/proizvolov-brainteaser/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .rect-edge { stroke: var(--ink); stroke-width: 3; }
+  #board .cevian { stroke: var(--ink); stroke-width: 3; }
+  #board .guide { stroke: var(--accent); stroke-width: 2.4; stroke-dasharray: 6 4; }
+  #board .extra-circle { fill: none; stroke: var(--good); stroke-width: 2.4; stroke-dasharray: 2 3; }
+  #board .tick { stroke: var(--ink); stroke-width: 2; }
+  #board .angle-arc { fill: none; stroke: var(--accent); stroke-width: 2.6; }
+  #board .derived-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 2; }
+  #board .corner-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .corner-handle:focus { outline: none; }
+  #board .corner-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 16px;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    fill: var(--text);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.9rem;
+    align-items: center;
+  }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 2.5rem;
+    font-size: 0.95rem;
+  }
+  .controls button { min-height: 2.75rem; }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body data-game="proizvolov-brainteaser" data-kind="demo">
+<main id="main">
+  <h1>Proizvolov Brainteaser</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the corners of a rectangle and watch two angles at its crossing stay equal; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a blue corner, or focus it and press the arrow keys (Shift for bigger steps). Tick the Show boxes to reveal the midpoint marks, the two angles, the names or the circle, and press Reset for the starting rectangle.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 450 400" role="group"
+         aria-label="A draggable rectangle A B C D with X and Y at the midpoints of two sides, the lines D X and B Y crossing at P, and the points S and T where A Y meets D X and A X meets B Y."></svg>
+    <p class="hint-line">The blue handles are the four corners. The solid lines go from a corner to the opposite midpoint; the dashed lines go from A to X and Y. All the derived points move with the corners.</p>
+  </div>
+
+  <div class="controls">
+    <label><input id="opt-names" type="checkbox" checked> Show names</label>
+    <label><input id="opt-premise" type="checkbox"> Show premise</label>
+    <label><input id="opt-statement" type="checkbox"> Show statement</label>
+    <label><input id="opt-extra" type="checkbox"> Show extra</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This is a puzzle of V. Proizvolov from a 1994 issue of <em>Quantum</em>, brought to the web by Alexander Bogomolny. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/ProizvolovBrainteaser.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet twice (the lower copy passes <code>ShowNames=1</code>), and its explanation is unchanged: this port follows that page and that code. The separate <code>proizvolov-game</code> port is a different puzzle: an arithmetic identity whose differences add to <code>N²</code>, not this rectangle.</p>
+
+      <h2>The angle claim</h2>
+      <p>Start with a <a class="wiki-term" data-wiki="Rectangle" href="https://en.wikipedia.org/wiki/Rectangle" target="_blank" rel="noopener">rectangle</a> <code>ABCD</code>. Let <code>X</code> be the <a class="wiki-term" data-wiki="Midpoint" href="https://en.wikipedia.org/wiki/Midpoint" target="_blank" rel="noopener">midpoint</a> of <code>BC</code> and <code>Y</code> the midpoint of <code>CD</code>. The lines <code>DX</code> and <code>BY</code> meet at <code>P</code>. The page asks us to prove</p>
+      <blockquote><code>∠XAY = ∠DPY</code></blockquote>
+      <p>The logic test measured both <a class="wiki-term" data-wiki="Angle" href="https://en.wikipedia.org/wiki/Angle" target="_blank" rel="noopener">angles</a> on a grid of rectangles and 3,000 seeded random rectangles. The largest difference was below <code>1e-8</code> radians, so the claim holds for every genuine rectangle in the drawing.</p>
+
+      <h2>Why the angles match</h2>
+      <p>The page's proof is angle chasing. At <code>A</code> the three angles fill a right angle, and each other equality comes from a right triangle or a midpoint:</p>
+      <blockquote>
+        <code>∠DAY + ∠XAY + ∠BAX = 90°</code><br>
+        <code>∠CDX = ∠BAX</code>, &nbsp; <code>∠AYD = ∠BYC</code><br>
+        <code>∠DAY + ∠AYD = 90°</code>, &nbsp; <code>∠BAX + ∠AXB = 90°</code>
+      </blockquote>
+      <p>In the quadrilateral <code>X-C-Y-P</code> the four interior angles add to <code>360°</code>, so <code>∠XPY = 360° - 90° - ∠BYC - ∠CXD = 90° + ∠DAY + ∠BAX</code>. Since <code>D</code>, <code>P</code> and <code>X</code> lie on one line, <code>∠DPY = 180° - ∠XPY = 90° - ∠DAY - ∠BAX</code>, which is exactly <code>∠XAY</code>. Every intermediate equality in that chain was checked over the same sweep of rectangles.</p>
+
+      <h2>The circle: one wrong claim, one true one</h2>
+      <p>The page's last sentence says the problem is equivalent to <code>A</code>, <code>X</code>, <code>P</code>, <code>Y</code> being concyclic. <strong>That is false.</strong> For a rectangle of width <code>w</code> and height <code>h</code>, the circle through <code>A</code>, <code>X</code> and <code>Y</code> has value <code>-(w²+h²)/9</code> at <code>P</code>, never zero; <code>P</code> lies inside that circle. Equal angles seen from the same side of the chord <code>XY</code> do not make a <a class="wiki-term" data-wiki="Cyclic_quadrilateral" href="https://en.wikipedia.org/wiki/Cyclic_quadrilateral" target="_blank" rel="noopener">cyclic quadrilateral</a> unless the two angles are equal as inscribed angles, and here they are supplementary.</p>
+      <p>The <em>extra</em> checkbox reveals the circle the applet really draws. It is the circle through <code>A</code>, <code>S</code> and <code>T</code>, where <code>S = AY ∩ DX</code> and <code>T = AX ∩ BY</code>; <code>P</code> is on this one, while <code>X</code> and <code>Y</code> are not. The test confirms that concyclicity over the whole sweep. One harmless applet quirk remains: <code>GetCircle</code> takes the average of the three distances from the centre to <code>A</code>, <code>S</code> and <code>T</code> instead of just one of them; on a true circle they agree.</p>
+
+      <h2>What dragging does</h2>
+      <p>The applet keeps the shape a rectangle: moving <code>A</code> also sets <code>B</code>'s height and <code>D</code>'s left position, and similarly for the other three corners. It also refuses to rebuild the picture once <code>AB</code> or <code>AD</code> is shorter than two units; the old points stay on screen until you pull the corners apart. This port keeps both behaviours, adds a Reset button the applet does not have, and keeps the four original Show boxes with their original defaults (names on, the rest off).</p>
+
+      <p class="tip">Try Show premise, then Show statement and Show extra: the tick marks say which sides are equal halves, the arcs show the equal angles, and the circle through <code>A</code>, <code>S</code>, <code>T</code> and <code>P</code> appears on top.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ProizvolovBrainteaser.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="proizvolov-brainteaser-core.js"></script>
+<script src="proizvolov-brainteaser.js"></script>
+</body>
+</html>
