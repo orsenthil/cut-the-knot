@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pythagorean Lune &mdash; coolmaths</title>
+<meta name="description" content="Drag the corner of a right triangle: will the two curved lunes always cover exactly the same area as the triangle?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pythagorean-lune/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Pythagorean Lune">
+<meta property="og:description" content="Drag the corner of a right triangle: will the two curved lunes always cover exactly the same area as the triangle?">
+<meta property="og:url" content="https://coolmaths.ai/pythagorean-lune/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .lune-fill-leg { fill: var(--accent); fill-opacity: 0.42; stroke: none; }
+  #board .lune-fill-hyp { fill: var(--highlight); stroke: none; }
+  #board .lune-arc { fill: none; stroke: var(--ink); stroke-width: 1.7; }
+  #board .triangle-edge { stroke: var(--ink); stroke-width: 2.1; }
+  #board .radius-edge { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 4 3; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls { flex-wrap: wrap; }
+  .controls button, .controls label { min-height: 2.75rem; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.5rem; }
+</style>
+</head>
+<body data-game="pythagorean-lune" data-kind="demo">
+<main id="main">
+  <h1>Pythagorean Lune</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#area">Area</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the top corner of a right triangle and watch two curved, moon-shaped regions change; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag point C, or focus it and press the arrow keys (Shift for bigger steps). Press Make lunes equal or Reset, and tick or untick Shade the lunes.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 400" role="group"
+         aria-label="A right triangle A B C with one draggable corner C on a circle, three semicircles on its sides and two shaded lunes."></svg>
+    <p class="hint-line">C rides on the circle through A and B, so the angle at C is always a right angle. The blue crescents are the lunes.</p>
+  </div>
+
+  <div class="controls">
+    <button id="isoBtn" type="button">Make lunes equal</button>
+    <label for="shadeBox"><input id="shadeBox" type="checkbox" checked> Shade the lunes</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Two curved crescents change shape as you drag C, yet their total area never changes: it is exactly the area of the triangle. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PythagoreanLune.shtml" target="_blank" rel="noopener">cut-the-knot page</a> now shows a GeoGebra figure; a 2007 archive still embeds the Java applet <code>CODE="PythagoreanLune" WIDTH=500 HEIGHT=400</code>, so this port follows the applet's bytecode and the page's unchanged text.</p>
+
+      <h2>The picture the applet draws</h2>
+      <p>A and B are the ends of a horizontal diameter of a circle of radius <code>r = min(width, height)/3</code>. C starts <code>60&deg;</code> around that circle and is the only draggable point; it is projected straight back onto the circle after every move. Because C lies on the diameter's circle, <a class="wiki-term" data-wiki="Thales%27_theorem" href="https://en.wikipedia.org/wiki/Thales%27_theorem" target="_blank" rel="noopener">Thales' theorem</a> makes angle ACB a right angle. Three half-discs are drawn on AB, BC and CA: the applet computes a signed start angle for each and then overwrites its sweep with <code>&pi;</code>, so every arc is a half-circle. While <code>|C.x - (A.x + B.x)/2| &lt; 1</code> it also draws a short extra line from C to the centre of the AB half-disc; that one-pixel quirk is kept here. The Java applet has no buttons, labels or messages at all, so Make lunes equal, Reset and the shading box are presentation aids added here.</p>
+
+      <h2>Why the half-discs add up</h2>
+      <p>The page recalls that circle areas are in the same ratio as the squares of their radii, and uses Euclid VI.31. A half-disc on a side of length <code>s</code> has area <code>&pi;s&sup2;/8</code>, so for the right triangle at C the <a class="wiki-term" data-wiki="Pythagorean_theorem" href="https://en.wikipedia.org/wiki/Pythagorean_theorem" target="_blank" rel="noopener">Pythagorean theorem</a> gives</p>
+      <blockquote><code>&pi;BC&sup2;/8 + &pi;CA&sup2;/8 = &pi;AB&sup2;/8</code></blockquote>
+      <p>The logic test verified this identity on 5,656 positions of C (a lattice sweep plus deterministic random points), with worst relative error below <code>1e-12</code>.</p>
+
+      <h2>Where the lunes come from</h2>
+      <p>The big half-disc on AB passes through C and covers two circular segments inside the triangle. Removing those common pieces from both sides of the equation above leaves the two blue <a class="wiki-term" data-wiki="Lune_(mathematics)" href="https://en.wikipedia.org/wiki/Lune_(mathematics)" target="_blank" rel="noopener">lunes</a> on one side and the triangle on the other. A segment cut from the AB half-disc by a chord of length <code>s</code> has area <code>(r&sup2;/2)(&phi; - sin &phi;)</code> with <code>&phi; = 2 asin(s/AB)</code>; subtracting the two segments from the leg half-discs gives the two lunes directly. Over the same 5,656 positions their sum matched the triangle with worst scaled error below <code>1e-10</code>, so the page's headline claim holds.</p>
+
+      <h2>The isosceles case</h2>
+      <p>When C sits directly above or below the circle's centre the legs BC and CA are equal: the two lunes are equal too, and each is half the triangle. Away from that vertical line the lunes differ. <a class="wiki-term" data-wiki="Hippocrates" href="https://en.wikipedia.org/wiki/Hippocrates" target="_blank" rel="noopener">Hippocrates</a> used this special case for his quadrature; the general unequal case is known as the Lunes of Alhazen. The page's second construction is checked as well: with legs <code>a</code> and base <code>a&radic;2</code>, each small segment is <code>&pi;a&sup2;/8 - a&sup2;/4</code> and the third segment drawn on the base is <code>&pi;a&sup2;/4 - a&sup2;/2</code>, exactly twice that; the remaining lune is <code>a&sup2;/4</code>, half the triangle.</p>
+
+      <p class="tip">Try dragging C close to A or B and watch one lune shrink to almost nothing while the other grows; then press Make lunes equal and see the two halves match.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PythagoreanLune.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pythagorean-lune-core.js"></script>
+<script src="pythagorean-lune.js"></script>
+</body>
+</html>
