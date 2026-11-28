@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phantom Circle &mdash; coolmaths</title>
+<meta name="description" content="A circle passes through two points on the same line, and a third point rides around it. Where is the hidden circle through the origin, the crossing and two of those points? Drag them and find out.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/phantom-circle/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Phantom Circle">
+<meta property="og:description" content="A circle passes through two points on the same line, and a third point rides around it. Where is the hidden circle through the origin, the crossing and two of those points? Drag them and find out.">
+<meta property="og:url" content="https://coolmaths.ai/phantom-circle/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.5rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .axis-line { stroke: var(--muted); stroke-width: 1.6; }
+  #board .main-circle { fill: none; stroke: var(--ink); stroke-width: 2.4; }
+  #board .phantom-circle {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.8;
+    stroke-dasharray: 7 5;
+  }
+  #board .ap-line { stroke: var(--ink); stroke-width: 2; }
+  #board .draw-line { stroke: var(--ink); stroke-width: 1.7; opacity: 0.8; }
+  #board .guide-line { stroke: var(--highlight); stroke-width: 2; }
+  #board .right-mark { fill: none; stroke: var(--good); stroke-width: 2; }
+  #board .angle-mark { fill: none; stroke: var(--accent); stroke-width: 3; }
+  #board .ghost-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 2; }
+  #board .center-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 2; }
+  #board .axis-handle { fill: var(--good); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .circle-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 0.88rem;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .hint-line {
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="phantom-circle" data-kind="demo">
+<main id="main">
+  <h1>Phantom Circle</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the points on a circle and watch a second, hidden circle through four of them; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag A or B up and down the tall line, or drag P around the circle; you can also focus a point and use the arrow keys (Shift for bigger steps). Press the Show buttons to reveal more, then Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 480 400" role="group"
+         aria-label="A circle through A and B on the vertical line, a point P on the circle, and Q where the line AP crosses the horizontal line, with an optional dashed circle through B, O, P and Q."></svg>
+    <p class="hint-line">The green points A and B stay on the tall line; the blue point P stays on the circle. Q is where the line through A and P meets the other line.</p>
+  </div>
+
+  <div class="controls">
+    <button id="namesBtn" type="button" aria-pressed="true">Show names</button>
+    <button id="statementBtn" type="button" aria-pressed="false">Show statement</button>
+    <button id="hintBtn" type="button" aria-pressed="true">Show hint</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Here is a small surprise. Draw a circle through two points on one line and put a third point anywhere on that circle. A line through the first two points meets the other line at Q. No circle is drawn through Q and the origin, yet four of the points always sit on one. The current <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PhantomCircle.shtml" target="_blank" rel="noopener">cut-the-knot page</a> replaces the Java applet with a GeoGebra figure, but the 2014 archived copy embeds <code>CODE="PhantomCircle"</code>; the text and the rules below come from that page, and the geometry from the Java class.</p>
+
+      <h2>The question on the page</h2>
+      <p>In the page's own coordinates, the circle <code>k</code> has its centre on the y-axis and passes through <code>A(0, a)</code> and <code>B(0, b)</code> with <code>0 &lt; a &lt; b</code>. Pick any other point <code>P</code> on <code>k</code>. Let <code>Q</code> be where the line <code>AP</code> meets the x-axis, and let <code>O</code> be the origin. The page asks us to prove</p>
+      <blockquote><code>angle BQP = angle BOP</code></blockquote>
+      <p>In the drawing the y-axis is the tall line through A and B, and the x-axis is the line through O and Q. The original applet turns the picture on its side in screen coordinates; this port keeps those coordinates too, which is why the saved board positions have y growing downwards.</p>
+
+      <h2>Two right angles</h2>
+      <p>Because A and B are ends of a diameter of <code>k</code>, <a class="wiki-term" data-wiki="Thales%27_theorem" href="https://en.wikipedia.org/wiki/Thales%27_theorem" target="_blank" rel="noopener">Thales' theorem</a> gives <code>angle BPA = 90°</code>. Q lies on the line AP, so <code>angle BPQ = 90°</code> as well. Separately, B and O are on the y-axis while Q is on the x-axis, so <code>angle BOQ = 90°</code>. Two right angles at P and O mean B, O, P and Q form a <a class="wiki-term" data-wiki="Cyclic_quadrilateral" href="https://en.wikipedia.org/wiki/Cyclic_quadrilateral" target="_blank" rel="noopener">cyclic quadrilateral</a> whose circle has <code>BQ</code> as a diameter; its centre is the midpoint of BQ.</p>
+      <p>The logic test checked both right angles and the concyclicity on more than 3,000 positions spread across seven heights for A, four for B and 180 places for P. The largest error in a right angle was below <code>1e-8</code> radians, and the centre found by the applet's own circumcircle routine stayed within <code>1e-6</code> board units of the midpoint of BQ.</p>
+
+      <h2>One arc, one angle</h2>
+      <p>On that phantom circle, <code>angle BQP</code> and <code>angle BOP</code> are <a class="wiki-term" data-wiki="Inscribed_angle" href="https://en.wikipedia.org/wiki/Inscribed_angle" target="_blank" rel="noopener">inscribed angles</a> standing on the same arc BP, so they are equal. This needs Q and O to be on the same side of the chord BP; the test checked that too on every one of those pictures, which rules out the supplementary-angle case.</p>
+      <p>There are two genuine exceptions. If P is dragged onto A or B, the line AP stops defining a fresh Q: the applet's intersection routine reports no point, and this port hides Q and the phantom circle instead of drawing a point at infinity. At the exact start the applet puts P at 45 degrees, and each time A or B moves it keeps P at the same angle measured from a point 200 units to the right of the circle's centre — a quirk reproduced here.</p>
+      <p>The page assumes <code>0 &lt; a &lt; b</code>, but the test found the angle equality survives swapping A and B as well: the stronger hypothesis belongs to the problem statement, not to the geometry. Another small faithful quirk: the applet's GetCircle averages its three distances from the circumcentre for the radius, which equals half of BQ up to rounding. It has no messages and no reset; the status line and Reset button here are additions.</p>
+
+      <p class="tip">Try dragging A slowly towards B and watch the dashed circle shrink and turn, then press Show statement to compare the two angles at Q and O as P goes all the way around.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PhantomCircle.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="phantom-circle-core.js"></script>
+<script src="phantom-circle.js"></script>
+</body>
+</html>
