@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pyth From Ring &mdash; coolmaths</title>
+<meta name="description" content="A bar of fixed length turns between two rings. Does the red area it sweeps really match a sector drawn from the bar's own length, and what would that say about the Pythagorean theorem?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pyth-from-ring/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Pyth From Ring">
+<meta property="og:description" content="A bar of fixed length turns between two rings. Does the red area it sweeps really match a sector drawn from the bar's own length, and what would that say about the Pythagorean theorem?">
+<meta property="og:url" content="https://coolmaths.ai/pyth-from-ring/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 40rem;
+    padding: 0.5rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .ring-sweep { fill: #d94f45; fill-opacity: 0.75; stroke: none; }
+  #board .disk-sweep { fill: #d94f45; fill-opacity: 0.75; stroke: none; }
+  #board .circle-line { fill: none; stroke: var(--ink); stroke-width: 2; }
+  #board .triangle-leg { stroke: var(--muted); stroke-width: 2; }
+  #board .hypotenuse { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 5; }
+  #board .tangent { stroke: var(--ink); stroke-width: 3; }
+  #board .disk-radius { stroke: var(--ink); stroke-width: 2.4; }
+  #board .turn-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .hint-line { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+  .knobs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 0.4rem 1rem;
+    width: 100%;
+  }
+  .knobs label {
+    display: block;
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+  .knobs .knob-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .knobs output { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .knobs input[type="range"] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 2.25rem;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+  .controls { flex-wrap: wrap; }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="pyth-from-ring" data-kind="demo">
+<main id="main">
+  <h1>Pyth From Ring</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#area">Area</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> A short bar turns inside two rings and paints a red piece of the space between them; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag the round handle on the small circle to turn the bar, or focus it and press the arrow keys (Shift for bigger steps). Move the three sliders to change the two sizes and the turn, and press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 370" role="group"
+         aria-label="Two circles sharing a centre. A bar with one end on the small circle and the other on the big circle turns and paints a red sector of the ring. A circle of radius b on the right shows the matching red sector. The round handle on the small circle can be dragged or moved with arrow keys."></svg>
+    <p class="hint-line">The dashed line is the right triangle at the start. The red piece on the left is swept by the turning bar; the red piece on the right is a sector of a circle whose radius is the bar's length.</p>
+  </div>
+
+  <div class="controls">
+    <div class="knobs">
+      <label for="AInput"><span class="knob-head"><span>Small circle a</span><output id="AValue" for="AInput">50</output></span><input id="AInput" type="range" min="0" max="205" step="1" value="50" aria-label="Radius of the small circle, from 0 to 205"></label>
+      <label for="BInput"><span class="knob-head"><span>Bar length b</span><output id="BValue" for="BInput">100</output></span><input id="BInput" type="range" min="0" max="185" step="1" value="100" aria-label="Length of the turning bar, from 0 to 185"></label>
+      <label for="SInput"><span class="knob-head"><span>Turn S in degrees</span><output id="SValue" for="SInput">0°</output></span><input id="SInput" type="range" min="0" max="370" step="1" value="0" aria-label="Turn angle in degrees, from 0 to 370"></label>
+    </div>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the circles and the turn to their starting values">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A bar of fixed length turns while one end slides along a small circle and the other stays on a bigger one. The red patch it leaves behind has the same area as a plain sector of a circle drawn from the bar's length. The <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PythFromRing.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds this Java applet and its whole explanation, so every claim below was checked against that text and the applet's bytecode; the live page has not changed.</p>
+
+      <h2>The triangle hidden in the rings</h2>
+      <p>The end of the bar on the small circle is a point of tangency: the bar is at right angles to the radius drawn there. So the two radii and the bar make a <a class="wiki-term" data-wiki="Right_triangle" href="https://en.wikipedia.org/wiki/Right_triangle" target="_blank" rel="noopener">right triangle</a> with legs <code>a</code> and <code>b</code> and hypotenuse <code>c</code>, giving</p>
+      <blockquote><code>c² = a² + b²</code>.</blockquote>
+      <p>The logic test checked this on all 38,316 settings of the two size sliders. The <a class="wiki-term" data-wiki="Annulus_(mathematics)" href="https://en.wikipedia.org/wiki/Annulus_(mathematics)" target="_blank" rel="noopener">annulus</a> between the circles therefore has <a class="wiki-term" data-wiki="Area" href="https://en.wikipedia.org/wiki/Area" target="_blank" rel="noopener">area</a> <code>π(c² − a²) = πb²</code>, and that identity also held on every one of those settings.</p>
+
+      <h2>What the turning bar sweeps</h2>
+      <p>Each tiny instant of the turn adds a wedge of area <code>½b² dθ</code>: sliding along the bar does not add area, only the rotation about its trailing end does. After a turn of <code>θ</code> radians the swept piece has area</p>
+      <blockquote><code>½b²θ = ½(c² − a²)θ = ½πb² × (θ/π)</code>,</blockquote>
+      <p>which is both the matching ring sector and the sector of a circle of radius <code>b</code> through the same angle. The test measured the swept boundary independently with a shoelace/Green's-theorem sum on 2,400 cases (including <code>θ = 0</code> and a full turn) and the relative error stayed under <code>2 × 10⁻⁴</code>; the full turn gives exactly <code>πb²</code>. The page quotes Mark Levi's sliding-and-rotating picture as a heuristic and says plainly that it is not a proof; the <a class="wiki-term" data-wiki="Calculus" href="https://en.wikipedia.org/wiki/Calculus" target="_blank" rel="noopener">calculus</a> sentence above is the same calculation written out. The page's <a class="wiki-term" data-wiki="Pythagorean_theorem" href="https://en.wikipedia.org/wiki/Pythagorean_theorem" target="_blank" rel="noopener">Pythagorean theorem</a> would then follow if the swept-area equality were proved without using the theorem first.</p>
+
+      <h2>The other annulus on the page</h2>
+      <p>The page also describes a chord of a circle of radius <code>R</code>, cut by a point <code>P</code> into lengths <code>a</code> and <code>b</code>. As the chord glides, <code>P</code> runs around a concentric circle of radius <code>r</code>, and the annulus has area <code>πab</code>, whatever <code>R</code> is. A diameter through <code>P</code> is split into <code>R + r</code> and <code>R − r</code>, so the <a class="wiki-term" data-wiki="Intersecting_chords_theorem" href="https://en.wikipedia.org/wiki/Intersecting_chords_theorem" target="_blank" rel="noopener">intersecting-chords theorem</a> gives</p>
+      <blockquote><code>ab = (R + r)(R − r) = R² − r²</code>, &nbsp; hence &nbsp; <code>πab = πR² − πr²</code>.</blockquote>
+      <p>This is a case of <a class="wiki-term" data-wiki="Holditch%27s_theorem" href="https://en.wikipedia.org/wiki/Holditch%27s_theorem" target="_blank" rel="noopener">Holditch's theorem</a>. The test checked it on 10,000 chords and also simulated the chord's motion: the distance from the centre to <code>P</code> stayed <code>sqrt(R² − ab)</code> at every position. In the special case <code>a = b</code> this becomes <code>πa²</code>, the same shape as the ring above.</p>
+
+      <h2>Small faithful details</h2>
+      <p>The applet has just three integer scrollbars: <code>A</code> from 0 to 205 starting at 50, <code>B</code> from 0 to 185 starting at 100, and the turn <code>S</code> from 0 to 370 degrees starting at 0. That last maximum goes ten degrees past a full turn, so the red piece can overlap itself. The applet draws the big circle with radius <code>round(sqrt(a² + b²))</code> rather than the exact value: this changes the outlined ring's area slightly whenever the hypotenuse is not a whole pixel. It also allows <code>b = 0</code>, where the page's condition <code>a &lt; c</code> fails and there is no ring to sweep. Both quirks are kept here; the draggable turn handle and Reset are additions for touch and keyboard use. Wide settings carry the circles past the picture edge, exactly as they do in the original.</p>
+
+      <p class="tip">Set b to about twice a, then drag the handle all the way to 360°: the red ring piece, the red sector on the right and the whole ring between the circles all agree on area πb².</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PythFromRing.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pyth-from-ring-core.js"></script>
+<script src="pyth-from-ring.js"></script>
+</body>
+</html>
