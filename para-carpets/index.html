@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Para Carpets &mdash; coolmaths</title>
+<meta name="description" content="Move a point along a parallelogram's diagonal: why do the four triangles always come in two pairs with equal area? Drag the corners and see the carpets keep their area.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/para-carpets/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Para Carpets">
+<meta property="og:description" content="Move a point along a parallelogram's diagonal: why do the four triangles always come in two pairs with equal area? Drag the corners and see the carpets keep their area.">
+<meta property="og:url" content="https://coolmaths.ai/para-carpets/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .carpet-red { fill: var(--bad); fill-opacity: 0.22; stroke: none; }
+  #board .carpet-blue { fill: var(--accent); fill-opacity: 0.25; stroke: none; }
+  #board .outline { fill: none; stroke: var(--ink); stroke-width: 2.2; }
+  #board .diagonal { fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-dasharray: 7 5; }
+  #board .join-line { fill: none; stroke: var(--ink); stroke-width: 1.8; opacity: 0.8; }
+  #board .hint-line { fill: none; stroke: var(--bad); stroke-width: 2.4; stroke-dasharray: 4 3; }
+  #board .hint-dot { fill: var(--bad); stroke: var(--stage); stroke-width: 2; }
+  #board .vertex-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: ew-resize; }
+  #board .m-handle { fill: var(--good); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 7; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .caption {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+  }
+  .controls input { width: 1.1rem; height: 1.1rem; }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="para-carpets" data-kind="demo">
+<main id="main">
+  <h1>Para Carpets</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#area">Area</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Slide a point along a parallelogram's diagonal and watch the two pairs of triangles keep equal area; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag the green point M along the dotted diagonal, or drag a corner left and right. You can also focus a point and use the arrow keys (Shift for bigger steps); tick names or hint to see more.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="A parallelogram with corners A, B, C and D, the diagonal BD and a movable point M on it. Four coloured triangles meet at M."></svg>
+    <p class="caption">The red triangles are AMB and CMD; the blue ones are AMD and CMB. Drag a corner sideways to reshape the parallelogram.</p>
+  </div>
+
+  <div class="controls">
+    <label><input id="names" type="checkbox"> Show names</label>
+    <label><input id="hint" type="checkbox"> Show hint</label>
+    <button id="resetBtn" type="button" class="primary">Reset picture</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A diagonal cuts a <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a> into two matching triangles. Put <code>M</code> anywhere on that diagonal and join it to the two opposite corners: the four little <a class="wiki-term" data-wiki="Triangle" href="https://en.wikipedia.org/wiki/Triangle" target="_blank" rel="noopener">triangles</a> always fall into two pairs with the same <a class="wiki-term" data-wiki="Area" href="https://en.wikipedia.org/wiki/Area" target="_blank" rel="noopener">area</a>. The Java applet paints one carpet red and the other blue; try moving <code>M</code> and see what stays true.</p>
+
+      <h2>Two pairs that match</h2>
+      <p>The diagonal <code>BD</code> splits the parallelogram into triangles <code>ABD</code> and <code>CBD</code>. They are congruent, so the distances from <code>A</code> and from <code>C</code> to the line <code>BD</code> are equal: <code>AE = CF</code>. (The page's words here are a garbled multiple-choice exercise; the applet really drops perpendiculars from <code>A</code> and <code>C</code> to <code>BD</code>, which is why those two lengths match.)</p>
+      <blockquote><code>area(AMB) = ½ · MB · AE = ½ · MB · CF = area(CMB)</code><br><code>area(AMD) = ½ · MD · AE = ½ · MD · CF = area(CMD)</code></blockquote>
+      <p>The logic test checked both equations on 567 parallelograms at 21 positions of <code>M</code> each, as well as <code>AE = CF</code> and the fact that <code>E</code> and <code>F</code> really lie on <code>BD</code>. The page says "triangles AMD, CMB are shown to be equivalent" — that is a slip for <code>AMD, CMD</code>. At the starting position, <code>AMD</code> has area 5,760 and <code>CMB</code> has 8,640 square board units; they match only when <code>M</code> sits at the middle of the diagonal.</p>
+
+      <h2>Sliding M does not change the match</h2>
+      <p>Take two positions <code>M</code> and <code>M'</code> on the diagonal. Triangles <code>MM'A</code> and <code>MM'C</code> share the base <code>MM'</code> and have the same altitude, so they are equal. At the crossing of the two diagonals all four triangles are equal. Moving from one place to the other adds the little triangle on one side and subtracts the same area on the other: <code>area(AM'B) = area(AMB) ± area(MM'A)</code>, while <code>area(CM'D) = area(CMD) ∓ area(MM'C)</code>. The test checked this for 36 pairs of positions, including which sign goes with which triangle.</p>
+
+      <h2>Why the two carpets balance</h2>
+      <p>The applet colours <code>AMB</code> and <code>CMD</code> red, and <code>AMD</code> and <code>CMB</code> blue. At the start the red pair covers <code>8,640 + 5,760 = 14,400</code> square units and so does the blue pair: each is exactly half of the parallelogram's <code>28,800</code>. One red and one blue triangle are large, the other two are small. Ticking <em>hint</em> draws the perpendiculars <code>AE</code> and <code>CF</code> that explain the equal heights.</p>
+
+      <h2>Off the diagonal</h2>
+      <p>The page's closing sentence says <code>M</code> may roam anywhere inside the parallelogram, but read literally that would mean each pair still matches, which is false. The linked generalization (ParaCarpets1) says what is really true: for any interior point, <code>area(AMB) + area(CMD) = area(AMD) + area(CMB) = area(ABCD)/2</code>. The test checked that on 2,000 interior points and found the individual pair equality broken in nearly all of them. This applet keeps <code>M</code> on the diagonal, where both the pair equalities and the carpet sums hold. Two faithful quirks: the four corners only slide sideways, and if <code>A</code> is dragged past <code>B</code> the drawn labels <code>A</code>/<code>B</code> and <code>C</code>/<code>D</code> exchange their x positions; <code>M</code> then sits on the other diagonal, so the matching pairs become <code>AMB/AMD</code> and <code>CMB/CMD</code>, and the readout says so. The applet has no reset, so the Reset button added here restores the opening picture and keeps the two checkboxes.</p>
+
+      <p class="tip">Drag <code>M</code> almost to <code>B</code>, then tick <em>hint</em>: one red and one blue triangle nearly vanish while the two carpet totals still match.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Outline/Geometry/ParaCarpets.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="para-carpets-core.js"></script>
+<script src="para-carpets.js"></script>
+</body>
+</html>
