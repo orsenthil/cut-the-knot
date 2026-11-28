@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>More Pascal &mdash; coolmaths</title>
+<meta name="description" content="Six points on a circle make sixty Pascal lines. Can you rearrange the letters to find the Steiner and Kirkman points where three lines meet?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/more-pascal/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="More Pascal">
+<meta property="og:description" content="Six points on a circle make sixty Pascal lines. Can you rearrange the letters to find the Steiner and Kirkman points where three lines meet?">
+<meta property="og:url" content="https://coolmaths.ai/more-pascal/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 32rem; padding: 0.75rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .circumcircle { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  #board .hexagon { fill: none; stroke: var(--ink); stroke-width: 1.8; }
+  #board .c-line { stroke: var(--muted); stroke-width: 1; stroke-opacity: 0.75; }
+  #board .c-line.special { stroke: var(--accent); stroke-width: 3; }
+  #board .ppoint { fill: var(--ink); stroke: var(--stage); stroke-width: 1; }
+  #board .ppoint.special { fill: var(--highlight); stroke: var(--ink); stroke-width: 1.5; }
+  #board .pascal { stroke: var(--accent); stroke-width: 2.2; }
+  #board .pascal.through-point { stroke: var(--good); stroke-width: 1.8; stroke-dasharray: 6 4; }
+  #board .gline { stroke: var(--good); stroke-width: 1.2; stroke-opacity: 0.8; }
+  #board .hline { stroke: var(--bad); stroke-width: 1.2; stroke-opacity: 0.8; }
+  #board .gpoint { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .hpoint { fill: var(--bad); stroke: var(--stage); stroke-width: 1.5; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 4; }
+  #board text { pointer-events: none; }
+  #board .handle-label { fill: var(--text); font-size: 11px; }
+
+  #order { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; margin: 0 0 0.6rem; }
+  .tile { display: flex; flex-direction: column; align-items: center; gap: 0.1rem;
+          min-width: 2.6rem; padding: 0.15rem; }
+  .tile .step { min-width: 2.4rem; min-height: 1.9rem; padding: 0.1rem; line-height: 1; }
+  .tile .letter { font-size: 1.4rem; line-height: 1.4; color: var(--accent); font-weight: 700; }
+  .controls { flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+  .controls button { min-height: 2.4rem; }
+  .checks { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; width: 100%; }
+  .checks label { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.95rem; }
+  .push-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; width: 100%; }
+  .push-row select { max-width: 100%; min-height: 2.4rem; font-size: 0.95rem; }
+  #status, #history { min-height: 1.4rem; }
+  #history { font-size: 0.9rem; color: var(--muted); }
+  #count { font-weight: 700; }
+</style>
+</head>
+<body data-game="more-pascal" data-kind="demo">
+<main id="main">
+  <h1>More Pascal</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#permutations">Permutations</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Six letters go round a circle, and every order makes a line; try to find the special places where three of those lines meet.<br>
+    <strong>How to play:</strong> Press the arrows by each letter to change the order, then press Push Pascal. Tick a box to show more points, click a line or point to keep it, and press Remove last to undo.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 480 320" role="group"
+         aria-label="Six draggable points on a circle, with the hexagon sides and the Pascal lines you push"></svg>
+  </div>
+
+  <div class="controls">
+    <div id="order" role="group" aria-label="Change the order of the six letters"></div>
+    <button id="pushBtn" type="button" class="primary" aria-label="Push the Pascal line for this letter order">Push Pascal</button>
+    <button id="popBtn" type="button" aria-label="Remove the last pushed object">Remove last</button>
+    <button id="newBtn" type="button" aria-label="Reset the points and clear the pushed objects">Reset</button>
+    <span>Pushed lines: <span id="count">0</span></span>
+
+    <div class="checks" role="group" aria-label="Things to show">
+      <label><input type="checkbox" id="opt-allCLines" data-label="all C-lines"> All C-lines</label>
+      <label><input type="checkbox" id="opt-allPPoints" data-label="all p-points"> All p-points</label>
+      <label><input type="checkbox" id="opt-pPointsOnCLines" data-label="p-points on C lines"> p-points on C lines</label>
+      <label><input type="checkbox" id="opt-pascalsThroughPPoint" data-label="Pascals through p-point"> Pascals through p-point</label>
+      <label><input type="checkbox" id="opt-pPointsOnPascals" data-label="p-points on Pascals"> p-points on Pascals</label>
+      <label><input type="checkbox" id="opt-showNames" data-label="show names"> Show names</label>
+      <label><input type="checkbox" id="opt-gPoints" data-label="g-points"> g-points</label>
+      <label><input type="checkbox" id="opt-gPointsFormed" data-label="g-points formed"> g-points formed</label>
+      <label><input type="checkbox" id="opt-hPoints" data-label="h-points"> h-points</label>
+      <label><input type="checkbox" id="opt-hPointsFormed" data-label="h-points formed"> h-points formed</label>
+    </div>
+
+    <div class="push-row">
+      <label for="clineSelect">C-line</label>
+      <select id="clineSelect" aria-label="Choose a C-line to push"></select>
+      <button id="pushCLine" type="button" aria-label="Push the chosen C-line and its six p-points">Push C-line</button>
+    </div>
+    <div class="push-row">
+      <label for="ppointSelect">p-point</label>
+      <select id="ppointSelect" aria-label="Choose a p-point to push"></select>
+      <button id="pushPPoint" type="button" aria-label="Push the four Pascals through the chosen p-point">Push p-point</button>
+    </div>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+  <div id="history" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Six dots on a circle can be joined in sixty different orders. Each order gives a straight line, and those lines meet in surprising patterns. The logic test checked the claims below by drawing every order, not just a few.</p>
+
+      <h2>One line from six points</h2>
+      <p>Call the dots in some order <code>a, b, c, d, e, f</code>. Join the opposite sides: <code>ab</code> with <code>de</code>, <code>bc</code> with <code>ef</code>, and <code>cd</code> with <code>fa</code>. The three crossing points always sit on one straight line, the <a class="wiki-term" data-wiki="Pascal%27s_theorem" href="https://en.wikipedia.org/wiki/Pascal%27s_theorem" target="_blank" rel="noopener">Pascal line</a>. The core holds each line as three numbers <code>A, B, C</code> with <code>Ax + By + C = 0</code>, so joining two points and crossing two lines are the same small calculation. The test found all 60 orders collinear; four of the applet's starting orders have nearly parallel sides, and those are checked with the applet's own "at infinity" fallback.</p>
+
+      <h2>Counting the crossings</h2>
+      <p>The six dots give <code>6 × 5 / 2 = 15</code> joining lines, called C-lines. Each crosses six others away from the dots, giving <code>15 × 6 / 2 = 45</code> crossing points, or p-points. Each p-point lies on four Pascals and each Pascal carries three p-points, so there are <code>45 × 4 / 3 = 60</code> Pascals. The test enumerated all 45 p-points and checked that exactly four Pascals pass through every one. Changing the letters by one step always leaves a valid <a class="wiki-term" data-wiki="Permutation" href="https://en.wikipedia.org/wiki/Permutation" target="_blank" rel="noopener">permutation</a>: all 720 orderings are reachable this way.</p>
+
+      <h2>Where three lines meet</h2>
+      <p>Three Pascals meet at a <a class="wiki-term" data-wiki="Projective_geometry" href="https://en.wikipedia.org/wiki/Projective_geometry" target="_blank" rel="noopener">Steiner</a> g-point; there are 20 of them. Three other Pascals meet at a Kirkman h-point; there are 60, three on each Pascal. The page also reports 20 Cayley lines (one g-point and three h-points each), 15 Plücker lines (four g-points each) and 15 Salmon points where four Cayley lines meet. Enumerating the whole picture found 20, 15 and 15 again. The counting is a consequence of <a class="wiki-term" data-wiki="Desargues%27_theorem" href="https://en.wikipedia.org/wiki/Desargues%27_theorem" target="_blank" rel="noopener">Desargues' theorem</a>: two triangles in perspective from a line are also in perspective from a point.</p>
+
+      <h2>Small quirks of the old applet</h2>
+      <p>The applet stores its Pascal as the index pattern <code>3, 4, 0, 5, 1, 2</code>, which swaps the ends of one pair compared with <code>3, 4, 5, 0, 1, 2</code>; a line does not care which end you start from, so the picture is the same. When two crossings nearly coincide the applet switches to its spare crossing, and when both are at infinity it draws no line at all. Its unused table of h-points for g-points is copied here for faithfulness but draws nothing. This page adds keyboard buttons and drop-downs for the mouse-only C-line and p-point clicks; the rules they use are unchanged.</p>
+
+      <p class="tip">Try pushing two Pascals, then tick g-points and h-points: can you see the green point where three lines meet?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/MorePascal.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="more-pascal-core.js"></script>
+<script src="more-pascal.js"></script>
+</body>
+</html>
