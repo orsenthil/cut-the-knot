@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Poggendorff &mdash; coolmaths</title>
+<meta name="description" content="A white bar on the left and four coloured bars on the right: which coloured bar is really the straight continuation of the white one? Move the dots and find out.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/poggendorff/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Poggendorff">
+<meta property="og:description" content="A white bar on the left and four coloured bars on the right: which coloured bar is really the straight continuation of the white one? Move the dots and find out.">
+<meta property="og:url" content="https://coolmaths.ai/poggendorff/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .bar { stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+  #board .bar-white { fill: #ededed; }
+  #board .bar-green { fill: #2f8f4e; }
+  #board .bar-yellow { fill: #d9b22b; }
+  #board .bar-red { fill: #d94841; }
+  #board .bar-blue { fill: #3f6fd8; }
+  #board .guide-line { stroke: var(--accent); stroke-width: 2.6; stroke-dasharray: 7 6; fill: none; pointer-events: none; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .length-handle { fill: var(--highlight); }
+  .hint-note { color: var(--muted); font-size: 0.9rem; margin: 0.5rem 0 0; }
+  .slider-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.7rem;
+    margin: 0.35rem 0;
+  }
+  .slider-row label { flex: 0 0 auto; }
+  .slider-row input[type="range"] { flex: 1 1 8rem; min-width: 6rem; max-width: 15rem; }
+  .slider-row output { flex: 0 0 auto; min-width: 2.6rem; font-variant-numeric: tabular-nums; }
+  .choice-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.35rem 0; }
+  .controls button { min-height: 2.75rem; }
+  .controls button[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+</style>
+</head>
+<body data-game="poggendorff" data-kind="demo">
+<main id="main">
+  <h1>Poggendorff</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#paradoxes">Paradoxes</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> A white bar on the left seems to point at one of four coloured bars on the right, and there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a dot, or focus one and use the arrow keys (Shift for bigger steps), to change the bars. Press 1 to 4 to choose a coloured bar, Show guide to see the straight path, and Reset to start over.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 450" role="group"
+         aria-label="One white slanted bar on the left and four slanted coloured bars, green, yellow, red and blue, stacked on the right, with three draggable dots that set the bars' length, thickness and gap."></svg>
+    <p class="hint-note">The yellow highlight is the Length dot, the dot at the white bar's lower corner is Thickness, and the dot above it is Gap.</p>
+  </div>
+
+  <div class="controls">
+    <div class="slider-row">
+      <label for="length">Length</label>
+      <input id="length" type="range" min="10" max="100" step="1" value="50">
+      <output id="lengthVal" for="length">50</output>
+    </div>
+    <div class="slider-row">
+      <label for="height">Thickness</label>
+      <input id="height" type="range" min="10" max="100" step="1" value="30">
+      <output id="heightVal" for="height">30</output>
+    </div>
+    <div class="slider-row">
+      <label for="gap">Gap</label>
+      <input id="gap" type="range" min="10" max="100" step="1" value="30">
+      <output id="gapVal" for="gap">30</output>
+    </div>
+    <div class="choice-row" role="group" aria-label="Choose which coloured bar continues the white one">
+      <button id="n1" type="button" aria-pressed="false" aria-label="Choose bar 1, green">Green 1</button>
+      <button id="n2" type="button" aria-pressed="true" aria-label="Choose bar 2, yellow">Yellow 2</button>
+      <button id="n3" type="button" aria-pressed="false" aria-label="Choose bar 3, red">Red 3</button>
+      <button id="n4" type="button" aria-pressed="false" aria-label="Choose bar 4, blue">Blue 4</button>
+    </div>
+    <button id="guideBtn" type="button" aria-pressed="false" aria-label="Show or hide the dotted straight continuation line">Show guide</button>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the bars to the original settings">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Five slanted bars, one straight path, and a guess that is surprisingly hard to make. This is Poggendorff's second illusion: the white bar really does point at exactly one of the four coloured bars, but the eye is slow to see which.</p>
+
+      <h2>The claim, as the page makes it</h2>
+      <p>The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/Poggendorff.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still carries the original applet tag, <code>CODE="Poggendorff" WIDTH=500 HEIGHT=450</code> with a black foreground and a white background, and the same words as when it was written. They say: <q>A gap between the parallelogram on the left and those on the right seem to fool they into thinking which one the right is a continuation of that on the left. The effect is more pronounces when the parallelograms are thin and short and the gap between them is small. Naturally.</q> The Java VM no longer runs in browsers, so the page's applet notice is all that remains of the moving picture; this port rebuilds it from the archived bytecode. "More pronounces" is a typo for "more pronounced". That sentence is about <a class="wiki-term" data-wiki="Optical_illusion" href="https://en.wikipedia.org/wiki/Optical_illusion" target="_blank" rel="noopener">optical illusion</a>, a claim about how a picture looks; no coordinate can measure it. The geometry underneath can be measured, and that is what the logic test does.</p>
+
+      <h2>What the applet draws</h2>
+      <p>The three scrollbars run from 10 to 100. With board width <code>W</code> and height <code>H</code>, Draw() first makes the three sizes <code>len = round(W·Length/200)</code>, <code>hgt = round(W·Height/1000)</code> and <code>gap = round(W·Gap/1000)</code>, then one common slant</p>
+      <blockquote><code>slope = (H − N·(hgt + gap) − gap) / (W − 20)</code></blockquote>
+      <p>Every <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a> has vertical ends of height <code>hgt</code> and two parallel slanted sides: DrawPara adds the corners <code>(x, y)</code>, <code>(x, y+dy)</code>, <code>(x+dx, y+dy+round(dx·slope))</code> and <code>(x+dx, y+round(dx·slope))</code>. The white bar sits at <code>(10, gap)</code>. The four right bars sit at <code>(W−10, H−gap−i·(gap+hgt))</code> for <code>i = 0..3</code>, coloured green, yellow, red and blue, and each has <code>dx = −len, dy = −hgt</code>. N only changes the slant, never which five bars are drawn. A faithful quirk: the bytecode defines a DrawFatLine method but never calls it, so no separate fat diagonal is painted. Another: the Gap scrollbar sets the vertical margin and the spacing between the right bars, not the empty space between the left and right groups.</p>
+
+      <h2>Which bar is the true continuation</h2>
+      <p>Extend the white bar's top edge as a straight line of slope <code>slope</code>. At the right bars' left end, <code>x = W−10−len</code>, it predicts the height <code>gap + slope·(W−20−len)</code>. Coloured bar <code>i</code> has its lower edge of the same slope passing through <code>(W−10−len, H−gap−i·(gap+hgt)−hgt−len·slope)</code>. Substituting the formula for <code>slope</code> makes these two heights equal exactly when <code>i = N−1</code>. So choice 1 lines up with green, 2 with yellow, 3 with red and 4 with blue. The test checked that at all <code>91·91·91·4 = 3,011,164</code> settings of the three scrollbars and four choices: the chosen bar's <a class="wiki-term" data-wiki="Collinearity" href="https://en.wikipedia.org/wiki/Collinearity" target="_blank" rel="noopener">collinearity</a> error stayed below <code>1e-10</code>, while every other bar was at least 10 board units away. It also compared all five polygons with a second transcription of Draw() at those settings and at 5,000 random settings on other board sizes. With the opening values the heights are 435, 405, 375, 345 and the four errors are −30, 0, 30, 60.</p>
+
+      <h2>Why the eye disagrees</h2>
+      <p>The bars are short and end abruptly, and the eye joins the near ends instead of following the slant across the empty middle. The page says the trick is strongest when the bars are thin and short and the gap small; the test cannot measure "strongest", but it did check that even at the smallest Length, Thickness and Gap the chosen bar is still the exact <a class="wiki-term" data-wiki="Parallel_(geometry)" href="https://en.wikipedia.org/wiki/Parallel_(geometry)" target="_blank" rel="noopener">parallel</a> continuation. One honest wrinkle: the drawn corners are rounded to whole pixels, so at extreme settings the line through the drawn white edge misses the drawn coloured edge by up to 9.4 board units, even though the underlying slope is exact. Press Show guide to see the line the eye is looking for. This page is a variant of the other <a class="wiki-term" data-wiki="Poggendorff_illusion" href="https://en.wikipedia.org/wiki/Poggendorff_illusion" target="_blank" rel="noopener">Poggendorff illusion</a> the page links to; its own reference is <em>The Mind's Eye</em>, Readings from Scientific American, W. H. Freeman and Company, 1986.</p>
+
+      <p class="tip">Set Length, Thickness and Gap all to 10, then press 1, 2, 3 and 4 in turn and press Show guide each time: the dotted line swings to a different bar while the five bars themselves hardly change.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Poggendorff.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="poggendorff-core.js"></script>
+<script src="poggendorff.js"></script>
+</body>
+</html>
