@@ -4170,6 +4170,444 @@ check("a nonsense position throws, for my_position to report", threw);
     stale.collapse.result === "done");
 }
 
+// Two Parallels in a Triangle: DE stays level with BC, and the reciprocal
+// formula holds only while X is on the segment. The ratios come from the core.
+{
+  const picture = { A: [312, 30], B: [100, 333], C: [400, 333], X: [333, 333], moves: 1, explored: true };
+  const de = runGameLogic("parallels-in-triangle", "de_parallel", picture);
+  check("parallels-in-triangle/de_parallel: DE is parallel to BC and DE·BC = BX·CX",
+    de.valid === true && de.parallel.holds === true && de.parallel.cross === 0 &&
+    de.lengths.BX === 233 && de.lengths.CX === 67 && de.lengths.BC === 300 &&
+    Math.abs(de.lengths.DE - 52.036667) < 1e-5 &&
+    de.product.holds === true && de.product.DE_times_BC === 15610 &&
+    de.derived.D.x === 317.735911 && de.derived.E.x === 369.772578 &&
+    de.onSegment === true && de.identity === true && de.result === "done");
+
+  const reciprocal = runGameLogic("parallels-in-triangle", "reciprocal_identity", picture);
+  check("parallels-in-triangle/reciprocal_identity: the identity holds on the segment and fails past each end",
+    reciprocal.rows.length === 5 && reciprocal.holdsOnSegment === true && reciprocal.failsOutside === true &&
+    reciprocal.rows[0].identity === false && reciprocal.rows[0].onSegment === false &&
+    Math.abs(reciprocal.rows[0].lengths.DE - 58.333333) < 1e-5 &&
+    reciprocal.rows[2].identity === true && reciprocal.rows[2].lengths.DE === 75 &&
+    reciprocal.rows[4].identity === false && reciprocal.rows[4].actualX.x === 450 &&
+    reciprocal.nearB.guardsPass === false && reciprocal.nearB.valid === false &&
+    reciprocal.nearB.lengths === null && reciprocal.nearB.drawableDE === false);
+
+  const ratios = runGameLogic("parallels-in-triangle", "supporting_ratios", picture);
+  check("parallels-in-triangle/supporting_ratios: the proof ratios survive past C but the subtraction step does not",
+    ratios.rows.length === 2 && ratios.ratioChainsHoldOnBoth === true &&
+    ratios.differenceStepMatchesSegment === true &&
+    ratios.rows[0].chains.every((c) => c.holds === true) &&
+    ratios.rows[0].chains[4].values.join() === "233,233" &&
+    ratios.rows[1].onSegment === false && ratios.rows[1].identity === false &&
+    ratios.rows[1].chains[3].values.join() === "5,7" &&
+    ratios.rows[1].chains[3].holds === false &&
+    ratios.rows[1].chains[4].holds === true);
+
+  check("parallels-in-triangle: a non-numeric handle is refused", (() => {
+    try {
+      runGameLogic("parallels-in-triangle", "de_parallel", { X: "middle" });
+      return false;
+    } catch {
+      return true;
+    }
+  })());
+
+  const saved = read["parallels-in-triangle"];
+  check("parallels-in-triangle: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.explored === true &&
+    saved.A.x === 312 && saved.X.x === 333 && saved.names === true && saved.statement === false &&
+    saved.D.x === 317.735911 && saved.lengths.DE === 52.036667 &&
+    saved.savedAgreesWithCore.points === true && saved.savedAgreesWithCore.valid === true &&
+    saved.savedAgreesWithCore.lengths === true &&
+    saved.reading.parallel.holds === true && saved.reading.product.holds === true &&
+    saved.reading.identity === true && saved.reading.result === "done");
+}
+
+// The Parallelogram Law actions run the real parallelogram-law core.
+{
+  const picture = examples["parallelogram-law"].state;
+  const pl = runGameLogic("parallelogram-law", "square_area_identity", picture);
+  check("parallelogram-law/square_area_identity: diagonal squares equal all four side squares",
+    pl.handles.A.x === 203 && pl.fourthCorner.x === 163 &&
+    pl.squares.sidesAllFour === 19338 && pl.squares.diagonals === 19338 &&
+    pl.squares.sidesOnePair === 9669 && pl.identity.holds === true &&
+    pl.identity.gap === 0 && pl.result === "done");
+
+  const cos = runGameLogic("parallelogram-law", "law_of_cosines_cancellation", picture);
+  check("parallelogram-law/law_of_cosines_cancellation: mixed terms cancel and interior cosine flips",
+    cos.cosines.diagonalSquares.AC === 3109 && cos.cosines.diagonalSquares.BD === 16229 &&
+    cos.cosines.cancellationHolds === true && cos.cosines.triangleMatchesPlus === true &&
+    cos.cosines.interiorCosineOpposite === true && cos.cosines.rightAngle === false &&
+    cos.identity.holds === true);
+
+  const rect = runGameLogic("parallelogram-law", "rectangle_case", {});
+  check("parallelogram-law/rectangle_case: cos is zero, diagonals equal and Pythagoras holds",
+    rect.cosines.rightAngle === true && rect.cosines.equalDiagonals === true &&
+    Math.abs(rect.squares.diagonalLengths[0] - 141.421356) < 1e-5 &&
+    rect.squares.sidesAllFour === 40000 && rect.pythagoras.holds === true &&
+    rect.pythagoras.bothDiagonalsEqual === true);
+
+  const tess = runGameLogic("parallelogram-law", "tessellation_lattice", picture);
+  check("parallelogram-law/tessellation_lattice: 35 translated cells, two alternating colourings",
+    tess.cellCount === 35 && tess.skippedMiddle === true &&
+    tess.variants.draw === 23 && tess.variants.extra === 12 &&
+    tess.patternHolds === true && tess.everyCellTranslated === true &&
+    tess.maxTranslationError === 0 && tess.squareOutlinesPerTile === 2 &&
+    tess.sampleCells[0].variant === "draw" && tess.sampleCells[1].variant === "extra");
+
+  const saved = read["parallelogram-law"];
+  check("parallelogram-law: the page's saved corners are re-measured by the core",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.explored === true &&
+    saved.A.x === 203 && saved.B.x === 290 && saved.C.x === 250 &&
+    saved.reading.fourthCorner.x === 163 && saved.reading.identity.holds === true &&
+    saved.reading.squares.diagonals === 19338);
+}
+
+// Parpolygon: the two yellow triangles share (hexagon + small)/2, the small
+// dissection triangle's sides are the opposite side differences, the Hint cut
+// is the longest side of Q[i] T[i] T[i+4], and |det| < 1 drops a real crossing.
+{
+  const saved = examples["parpolygon"].state;
+  const eq = runGameLogic("parpolygon", "equal_area_triangles", saved);
+  check("parpolygon/equal_area_triangles: both yellow triangles match the predicted area",
+    eq.convex === true && eq.parallelSine < eq.tolerance && eq.equalAreas === true &&
+    Math.abs(eq.areas.evenTriangle - eq.areas.oddTriangle) < 1e-6 &&
+    Math.abs(eq.areas.evenTriangle - eq.areas.predictedAverage) < 1e-6 &&
+    Math.abs(eq.areas.evenTriangle - 10530.078312) < 1e-5 &&
+    eq.areas.hexagon > 0 && eq.areas.smallTriangle > 0 && eq.result === "done");
+
+  const dragged = runGameLogic("parpolygon", "equal_area_triangles", {
+    jitters: saved.jitters, drag: { index: 0, point: [140, 120] },
+  });
+  check("parpolygon/equal_area_triangles: a real drag through AdjustSides keeps the equality",
+    dragged.moves === 1 && Array.isArray(dragged.corners) && dragged.corners.length === 6 &&
+    typeof dragged.equalAreas === "boolean" && typeof dragged.result === "string");
+
+  const sss = runGameLogic("parpolygon", "side_difference_triangle", saved);
+  check("parpolygon/side_difference_triangle: the small triangle's sides are the differences",
+    sss.sssHolds === true && sss.smallTriangleSides.length === 3 &&
+    sss.smallTriangleSides.every((side, i) => Math.abs(side - sss.oppositeSideDifferences[i]) < 1e-6) &&
+    sss.closureResidual < 1e-8 && sss.scaledSideError < sss.tolerance);
+
+  const hint = runGameLogic("parpolygon", "hint_dissection", { ...saved, corner: 0 });
+  check("parpolygon/hint_dissection: the drawn cut is the longest side of the little triangle",
+    hint.corner === 0 && hint.yellowCopy === "even" && hint.hintOn === true &&
+    hint.little.sideLengths.length === 3 && hint.little.longestSideIndex === 1 &&
+    hint.usesLongestSide === true && hint.drawnCut.from !== null && hint.drawnCut.to !== null &&
+    hint.allCutsDrawn === true && Math.abs(hint.smallTriangleArea - 4831.988417) < 1e-5);
+
+  const nan = runGameLogic("parpolygon", "intersection_nan_quirk", {});
+  check("parpolygon/intersection_nan_quirk: |det| < 1 drops a crossing the exact test finds",
+    nan.parallelEpsilon === 1 && nan.extent === 100 && Math.abs(nan.determinant + 0.1) < 1e-9 &&
+    nan.drawnIntersection.drawn === false && nan.drawnIntersection.point === null &&
+    nan.exactIntersection.exists === true && Math.abs(nan.exactIntersection.point.x - 1e6) < 1 &&
+    nan.agrees === false);
+
+  const wide = runGameLogic("parpolygon", "intersection_nan_quirk", {
+    lines: [[[0, 0], [100, 0.5]], [[0, 10], [100, 10.4]]],
+  });
+  check("parpolygon/intersection_nan_quirk: a wider slope gap makes both routines agree",
+    wide.determinant === -10 && wide.drawnIntersection.drawn === true &&
+    wide.exactIntersection.exists === true && wide.agrees === true);
+}
+
+
+// The Parallelogram Identity actions run the real square-and-dissection core.
+{
+  const corners = {
+    A: [292.5, 218.75], B: [392.5, 218.75],
+    C: [312.5, 281.25], D: [212.5, 281.25], moves: 1, explored: true,
+  };
+  const identity = runGameLogic("parallelogram-identity", "parallelogram_identity", corners);
+  check("parallelogram-identity/parallelogram_identity: four side squares match the two diagonals",
+    identity.identityHolds === true && identity.sidesSquared === 40612.5 &&
+    identity.diagonalsSquared === 40612.5 && identity.isParallelogram === true &&
+    identity.vectorLaw.holds === true && identity.firstViewSquares.builtAsSquares === true &&
+    identity.result === "done");
+
+  const dot = runGameLogic("parallelogram-identity", "polarization", corners);
+  check("parallelogram-identity/polarization: both length formulas recover the core's dot product",
+    dot.fromDiagonalDifference === -8000 && dot.fromSideLengths === -8000 &&
+    dot.coreDot === -8000 && dot.bothAgree === true &&
+    dot.lengthsSquared.uPlusV === 4306.25 && dot.lengthsSquared.uMinusV === 36306.25);
+
+  const rectangle = runGameLogic("parallelogram-identity", "rectangle_pythagoras", {
+    A: [150, 150], width: 120, height: 90,
+  });
+  check("parallelogram-identity/rectangle_pythagoras: distinct equal diagonals, each Pythagoras",
+    rectangle.equalDiagonalLengths === true && rectangle.diagonalsCoincide === false &&
+    rectangle.diagonalLengthsSquared[0] === 22500 && rectangle.diagonalLengthsSquared[1] === 22500 &&
+    rectangle.pythagoras === 22500 && rectangle.equalsPythagoras === true &&
+    rectangle.orthogonal === true);
+
+  const saved = read["parallelogram-identity"];
+  check("parallelogram-identity: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.result === "done" &&
+    saved.sidesSquared === 40612.5 && saved.diagonalsSquared === 40612.5 &&
+    saved.agreement.allMatch === true && saved.reading.identityHolds === true &&
+    saved.reading.parallelogramResidual.x === 0 && saved.reading.parallelogramResidual.y === 0);
+}
+
+
+// The Parallel To Base actions run the real two-circles-on-angle-bisector core.
+{
+  const saved = read["parallel-to-base"];
+  check("parallel-to-base: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.explored === true &&
+    saved.coef === 0.3 && saved.P.x === 352.596718 &&
+    saved.reading.circles.gotIt === false && saved.reading.circles.coincide === false &&
+    saved.reading.condition.holds === false &&
+    Math.abs(saved.reading.condition.residual - 10.87) < 1e-9 &&
+    Math.abs(saved.reading.circles.gap.radius - 2.02) < 1e-9);
+
+  const picture = examples["parallel-to-base"].state;
+  const iff = runGameLogic("parallel-to-base", "ungers_iff", picture);
+  check("parallel-to-base/ungers_iff: the saved P is not the coincident one",
+    iff.circles.coincide === false && iff.condition.holds === false &&
+    iff.tangents.length === 2 && iff.tangents.every((t) => t.parallelToBC === false));
+  check("parallel-to-base/ungers_iff: the solved P merges the circles and gives a parallel tangent",
+    iff.coincidentP !== null &&
+    Math.abs(iff.coincidentP.coef - 0.338509) < 1e-6 &&
+    iff.coincidentP.gap.radius < 1e-9 && iff.coincidentP.gap.center === 0 &&
+    iff.coincidentP.condition.holds === true &&
+    iff.coincidentP.tangents.some((t) => t.parallelToBC === true) &&
+    iff.coincidentP.tangents.some((t) => t.antiparallelToBC === true));
+
+  const got = runGameLogic("parallel-to-base", "gotit_radius_only", { ...picture, coef: 0.543 });
+  check("parallel-to-base/gotit_radius_only: equal radii light GotIt while the centres stay apart",
+    got.gotIt === true && got.trueCoincidence === false &&
+    got.gap.radius < got.hitRadius && got.gap.center > 60 &&
+    Math.abs(got.gap.radius - 0.01222) < 1e-9);
+
+  const chords = runGameLogic("parallel-to-base", "antiparallel_chords", { ...picture, offset: 40 });
+  check("parallel-to-base/antiparallel_chords: both the applet chord and a chosen circle's chord are antiparallel",
+    chords.rows.length === 2 && chords.bothClaimsHold === true &&
+    chords.rows.every((r) => r.antiparallelSine < 1e-9 && r.angles.holds === true) &&
+    chords.chosenCircle.center.y === 373 &&
+    Math.abs(chords.chosenCircle.radius - 170.751281) < 1e-6);
+}
+
+
+// The Parallelogram Iterations actions run the real iteration and ellipse core.
+{
+  const saved = read["parallelogram-iterations"];
+  check("parallelogram-iterations: the saved dragged picture is re-measured by the core",
+    saved?.A.x === 104 && saved.B.x === 180 && saved.D.x === 150 &&
+    saved.n === 0 && saved.explored === true && saved.circle === false &&
+    saved.savedCenterMatchesCore === true && saved.savedCircleMatchesCore === true &&
+    saved.reading?.circle === false && saved.reading.center.x === 188 &&
+    saved.reading.commonEllipse === true && saved.reading.copies === 1 &&
+    saved.status.startsWith("A, B and D moved"));
+
+  const iter = runGameLogic("parallelogram-iterations", "iterate", {
+    A: [104, 250], B: [180, 300], D: [150, 210],
+    n: 3, showOrbits: true, explored: true,
+  });
+  check("parallelogram-iterations/iterate: u' = u + v and v' = (v - u)/2, with all copies on three ellipses",
+    iter.copyCount === 4 &&
+    iter.sideVectors.u.x === 76 && iter.sideVectors.u.y === 50 &&
+    iter.sideVectors.v.x === 46 && iter.sideVectors.v.y === -40 &&
+    iter.sideVectors.uAfterOneStep.x === 122 && iter.sideVectors.uAfterOneStep.y === 10 &&
+    iter.sideVectors.vAfterOneStep.x === -15 && iter.sideVectors.vAfterOneStep.y === -45 &&
+    iter.geometry.commonEllipse === true && iter.geometry.copies === 4 &&
+    iter.geometry.invariantForm.positiveDefinite === true &&
+    iter.geometry.orbits.B.relativeDriftAcrossCopies < 1e-8);
+
+  const special = runGameLogic("parallelogram-iterations", "special_circles", { n: 200 });
+  check("parallelogram-iterations/special_circles: 201 congruent copies turn on three concentric circles",
+    special.copyCount === 201 && special.circles.circle === true &&
+    special.circles.centerIsMidpointOfCD === true &&
+    special.circles.formIsScalar === true &&
+    Math.abs(special.rotation.degrees - 41.409622) < 1e-5 &&
+    Math.abs(special.rotation.degrees - special.rotation.pageDegrees) < 1e-9 &&
+    special.rotation.isRotation === true &&
+    Math.abs(special.rotation.eigenvalueModulus - 1) < 1e-9 &&
+    Math.abs(special.circles.radii.A - 1) < 1e-5 &&
+    Math.abs(special.circles.radii.B - Math.SQRT2) < 1e-5 &&
+    Math.abs(special.circles.radii.CD - Math.SQRT2 / 2) < 1e-5 &&
+    special.congruence.allCongruent === true &&
+    special.orbit.allCornersOnTheirOrbit === true);
+
+  const affine = runGameLogic("parallelogram-iterations", "affine_invariant", {
+    matrix: [[2, 0.5], [0.5, 1]], offset: [60, 40], n: 6,
+  });
+  check("parallelogram-iterations/affine_invariant: affine copies match and circles become one common ellipse",
+    affine.copiesCompared === 7 && affine.affineClaimHolds === true &&
+    affine.maxCopyDifference < 1e-6 &&
+    affine.determinant === 1.75 && affine.transformed.circle === false &&
+    affine.transformed.centreIsAffineImage === true &&
+    affine.transformed.commonEllipse === true &&
+    affine.transformed.formResidual < 1e-8 &&
+    affine.quadraticRatioSpread < 1e-8 &&
+    Math.abs(affine.quadraticRatio - 1.113636) < 1e-5);
+
+  check("parallelogram-iterations: a singular matrix and an out-of-range count are rejected", (() => {
+    let singular = false, badCount = false;
+    try {
+      runGameLogic("parallelogram-iterations", "affine_invariant", { matrix: [[1, 2], [2, 4]] });
+    } catch { singular = true; }
+    try {
+      runGameLogic("parallelogram-iterations", "iterate", { n: 201 });
+    } catch { badCount = true; }
+    return singular && badCount;
+  })());
+}
+
+// The Parallelogram Law In 4 actions run the real core: the law, the ring and
+// the four cuts, plus the acute-angle switch the applet makes while dragging A.
+{
+  const law = runGameLogic("parallelogram-law-in-4", "parallelogram_law", {});
+  check("parallelogram-law-in-4/parallelogram_law: squared diagonals balance the four sides",
+    law.law.holds === true && Math.abs(law.law.residual) < 1e-6 &&
+    Math.abs(law.sideSquares.twiceSum - 17200) < 1e-6 && Math.abs(law.law.sideSum - 17200) < 1e-6 &&
+    law.law.diagonalSum === law.law.sideSum && law.angle.acute === true);
+
+  const ring = runGameLogic("parallelogram-law-in-4", "octagon_fourfold", {});
+  check("parallelogram-law-in-4/octagon_fourfold: eight corners spin onto themselves and four copies translate",
+    ring.fourFold === true && ring.quarterTurnError < 1e-8 &&
+    ring.ring.corners.length === 8 && ring.pictures.length === 4 &&
+    ring.pictures.every((pic) => pic.translationError === 0 && pic.corners === 14));
+
+  const cuts = runGameLogic("parallelogram-law-in-4", "four_cut_areas", {});
+  check("parallelogram-law-in-4/four_cut_areas: base and right match T, down plus diagonal match 2T",
+    cuts.areas.octagon === cuts.areas.base && cuts.areas.base === cuts.areas.right &&
+    Math.abs(cuts.areas.base - 19800) < 1e-3 && Math.abs(cuts.areas.down - 27000) < 1e-3 &&
+    Math.abs(cuts.areas.diagonal - 12600) < 1e-3 && cuts.sums.downPlusDiagonal === cuts.sums.twiceT &&
+    cuts.downEqualsOctagon === false);
+
+  const obtuse = runGameLogic("parallelogram-law-in-4", "four_cut_areas", { A: [140, 77] });
+  check("parallelogram-law-in-4/four_cut_areas: an obtuse angle makes the down cut cover the octagon alone",
+    obtuse.switched === false && obtuse.downEqualsOctagon === true &&
+    Math.abs(obtuse.areas.down - obtuse.areas.octagon) < 1e-3 && obtuse.law.holds === true);
+
+  const walk = runGameLogic("parallelogram-law-in-4", "angle_switch", {
+    A: [58.28571428571429, 116.92307692307692],
+    B: [164.28571428571428, 106.92307692307692],
+    C: [114.28571428571429, 76.92307692307692],
+    target: [140, 77], steps: 8,
+  });
+  check("parallelogram-law-in-4/angle_switch: crossing the right angle swaps the cyan corners",
+    walk.switchFlipsAt.join() === "6" && walk.switchedAtStart === true && walk.switchedAtEnd === false &&
+    walk.samples.length === 9 && walk.samples[5].switched === true &&
+    walk.samples[6].switched === false && walk.samples[6].downEqualsOctagon === true &&
+    walk.samples[5].cyan.down.length > 0 && walk.samples[6].cyan.down.length === 0 &&
+    walk.samples[6].cyan.diagonal.length > 0 && walk.samples[8].moves === 8 &&
+    walk.samples.every((sample) => Math.abs(sample.lawResidual) < 1e-6));
+}
+
+// The Parallelogram Illusion actions run the real applet-geometry core.
+{
+  const saved = read["parallelogram-illusion"];
+  check("parallelogram-illusion: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.shift === 291 && saved.width === 425 &&
+    saved.height === 50 && saved.showLine === true && saved.showHint === false &&
+    saved.A.x === 22.5 && saved.B.x === 124.35 && saved.C.x === 421.85 &&
+    saved.E.x === 273.1 && saved.F.x === 374.95 &&
+    saved.redBE === 204.270807 && saved.redCE === 204.270807 &&
+    saved.branch === false && saved.agreement.allPointsMatch === true &&
+    saved.agreement.redBEMatchesCore === true && saved.agreement.redCEMatchesCore === true &&
+    saved.agreement.branchMatchesCore === true &&
+    saved.reading.equal === true && saved.reading.lengths.BE === 204.270807 &&
+    saved.reading.parallelograms.areaABCD === 41650 &&
+    saved.reading.parallelograms.areaABFE === 35084 &&
+    saved.reading.hint.perpendicular === true && saved.reading.hint.atMidpoint === true &&
+    saved.reading.drawing.feFrameSegments === 1);
+
+  const reds = runGameLogic("parallelogram-illusion", "red_lengths", {
+    shift: 291, width: 425, height: 50, showHint: true,
+  });
+  check("parallelogram-illusion/red_lengths: BE and CE match and the hint hits the midpoint",
+    reds.equal === true && reds.lengths.BE === 204.270807 &&
+    reds.lengths.CE === 204.270807 && reds.lengths.difference === 0 &&
+    reds.lengths.BC === 297.5 && reds.hint.drawn === true &&
+    reds.hint.perpendicular === true && reds.hint.atMidpoint === true &&
+    reds.hint.midOfBC.x === 273.1 && reds.hint.foot.y === 175 &&
+    reds.description.includes("The pink line drops"));
+
+  const paras = runGameLogic("parallelogram-illusion", "two_parallelograms", {
+    shift: 400, width: 100, height: 50, showLine: false,
+  });
+  check("parallelogram-illusion/two_parallelograms: both boxes keep their parallel sides past C",
+    paras.parallelograms.ABCD === true && paras.parallelograms.ABFE === true &&
+    paras.parallelograms.sharedSide === "AB" &&
+    paras.parallelograms.sharedSideLength === 197.989899 &&
+    paras.parallelograms.areaABCD === 19600 && paras.parallelograms.areaABFE === 29400 &&
+    paras.drawing.branch === true && paras.drawing.fOnBC === false &&
+    paras.drawing.fPastC === true && paras.drawing.showLine === false &&
+    paras.drawing.feFrameSegments === 1 && paras.drawing.segments.length === 6 &&
+    paras.lengths.BE === 156.524758 && paras.lengths.CE === 156.524758);
+
+  const edge = runGameLogic("parallelogram-illusion", "slider_quirks", {
+    shift: 400, width: 500, height: 100,
+  });
+  check("parallelogram-illusion/slider_quirks: maximum sliders push C past the board edge",
+    edge.lengths.dx === 140 && edge.lengths.side === 350 && edge.lengths.drop === 280 &&
+    edge.lengths.sideClamped === false && edge.maxShiftAndWidth.pastRightEdge === 12.5 &&
+    edge.maxShiftAndWidth.boardWidth === 500 && edge.maxShiftAndWidth.redsEqual === true &&
+    edge.rawValueQuirks.shiftAboveMax === 400 && edge.rawValueQuirks.widthBelowMin === 40 &&
+    edge.rawValueQuirks.heightNotANumber === null);
+
+  const clamped = runGameLogic("parallelogram-illusion", "slider_quirks", {
+    shift: 400, width: 100, height: 50,
+  });
+  check("parallelogram-illusion/slider_quirks: side is clamped up to dx and F-E is drawn twice",
+    clamped.lengths.sideBeforeClamp === 70 && clamped.lengths.dx === 140 &&
+    clamped.lengths.side === 140 && clamped.lengths.sideClamped === true &&
+    clamped.drawing.branch === true && clamped.drawing.fOnBC === false &&
+    clamped.drawing.fPastC === true && clamped.drawing.feFrameSegments === 2);
+}
+
+
+// The Parallels Through Point actions run the real triangle-and-parallels core.
+{
+  const picture = examples["parallels-through-point"].state;
+  const area = runGameLogic("parallels-through-point", "area_identity", picture);
+  check("parallels-through-point/area_identity: the six pieces match the barycentric products and both products agree",
+    area.constructionVisible === true && area.totalArea === 66517.624424 &&
+    area.barycentric.alpha === 0.26238 && area.barycentric.beta === 0.359955 &&
+    area.barycentric.gamma === 0.377664 &&
+    Object.values(area.triangles).every((t) => t.fractionOfS === t.predictedFraction && t.relativeError < 1e-8) &&
+    area.products.holds === true && area.products.relativeError < 1e-8 &&
+    Object.values(area.products.squareErrors).every((e) => e < 1e-8));
+
+  const para = runGameLogic("parallels-through-point", "parallelogram_identity", picture);
+  check("parallels-through-point/parallelogram_identity: the corner parallelograms are 2*weight*weight of ABC",
+    para.parallelogramProduct.holds === true && para.parallelogramProduct.relativeError < 1e-8 &&
+    Object.values(para.parallelograms).every((p) => p.fractionOfS === p.predictedFraction && p.relativeError < 1e-8) &&
+    Object.values(para.parallelogramProduct.pairErrors).every((e) => e < 1e-8) &&
+    para.parallelograms.BKRQ.formula === "2*alpha*gamma" &&
+    para.parallelograms.AMRP.formula === "2*beta*gamma" &&
+    para.parallelograms.CJRN.formula === "2*alpha*beta");
+
+  const lam = runGameLogic("parallels-through-point", "lambda_ratios", picture);
+  check("parallels-through-point/lambda_ratios: MR/KM = beta/(alpha+beta) and the three CMK ratios hold",
+    lam.constructionVisible === true && lam.lambdaFromBarycentric === 0.578394 &&
+    Math.abs(lam.lambdaFromLengths - lam.lambdaFromBarycentric) < 1e-6 &&
+    lam.cmk.measuredArea === 25762.380872 && lam.cmk.relativeError < 1e-8 &&
+    lam.ratios.length === 3 && lam.ratios.every((r) => r.measured === r.expected && r.holds === true) &&
+    lam.ratios.map((r) => r.ratio).join(",") === "JMR/CMK,KNR/CMK,CJRN/CMK");
+
+  const hidden = runGameLogic("parallels-through-point", "area_identity", { ...picture, R: picture.A });
+  check("parallels-through-point/area_identity: R on a corner hides the construction",
+    hidden.constructionVisible === false && hidden.products === null &&
+    /Move R away/.test(hidden.description));
+  const hiddenRatios = runGameLogic("parallels-through-point", "lambda_ratios", { ...picture, R: picture.A });
+  check("parallels-through-point/lambda_ratios: no lambda when the crossings are hidden",
+    hiddenRatios.constructionVisible === false && hiddenRatios.ratios === null);
+
+  const saved = read["parallels-through-point"];
+  check("parallels-through-point: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.explored === true &&
+    saved.names === false && saved.view === "parallelograms" &&
+    saved.A.x === 531.969883 && saved.R.y === 292.306756 &&
+    saved.reading.constructionVisible === true &&
+    saved.reading.totalArea === 66517.624424 &&
+    saved.reading.products.holds === true &&
+    saved.reading.lambdaFromBarycentric === 0.578394 &&
+    saved.reading.result === "done");
+}
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);

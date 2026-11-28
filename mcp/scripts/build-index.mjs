@@ -989,6 +989,15 @@ const CORE_GLOBALS = {
   "parallel-chords/parallel-chords-core.js": ["ParallelChordsCore"],
   "parallel-chords-in-ellipse/parallel-chords-in-ellipse-core.js": ["ParallelChordsInEllipseCore"],
   "parallel-lines-in-crossing-circles/parallel-lines-in-crossing-circles-core.js": ["ParallelLinesInCrossingCirclesCore"],
+  "parallelogram-identity/parallelogram-identity-core.js": ["ParallelogramIdentityCore"],
+  "parallel-to-base/parallel-to-base-core.js": ["ParallelToBaseCore"],
+  "parallelogram-illusion/parallelogram-illusion-core.js": ["ParallelogramIllusionCore"],
+  "parallelogram-iterations/parallelogram-iterations-core.js": ["ParallelogramIterationsCore"],
+  "parallelogram-law/parallelogram-law-core.js": ["ParallelogramLawCore"],
+  "parallelogram-law-in-4/parallelogram-law-in-4-core.js": ["ParallelogramLawIn4Core"],
+  "parallels-in-triangle/parallels-in-triangle-core.js": ["ParallelsInTriangleCore"],
+  "parallels-through-point/parallels-through-point-core.js": ["ParallelsThroughPointCore"],
+  "parpolygon/parpolygon-core.js": ["ParpolygonCore"],
 };
 
 const games = [];
