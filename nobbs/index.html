@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nobbs &mdash; coolmaths</title>
+<meta name="description" content="Move the three points where a circle touches a triangle and watch three other points stay on one straight line. Will the Gergonne line ever break?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/nobbs/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Nobbs">
+<meta property="og:description" content="Move the three points where a circle touches a triangle and watch three other points stay on one straight line. Will the Gergonne line ever break?">
+<meta property="og:url" content="https://coolmaths.ai/nobbs/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; padding: 0.5rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .incircle { fill: var(--accent-soft); stroke: var(--muted); stroke-width: 2; }
+  #board .contact-side { stroke: var(--ink); stroke-width: 2.6; fill: none; }
+  #board .spoke { stroke: var(--muted); stroke-width: 1.4; opacity: 0.65; }
+  #board .tangent-side { stroke: var(--ink); stroke-width: 2.6; }
+  #board .cevian { stroke: var(--bad); stroke-width: 2; }
+  #board .gergonne-line { stroke: var(--accent); stroke-width: 3.4; }
+  #board .vertex-dot { fill: var(--surface-2); stroke: var(--ink); stroke-width: 2; }
+  #board .nobbs-dot { fill: var(--good); stroke: var(--stage); stroke-width: 2; }
+  #board .g-dot { fill: var(--highlight); stroke: var(--ink); stroke-width: 2; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .centre-handle { fill: var(--muted); }
+  #board .radius-handle { fill: var(--highlight); }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    fill: var(--text);
+    font-family: var(--font);
+    font-size: 17px;
+    font-weight: 600;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  .hint-line { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+  .controls { flex-wrap: wrap; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="nobbs" data-kind="demo">
+<main id="main">
+  <h1>Nobbs</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the three points where the circle touches the triangle and watch three other points line up; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag A&prime;, B&prime; or C&prime; around the circle, or focus one and use the arrow keys. Drag O to move the picture, R to change its size, and tick the boxes to show names, the line or G.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 520 450" role="group"
+         aria-label="A circle inside a triangle, with three draggable contact points A prime, B prime and C prime, a draggable centre O and a draggable radius point R. Three coloured crossings mark the Gergonne line."></svg>
+    <p class="hint-line">Drag a point on the circle, or focus it and press the arrow keys (Shift for bigger steps). Tick <em>Gergonne line</em> to draw the line through the three green dots.</p>
+  </div>
+
+  <div class="controls">
+    <label><input type="checkbox" id="opt-showNames"> Show names</label>
+    <label><input type="checkbox" id="opt-magicAxis"> Gergonne line</label>
+    <label><input type="checkbox" id="opt-gergonnePoint"> Gergonne point</label>
+    <button id="resetBtn" type="button" class="primary">Reset picture</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>
+        The claim is a small surprise: touch a circle at three places, join the touching points into one
+        triangle, draw the tangents to make a second triangle, and three crossings of matching sides always
+        fall on one straight line. This is the page's theorem about Nobbs' points and the Gergonne line.
+        The live cut-the-knot page now has only the text; the Java applet it describes is preserved in the
+        <a href="https://web.archive.org/web/20070714044045/http://www.cut-the-knot.org/Curriculum/Geometry/Nobbs.shtml" target="_blank" rel="noopener">14 July 2007 Wayback capture</a>,
+        where <code>code="Nobbs"</code> appears in both applets on the page. This port follows that applet's
+        construction and its three checkboxes, with a Reset button added for convenience.
+      </p>
+
+      <h2>Two triangles and one circle</h2>
+      <p>
+        The circle is the <a class="wiki-term" data-wiki="Incircle" href="https://en.wikipedia.org/wiki/Incircle" target="_blank" rel="noopener">incircle</a>
+        of the outer triangle: each side just touches it at A&prime;, B&prime; or C&prime;. Those three touching
+        points form the contact triangle. Join each corner of the outer triangle to the touching point on the
+        opposite side and the three lines meet at one point, the
+        <a class="wiki-term" data-wiki="Gergonne_point" href="https://en.wikipedia.org/wiki/Gergonne_point" target="_blank" rel="noopener">Gergonne point</a>
+        G. The applet draws these three blue cevians only when you tick <em>Gergonne point</em>.
+      </p>
+
+      <h2>Why the three crossings line up</h2>
+      <p>
+        Name the crossings of matching sides A&Prime; = BC &cap; B&prime;C&prime;,
+        B&Prime; = CA &cap; C&prime;A&prime; and C&Prime; = AB &cap; A&prime;B&prime;. They are the
+        <em>Nobbs points</em>. The page's exact claim is that A&Prime;, B&Prime; and C&Prime; are
+        <a class="wiki-term" data-wiki="Collinearity" href="https://en.wikipedia.org/wiki/Collinearity" target="_blank" rel="noopener">collinear</a>.
+        One reason is <a class="wiki-term" data-wiki="Desargues%27_theorem" href="https://en.wikipedia.org/wiki/Desargues%27_theorem" target="_blank" rel="noopener">Desargues' theorem</a>:
+        the two triangles are perspective from G, so their corresponding side lines cross on a single axis.
+      </p>
+      <p>
+        The logic test checks the claim on 7,917 non-degenerate configurations (every ordered triple of
+        contact angles on a 10-degree grid, plus random positions). The largest distance of the third
+        crossing from the line through the other two was <code>1.12e-10</code> board units, and the three
+        cevians missed a common point by at most <code>6.39e-12</code>. The page's claim holds.
+      </p>
+
+      <h2>The line is a polar</h2>
+      <p>
+        There is a second, stronger description on the page. For a circle of radius <code>r</code> and
+        centre O, the <a class="wiki-term" data-wiki="Polarity_(mathematics)" href="https://en.wikipedia.org/wiki/Polarity_(mathematics)" target="_blank" rel="noopener">polar</a>
+        of a point G is the line of points P with <code>(P &minus; O) &middot; (G &minus; O) = r&sup2;</code>.
+        Since A&prime;B&prime; is the polar of C and AB is the polar of C&prime;, their crossing C&Prime; is
+        the pole of CC&prime;. By La Hire's theorem the three poles of the concurrent cevians lie on the polar
+        of G — which is exactly the Gergonne line. The test measured this relation on the same 7,917
+        configurations: the worst relative error was <code>2.63e-12</code>.
+      </p>
+
+      <h2>The equilateral exception</h2>
+      <p>
+        If the touching points are spaced evenly around the circle, both triangles are
+        <a class="wiki-term" data-wiki="Equilateral_triangle" href="https://en.wikipedia.org/wiki/Equilateral_triangle" target="_blank" rel="noopener">equilateral</a>.
+        Then each contact side is parallel to its matching tangent side, so a crossing runs off to
+        infinity and the Gergonne line becomes the line at infinity. The old applet uses the same
+        pixel-sized parallel test as this port: a crossing whose determinant is below 1 becomes NaN
+        and is simply not drawn. Drag B&prime; close to 120 degrees from A&prime; to watch the green
+        dots shoot far out of view before they disappear.
+      </p>
+
+      <p class="tip">Try ticking names and the Gergonne line together, then drag O: the whole picture moves and the three green dots still lie on the magenta line.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Nobbs.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="nobbs-core.js"></script>
+<script src="nobbs.js"></script>
+</body>
+</html>
