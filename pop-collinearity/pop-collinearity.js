@@ -27,7 +27,8 @@
   };
 
   let state = Core.start();
-  let shown = Core.compute(state); // the applet keeps its last drawn picture
+  let current = Core.compute(state);
+  let shown = current.ok ? current : null; // the applet keeps its last picture
 
   /** Status line and the record's result marker, in one place. */
   function say(text, kind) {
@@ -98,7 +99,7 @@
   }
 
   function draw() {
-    const g = shown.ok ? shown : Core.compute(state);
+    const g = shown;
     if (!g || !g.ok) return;
 
     sideAB.set(state.A, state.B).show(true);
@@ -127,7 +128,7 @@
   }
 
   function statusText() {
-    const g = shown.ok ? shown : Core.compute(state);
+    const g = current;
     if (!g || !g.ok) {
       return "P is on a line that makes the circles impossible to draw. Move P off that line to see the construction again.";
     }
@@ -146,8 +147,8 @@
 
   /** Redraw, speak the construction in words, and save the position. */
   function render(note) {
-    const fresh = Core.compute(state);
-    if (fresh.ok) shown = fresh; // a degenerate P keeps the previous picture
+    current = Core.compute(state);
+    if (current.ok) shown = current; // a degenerate P keeps the previous picture
     draw();
     updateButtons();
     say(note ? note + " " + statusText() : statusText(), Core.result(state));

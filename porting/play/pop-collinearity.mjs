@@ -3,17 +3,23 @@
 // Run with: NODE_PATH=$(npm root -g) node porting/play.mjs pop-collinearity
 export default async ({ page, first, log, shot, idle, text }) => {
   const handle = (name) => page.locator(`#board [aria-label^="Point ${name}."]`);
+  const clientOf = (p) => page.evaluate((q) => {
+    const m = document.getElementById("board").getScreenCTM();
+    const v = new DOMPoint(q.x, q.y).matrixTransform(m);
+    return { x: v.x, y: v.y };
+  }, p);
+  const raw = (name) => page.evaluate((n) => {
+    const nodes = [...document.querySelectorAll("#board .geom-handle")];
+    const el = nodes.find((x) => (x.getAttribute("aria-label") || "").startsWith(`Point ${n}.`));
+    return { x: Number(el.getAttribute("cx")), y: Number(el.getAttribute("cy")) };
+  }, name);
   const drag = async (name, target) => {
-    const svg = await page.locator("#board").boundingBox();
     const dot = await handle(name).boundingBox();
-    if (!dot || !svg) throw new Error(`no handle for ${name}`);
+    if (!dot) throw new Error(`no handle for ${name}`);
+    const to = await clientOf(target);
     await page.mouse.move(dot.x + dot.width / 2, dot.y + dot.height / 2);
     await page.mouse.down();
-    await page.mouse.move(
-      svg.x + (target.x / 650) * svg.width,
-      svg.y + (target.y / 600) * svg.height,
-      { steps: 8 },
-    );
+    await page.mouse.move(to.x, to.y, { steps: 8 });
     await page.mouse.up();
   };
   const pressed = async (key) => (await page.getAttribute(`#${key}Btn`, "aria-pressed")) === "true";
@@ -84,14 +90,11 @@ export default async ({ page, first, log, shot, idle, text }) => {
   await shot("quirk");
 
   // Move P onto line BC: the applet stops and keeps the last good picture.
-  const where = async (name) => {
-    const words = await handle(name).getAttribute("aria-label");
-    const m = /at board position (-?\d+), (-?\d+)/.exec(words || "");
-    if (!m) throw new Error(`no position spoken for ${name}`);
-    return { x: Number(m[1]), y: Number(m[2]) };
-  };
-  const Bp = await where("B"), Cp = await where("C");
-  await drag("P", { x: (Bp.x + Cp.x) / 2, y: (Bp.y + Cp.y) / 2 });
+  const Bp = await raw("B"), Cp = await raw("C");
+  const onBC = { x: (Bp.x + Cp.x) / 2, y: (Bp.y + Cp.y) / 2 };
+  log("dragging P onto BC at", JSON.stringify(onBC), "from", JSON.stringify(await raw("P")));
+  await drag("P", onBC);
+  log("P now at", JSON.stringify(await raw("P")));
   const impossible = await status();
   log("P on DE:", impossible);
   if (!impossible.includes("Move P off that line")) throw new Error("the degenerate line was not reported");
