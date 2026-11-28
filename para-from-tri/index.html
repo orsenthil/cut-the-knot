@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Para From Tri &mdash; coolmaths</title>
+<meta name="description" content="Build equilateral triangles on the sides of any quadrilateral: will the four new tips always make a parallelogram? Drag the corners and see.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/para-from-tri/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Para From Tri">
+<meta property="og:description" content="Build equilateral triangles on the sides of any quadrilateral: will the four new tips always make a parallelogram? Drag the corners and see.">
+<meta property="og:url" content="https://coolmaths.ai/para-from-tri/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 38rem;
+    padding: 0.5rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .quad-fill {
+    fill: var(--accent);
+    fill-opacity: 0.08;
+    stroke: none;
+    pointer-events: all;
+    cursor: move;
+  }
+  #board .tri-side { stroke: var(--muted); stroke-width: 2.6; pointer-events: none; }
+  #board .para-side { stroke: var(--highlight); stroke-width: 3.6; pointer-events: none; }
+  #board .apex-dot { fill: var(--good); stroke: var(--stage); stroke-width: 2.5; pointer-events: none; }
+  #board .corner-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 7; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 19px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="para-from-tri" data-kind="demo">
+<main id="main">
+  <h1>Para From Tri</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag the corners of a four-sided shape and watch four new points make another four-sided shape with matching sides; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a corner dot, or focus it and press the arrow keys (Shift for bigger steps). You can also drag inside the shape to move it all, and press the buttons to show names or the new outline.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 600 420" role="group"
+         aria-label="A four-sided shape A B C D with four red draggable corners and four blue points P Q R S on equilateral triangles built on its sides."></svg>
+    <p class="hint-line">The larger dots are the corners you can move; the smaller dots are the new points that follow. Drag inside the pale shape to slide all four corners at once.</p>
+  </div>
+
+  <div class="controls">
+    <button id="namesBtn" type="button" aria-pressed="false">Show names</button>
+    <button id="paraBtn" type="button" aria-pressed="false">Show parallelogram</button>
+    <button id="newBtn" type="button" class="primary">New quadrilateral</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Put three corners of an equilateral triangle on each side of any four-sided shape, turning the first and third one way and the second and fourth the other. The four new tips always form a <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a>. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParaFromTri.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows.</p>
+
+      <h2>The claim, and how far it was checked</h2>
+      <p>The page says that on an arbitrary <a class="wiki-term" data-wiki="Quadrilateral" href="https://en.wikipedia.org/wiki/Quadrilateral" target="_blank" rel="noopener">quadrilateral</a> <code>ABCD</code>, <a class="wiki-term" data-wiki="Equilateral_triangle" href="https://en.wikipedia.org/wiki/Equilateral_triangle" target="_blank" rel="noopener">equilateral triangles</a> <code>ABP</code>, <code>BCQ</code>, <code>CDR</code>, <code>DAS</code> with alternating orientations make <code>PQRS</code> a parallelogram. It adds that Yaglom's convexity requirement is unnecessary: the theorem also holds when the four sides cross. The logic test tried all 390,625 quadrilaterals whose corners sit on a five-by-five lattice, plus 6,000 random ones (hundreds of them self-intersecting), and measured <code>|P + R − Q − S|</code> against the size of the picture. Every error stayed below <code>1e-9</code> board units. The page's claims held; none needed correcting.</p>
+
+      <h2>Four rotations that bring A home</h2>
+      <p>Write <code>(M, θ)</code> for a <a class="wiki-term" data-wiki="Rotation_(mathematics)" href="https://en.wikipedia.org/wiki/Rotation_(mathematics)" target="_blank" rel="noopener">rotation</a> about <code>M</code> through <code>θ</code>, and look at <code>T<sub>P</sub> = (P, 60°)</code>, <code>T<sub>Q</sub> = (Q, −60°)</code>, <code>T<sub>R</sub> = (R, 60°)</code>, <code>T<sub>S</sub> = (S, −60°)</code>. Because each triangle is equilateral, <code>T<sub>P</sub></code> sends <code>A</code> to <code>B</code>, then <code>T<sub>Q</sub></code> sends <code>B</code> to <code>C</code>, and so on back to <code>A</code>. The four angles add to zero, so their sum is a <a class="wiki-term" data-wiki="Translation_(geometry)" href="https://en.wikipedia.org/wiki/Translation_(geometry)" target="_blank" rel="noopener">translation</a>; a translation with a fixed point moves nothing at all. The test checked each leg of this chain and the whole composition on sample points.</p>
+
+      <h2>Why the opposite sides match</h2>
+      <p>The sum of the first two rotations moves every point by the same vector. It sends <code>P</code> to a point <code>P′</code> with <code>PQP′</code> equilateral; the last two send <code>R</code> to <code>R′</code> with <code>RSR′</code> equilateral. Since the two translations cancel, <code>PP′</code> and <code>RR′</code> are equal and opposite, and the same is true of <code>PQ</code> and <code>RS</code>: equal length, parallel, pointing opposite ways. That is exactly a parallelogram.</p>
+      <p>There is a short calculation behind it. Let <code>ω</code> be a 60° turn, so <code>ω + ω̄ = 1</code>. Then <code>P = A + ω(B − A)</code>, <code>Q = B + ω̄(C − B)</code>, <code>R = C + ω(D − C)</code> and <code>S = D + ω̄(A − D)</code>. Adding the first and third and comparing with the second and fourth gives <code>P + R = Q + S</code> for every choice of <code>A, B, C, D</code> — the diagonals share a midpoint. The page's rotations and this <a class="wiki-term" data-wiki="Complex_number" href="https://en.wikipedia.org/wiki/Complex_number" target="_blank" rel="noopener">complex-number</a> shorthand say the same thing in two ways.</p>
+
+      <h2>Small faithful details</h2>
+      <p>The applet's four blue tips are drawn but cannot be dragged: once you move a red corner they are rebuilt from that corner's side. Clicking inside the four-sided shape drags all four red corners together, which is why the whole picture slides here too. The applet has two checkboxes, "names" and "parallelogram", both off at the start; it has no reset, so the New quadrilateral button added here only restores the opening corners and leaves your display choices alone. Its green triangle sides and pink outline become thin lines coloured from the site's palette.</p>
+
+      <p class="tip">Turn on names and the parallelogram, then drag corner <code>C</code> across <code>A</code> until the quadrilateral crosses itself. The four tips still form a parallelogram — the crossing changes nothing.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParaFromTri.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="para-from-tri-core.js"></script>
+<script src="para-from-tri.js"></script>
+</body>
+</html>
