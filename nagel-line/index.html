@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nagel Line &mdash; coolmaths</title>
+<meta name="description" content="Drag the corners of a triangle: why do its incenter, centroid, Spieker center and Nagel point always line up in the same ratios?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/nagel-line/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Nagel Line">
+<meta property="og:description" content="Drag the corners of a triangle: why do its incenter, centroid, Spieker center and Nagel point always line up in the same ratios?">
+<meta property="og:url" content="https://coolmaths.ai/nagel-line/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.75rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .tri { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+  #board .medial { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 7 5; }
+  #board .nagel-line { stroke: var(--accent); stroke-width: 3; }
+  #board .ex-line { fill: none; stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 3 5; }
+  #board .medial-side { fill: none; stroke: var(--muted); stroke-width: 1.8; }
+  #board .excircle { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 3 5; }
+  #board .incircle { fill: var(--good); fill-opacity: 0.05; stroke: var(--good); stroke-width: 2; }
+  #board .spieker-circle {
+    fill: var(--highlight); fill-opacity: 0.4; stroke: var(--bad);
+    stroke-width: 1.8; stroke-dasharray: 6 4;
+  }
+  #board .cevian { stroke: var(--accent); stroke-width: 2.2; }
+  #board .median { stroke: var(--bad); stroke-width: 1.8; stroke-dasharray: 8 4; }
+  #board .medial-cevian { stroke: var(--accent); stroke-width: 1.8; stroke-dasharray: 5 4; }
+  #board .medial-median { stroke: var(--bad); stroke-width: 1.4; stroke-dasharray: 3 4; }
+  #board .contact-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 1.2; }
+  #board .medial-contact-dot { fill: var(--muted); stroke: var(--stage); stroke-width: 1; }
+  #board .incenter-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .centroid-dot { fill: var(--bad); stroke: var(--stage); stroke-width: 1.5; }
+  #board .spieker-dot { fill: var(--highlight); stroke: var(--ink); stroke-width: 1.8; }
+  #board .nagel-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 2; }
+  #board .glabel {
+    fill: var(--text); font-family: var(--font); font-size: 0.95rem;
+    font-weight: 600; pointer-events: none;
+  }
+  #board .glabel.small { font-size: 0.8rem; }
+  #board .mid-label { fill: var(--muted); }
+  #board .contact-label { fill: var(--accent); }
+  #board .nagel-label { fill: var(--accent); stroke: var(--stage); stroke-width: 0.5px; paint-order: stroke; }
+  #board .spieker-label { fill: var(--text); stroke: var(--stage); stroke-width: 0.5px; paint-order: stroke; }
+  #board .incenter-label { fill: var(--good); }
+  #board .centroid-label { fill: var(--bad); }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { flex-wrap: wrap; gap: 0.5rem; }
+</style>
+</head>
+<body data-game="nagel-line" data-kind="demo">
+<main id="main">
+  <h1>Nagel Line</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move a triangle's corners and watch four special dots stay on one straight line.<br>
+    <strong>How to play:</strong> Drag A, B or C, or focus a corner and use the arrow keys. Turn on the switches to see the circles and construction lines, then press Check the claim.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 450" role="group"
+         aria-label="A triangle with its medial triangle and the line through its incenter, centroid, Spieker center and Nagel point"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="newBtn" type="button" class="primary" aria-label="Reset the triangle to its starting shape">Reset triangle</button>
+    <button id="incircleBtn" type="button" aria-pressed="false" aria-label="Show the incircle of ABC">Show incircle</button>
+    <button id="centroidBtn" type="button" aria-pressed="false" aria-label="Show the medians of ABC">Show centroid</button>
+    <button id="nagelBtn" type="button" aria-pressed="false" aria-label="Show the excircles and Nagel point of ABC">Show Nagel point</button>
+    <button id="spiekerBtn" type="button" aria-pressed="false" aria-label="Show the Spieker circle">Show Spieker center</button>
+    <button id="incircleMBtn" type="button" aria-pressed="false" aria-label="Show the incircle of DEF">Show incircle in DEF</button>
+    <button id="centroidMBtn" type="button" aria-pressed="false" aria-label="Show the medians of DEF">Show centroid in DEF</button>
+    <button id="nagelMBtn" type="button" aria-pressed="false" aria-label="Show the Nagel construction of DEF">Show Nagel point in DEF</button>
+    <button id="namesBtn" type="button" aria-pressed="true" aria-label="Hide the point names">Hide names</button>
+    <button id="checkBtn" type="button" aria-label="Check the collinearity and the three ratios">Check the claim</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The original page says the applet may suggest an interesting fact: four different ways of finding a centre of a triangle give four points on one line, always spaced in the same way. That is the claim below, and the logic test recomputes it for more than five thousand triangles without finding a counterexample.</p>
+
+      <h2>Four dots on one line</h2>
+      <p>The page states: <em>&ldquo;In any triangle ABC, four points, the incenter (I), the <a class="wiki-term" data-wiki="Centroid" href="https://en.wikipedia.org/wiki/Centroid" target="_blank" rel="noopener">centroid</a> (G), the Spieker center (S) and the <a class="wiki-term" data-wiki="Nagel_point" href="https://en.wikipedia.org/wiki/Nagel_point" target="_blank" rel="noopener">Nagel point</a> (M) are collinear. Moreover, IS = SM, IG = 2&middot;GS, MG = 2&middot;IG.&rdquo;</em> The orange dots in the drawing are those four points and the purple line joins I to M. Here S is the <a class="wiki-term" data-wiki="Incenter" href="https://en.wikipedia.org/wiki/Incenter" target="_blank" rel="noopener">incenter</a> of the medial triangle, which is what the page calls the <a class="wiki-term" data-wiki="Spieker_center" href="https://en.wikipedia.org/wiki/Spieker_center" target="_blank" rel="noopener">Spieker center</a>. This is more than the sibling <em>Nagel Point</em> applet shows: that one only proves that the three lines from the corners to the excircle touch points meet at M (by Ceva), while this one is about the line and the ratios between the centres.</p>
+
+      <h2>A half-size copy of the triangle</h2>
+      <p>Let D, E and F be the midpoints of BC, CA and AB. The <a class="wiki-term" data-wiki="Medial_triangle" href="https://en.wikipedia.org/wiki/Medial_triangle" target="_blank" rel="noopener">medial triangle</a> DEF is the image of ABC under a <a class="wiki-term" data-wiki="Homothety" href="https://en.wikipedia.org/wiki/Homothety" target="_blank" rel="noopener">homothety</a> centred at G with coefficient <code>&minus;1/2</code>: for instance <code>D = G &minus; (A &minus; G)/2</code>. A similarity sends each centre to the corresponding centre of the image, so the incenter I of ABC lands on the incenter S of DEF. A negative homothety turns a point through G and halves its distance to G, giving <code>IG = 2 GS</code> and putting I, G and S on one line. Press &ldquo;Show incircle in DEF&rdquo; to see that small incircle.</p>
+
+      <h2>The Nagel point of the smaller triangle</h2>
+      <p>The same homothety sends the Nagel point M of ABC to the Nagel point T of DEF, so M, G and T also line up with <code>MG = 2 GT</code>. The page's convenient fact is that the Nagel point of DEF <em>is</em> the incenter I of ABC, so <code>MG = 2 IG</code>. The logic test checks this identity independently from side lengths and barycentric weights, as well as checking the excircle touch points that make M the Nagel point of ABC. Press &ldquo;Show Nagel point&rdquo; and &ldquo;Show Nagel point in DEF&rdquo; to see the two constructions together.</p>
+
+      <h2>Reading off the ratios</h2>
+      <p>Put I at position <code>0</code> on the line and M at <code>1</code>. The homothety facts give G at <code>1/3</code> and S at <code>1/2</code>, so S is the midpoint of I and M. Then <code>IS = SM = 1/2</code>, <code>IG = 1/3</code>, <code>GS = 1/6</code> and <code>MG = 2/3</code> (all measured along the same line). That is exactly <code>IS = SM</code>, <code>IG = 2 GS</code> and <code>MG = 2 IG</code>. The page compares this with the <a class="wiki-term" data-wiki="Euler_line" href="https://en.wikipedia.org/wiki/Euler_line" target="_blank" rel="noopener">Euler line</a>, where the circumcenter, nine-point center, centroid and orthocenter sit in the same ratios.</p>
+
+      <p class="tip">Try pulling one corner very close to another: the four dots spread far apart, but the three ratios still hold.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/NagelLine.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="nagel-line-core.js"></script>
+<script src="nagel-line.js"></script>
+</body>
+</html>
