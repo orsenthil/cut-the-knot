@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pythagorean Droodle &mdash; coolmaths</title>
+<meta name="description" content="Three squares ride on the sides of a right triangle as it spins around a pin. What is this water-filled gadget trying to show, and why do the square areas still fit together at every angle?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pyth-droodle/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Pythagorean Droodle">
+<meta property="og:description" content="Three squares ride on the sides of a right triangle as it spins around a pin. What is this water-filled gadget trying to show, and why do the square areas still fit together at every angle?">
+<meta property="og:url" content="https://coolmaths.ai/pyth-droodle/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.5rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .square { fill: none; stroke-width: 2.6; stroke-linejoin: round; }
+  #board .square-ab { stroke: var(--good); }
+  #board .square-bc { stroke: var(--bad); }
+  #board .square-ca { stroke: var(--accent); }
+  #board .water { fill: #3b82c4; fill-opacity: 0.55; stroke: none; }
+  #board .tri { fill: var(--accent-soft); stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; }
+  #board .right-mark { fill: none; stroke: var(--ink); stroke-width: 2; }
+  #board .water-line { stroke: var(--muted); stroke-width: 1.8; stroke-dasharray: 6 5; }
+  #board .pivot { fill: var(--bad); stroke: var(--stage); stroke-width: 2; }
+  #board .area-label {
+    font-family: var(--mono);
+    font-size: 1.1rem;
+    font-weight: 700;
+    fill: var(--text);
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 4px;
+    pointer-events: none;
+  }
+  #board .corner-label {
+    font-family: var(--mono);
+    font-size: 1rem;
+    font-weight: 700;
+    fill: var(--ink);
+    pointer-events: none;
+  }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .vertex-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  .controls { flex-wrap: wrap; gap: 0.5rem; }
+  .controls button { min-height: 2.75rem; }
+  .controls button[aria-pressed="true"] { border-color: var(--accent); }
+  .hint-line { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body data-game="pyth-droodle" data-kind="demo">
+<main id="main">
+  <h1>Pythagorean Droodle</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#area">Area</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Spin a right-angled triangle with a square on each side and guess what the blue water is trying to show; there is nothing to win.<br>
+    <strong>How to play:</strong> Drag the corners A, B or C, or focus one and use the arrow keys (Shift for bigger steps). Press Go to spin the wheel, Stop to hold it, Hint for the water, and Reset to start over.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 550 500" role="group"
+         aria-label="A right triangle with draggable corners A, B and C. In Go mode it turns about the midpoint of its slanted side and carries a square on each side; Hint fills the part of each square below a horizontal water line."></svg>
+    <p class="hint-line">The pivot is the midpoint of the slanted side. Drag with a mouse or finger, or use a focused corner's arrow keys.</p>
+  </div>
+
+  <div class="controls" role="group" aria-label="Gadget controls">
+    <button id="triangleBtn" type="button" aria-pressed="true" aria-label="Show the triangle and its three draggable corners">Triangle</button>
+    <button id="goBtn" type="button" class="primary" aria-pressed="false" aria-label="Turn the squares about the pivot">Go</button>
+    <button id="stopBtn" type="button" aria-pressed="false" aria-label="Hold the wheel at its current angle">Stop</button>
+    <button id="hintBtn" type="button" aria-pressed="false" aria-label="Show or hide the blue water" disabled>Hint</button>
+    <button id="turnBtn" type="button" aria-label="Turn the wheel one small step" disabled>Turn once</button>
+    <button id="resetBtn" type="button" aria-label="Reset the triangle and the wheel to their opening positions">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A droodle is a picture with a question attached: <em>what is it?</em> The live <a href="https://www.cut-the-knot.org/pythagoras/PythDroodle.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds this applet, but its only words say that the gadget physically demonstrates (without proving) a famous theorem and asks you to work out what it is. Its "Explanation" link points to the <a href="https://www.cut-the-knot.org/pythagoras/index.shtml" target="_blank" rel="noopener">proof index</a>. A Wayback snapshot from 2006 has the same short text, so the details below were read from the applet's bytecode, not from a fuller article.</p>
+
+      <h2>Three squares on a right triangle</h2>
+      <p>Start with a <a class="wiki-term" data-wiki="Right_triangle" href="https://en.wikipedia.org/wiki/Right_triangle" target="_blank" rel="noopener">right triangle</a>: A and B share a row, C and B share a column, so the corner at B is square. On each side the applet drops a perpendicular from the opposite corner, then lays off a length equal to that side. The four corners make a genuine <a class="wiki-term" data-wiki="Square_(geometry)" href="https://en.wikipedia.org/wiki/Square_(geometry)" target="_blank" rel="noopener">square</a>, pointing away from the triangle. Its <a class="wiki-term" data-wiki="Area" href="https://en.wikipedia.org/wiki/Area" target="_blank" rel="noopener">area</a> is the side length squared: <code>a²</code>, <code>b²</code> and <code>c²</code>. The opening triangle has legs 50 and 90, so the three areas are 2500, 8100 and 10600. The logic test checked all four sides and all four right angles of every square at every sampled angle: none of them changed as the wheel turned.</p>
+
+      <h2>The pin in the middle</h2>
+      <p>The wheel turns about the midpoint of the slanted side AC, marked by the small dot. Because the angle at B is right, that midpoint is the centre of the <a class="wiki-term" data-wiki="Circumcircle" href="https://en.wikipedia.org/wiki/Circumcircle" target="_blank" rel="noopener">circle</a> through all three corners, and it is equally far from each of them. The applet adds about 1.75° per repaint. The pivot never moves, and neither do the sizes of the squares: the whole picture is a rigid rotation. The logic test compared this construction with a second transcription of the applet's own rotation and square code at 19,250 position-and-angle cases — including random, mirrored, tiny and huge triangles — with no disagreement.</p>
+
+      <h2>The theorem the gadget hints at</h2>
+      <blockquote><code>a² + b² = c²</code>, &nbsp; here &nbsp; <code>2500 + 8100 = 10600</code>.</blockquote>
+      <p>That is the <a class="wiki-term" data-wiki="Pythagorean_theorem" href="https://en.wikipedia.org/wiki/Pythagorean_theorem" target="_blank" rel="noopener">Pythagorean theorem</a>. The test verified it for every right triangle in the sweep, and also verified that it fails for a triangle whose corner at B is not right — the right angle is the whole point. The spinning is only a demonstration: it shows the three square areas sitting together on a rigid frame, it does not explain why they must add up.</p>
+
+      <h2>What the water does — and does not — show</h2>
+      <p>Hint paints the part of each square below the horizontal line through the pivot. At the opening angle that is all of the <code>a²</code> square, half of the <code>b²</code> square and a corner of the <code>c²</code> square: 8935 square units in all. One might guess that the water keeps its total volume as the wheel turns. That guess is false: the logic test swept a full turn and found the total varies by thousands of square units, because the line stays fixed while each square tilts and paints only what lies below it. What never changes is the square areas and their sum. The applet also keeps two small quirks faithfully: pressing Stop from Triangle leaves the triangle on screen (the old Demo flag was never set), and Hint is greyed out while Triangle is selected. The applet rounded its water polygons to whole pixels; this page keeps the exact lines. Triangle, Go, Stop, Hint, Turn once and Reset are the applet's controls, with Turn once and Reset added here for keyboard players.</p>
+
+      <p class="tip">Press Go, then Hint, and watch one square tip out of the water while another fills; switch to Triangle and drag B until the short side becomes the long one.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/pythagoras/PythDroodle.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pyth-droodle-core.js"></script>
+<script src="pyth-droodle.js"></script>
+</body>
+</html>
