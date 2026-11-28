@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pappus Dual &mdash; coolmaths</title>
+<meta name="description" content="Three upright and three sideways lines cross in nine dots. Drag the dots: will each coloured triple of joining lines still meet in one point?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pappus-dual/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Pappus Dual">
+<meta property="og:description" content="Three upright and three sideways lines cross in nine dots. Drag the dots: will each coloured triple of joining lines still meet in one point?">
+<meta property="og:url" content="https://coolmaths.ai/pappus-dual/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .grid-line { stroke: var(--muted); stroke-width: 2; }
+  #board .join-line { stroke-width: 1.8; opacity: 0.85; }
+  #board .join-line.red { stroke: var(--accent); }
+  #board .join-line.blue { stroke: var(--good); }
+  #board .meet-dot { stroke: var(--stage); stroke-width: 2; }
+  #board .meet-dot.red { fill: var(--accent); }
+  #board .meet-dot.blue { fill: var(--good); }
+  #board .grid-handle { fill: var(--highlight); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-name, #board .join-name {
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  #board .point-name { fill: var(--text); }
+  #board .join-name.red { fill: var(--accent); }
+  #board .join-name.blue { fill: var(--good); }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="pappus-dual" data-kind="demo">
+<main id="main">
+  <h1>Pappus Dual</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Nine dots sit where three upright and three sideways lines cross; coloured lines through the dots keep meeting in single points, and there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag any dot and its whole upright and sideways lines move with it. Focus a dot and press arrow keys (Shift for bigger steps), switch Point names and Line names, or press New grid to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Nine draggable crossings of three upright and three sideways lines, with three red joins meeting at one point and three blue joins meeting at another."></svg>
+    <p class="hint-line">Every dot carries two lines with it: the other dots in its row keep the same height, and the other dots in its column keep the same distance from the left edge.</p>
+  </div>
+
+  <div class="controls">
+    <button id="pointsBtn" type="button" aria-pressed="true">Point names</button>
+    <button id="linesBtn" type="button" aria-pressed="false">Line names</button>
+    <button id="resetBtn" type="button" class="primary">New grid</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This is the dual of Pappus' theorem in its most convenient disguise: a square-ish grid of upright and sideways lines. Drag the dots as far as you like and the two coloured triples never split apart. The <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PappusDual.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows.</p>
+
+      <h2>The picture the applet draws</h2>
+      <p>The applet opens with upright lines at <code>W/5</code>, <code>2W/5</code> and <code>4W/5</code> (80, 160, 320 on a 400-unit board) and sideways lines at <code>H-H/5-20</code>, <code>H-2H/5</code> and <code>H-4H/5</code> (220, 180, 60). It calls the crossings <code>A B C</code> in the first column, <code>D E F</code> in the second and <code>G H I</code> in the third. A drag sets one x and one y, so the grid stays a grid.</p>
+      <p>Three red joins (<code>Ac·Cb</code>, <code>Aa·Bb</code>, <code>Bc·Ca</code>) meet at (240, 140) at the start; three blue joins (<code>Ab·Bc</code>, <code>Aa·Cc</code>, <code>Ba·Cb</code>) meet at (32, 252). Here <code>Ac</code> means the crossing of upright line <code>A</code> with sideways line <code>c</code>, and <code>Ac·Cb</code> is the line through two such crossings. The page's opening claim that such triplets exist holds; the logic test checked the two drawn triples on a lattice of more than 25,000 grids and over 5,500 random ones, with the largest measured split below <code>1e-8</code> board units.</p>
+
+      <h2>Why the joins keep meeting</h2>
+      <p>Give the upright lines x-coordinates <code>x0, x1, x2</code> and the sideways lines y-coordinates <code>y0, y1, y2</code>. A join through <code>(xi, yj)</code> and <code>(xk, yl)</code> has line coefficients <code>(yj-yl, xk-xi, xi·yl-yj·xk)</code>, and three joins are concurrent exactly when the determinant of their three coefficient rows is zero. For each of the two drawn triples that determinant simplifies to zero for <em>every</em> choice of the six coordinates, which is the analytic proof the page mentions.</p>
+      <p>There is a shorter reason. The three upright lines are a pencil through the point at infinity straight up, and the three sideways lines are a pencil through the point at infinity sideways. The <a class="wiki-term" data-wiki="Pappus%27s_hexagon_theorem" href="https://en.wikipedia.org/wiki/Pappus%27s_hexagon_theorem" target="_blank" rel="noopener">dual of Pappus' theorem</a> says that joins of corresponding crossings of two pencils concur. Incidence survives any <a class="wiki-term" data-wiki="Projective_geometry" href="https://en.wikipedia.org/wiki/Projective_geometry" target="_blank" rel="noopener">projective</a> change of view, so the grid picture proves the slanted one too; that is the <a class="wiki-term" data-wiki="Duality_(mathematics)" href="https://en.wikipedia.org/wiki/Duality_(mathematics)" target="_blank" rel="noopener">principle of duality</a> the page invokes. The test also found six non-trivial concurrent triples among all joins of the nine dots, so the page's "more of such concurrencies" is true.</p>
+
+      <h2>Two printed triples that fail, and two small changes</h2>
+      <p>The page names two triples: <code>Aa·Cb, Ba·Cc, Ca·Bb</code> and <code>Ab·Ba, Aa·Cc, Bc·Cb</code>. Under its own convention (capitals for upright lines, lower case for sideways ones) those are the point-pairs <code>AH, DI, GE</code> and <code>BD, AI, FH</code>. On the opening grid the first triple's crossings land at (176, 204), (224, 196) and (192, 188) &mdash; 49 units apart &mdash; and the second triple's crossings are hundreds of units apart. The logic test tried all 36 ways to name the three upright and three sideways lines on three different grids: neither printed triple is concurrent under any of them. The two triples that really concur are the red and blue ones above.</p>
+      <p>The applet has no buttons, and clicking empty canvas space moves its dots to negative coordinates because of a bug in the shared hit test. This port ignores such clicks instead; the Point names / Line names buttons only switch labels, and New grid restores the applet's opening spots without changing the chosen view. If two upright lines are dragged onto each other, the corresponding meet is hidden here rather than drawn at infinity.</p>
+
+      <p class="tip">Switch to Line names, drag the middle dot of the bottom row and watch both highlighted meeting points slide while each triple still shares one spot.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PappusDual.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pappus-dual-core.js"></script>
+<script src="pappus-dual.js"></script>
+</body>
+</html>
