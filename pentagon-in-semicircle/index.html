@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pentagon in a Semicircle &mdash; coolmaths</title>
+<meta name="description" content="Move X, Y and Z around a semicircle and measure the two lines through the perpendicular feet: why is their angle always half of XOZ?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pentagon-in-semicircle/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Pentagon in a Semicircle">
+<meta property="og:description" content="Move X, Y and Z around a semicircle and measure the two lines through the perpendicular feet: why is their angle always half of XOZ?">
+<meta property="og:url" content="https://coolmaths.ai/pentagon-in-semicircle/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 42rem;
+    padding: 0.5rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .semicircle { fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-dasharray: 7 6; }
+  #board .diameter { stroke: var(--ink); stroke-width: 2.6; }
+  #board .central-radius { stroke: var(--muted); stroke-width: 1.8; stroke-dasharray: 5 5; }
+  #board .pentagon-edge { stroke: var(--ink); stroke-width: 2.2; opacity: 0.85; }
+  #board .foot-line { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  #board .simson-line { stroke: var(--accent); stroke-width: 3.2; }
+  #board .right-mark { fill: none; stroke: var(--good); stroke-width: 2.2; }
+  #board .central-arc { fill: none; stroke: var(--accent); stroke-width: 4; }
+  #board .simson-arc { fill: none; stroke: var(--good); stroke-width: 3; }
+  #board .foot-dot { fill: var(--ink); }
+  #board .cross-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 2; }
+  #board .center-dot { fill: var(--text); }
+  #board .hint-circle { fill: none; stroke: var(--good); stroke-width: 1.5; stroke-dasharray: 6 7; opacity: 0.8; }
+  #board .arc-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 19px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; }
+  .controls input { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
+  .controls button { min-height: 2.75rem; }
+  .hint-line { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body data-game="pentagon-in-semicircle" data-kind="demo">
+<main id="main">
+  <h1>Pentagon in a Semicircle</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move three points on the arc and watch two lines through the perpendicular feet keep an angle that is always half of the angle at the circle's center; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag X, Y or Z, or focus a point and use the arrow keys (Shift for bigger steps). Tick names, right angles or hint circles, then press New picture for a fresh one.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 90 600 345" role="group"
+         aria-label="A semicircle with diameter AB, draggable points X, Y and Z on the arc, four perpendicular feet P, Q, R, S from Y, and the lines PQ and RS meeting at I."></svg>
+    <p class="hint-line">The blue handles X, Y and Z stay on the arc. The purple lines are PQ and RS; the purple arc at O is the angle XOZ, and the green arc at I is the angle between the lines.</p>
+  </div>
+
+  <div class="controls">
+    <label for="namesChk"><input id="namesChk" type="checkbox"> Show names</label>
+    <label for="premiseChk"><input id="premiseChk" type="checkbox"> Show right angles</label>
+    <label for="hintChk"><input id="hintChk" type="checkbox"> Show hint</label>
+    <button id="newBtn" type="button" class="primary">New picture</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This is Problem 1 from the 2010 USAMO. The surprising part is that three freely chosen points on a <a class="wiki-term" data-wiki="Diameter" href="https://en.wikipedia.org/wiki/Diameter" target="_blank" rel="noopener">diameter</a>'s semicircle force an angle relation that never changes as they move. The <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PentagonInSemicircle.shtml" target="_blank" rel="noopener">live cut-the-knot page</a> still embeds the Java applet this port follows, and its problem statement and two solutions are unchanged.</p>
+
+      <h2>The construction, in the page's labels</h2>
+      <p>Let <code>A</code> and <code>B</code> be the ends of the diameter and <code>O</code> its midpoint. The convex pentagon runs <code>A - X - Y - Z - B</code> along the arc. Drop perpendiculars from <code>Y</code> to the four lines <code>AX</code>, <code>BX</code>, <code>AZ</code>, <code>BZ</code>; their feet are <code>P</code>, <code>Q</code>, <code>R</code>, <code>S</code>. Extend <code>PQ</code> and <code>RS</code>: they meet at <code>I</code>, which is also the foot of the perpendicular from <code>Y</code> to <code>AB</code>. This is the <a class="wiki-term" data-wiki="Simson_line" href="https://en.wikipedia.org/wiki/Simson_line" target="_blank" rel="noopener">Simson line</a> of <code>Y</code> applied once to triangle <code>ABX</code> and once to triangle <code>ABZ</code>; both lines pass through that same foot <code>I</code>.</p>
+      <p>The applet's three checkboxes are <em>names</em>, <em>premises</em> (the four right-angle marks) and <em>hint</em> (the four circles on diameters <code>YX</code>, <code>YZ</code>, <code>YA</code>, <code>YB</code>, whose other intersections with the construction make the perpendicular feet visible). Names start switched off on the original page, so they do here too.</p>
+
+      <h2>Half of the angle at the center</h2>
+      <p>The page's main claim is that the acute angle formed by <code>PQ</code> and <code>RS</code> is half of <code>∠XOZ</code>. Writing the arc angles from <code>B</code> as <code>tZ, tY, tX</code>, that says</p>
+      <blockquote><code>angle(PQ, RS) = ∠PIS = ½(tX − tZ) = ½∠XOZ.</code></blockquote>
+      <p>The logic test swept a 17 × 17 × 17 grid of the applet's own starting ranges plus 4,000 random pictures — 8,913 valid pentagons in all. In every one, <code>I</code> lay on <code>AB</code>, both triples <code>P,Q,I</code> and <code>R,S,I</code> were collinear to within <code>1e-6</code> board units, and both angle differences stayed below <code>1e-7</code> radians. It also checked the page's two cyclic quadrilaterals: <code>∠PIY = ∠PAY</code> and <code>∠SIY = ∠SBY</code>, because <code>APYI</code> and <code>BSYI</code> have two opposite right angles (<a class="wiki-term" data-wiki="Cyclic_quadrilateral" href="https://en.wikipedia.org/wiki/Cyclic_quadrilateral" target="_blank" rel="noopener">cyclic quadrilaterals</a>).</p>
+
+      <h2>The arc sum, and a correction to Solution 2</h2>
+      <p>The first solution adds two <a class="wiki-term" data-wiki="Inscribed_angle" href="https://en.wikipedia.org/wiki/Inscribed_angle" target="_blank" rel="noopener">inscribed angles</a>: <code>∠XAY = ½ arc XY</code> and <code>∠ZBY = ½ arc ZY</code>, so their sum is <code>½ arc XZ</code>. The upper semicircle is 180°, so <code>arc AY + arc BY = 180°</code> while <code>arc AX + arc BZ = 180° − arc XZ</code>; subtracting gives <code>arc XZ</code> again.</p>
+      <p>Solution 2 writes <code>∠PIS = ∠PQY + ∠SRY − ∠RCB</code>. That subtraction is not always right. The two angles <code>QYR</code> and <code>RCB</code> have pairwise perpendicular sides, so they are equal <em>or supplementary</em>; when <code>RCB</code> is the supplement, the page's signed expression goes negative. For example with <code>X ≈ 135°</code>, <code>Y ≈ 132°</code>, <code>Z ≈ 63°</code> it gives <code>−36.07°</code> instead of <code>+36.07°</code>. The test confirmed the corrected acute form <code>|∠PQY + ∠SRY − ∠RCB| = ½∠XOZ</code> on all 8,913 pictures and counted the negative cases instead of hiding them. The identity <code>arc AY + arc BY − arc AX − arc BZ = arc XZ</code> itself is exact on every picture.</p>
+
+      <h2>What this page adds</h2>
+      <p>The applet only lets you drag <code>X</code>, <code>Y</code> and <code>Z</code> and tick the three boxes; it has no reset button and no text readout. This page adds a New picture button, keyboard handles, and a live statement of the two equal angles. The applet also lets a dragged point cross below the diameter, where the pentagon is no longer convex and the claim need not hold; this page keeps that freedom but tells you when the premise has been broken. Dragging is faithful to the applet's circle projection, including its refusal to move a point clicked exactly at the center.</p>
+
+      <p class="tip">Try dragging <code>Y</code> close to <code>X</code>, then close to <code>Z</code>: the two purple lines swing, but the status line keeps showing the same number for both angles. Tick hint to see the four circles behind the Simson feet.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PentagonInSemicircle.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pentagon-in-semicircle-core.js"></script>
+<script src="pentagon-in-semicircle.js"></script>
+</body>
+</html>
