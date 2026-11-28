@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neuberg Sangaku &mdash; coolmaths</title>
+<meta name="description" content="Move the corners of a triangle: do the fourth tangents to its three excircles make a new triangle whose incircle shares a centre and radius with the circle through the excentres?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/neuberg-sangaku/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Neuberg Sangaku">
+<meta property="og:description" content="Move the corners of a triangle: do the fourth tangents to its three excircles make a new triangle whose incircle shares a centre and radius with the circle through the excentres?">
+<meta property="og:url" content="https://coolmaths.ai/neuberg-sangaku/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 36rem;
+    padding: 0.5rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+    overflow: hidden;
+  }
+  #board .orig-tri { fill: var(--accent-soft); stroke: var(--ink); stroke-width: 2; }
+  #board .circum-circle { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 5; }
+  #board .in-circle { fill: none; stroke: var(--good); stroke-width: 2.5; }
+  #board .ex-circle { fill: none; stroke: var(--bad); stroke-width: 2; stroke-dasharray: 7 5; }
+  #board .fourth-tangent { stroke: var(--accent); stroke-width: 2.5; }
+  #board .connector { stroke: var(--muted); stroke-width: 1.5; }
+  #board .new-tri { fill: none; stroke: var(--ink); stroke-width: 2; }
+  #board .inner-circle { fill: none; stroke: var(--good); stroke-width: 4; }
+  #board .outer-circle { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 3 4; }
+  #board .ex-dot { fill: var(--bad); stroke: var(--stage); stroke-width: 1.5; }
+  #board .new-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 1.5; }
+  #board .centre-dot { fill: var(--good); stroke: var(--stage); stroke-width: 2; }
+  #board .in-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1; }
+  #board .pt-label {
+    fill: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    pointer-events: none;
+  }
+  #board .geom-handle {
+    fill: var(--accent);
+    stroke: var(--stage);
+    stroke-width: 2.5;
+    cursor: grab;
+  }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .control-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem 1rem;
+  }
+  .control-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body data-game="neuberg-sangaku" data-kind="demo">
+<main id="main">
+  <h1>Neuberg Sangaku</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the corners of a triangle and watch the circles and touching lines that come with it.<br>
+    <strong>How to play:</strong> Drag A, B or C, or focus a corner and press the arrow keys. Tick Show names to label the points, or press Reset to begin again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Triangle ABC with its incircle, circumcircle and three excircles, and the triangle made by the fourth tangents to the excircles"></svg>
+  </div>
+
+  <div class="controls">
+    <div class="control-row">
+      <label><input id="namesCheck" type="checkbox" checked> Show names</label>
+      <button id="resetBtn" type="button" class="primary" aria-label="Put the triangle back at its starting shape">Reset</button>
+    </div>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Three circles sit outside a triangle, one in each corner region. Draw one more tangent to each pair of them and a second triangle appears. A problem from 1896 asks what its incircle has in common with the circle through the three outer centres.</p>
+
+      <h2>The circles outside the triangle</h2>
+      <p>The circle inside the triangle is the <a class="wiki-term" data-wiki="Incircle" href="https://en.wikipedia.org/wiki/Incircle" target="_blank" rel="noopener">incircle</a>; each circle outside it is an <a class="wiki-term" data-wiki="Excircle" href="https://en.wikipedia.org/wiki/Excircle" target="_blank" rel="noopener">excircle</a>. The applet finds each centre from angle bisectors and averages its distances to the three side lines to get the radius. If the side lengths are <code>a</code>, <code>b</code>, <code>c</code>, the <a class="wiki-term" data-wiki="Circumcircle" href="https://en.wikipedia.org/wiki/Circumcircle" target="_blank" rel="noopener">circumcircle</a> has radius <code>R</code> and the identity <code>r<sub>a</sub> + r<sub>b</sub> + r<sub>c</sub> = 4R + r</code> holds; the logic test confirms it on every triangle it draws.</p>
+
+      <h2>The fourth tangent</h2>
+      <p>Two circles have four common <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangents</a>. Two of the ones between excircles are sides of the original triangle, so the extra one is called the fourth tangent. The applet takes the external tangent on the side opposite to the triangle's order of A, B, C; the other three lines it could have taken are just the sides. Intersecting the three chosen lines gives A′, B′ and C′. The faint short segments show where those lines cross the old side lines, exactly as the applet does.</p>
+
+      <h2>The centre and the radius</h2>
+      <p>The sangaku says that the incenter of A′B′C′ is the circumcenter of the three excentres, and that its radius is <code>r' = 2R + r = (r + r<sub>a</sub> + r<sub>b</sub> + r<sub>c</sub>)/2</code>. The test checks hundreds of triangles and confirms both equalities when ABC is acute. The page does not mention that for an obtuse triangle the same circle, of radius <code>2R + r</code> about the excentres' circumcenter, is an <em>excircle</em> of A′B′C′, not its incircle: the new incenter is somewhere else and its radius is smaller. At the equilateral starting shape the three excircles are equal, the applet's tangent calculation divides by zero, and there is no fourth tangent at all. A right triangle makes two of the lines parallel in the applet's arithmetic.</p>
+
+      <p class="tip">Make the triangle acute and watch the two highlighted circles merge. Then pull one corner until an angle turns obtuse and see the green circle become an excircle of A′B′C′.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/NeubergSangaku.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="neuberg-sangaku-core.js"></script>
+<script src="neuberg-sangaku.js"></script>
+</body>
+</html>
