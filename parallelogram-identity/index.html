@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parallelogram Identity &mdash; coolmaths</title>
+<meta name="description" content="Drag the corners of a slanted box: will the squares on its four sides ever stop matching the squares across its diagonals?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/parallelogram-identity/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Parallelogram Identity">
+<meta property="og:description" content="Drag the corners of a slanted box: will the squares on its four sides ever stop matching the squares across its diagonals?">
+<meta property="og:url" content="https://coolmaths.ai/parallelogram-identity/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .piece { stroke: none; opacity: 0.4; }
+  #board .c0 { fill: var(--bad); }
+  #board .c1 { fill: var(--highlight); }
+  #board .c2 { fill: var(--accent); opacity: 0.26; }
+  #board .c3 { fill: var(--good); }
+  #board .c4 { fill: var(--muted); opacity: 0.28; }
+  #board .para-line { fill: none; stroke: var(--good); stroke-width: 3.4; }
+  #board .first-line { fill: none; stroke: var(--ink); stroke-width: 2.2; }
+  #board .outline-line { stroke-width: 3.2; }
+  #board .diagonal-line { stroke-dasharray: 7 5; }
+  #board .second-line { fill: none; stroke: var(--accent); stroke-width: 2.2; }
+  #board.quiet-first .first-line,
+  #board.quiet-first .second-line { stroke: var(--muted); opacity: 0.5; }
+  #board:not(.second-blue) .second-line { stroke: var(--ink); }
+  #board.quiet-first:not(.second-blue) .second-line { stroke: var(--muted); }
+  #board .para-hit { fill: transparent; pointer-events: all; cursor: grab; }
+  #board .geom-handle { stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .corner-handle { fill: var(--accent); }
+  #board .centre-handle { fill: var(--good); }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--highlight); stroke-width: 7; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    fill: var(--text);
+  }
+  .controls { gap: 0.5rem 1rem; }
+  .controls label { min-height: 2.75rem; display: inline-flex; align-items: center; gap: 0.3rem; }
+  .controls button { min-height: 2.75rem; }
+  .hint-line { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body data-game="parallelogram-identity" data-kind="demo">
+<main id="main">
+  <h1>Parallelogram Identity</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#area">Area</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move a slanted box and compare the squares drawn on its sides with the squares drawn across it; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a green corner or the middle dot, or focus one and use the arrow keys (Shift for bigger steps). Tick #1, #2 or colors, and press Reset to start over.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 600 500" role="group"
+         aria-label="A draggable parallelogram with a square on each side and an optional second dissection; four corner dots and one centre dot can be moved."></svg>
+    <p class="hint-line">The green dot slides the whole box; #2 adds a second arrangement of the same coloured pieces. The applet's own checkboxes are labelled &ldquo;Show #1&rdquo;, &ldquo;Show #2&rdquo; and &ldquo;Show colors&rdquo;.</p>
+  </div>
+
+  <div class="controls">
+    <label><input type="checkbox" id="show1" checked> Show #1</label>
+    <label><input type="checkbox" id="show2"> Show #2</label>
+    <label><input type="checkbox" id="showColors"> Show colors</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A slanted four-sided shape seems to hide its measurements from you, yet the squares built on its sides always add up to the squares built across it. This page is a <a href="https://www.cut-the-knot.org/ctk/pww.shtml" target="_blank" rel="noopener">proof without words</a> of that fact. The <a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParallelogramIdentity.shtml" target="_blank" rel="noopener">live cut-the-knot page</a> now embeds a GeoGebra applet instead of the Java applet; the 2017 <a href="https://web.archive.org/web/2017id_/https://www.cut-the-knot.org/Curriculum/Geometry/ParallelogramIdentity.shtml" target="_blank" rel="noopener">archived page</a> confirms that the original <code>ParallelogramIdentity</code> applet (600&times;500, with the &ldquo;Show&rdquo; checkboxes) was the source of this port.</p>
+
+      <h2>The claim, checked exactly</h2>
+      <p>Write the two side directions as vectors <code>u</code> and <code>v</code>. The page states the <a class="wiki-term" data-wiki="Parallelogram_law" href="https://en.wikipedia.org/wiki/Parallelogram_law" target="_blank" rel="noopener">parallelogram law</a>:</p>
+      <blockquote><code>||u - v||&sup2; + ||u + v||&sup2; = 2(||u||&sup2; + ||v||&sup2;)</code></blockquote>
+      <p>The logic test checked all <code>5,764,801</code> pairs of integer vectors with coordinates from &minus;24 to 24, plus 5,000 random parallelograms, with zero error up to rounding. It also checked both ways the page gives to recover the <a class="wiki-term" data-wiki="Dot_product" href="https://en.wikipedia.org/wiki/Dot_product" target="_blank" rel="noopener">scalar product</a> from lengths: <code>u.v = (||u+v||&sup2; - ||u-v||&sup2;)/4</code> and <code>u.v = (||u+v||&sup2; - ||u||&sup2; - ||v||&sup2;)/2</code>. The page's further statement that any <a class="wiki-term" data-wiki="Norm_(mathematics)" href="https://en.wikipedia.org/wiki/Norm_(mathematics)" target="_blank" rel="noopener">norm</a> obeying the law comes from a scalar product is the Jordan&ndash;von Neumann theorem; it is a theorem about all norms, not something a numeric test of one norm can settle.</p>
+
+      <h2>Why the squares match</h2>
+      <p>The diagonals of the parallelogram are the vectors <code>u+v</code> and <code>u-v</code>. Expanding their squared lengths with the <a class="wiki-term" data-wiki="Law_of_cosines" href="https://en.wikipedia.org/wiki/Law_of_cosines" target="_blank" rel="noopener">law of cosines</a> makes the cross terms cancel: their sum is exactly twice <code>||u||&sup2; + ||v||&sup2;</code>, which is the sum of the squares on all four sides. The four side squares in view #1 and the rearranged pieces in view #2 show the same equality by cutting shapes rather than by algebra.</p>
+      <p>One sentence on the page needs correcting: it says that when the parallelogram is a rectangle &ldquo;its diagonals coincide&rdquo;. They do not coincide as segments &mdash; they have different endpoints &mdash; but they are equal in length, and that length squared is <code>||u||&sup2; + ||v||&sup2;</code>. So the equality really does reduce to the <a class="wiki-term" data-wiki="Pythagorean_theorem" href="https://en.wikipedia.org/wiki/Pythagorean_theorem" target="_blank" rel="noopener">Pythagorean theorem</a>. The logic test checks the true equal-length version 1,000 times and checks that the two diagonals stay distinct.</p>
+
+      <h2>Inside the drawing</h2>
+      <p>Each side square is built by turning the opposite corner a quarter turn, so its four edges really are equal and meet at right angles; the test verifies this in 4,000 pictures and compares every derived point and every coloured piece with a second transcription of the applet's <code>Compute</code>, <code>ShiftPoints</code>, <code>DrawI</code> and <code>DrawII</code>. The port keeps two small applet quirks: the line colour of view #1 switches to a pale tone when &ldquo;Show #1&rdquo; is off instead of hiding the squares, and dragging the whole box changes only the horizontal part of the offset vector <code>V</code>, leaving its vertical part at zero. Handles are clamped a few board units inside the edge so none can be lost off screen, which the original did not do.</p>
+
+      <p class="tip">Try making the two neighbouring sides equal length: the shape becomes a rhombus, and the two diagonals trade places visually while the two totals stay the same. Then tick &ldquo;Show colors&rdquo; and &ldquo;Show #2&rdquo; and drag the centre dot to watch the pieces slide into the second arrangement.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParallelogramIdentity.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="parallelogram-identity-core.js"></script>
+<script src="parallelogram-identity.js"></script>
+</body>
+</html>
