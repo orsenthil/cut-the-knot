@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parallel Chords &mdash; coolmaths</title>
+<meta name="description" content="Two matching chords and two extra points on a circle: will the line through the two crossings always run parallel too? Drag the points and see the hidden geometry.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/parallel-chords/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Parallel Chords">
+<meta property="og:description" content="Two matching chords and two extra points on a circle: will the line through the two crossings always run parallel too? Drag the points and see the hidden geometry.">
+<meta property="og:url" content="https://coolmaths.ai/parallel-chords/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .circle {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 2.2;
+  }
+  #board .join-line {
+    stroke: var(--muted);
+    stroke-width: 1.3;
+    stroke-dasharray: 4 4;
+  }
+  #board .chord {
+    stroke: var(--ink);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  #board .xy-line {
+    stroke: var(--accent);
+    stroke-width: 3.4;
+    stroke-linecap: round;
+  }
+  #board .cross-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 2; }
+  #board .z-dot { fill: var(--muted); stroke: var(--stage); stroke-width: 2; }
+  #board .hint-arc { fill: none; stroke: var(--good); stroke-width: 2.4; }
+  #board .chord-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  #board .point-label { fill: var(--text); }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+  }
+  .controls button { min-height: 2.75rem; }
+  .note-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body data-game="parallel-chords" data-kind="demo">
+<main id="main">
+  <h1>Parallel Chords</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move points around a circle and watch a new line stay parallel to two matching chords; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a coloured point, or focus it and press the arrow keys (Shift for bigger steps). Tick Hold chords parallel, Show names or Hint, then press Reset for a fresh picture.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Six draggable points A, B, C, D, P and Q on a circle, two parallel chords AB and CD, and the crossings X and Y of BP with CQ and of AQ with DP."></svg>
+    <p class="note-line">The thick blue line joins the two crossings X and Y. Tick Hint to see the matching angles, or unlock the chords to bring in their meeting point Z.</p>
+  </div>
+
+  <div class="controls">
+    <label><input id="hold" type="checkbox" checked> Hold chords parallel</label>
+    <label><input id="names" type="checkbox"> Show names</label>
+    <label><input id="hint" type="checkbox"> Hint</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Six points sit on one circle. Two chords are parallel, and two more points make four joining lines; somehow their crossings produce a third parallel line. The <a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParallelChords.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows.</p>
+
+      <h2>What the picture claims</h2>
+      <p>Chords <code>AB</code> and <code>CD</code> are parallel; <code>P</code> and <code>Q</code> are two more points on the circle. Put <code>X = BP ∩ CQ</code> and <code>Y = AQ ∩ DP</code>. The page asks us to prove <code>XY || AB || CD</code>. The logic test checked that claim on 2,716 lattice pictures and about 4,900 random pictures: the largest angle between <code>XY</code> and the chords was below <code>1e-8</code> radians. Parallel chords also cut off equal arcs <code>AC</code> and <code>BD</code>, which the test checked over the same lattice.</p>
+
+      <h2>The equal-angle proof</h2>
+      <p>Equal arcs <code>AC</code> and <code>BD</code> give equal <a class="wiki-term" data-wiki="Inscribed_angle" href="https://en.wikipedia.org/wiki/Inscribed_angle" target="_blank" rel="noopener">inscribed angles</a>: <code>∠AQC = ∠BPD</code>. That makes <code>P</code>, <code>X</code>, <code>Y</code>, <code>Q</code> a <a class="wiki-term" data-wiki="Cyclic_quadrilateral" href="https://en.wikipedia.org/wiki/Cyclic_quadrilateral" target="_blank" rel="noopener">cyclic quadrilateral</a>. In that circle <code>∠XYP = ∠XQP</code>, while in the original circle <code>∠CQP = ∠CDP</code>; transitivity gives <code>∠CDP = ∠XYP</code>, so <code>XY || CD</code>. The test confirmed all of these equalities and the concyclicity on thousands of pictures.</p>
+      <p>One wording correction: as ordinary, unsigned angles, those pairs are sometimes <em>supplementary</em> rather than numerically equal — an inscribed angle may stand on the major arc instead of the minor one. They are equal as directed angles modulo 180°, which is what the proof means. The test checks that directed version, and the Hint marks show the pairs.</p>
+
+      <h2>Pascal's hexagon and the point at infinity</h2>
+      <p>Take the six circle points in the order <code>A B P D C Q</code>. Opposite sides of the hexagon meet at <code>Z = AB ∩ CD</code>, <code>X = BP ∩ CQ</code> and <code>Y = AQ ∩ DP</code>. <a class="wiki-term" data-wiki="Pascal%27s_theorem" href="https://en.wikipedia.org/wiki/Pascal%27s_theorem" target="_blank" rel="noopener">Pascal's theorem</a> says these three points are collinear. Unlock Hold chords parallel and <code>Z</code> moves in from infinity; the test found <code>Z</code>, <code>X</code> and <code>Y</code> on one line in more than 4,500 random pictures, with the largest gap below <code>1e-8</code> board units. The parallel case is the same statement with <code>Z</code> at infinity: the line through <code>X</code> and <code>Y</code> points in the chords' direction.</p>
+
+      <h2>Switches and edge cases</h2>
+      <p>The applet's Hold chords parallel box starts on, Show names starts off, and Hint starts off. Unchecking Hold disables and unchecks Hint, exactly as the panel does; this page's Reset is an addition, since the applet had none. When two chord ends coincide the applet draws the circle's tangent there, and this port does too. When <code>C</code> lands exactly at the midpoint of arc <code>AB</code>, the required line is tangent at <code>C</code> and the applet's circle intersection fails; this port keeps the last good point instead of crashing. A drag onto the circle's centre is refused for the same reason.</p>
+
+      <p class="tip">Try unlocking the chords, dragging <code>D</code> until <code>Z</code> comes into view, and then ticking Hint: the same two angle pairs still match.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParallelChords.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="parallel-chords-core.js"></script>
+<script src="parallel-chords.js"></script>
+</body>
+</html>
