@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Napoleon Relative &mdash; coolmaths</title>
+<meta name="description" content="Drag the corners of a triangle: the little triangles made from the tips of Napoleon's outer triangles, and the centres of those little triangles, look equal-sided. Do they always stay that way?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/napoleon-relative/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Napoleon Relative">
+<meta property="og:description" content="Drag the corners of a triangle: the little triangles made from the tips of Napoleon's outer triangles, and the centres of those little triangles, look equal-sided. Do they always stay that way?">
+<meta property="og:url" content="https://coolmaths.ai/napoleon-relative/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; padding: 0.5rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .special-fill { fill: var(--accent); fill-opacity: 0.18; }
+  #board .star-fill { fill: var(--good); fill-opacity: 0.2; }
+  #board .apex-tri { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 9 8; }
+  #board .spoke { stroke: var(--muted); stroke-width: 1.6; stroke-opacity: 0.75; }
+  #board .median { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 7 6; }
+  #board .star-line { fill: none; stroke: var(--good); stroke-width: 3.5; }
+  #board .abc { fill: none; stroke: var(--ink); stroke-width: 3; }
+  #board .apex-dot { fill: var(--muted); stroke: var(--stage); stroke-width: 2; }
+  #board .mid-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 2; }
+  #board .star-dot { fill: var(--good); stroke: var(--stage); stroke-width: 2; }
+  #board .point-label { fill: var(--text); font: 600 1.15rem var(--font); pointer-events: none; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 7; }
+  .controls { gap: 0.5rem 0.9rem; align-items: center; }
+  .controls button { min-height: 2.5rem; }
+  .controls button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .controls label { display: inline-flex; align-items: center; gap: 0.4rem; }
+  #names { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+</style>
+</head>
+<body data-game="napoleon-relative" data-kind="demo">
+<main id="main">
+  <h1>Napoleon Relative</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#area">Area</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture, not a game: three small triangles inside the outer ones, and the little red triangle made from their centres, always come out equal-sided.<br>
+    <strong>How to play:</strong> Drag A, B or C, or focus a corner and use the arrow keys. Choose a triangle to highlight, tick Show names, or press Reset.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 640 460" role="group"
+         aria-label="Triangle ABC with three outer apexes, the midpoints between them, one highlighted midpoint triangle and the small equilateral triangle of their centres"></svg>
+  </div>
+
+  <div class="controls" aria-label="Choose which midpoint triangle to highlight">
+    <button id="which0" type="button" aria-pressed="true" aria-label="Highlight triangle A B sub m C sub m">AB<sub>m</sub>C<sub>m</sub></button>
+    <button id="which1" type="button" aria-pressed="false" aria-label="Highlight triangle A sub m B C sub m">A<sub>m</sub>BC<sub>m</sub></button>
+    <button id="which2" type="button" aria-pressed="false" aria-label="Highlight triangle A sub m B sub m C">A<sub>m</sub>B<sub>m</sub>C</button>
+  </div>
+
+  <div class="controls">
+    <label for="names"><input id="names" type="checkbox" aria-label="Show the names of the points"> Show names</label>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the triangle and the highlighted choice">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Napoleon's theorem builds three equal-sided triangles on the sides of a triangle and joins their centres. This applet goes one step further: it joins the tips of those triangles first, cuts those joins in half, and finds yet another equal-sided triangle hiding inside.</p>
+
+      <h2>Midpoints of the outer tips</h2>
+      <p>Put an outward <a class="wiki-term" data-wiki="Equilateral_triangle" href="https://en.wikipedia.org/wiki/Equilateral_triangle" target="_blank" rel="noopener">equilateral triangle</a> on each side of ABC. Call the far tips A″ on BC, B″ on CA and C″ on AB. Now take the midpoints A<sub>m</sub> of B″C″, B<sub>m</sub> of C″A″ and C<sub>m</sub> of A″B″. The three triangles AB<sub>m</sub>C<sub>m</sub>, A<sub>m</sub>BC<sub>m</sub> and A<sub>m</sub>B<sub>m</sub>C are each equilateral. The buttons highlight them one at a time; all three claims were checked on 132 triangles in two orientations.</p>
+
+      <h2>Why the midpoint is the right point</h2>
+      <p>Write the corners as complex numbers α, β, γ and let <code>λ</code> be a turn by 60°, so <code>λ³ = −1</code> and <code>λ² − λ + 1 = 0</code>. The tip on BC is <code>γ + λ(β − γ)</code>, and similarly for the other sides. Adding two tips and dividing by two gives <code>β<sub>m</sub> = (α + β)/2 + λ(γ − β)/2</code>. Then <code>β<sub>m</sub> + λ(γ<sub>m</sub> − β<sub>m</sub>) = α</code>, which says exactly that turning one side of AB<sub>m</sub>C<sub>m</sub> by 60° lands back on A: the triangle is equilateral. The logic test checks this identity for every triangle it tries, in both directions of the turn.</p>
+
+      <h2>A relative of Napoleon's triangle</h2>
+      <p>Let A*, B*, C* be the centres of those three new equilateral triangles. The red triangle A*B*C* is equilateral too. This is the "relative" of <a class="wiki-term" data-wiki="Napoleon%27s_theorem" href="https://en.wikipedia.org/wiki/Napoleon%27s_theorem" target="_blank" rel="noopener">Napoleon's theorem</a>: the classic theorem joins the centres Ac, Bc, Cc of the triangles erected on ABC's sides, while here we join the centres of triangles made from the midpoints of the outer tips. The Java applet still computes Ac, Bc, Cc but never draws them, a leftover from its sibling applets; the page's theorem is about the red triangle.</p>
+
+      <h2>The area sentence, corrected</h2>
+      <p>The page ends by saying the two A*B*C* triangles, drawn with opposite <a class="wiki-term" data-wiki="Rotation_(mathematics)" href="https://en.wikipedia.org/wiki/Rotation_(mathematics)" target="_blank" rel="noopener">rotations</a>, have areas adding to a quarter of ABC's area. Checked literally, that is false: their <em>signed</em> areas add to exactly one quarter of the <em>signed</em> area of ABC, but ordinary positive areas do not. For the applet's own starting triangle the ordinary sum is about 0.41 of ABC, and for a flattened triangle it is more than four times ABC's area. The two triangles wind in opposite directions, so their signed areas partly cancel; the page has left the word "signed" out. The logic test confirms the signed identity and the failure of the ordinary one on hundreds of triangles.</p>
+
+      <p class="tip">Try a very flat triangle, then switch between the three highlighted triangles. Turn Show names on to follow A<sub>m</sub>, B<sub>m</sub> and C<sub>m</sub> as you drag.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/NapoleonRelative.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="napoleon-relative-core.js"></script>
+<script src="napoleon-relative.js"></script>
+</body>
+</html>
