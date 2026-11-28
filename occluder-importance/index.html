@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Occluder Importance &mdash; coolmaths</title>
+<meta name="description" content="A regular shape wobbles behind still blockers. When the blockers are the colour of the background, do the moving pieces still look like one shape?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/occluder-importance/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Occluder Importance">
+<meta property="og:description" content="A regular shape wobbles behind still blockers. When the blockers are the colour of the background, do the moving pieces still look like one shape?">
+<meta property="og:url" content="https://coolmaths.ai/occluder-importance/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .object {
+    fill: none;
+    stroke: var(--bad);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+  #board .occluder {
+    fill: var(--occluder-fill, var(--stage));
+    stroke: var(--occluder-fill, var(--stage));
+    stroke-width: 1.5;
+  }
+  #board .wobble-guide {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.2;
+    stroke-dasharray: 5 5;
+    opacity: 0.55;
+  }
+  #board .spoke {
+    stroke: var(--accent);
+    stroke-width: 1.4;
+    stroke-dasharray: 3 4;
+    opacity: 0.7;
+  }
+  #board .geom-handle {
+    fill: var(--accent);
+    stroke: var(--stage);
+    stroke-width: 2;
+    cursor: grab;
+  }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  #board .side-handle { fill: var(--highlight); }
+  .hint { color: var(--muted); font-size: 0.9rem; margin: 0.5rem 0 0; }
+  .options, .shape-row { flex-wrap: wrap; gap: 0.4rem 0.9rem; }
+  .opt { display: inline-flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+  .opt label { font-size: 0.9rem; }
+  .opt output { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 2ch; }
+  .opt input[type="range"] { width: 7rem; max-width: 100%; }
+  .group-label { color: var(--muted); font-size: 0.9rem; margin-right: 0.2rem; }
+  .shape-row button { padding: 0.35rem 0.55rem; min-height: 2.25rem; }
+  .shape-row button[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+</style>
+</head>
+<body data-game="occluder-importance" data-kind="demo">
+<main id="main">
+  <h1>Occluder Importance</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#coordinates">Coordinates</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> A shape wobbles behind still shapes that can be made to vanish; there is nothing to win.<br>
+    <strong>How to play:</strong> Drag the two dots, use the sliders, or press the shape buttons to change the picture. Press Start to watch it move, Stop to hold it, or One step to move once.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="A red polygon wobbling behind fixed occluder polygons, with a draggable wobble point and a draggable occluder corner"></svg>
+    <p class="hint">Drag a dot, or focus one and press the arrow keys (Shift for bigger steps).</p>
+  </div>
+
+  <div class="controls options" aria-label="Picture settings">
+    <div class="opt"><label for="sideRange">Occluder size <output id="sideOut" for="sideRange">40</output></label><input id="sideRange" type="range" min="0" max="80" step="1" value="40" aria-label="Occluder size, 0 to 80 drawing units"></div>
+    <div class="opt"><label for="delayRange">Delay <output id="delayOut" for="delayRange">40 ms</output></label><input id="delayRange" type="range" min="0" max="105" step="1" value="60" aria-label="Animation delay setting, 0 to 105; the wait is 100 minus this value"></div>
+    <div class="opt"><label for="shadeRange">Occluder shade <output id="shadeOut" for="shadeRange">invisible</output></label><input id="shadeRange" type="range" min="0" max="105" step="1" value="0" aria-label="Occluder shade, 0 to 105; at 0 the occluders match the background"></div>
+  </div>
+
+  <div class="controls shape-row" role="group" aria-label="Occluding shapes" data-shape-group="occluderShape">
+    <span class="group-label">Occluding:</span>
+    <button type="button" data-code="triangle" aria-label="Occluding shape: triangle" aria-pressed="false">Triangle</button>
+    <button type="button" data-code="square" aria-label="Occluding shape: square" aria-pressed="true">Square</button>
+    <button type="button" data-code="pentagon" aria-label="Occluding shape: pentagon" aria-pressed="false">Pentagon</button>
+    <button type="button" data-code="hexagon" aria-label="Occluding shape: hexagon" aria-pressed="false">Hexagon</button>
+  </div>
+
+  <div class="controls shape-row" role="group" aria-label="Rotating shapes" data-shape-group="rotShape">
+    <span class="group-label">Rotating:</span>
+    <button type="button" data-code="triangle" aria-label="Rotating shape: triangle" aria-pressed="false">Triangle</button>
+    <button type="button" data-code="square" aria-label="Rotating shape: square" aria-pressed="true">Square</button>
+    <button type="button" data-code="pentagon" aria-label="Rotating shape: pentagon" aria-pressed="false">Pentagon</button>
+    <button type="button" data-code="hexagon" aria-label="Rotating shape: hexagon" aria-pressed="false">Hexagon</button>
+  </div>
+
+  <div class="controls">
+    <button id="startBtn" type="button" class="primary" aria-label="Start the wobbling shape" aria-pressed="false">Start</button>
+    <button id="stepBtn" type="button" aria-label="Hold the shape and move it one frame">One step</button>
+    <button id="newBtn" type="button" aria-label="Reset all settings to the original picture">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The surprising thing here is not a theorem but a trick of the eye. The same red shape is drawn on every frame, and the blockers never move. Take the blockers away and the moving pieces stop looking like the corners of one shape.</p>
+
+      <h2>The claim, word for word</h2>
+      <p>Bogomolny's page says: <q>When the color of the occluders is that of the background, i.e., when the occluders practically disappear, the object loses its identity and the observer only sees pieces of a few line segments.</q> It adds: <q>In the absence of occluders the line segments appropriate their endpoints so that we do not see them extended to the vertices of a coherent object.</q> The page calls this <a class="wiki-term" data-wiki="Visual_perception" href="https://en.wikipedia.org/wiki/Visual_perception" target="_blank" rel="noopener">motion binding</a>. <em>Loses its identity</em> and <em>appropriate their endpoints</em> describe what a person sees, not what the coordinates do: no formula can measure them, so the check keeps the words verbatim and does not pretend to score them.</p>
+      <p>This is a different claim from the neighbouring <em>Occluded Wheel</em> applet. That one shows a wheel rotating behind a fence that slides sideways and calls the effect Roget's Palisade Illusion. Here the blockers are fixed and the object moves; the page presents this as an adaptation of Gerbino's illusion with the roles reversed.</p>
+
+      <h2>What the applet draws</h2>
+      <p>On a 400 by 300 board the radius is <code>min(400, 300) / 3 = 100</code>. The rotating <a class="wiki-term" data-wiki="Regular_polygon" href="https://en.wikipedia.org/wiki/Regular_polygon" target="_blank" rel="noopener">regular polygon</a> has <code>n</code> corners at <code>C + 100 (cos(&pi;/n + 2&pi;i/n), sin(&pi;/n + 2&pi;i/n))</code>, for <code>n = 3, 4, 5, 6</code>. The triangle alone uses the centre <code>(9W/16, H/2) = (225, 150)</code>; the others use <code>(200, 150)</code>.</p>
+      <p>Around every one of those corners the applet puts a regular <code>m</code>-gon of radius <code>Side</code>, tilted by half a turn, so its first two corners form a chord at distance <code>Side cos(&pi;/m)</code> from the centre. It then sets <code>Inradius = Side cos(&pi;/m) &minus; 5</code>. On frame <code>I</code> of 100, every corner of the red object is shifted by <code>Inradius (cos&phi;, sin&phi;)</code>, where <code>&phi; = 2&pi;I/100</code>.</p>
+
+      <h2>Why the wobble keeps its shape</h2>
+      <p>Every corner gets exactly the same shift, so the whole polygon is <em>translated</em>, never turned. All side lengths and angles are unchanged: it is still the same regular polygon, just sliding on a <a class="wiki-term" data-wiki="Circle" href="https://en.wikipedia.org/wiki/Circle" target="_blank" rel="noopener">circle</a> of radius <code>|Inradius|</code>. After 100 frames the shift returns to where it began, and after 50 it points the opposite way. Meanwhile the blocker polygons are rebuilt only when a shape or size changes, so their coordinates are identical on all 100 frames.</p>
+      <p>The logic test compares those coordinates with a second transcription of the bytecode for all 4 rotating shapes, 4 blocker shapes, 81 sizes and 100 frames (129,600 pictures), and checks that the edge lengths and blocker positions never change. Shade 0 makes each blocker's red, green and blue channels exactly the background's; shade 100 gives the applet's <code>green.darker() = rgb(0, 178, 0)</code>.</p>
+
+      <h2>The controls, and what changed</h2>
+      <p>The three scrollbars become sliders: size 0&ndash;80 (start 40), delay setting 0&ndash;105 (start 60, so <code>100 &minus; 60 = 40</code> milliseconds between frames), and shade 0&ndash;105 (start 0, invisible). The two checkbox groups choose the four shapes, using the applet's own field codes 0 square, 1 triangle, 2 hexagon and 3 pentagon. The unused Star checkbox and the unused <code>hole</code> field are left out.</p>
+      <p><strong>Deviation from the applet:</strong> the canvas is now SVG, the background colour comes from the site's light or dark theme instead of a fixed white, a dotted guide and two focusable dots stand in for dragging the picture, and Stop or One step can hold a frame that the original only ran past. A delay above 100 would throw in Java's <code>Thread.sleep</code> and spin; here it waits the shortest time the browser allows. There is no win or loss, as in the applet.</p>
+
+      <p class="tip">Set the shade to 0, press Start, and watch the red corners slide. Then set it to 100: the same corners are still moving, but now the still shapes let you follow them as one object.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/OccluderImportance.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="occluder-importance-core.js"></script>
+<script src="occluder-importance.js"></script>
+</body>
+</html>
