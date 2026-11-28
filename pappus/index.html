@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pappus &mdash; coolmaths</title>
+<meta name="description" content="Three points on each of two lines: will the three crossings of the joining lines always fall on one straight line? Drag the points and see Pappus' theorem hold.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pappus/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Pappus">
+<meta property="og:description" content="Three points on each of two lines: will the three crossings of the joining lines always fall on one straight line? Drag the points and see Pappus' theorem hold.">
+<meta property="og:url" content="https://coolmaths.ai/pappus/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .base-line { stroke: var(--muted); stroke-width: 2.4; }
+  #board .join-line { stroke: var(--ink); stroke-width: 1.6; opacity: 0.75; }
+  #board .pappus-line { stroke: var(--accent); stroke-width: 3.4; }
+  #board .cross-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 2; }
+  #board .upper-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .lower-handle { fill: var(--good); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label, #board .line-label {
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  #board .point-label { fill: var(--text); }
+  #board .line-label { fill: var(--accent); }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="pappus" data-kind="demo">
+<main id="main">
+  <h1>Pappus</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move points on two straight lines and watch three new crossings stay on a third straight line; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a coloured point, or focus it and press the arrow keys (Shift for bigger steps). Press Pappus or Dual to change which names you see, and New configuration to start a fresh picture.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 250" role="group"
+         aria-label="Six draggable points A, B, C on one line and a, b, c on another, with the six joining lines and the three crossings 1, 2 and 3."></svg>
+    <p class="hint-line">The blue points A, B, C ride on the upper line and the green points a, b, c on the lower one. B and b slide only along their own line.</p>
+  </div>
+
+  <div class="controls">
+    <button id="pappusBtn" type="button" aria-pressed="true">Pappus</button>
+    <button id="dualBtn" type="button" aria-pressed="false">Dual</button>
+    <button id="resetBtn" type="button" class="primary">New configuration</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Pappus' theorem is a surprise because it uses no lengths or angles at all: wherever you put the six points on two lines, three crossings arrive in a straight line. The live <a href="https://www.cut-the-knot.org/pythagoras/Pappus.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows.</p>
+
+      <h2>The claim, in the page's own labels</h2>
+      <p>Put <code>A</code>, <code>B</code>, <code>C</code> on one line and <code>a</code>, <code>b</code>, <code>c</code> on another. Then, says the page, these three crossings lie on one line:</p>
+      <blockquote><code>1 = Bc ∩ bC</code><br><code>2 = Ac ∩ aC</code><br><code>3 = Ab ∩ aB</code></blockquote>
+      <p>Here <code>Bc</code> means the straight line through <code>B</code> and <code>c</code>. The logic test checked that claim on more than 300,000 configurations from a lattice sweep and over 4,000 random pictures, measuring how far point 2 sits from the line through points 3 and 1; the largest error stayed below <code>1e-8</code> board units. It also recovered <code>a</code>, <code>b</code>, <code>c</code> by applying the same rule to the triples <code>{1,2,3}</code> and <code>{A,B,C}</code>, confirming the page's claim that the three triples are interchangeable in the <a class="wiki-term" data-wiki="Pappus%27s_hexagon_theorem" href="https://en.wikipedia.org/wiki/Pappus%27s_hexagon_theorem" target="_blank" rel="noopener">Pappus configuration</a>.</p>
+
+      <h2>Why the crossings line up</h2>
+      <p>The page proves the result with <a class="wiki-term" data-wiki="Menelaus%27s_theorem" href="https://en.wikipedia.org/wiki/Menelaus%27s_theorem" target="_blank" rel="noopener">Menelaus' theorem</a>: it multiplies five ratio products around a triangle, every auxiliary ratio cancels, and the remaining product is exactly the condition for three points to be <a class="wiki-term" data-wiki="Collinearity" href="https://en.wikipedia.org/wiki/Collinearity" target="_blank" rel="noopener">collinear</a>. A <a class="wiki-term" data-wiki="Projective_geometry" href="https://en.wikipedia.org/wiki/Projective_geometry" target="_blank" rel="noopener">projective</a> proof is shorter: incidence survives any projection, so a convenient picture proves all of them, including the case where a crossing goes to infinity and parallel lines "meet" there.</p>
+      <p>There is a real exception to the informal wording. If one of the six points sits exactly where the two base lines cross, the two triples share a point and the three crossings no longer agree; the page hedges with "generally speaking" for just this case. The test counts those pictures separately and the page says so here rather than claiming the theorem for them.</p>
+
+      <h2>Nine points, nine lines, two sets of names</h2>
+      <p>The picture always has nine marked points (<code>A B C a b c 1 2 3</code>) and nine lines (the two base lines, six joins and the line through crossings 3 and 1). Clicking <em>Dual</em> does not draw a different figure: it hides the point names and shows the line names, which is how the applet illustrates <a class="wiki-term" data-wiki="Duality_(mathematics)" href="https://en.wikipedia.org/wiki/Duality_(mathematics)" target="_blank" rel="noopener">duality</a>. The page's dual statement prints <code>3 = Ab ∩ bA</code>; <code>bA</code> is the same line as <code>Ab</code>, so that is a typo for <code>aB</code>, as the direct statement and the nine-line figure make clear.</p>
+      <p>The two neighbouring applets are different problems. PappusDual draws three vertical and three horizontal lines and asks about <em>concurrent</em> joins; PappusPyth builds parallelograms on the sides of any triangle to generalise Euclid I.47. Neither is the two-line collinearity theorem shown here.</p>
+      <p>Two small faithful quirks: the applet calls <code>B</code> and <code>b</code> "midpoints" but actually puts <code>B</code> halfway from <code>A</code> to <code>C</code> and <code>b</code> one third of the way from <code>a</code> to <code>c</code>; and it has no reset control, so the New configuration button added here restores those same starting spots without changing the chosen view. If you drag <code>B</code> while <code>A</code> and <code>C</code> coincide, this port keeps the last good spot instead of letting the applet's division by zero make the point vanish.</p>
+
+      <p class="tip">Try dragging <code>C</code> to the other side of <code>A</code> until crossings 1, 2 and 3 slide off the board, then switch to Dual and watch the same nine lines take the point names' place.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/pythagoras/Pappus.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pappus-core.js"></script>
+<script src="pappus.js"></script>
+</body>
+</html>
