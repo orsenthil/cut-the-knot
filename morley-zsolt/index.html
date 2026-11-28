@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Morley Zsolt &mdash; coolmaths</title>
+<meta name="description" content="Drag a triangle's corners and step through G. Zsolt Kiss's backward proof: can three equal chords reveal the small equilateral triangle hidden in the trisectors?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/morley-zsolt/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Morley Zsolt">
+<meta property="og:description" content="Drag a triangle's corners and step through G. Zsolt Kiss's backward proof: can three equal chords reveal the small equilateral triangle hidden in the trisectors?">
+<meta property="og:url" content="https://coolmaths.ai/morley-zsolt/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; padding: 0.75rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .tri-edge { stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; fill: none; }
+  #board .morley-edge { stroke: var(--accent); stroke-width: 2.4; stroke-linejoin: round; fill: none; }
+  #board .morley-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 1.4; }
+  #board .sector { stroke: var(--accent); stroke-width: 1.5; stroke-opacity: 0.75; stroke-linecap: round; }
+  #board .proof-circle { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 5; opacity: 0.8; }
+  #board .circle-dot { fill: var(--accent); opacity: 0.8; }
+  #board .chord { stroke: var(--good); stroke-width: 3.6; stroke-linecap: round; }
+  #board .trap-side { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 4; }
+  #board .cross-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.2; }
+  #board .outer-line { stroke: var(--bad); stroke-width: 1.8; stroke-dasharray: 8 4; }
+  #board .third-arc { fill: none; stroke: var(--highlight); stroke-width: 4; }
+  #board .point-label { fill: var(--text); font-size: 1.05rem; font-weight: 600; pointer-events: none; }
+  #board .morley-label { fill: var(--accent); font-size: 0.95rem; pointer-events: none; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { align-items: center; }
+  .controls button { min-height: 2.75rem; }
+  .step-buttons { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .step-buttons button[aria-pressed="true"] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--text);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body data-game="morley-zsolt" data-kind="demo">
+<main id="main">
+  <h1>Morley Zsolt</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move a triangle's corners and follow six pictures that show why cutting each corner into three makes a small equilateral triangle.<br>
+    <strong>How to play:</strong> Drag a corner, or focus one of the three dots and use the arrow keys. Press a step button to move through the proof, or Reset for a fresh triangle.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 250" role="group"
+         aria-label="A draggable triangle with its three trisector intersections, circles and equal chords"></svg>
+  </div>
+
+  <div class="controls" aria-label="Steps of the proof">
+    <div class="step-buttons" role="group" aria-label="Which step of the proof to show">
+      <button class="step-btn" type="button" aria-pressed="true" aria-label="Step 1: Morley's triangle">1 Triangle</button>
+      <button class="step-btn" type="button" aria-pressed="false" aria-label="Step 2: equal chords on the sides">2 Chords</button>
+      <button class="step-btn" type="button" aria-pressed="false" aria-label="Step 3: angles of each trapezoid">3 Angles</button>
+      <button class="step-btn" type="button" aria-pressed="false" aria-label="Step 4: a cyclic pentagon">4 Circle</button>
+      <button class="step-btn" type="button" aria-pressed="false" aria-label="Step 5: three circles and the outer lines">5 Trapezoids</button>
+      <button class="step-btn" type="button" aria-pressed="false" aria-label="Step 6: the trisectors return">6 Finish</button>
+    </div>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset with a new triangle">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Morley's theorem says that cutting the three corners of any triangle into equal thirds gives three meeting points that form an <a class="wiki-term" data-wiki="Equilateral_triangle" href="https://en.wikipedia.org/wiki/Equilateral_triangle" target="_blank" rel="noopener">equilateral triangle</a>. This applet walks Kiss's proof backwards: start with the triangle you can see, find the little one, then recover the equal pieces that explain it.</p>
+
+      <h2>Cut each corner into thirds</h2>
+      <p>Let the three corner angles be <code>3a</code>, <code>3b</code>, <code>3c</code>, so <code>a + b + c = 60&deg;</code>. The applet draws the two <a class="wiki-term" data-wiki="Angle_trisection" href="https://en.wikipedia.org/wiki/Angle_trisection" target="_blank" rel="noopener">trisectors</a> nearest each side and meets neighbouring rays in three points. In every one of the 322 configurations tested by the logic check, those three points form an equilateral triangle: the longest side differs from the shortest by less than <code>10<sup>-7</sup></code> of its length. Steps 1 and 6 show this pair of ends of the argument.</p>
+
+      <h2>Three circles, three equal chords</h2>
+      <p>Through each corner and the two nearby inner points pass a circle, then cut it with the two sides at that corner. The far cut point and the nearby inner point make a chord. The three marked green chords all have exactly the length of one inner side — checked for every configuration in the test. That is the "equal chords" of the proof: equal chords in the same circle cut off equal angles, so the extra lines through those points must be the trisectors again.</p>
+
+      <h2>The angle arithmetic</h2>
+      <p>The isosceles trapezoid on a side has base angles <code>2a</code>, <code>2b</code>, <code>2c</code>. Its diagonal gives <code>a</code>, and the small triangle left over has apex</p>
+      <blockquote><code>360&deg; &minus; 60&deg; &minus; (180&deg; &minus; 2a) &minus; (180&deg; &minus; 2c) = 60&deg; &minus; 2b</code></blockquote>
+      <p>so its base angles are <code>60&deg; + b</code> and the neighbour angle is <code>120&deg; &minus; b</code>. Two such angles add to <code>(120&deg; &minus; c) + (120&deg; &minus; a &minus; b) = 180&deg;</code>, which makes the five points <a class="wiki-term" data-wiki="Cyclic_quadrilateral" href="https://en.wikipedia.org/wiki/Cyclic_quadrilateral" target="_blank" rel="noopener">cyclic</a>. The check verifies these identities for all 1711 integer triples with <code>a + b + c = 60</code>.</p>
+
+      <h2>What the page gets wrong, and what the applet leaves in</h2>
+      <p>A note on the original page says two of <code>a, b, c</code> adding to <code>40&deg;</code> is a special case. It is not: our check builds all such triangles and no two cut points meet. The reader's correction is right — a <a class="wiki-term" data-wiki="Right_angle" href="https://en.wikipedia.org/wiki/Right_angle" target="_blank" rel="noopener">right angle</a> means one of <code>a, b, c</code> is <code>30&deg;</code>, and then exactly one pair of cut points coincide, so a line "through the two points" cannot be drawn. Equally, <code>a = b = c = 20&deg;</code> is not degenerate. Two quirks of the Java code are kept: the circle radius is the mean of three distances rather than the exact radius, and unused angle/diagonal settings from a sibling applet are ignored.</p>
+
+      <p class="tip">Press steps 2 and 5 with a very skinny triangle: the green chords stay equal to the inner side, and the three blue lines still enclose the same angles.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/triangle/Morley/MorleyZsolt.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="morley-zsolt-core.js"></script>
+<script src="morley-zsolt.js"></script>
+</body>
+</html>
