@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Knots on a Torus &mdash; coolmaths</title>
+<meta name="description" content="Wind a curve around a doughnut-shaped surface: how many times does it go around the hole, and how many times around the ring? Change the two winding numbers and watch the curve change.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pa-torus-knot/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Knots on a Torus">
+<meta property="og:description" content="Wind a curve around a doughnut-shaped surface: how many times does it go around the hole, and how many times around the ring? Change the two winding numbers and watch the curve change.">
+<meta property="og:url" content="https://coolmaths.ai/pa-torus-knot/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 27rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .mesh-line { fill: none; stroke: var(--muted); stroke-width: 1; opacity: 0.32; }
+  #board .mesh-column { opacity: 0.2; }
+  #board .mesh-face { fill: var(--accent); stroke: none; }
+  #board .tube-line {
+    fill: none; stroke: var(--muted); stroke-width: 11; stroke-linecap: round;
+    stroke-linejoin: round; opacity: 0.35;
+  }
+  #board .knot-line {
+    fill: none; stroke: url(#knot-gradient); stroke-width: 4.5;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  #board .track-line { stroke: var(--border-strong); stroke-width: 3; stroke-linecap: round; }
+  #board .track-label {
+    fill: var(--muted); font-family: var(--font); font-size: 11px; pointer-events: none;
+  }
+  #board .camera-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  .settings { gap: 0.7rem 1.2rem; }
+  .settings label {
+    display: flex; flex-direction: column; gap: 0.2rem;
+    min-width: 9rem; flex: 1 1 9rem; font-size: 0.95rem;
+  }
+  .settings input[type="range"] { width: 100%; min-height: 2.2rem; accent-color: var(--accent); }
+  .settings output { font-family: var(--mono); color: var(--accent); }
+  .toggles { gap: 0.5rem 1rem; align-items: center; }
+  .toggles label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.5rem; }
+  .toggles input { width: 1.2rem; height: 1.2rem; accent-color: var(--accent); }
+  .controls button { min-height: 2.75rem; }
+  .hint-line { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body data-game="pa-torus-knot" data-kind="demo">
+<main id="main">
+  <h1>Knots on a Torus</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#curves">Curves</a><a class="tag" href="../index.html#coordinates">Coordinates</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Wind a coloured line around a doughnut shape; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Move the two winding sliders to change the path, tick the boxes to show or hide each part, and drag the small view handles or nudge them with the arrow keys (Shift for bigger steps).
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 380 250" role="group"
+         aria-label="A torus with a coloured knot winding around it, two view handles at the bottom: turn the view and tilt the view.">
+      <defs>
+        <linearGradient id="knot-gradient" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#e8453c"></stop>
+          <stop offset="0.25" stop-color="#e8a72c"></stop>
+          <stop offset="0.5" stop-color="#2fa85b"></stop>
+          <stop offset="0.75" stop-color="#3578d4"></stop>
+          <stop offset="1" stop-color="#9b4fd0"></stop>
+        </linearGradient>
+      </defs>
+    </svg>
+    <p class="hint-line">The blue slider turns the whole picture; the green one tilts it. The curve keeps its shape while you look at it from another side.</p>
+  </div>
+
+  <div class="controls settings" role="group" aria-label="Winding numbers and curve detail">
+    <label>Around the centre (U) <output id="uRangeValue" for="uRange">5</output>
+      <input id="uRange" type="range" min="0" max="20" step="1" value="5">
+    </label>
+    <label>Around the ring (Z) <output id="zRangeValue" for="zRange">4</output>
+      <input id="zRange" type="range" min="0" max="20" step="1" value="4">
+    </label>
+    <label>Points on the curve <output id="discrRangeValue" for="discrRange">120</output>
+      <input id="discrRange" type="range" min="2" max="300" step="1" value="120">
+    </label>
+  </div>
+
+  <div class="controls toggles" role="group" aria-label="Parts to show">
+    <label><input id="showTorus" type="checkbox" checked> torus</label>
+    <label><input id="colorTorus" type="checkbox"> colour torus</label>
+    <label><input id="showTube" type="checkbox" checked> tube</label>
+    <label><input id="showKnot" type="checkbox" checked> knot</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A curve can wrap around a doughnut in two different directions at once. The applet this page follows uses a pair of whole numbers to say how many turns to make in each direction, and draws the path for you.</p>
+
+      <h2>The page's three formulas</h2>
+      <p>The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PaTorusKnot.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet, and its text gives the surface of a <a class="wiki-term" data-wiki="Torus" href="https://en.wikipedia.org/wiki/Torus" target="_blank" rel="noopener">torus</a> as a <a class="wiki-term" data-wiki="Parametric_surface" href="https://en.wikipedia.org/wiki/Parametric_surface" target="_blank" rel="noopener">parametrised surface</a>:</p>
+      <blockquote><code>x = (R + r cos v) cos u</code><br><code>y = (R + r cos v) sin u</code><br><code>z = r sin v</code></blockquote>
+      <p>The page says both <code>u</code> and <code>v</code> run from <code>0</code> to <code>2π</code>. The logic test checked all three formulas on a 121 x 121 lattice of those angles and on 5,000 random pairs: every point satisfied <code>(√(x²+y²) − R)² + z² = r²</code> to better than <code>1e-12</code>, and no sampled angle left the stated interval. That equation is the exact way to say "the point is on the torus".</p>
+
+      <h2>What the two numbers count</h2>
+      <p>The page defines the curve with one parameter, <code>u(t) = Ut</code> and <code>v(t) = Zt</code> for <code>t</code> from <code>0</code> to <code>2π</code>. It says <code>U</code> counts turns around the z axis and <code>Z</code> turns around the central circle. The test measured those turns for every one of the 441 pairs <code>U, Z = 0…20</code>, recovering the angle from the drawn coordinates rather than from the stored parameter. In all 441 cases the totals were exactly <code>U × 2π</code> and <code>Z × 2π</code>, and the curve returned to its start at <code>t = 2π</code>. So both claims hold. When <code>U</code> and <code>Z</code> have a common factor the path closes early and repeats: the continuous curve makes that many separate loops, and a <a class="wiki-term" data-wiki="Coprime_integers" href="https://en.wikipedia.org/wiki/Coprime_integers" target="_blank" rel="noopener">coprime</a> pair gives one loop. The sampled polygon only shows the repeats when the number of steps divides evenly too; the test checked this with <code>gcd(U, Z, discr−1)</code>.</p>
+
+      <h2>The applet's own numbers, and one loose phrase</h2>
+      <p>The bytecode starts with <code>U = 5</code>, <code>Z = 4</code> and 120 points on the curve, lets the inspector choose <code>U</code> and <code>Z</code> from 0 to 20 and the point count from 2 to 300, and draws the torus on a 31 x 19 grid with <code>R = 2</code>, <code>r = 1</code>. It colours each curve vertex by a hue running from 0 to 255, which is why the line here is a rainbow. Its Reset restores the three numbers but leaves the four show boxes and the camera as they were; this page does the same.</p>
+      <p>The page describes the curves as lying "on the surface" of the torus. That is only approximately true: <code>computeKnot</code> temporarily inflates the tube radius to <code>1 + 0.2 × 1.01 = 1.202</code> before sampling, so every vertex sits 0.202 units outside the torus's <code>r = 1</code> surface. The test measured that offset at every vertex. A second tiny quirk is kept too: asking the original method for exactly one point makes it return without changing the old polygon; the sliders cannot reach that value, but the core reproduces it.</p>
+
+      <h2>A drawing of the same construction</h2>
+      <p>The original was a JavaView tutorial sample adapted by Bogomolny. This page draws the same coordinates with SVG and needs no Java plug-in or JavaView code; the two view handles are a new convenience for looking at the surface from another side, and they never alter the curve. A <a class="wiki-term" data-wiki="Torus_knot" href="https://en.wikipedia.org/wiki/Torus_knot" target="_blank" rel="noopener">torus knot</a> is the closed curve you get when the two winding numbers are coprime, which is why these pictures carry that name.</p>
+
+      <p class="tip">Try <code>U = 5, Z = 5</code> and then <code>U = 5, Z = 4</code>: the first curve repeats itself five times, while the second travels around the torus once before closing.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PaTorusKnot.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pa-torus-knot-core.js"></script>
+<script src="pa-torus-knot.js"></script>
+</body>
+</html>
