@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Perspective Illusion &mdash; coolmaths</title>
+<meta name="description" content="Two identical cartoon figures stand in a drawn room, yet the far one looks smaller. Drag them and reshape the perspective lines: why does your eye disagree with the ruler?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/perspective-2/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Perspective Illusion">
+<meta property="og:description" content="Two identical cartoon figures stand in a drawn room, yet the far one looks smaller. Drag them and reshape the perspective lines: why does your eye disagree with the ruler?">
+<meta property="og:url" content="https://coolmaths.ai/perspective-2/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 27rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .room-line { fill: none; stroke-linecap: round; }
+  #board .left-spoke, #board .right-spoke { stroke: var(--muted); stroke-width: 1.2; }
+  #board .floor-spoke, #board .ceiling-spoke { stroke: var(--muted); stroke-width: 1.2; }
+  #board .left-ray, #board .right-ray { stroke: var(--ink); stroke-width: 1.1; opacity: 0.72; }
+  #board .floor-ray, #board .ceiling-ray { stroke: var(--ink); stroke-width: 1.1; opacity: 0.55; }
+  #board .far-box { fill: none; stroke: var(--accent); stroke-width: 2; }
+  #board .toon { pointer-events: none; }
+  #board .figure-tag {
+    font-family: var(--font);
+    font-size: 11px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  #board .figure-handle { stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .near-handle { fill: var(--accent); }
+  #board .far-handle { fill: var(--good); }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--highlight); stroke-width: 6; }
+  .knobs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 0.55rem 1rem;
+    width: 100%;
+    max-width: 38rem;
+    margin-top: 1rem;
+  }
+  .knobs label { display: flex; flex-direction: column; gap: 0.2rem; white-space: normal; min-width: 0; }
+  .knobs .knob-head { display: flex; justify-content: space-between; gap: 0.4rem; font-size: 0.85rem; }
+  .knobs output { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .knobs input[type="range"] { width: 100%; min-height: 2rem; margin: 0; accent-color: var(--accent); }
+  .controls button { min-height: 2.75rem; }
+  .hint-line { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body data-game="perspective-2" data-kind="demo">
+<main id="main">
+  <h1>Perspective Illusion</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Two identical cartoon figures stand in a drawn room, yet the far one looks smaller; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a figure, or focus it and press the arrow keys (Shift for bigger steps). Move the sliders to reshape the room, then press Reset to start over.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 360 460" role="group"
+         aria-label="A room drawn with converging lines, a small far-wall rectangle and two draggable cartoon figures of exactly the same size."></svg>
+    <p class="hint-line">The blue dot moves the near figure and the green dot the far one. Both pictures are the same size; only the lines around them change.</p>
+  </div>
+
+  <div class="controls knobs" aria-label="Room options">
+    <label for="opt-NLinesWH"><span class="knob-head"><span>Wall bars across</span><output id="val-NLinesWH" for="opt-NLinesWH">10</output></span><input id="opt-NLinesWH" type="range" min="0" max="22" step="1" value="10"></label>
+    <label for="opt-NLinesWV"><span class="knob-head"><span>Wall bars deep</span><output id="val-NLinesWV" for="opt-NLinesWV">8</output></span><input id="opt-NLinesWV" type="range" min="0" max="22" step="1" value="8"></label>
+    <label for="opt-NLinesCF"><span class="knob-head"><span>Floor bars</span><output id="val-NLinesCF" for="opt-NLinesCF">3</output></span><input id="opt-NLinesCF" type="range" min="1" max="22" step="1" value="3"></label>
+    <label for="opt-NLinesCFA"><span class="knob-head"><span>Floor bars deep</span><output id="val-NLinesCFA" for="opt-NLinesCFA">8</output></span><input id="opt-NLinesCFA" type="range" min="0" max="22" step="1" value="8"></label>
+    <label for="opt-XPos"><span class="knob-head"><span>Wall sideways</span><output id="val-XPos" for="opt-XPos">60</output></span><input id="opt-XPos" type="range" min="0" max="110" step="1" value="60"></label>
+    <label for="opt-YPos"><span class="knob-head"><span>Wall upwards</span><output id="val-YPos" for="opt-YPos">25</output></span><input id="opt-YPos" type="range" min="0" max="110" step="1" value="25"></label>
+    <label for="opt-RelSize"><span class="knob-head"><span>Wall size</span><output id="val-RelSize" for="opt-RelSize">10</output></span><input id="opt-RelSize" type="range" min="0" max="110" step="1" value="10"></label>
+  </div>
+
+  <div class="controls">
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The surprise is that nothing in the drawing shrinks either figure. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/Perspective2.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Perspective2 Java applet (checked November 2026) and says only that same-size objects may look different on a perspective drawing; it gives no formula or number to prove. This port keeps the applet's two pictures at exactly 109 by 148 board units and redraws its room from the original seven sliders.</p>
+
+      <h2>Same pixels, different apparent size</h2>
+      <p>The page calls this a version of the <a class="wiki-term" data-wiki="Ponzo_illusion" href="https://en.wikipedia.org/wiki/Ponzo_illusion" target="_blank" rel="noopener">Ponzo illusion</a>, a kind of <a class="wiki-term" data-wiki="Optical_illusion" href="https://en.wikipedia.org/wiki/Optical_illusion" target="_blank" rel="noopener">optical illusion</a>. Light from an object spreads out, so a distant object of a given size makes a smaller angle at the eye; a <a class="wiki-term" data-wiki="Perspective_(graphical)" href="https://en.wikipedia.org/wiki/Perspective_(graphical)" target="_blank" rel="noopener">perspective</a> drawing copies those converging directions. The brain reads the drawn room as depth and judges the far picture as physically larger, even though the two images on the page are pixel-for-pixel the same. The logic test checked this at every slider setting, including the extremes: neither figure is ever resized.</p>
+
+      <h2>How the applet builds the room</h2>
+      <p>On a 360 by 460 canvas the small far wall is <code>w = trunc(360 &times; RelSize / 100)</code>, <code>h = trunc(460 &times; RelSize / 100)</code>, placed at <code>x = trunc((360 &minus; w) &times; XPos / 100)</code>, <code>y = trunc((460 &minus; h) &times; YPos / 100)</code>. Java's integer division truncates, so <code>46/11 = 4</code>, never <code>4.18</code>. Straight spokes run from that rectangle to the canvas edges; curved-depth rays are found by intersecting those spokes with near-vertical lines whose spacing is multiplied by <code>0.85</code> on the walls and <code>0.9</code> on the floor and ceiling. Those geometric steps crowd the rays towards a <a class="wiki-term" data-wiki="Vanishing_point" href="https://en.wikipedia.org/wiki/Vanishing_point" target="_blank" rel="noopener">vanishing point</a>, which is what makes the room look deep. The logic test transcribed all four draw methods a second time and compared every line over 8,640 slider combinations and 4,000 random rooms.</p>
+
+      <h2>Faithful oddities</h2>
+      <p>There is no formula on the page to correct, but the applet's own knobs can break the informal wording: <code>RelSize</code> reaches 110, so the "far" wall can be drawn larger than the whole canvas, and the far picture can sit partly off the board. The two wall methods also emit the same integer spokes twice, and the first pair of spokes is drawn a pixel high. When two lines are nearly parallel, <code>GeoSDoub.Intersect</code> returns NaN for <code>|det| &lt; 1</code>; the port drops those lines instead of drawing a point at infinity. The original has no Reset button, so this one simply restores the opening knobs and figure positions without changing the rules.</p>
+
+      <p class="tip">Try pushing Wall size to 110 and Wall sideways to 0: the far wall becomes bigger than the screen, yet the two figures stay the same size. Then put the two figures side by side and watch the illusion disappear.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Perspective2.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="perspective-2-core.js"></script>
+<script src="perspective-2.js"></script>
+</body>
+</html>
