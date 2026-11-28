@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nagel Point &mdash; coolmaths</title>
+<meta name="description" content="Drag the corners of a triangle: do the lines from each corner to the opposite excircle's touch point always meet at one spot?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/nagel-point/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Nagel Point">
+<meta property="og:description" content="Drag the corners of a triangle: do the lines from each corner to the opposite excircle's touch point always meet at one spot?">
+<meta property="og:url" content="https://coolmaths.ai/nagel-point/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.75rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .side-line { fill: none; stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 4 5; }
+  #board .tri { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+  #board .excircle {
+    fill: var(--accent); fill-opacity: 0.04; stroke: var(--accent);
+    stroke-opacity: 0.72; stroke-width: 1.7;
+  }
+  #board .cevian { fill: none; stroke: var(--bad); stroke-width: 2.6; }
+  #board .hint-line { fill: none; stroke: var(--good); stroke-width: 1.8; stroke-dasharray: 6 4; }
+  #board .hint-tick { fill: none; stroke: var(--good); stroke-width: 2; }
+  #board .contact-dot { fill: var(--bad); stroke: var(--stage); stroke-width: 1.3; }
+  #board .other-dot { fill: var(--muted); stroke: var(--stage); stroke-width: 1; }
+  #board .nagel-dot { fill: var(--highlight); stroke: var(--ink); stroke-width: 1.8; }
+  #board .glabel {
+    fill: var(--text); font-family: var(--font); font-size: 0.95rem;
+    font-weight: 600; pointer-events: none;
+  }
+  #board .glabel.small { font-size: 0.78rem; }
+  #board .contact-label { fill: var(--bad); }
+  #board .other-label { fill: var(--muted); }
+  #board .nagel-label { fill: var(--highlight); stroke: var(--ink); stroke-width: 0.4px; paint-order: stroke; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { flex-wrap: wrap; gap: 0.5rem; }
+</style>
+</head>
+<body data-game="nagel-point" data-kind="demo">
+<main id="main">
+  <h1>Nagel Point</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move a triangle's corners and watch three lines keep meeting at the same spot.<br>
+    <strong>How to play:</strong> Drag A, B or C, or focus a corner and use the arrow keys. Press Show hint for matching tick marks, and Check the claim to test your triangle.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="A triangle, its three excircles and the three lines meeting at the Nagel point"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="newBtn" type="button" class="primary" aria-label="Reset the triangle to its starting shape">Reset triangle</button>
+    <button id="namesBtn" type="button" aria-pressed="true" aria-label="Hide the point names">Hide names</button>
+    <button id="hintBtn" type="button" aria-pressed="false" aria-label="Show the equal-tangent marks and the line TU">Show hint</button>
+    <button id="checkBtn" type="button" aria-label="Check that AD, BE and CF meet at the Nagel point">Check the claim</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The original page asks: <em>&ldquo;Let E, D, F be the points of tangency of the excircles of ABC and its sides, as in the applet below. Prove that AD, BE, CF are concurrent. The point of concurrency is known as the Nagel point of ABC.&rdquo;</em> Drag the corners: the three dark lines always cross at the same yellow dot M. This is a different claim from the <a class="wiki-term" data-wiki="Nagel_line" href="https://en.wikipedia.org/wiki/Nagel_line" target="_blank" rel="noopener">Nagel line</a> page, which puts the incenter, centroid, Spieker center and Nagel point on one line in fixed ratios; here the subject is only the concurrence of AD, BE and CF.</p>
+
+      <h2>Where the three touch points are</h2>
+      <p>Each <a class="wiki-term" data-wiki="Incircle_and_excircles" href="https://en.wikipedia.org/wiki/Incircle_and_excircles" target="_blank" rel="noopener">excircle</a> lies opposite one vertex. The one opposite A touches side BC at D, the one opposite B touches CA at E, and the one opposite C touches AB at F. If <code>a = BC</code>, <code>b = CA</code>, <code>c = AB</code> and <code>s = (a+b+c)/2</code>, then <code>AF = s-b</code>, <code>BF = s-a</code>, <code>AE = s-c</code>, <code>CE = s-a</code>, <code>CD = s-b</code> and <code>BD = s-c</code>. The logic test compares all nine contact points here with these side-length formulas on every triangle in its sample.</p>
+
+      <h2>Equal tangents split the perimeter</h2>
+      <p>Two <a class="wiki-term" data-wiki="Tangent_lines" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangents</a> drawn from one point to the same circle have equal lengths. For the excircle opposite C, that gives <code>AT = AF</code>, <code>BU = BF</code> and <code>CT = CU</code>. Press Show hint to see the matching marks on AF/AT and BF/BU and the two blue lines from C. Therefore <code>b + AF = a + BF = s</code>: F splits the perimeter in two equal halves. The other two touch points split it the same way.</p>
+
+      <h2>Ceva makes the lines meet</h2>
+      <p>Substitute the six lengths into <a class="wiki-term" data-wiki="Ceva%27s_theorem" href="https://en.wikipedia.org/wiki/Ceva%27s_theorem" target="_blank" rel="noopener">Ceva's theorem</a>: <code>(AE/CE)(CD/BD)(BF/AF) = ((s-c)/(s-a))((s-b)/(s-c))((s-a)/(s-b)) = 1</code>. So AD, BE and CF must pass through one point. The logic test checks this product, and the concurrence itself, over thousands of triangles, including thin and obtuse ones.</p>
+
+      <h2>The point they meet at</h2>
+      <p>In <a class="wiki-term" data-wiki="Barycentric_coordinates" href="https://en.wikipedia.org/wiki/Barycentric_coordinate_system" target="_blank" rel="noopener">barycentric coordinates</a> the meeting point is <code>(s-a : s-b : s-c)</code>; it is the <a class="wiki-term" data-wiki="Nagel_point" href="https://en.wikipedia.org/wiki/Nagel_point" target="_blank" rel="noopener">Nagel point</a> of ABC. The page remarks that D, E and F also appear in a quite different construction on the <a class="wiki-term" data-wiki="Medial_triangle" href="https://en.wikipedia.org/wiki/Medial_triangle" target="_blank" rel="noopener">medial triangle</a>. Every claim above held throughout the tested sample; there is no win or loss here — press Check the claim when you have finished exploring.</p>
+
+      <p class="tip">Press Show hint, then pull C far to one side. The tick marks still match, and the three lines still meet.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/NagelPoint.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="nagel-point-core.js"></script>
+<script src="nagel-point.js"></script>
+</body>
+</html>
