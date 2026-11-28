@@ -939,6 +939,16 @@ const CORE_GLOBALS = {
   "nians/nians-core.js": ["NiansCore"],
   "nine-point-bradley/nine-point-bradley-core.js": ["NinePointBradleyCore"],
   "nine-point-circle/nine-point-circle-core.js": ["NinePointCircleCore"],
+  "nine-point-circle-simple/nine-point-circle-simple-core.js": ["NinePointCircleSimpleCore"],
+  "nobbs/nobbs-core.js": ["NobbsCore"],
+  "non-parallelogram/non-parallelogram-core.js": ["NonParallelogramCore"],
+  "no-pedal-collinearity/no-pedal-collinearity-core.js": ["NoPedalCollinearityCore"],
+  "no-regular-pentagon-2/no-regular-pentagon-2-core.js": ["NoRegularPentagon2Core"],
+  "obtuse-triangle/obtuse-triangle-core.js": ["ObtuseTriangleCore"],
+  "occluded-wheel/occluded-wheel-core.js": ["OccludedWheelCore"],
+  "occluder-importance/occluder-importance-core.js": ["OccluderImportanceCore"],
+  "octagon-by-overlap/octagon-by-overlap-core.js": ["OctagonByOverlapCore"],
+  "octagon-in-parallelogram/octagon-in-parallelogram-core.js": ["OctagonInParallelogramCore"],
 };
 
 const games = [];

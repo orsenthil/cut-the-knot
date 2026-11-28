@@ -1442,6 +1442,16 @@ const GAMES = {
   "nians": (page) => dragFirstHandle(page),
   "nine-point-bradley": (page) => dragFirstHandle(page),
   "nine-point-circle": (page) => dragFirstHandle(page),
+  "nine-point-circle-simple": (page) => dragFirstHandle(page),
+  "nobbs": (page) => dragFirstHandle(page),
+  "non-parallelogram": (page) => dragFirstHandle(page),
+  "no-pedal-collinearity": (page) => dragFirstHandle(page),
+  "no-regular-pentagon-2": (page) => dragFirstHandle(page),
+  "obtuse-triangle": (page) => dragFirstHandle(page),
+  "occluded-wheel": (page) => dragFirstHandle(page),
+  "occluder-importance": (page) => dragFirstHandle(page),
+  "octagon-by-overlap": (page) => dragFirstHandle(page),
+  "octagon-in-parallelogram": (page) => dragFirstHandle(page),
   "binomial-option-tree": async (page) => {
     await page.selectOption("#nIn", "6");
   },

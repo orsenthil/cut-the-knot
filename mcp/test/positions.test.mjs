@@ -2545,6 +2545,16 @@ check("newton-theorem: incircle centre lies on Newton's line", read["newton-theo
 check("nians: saved middle triangle has Routh ratio 1/7", read["nians"]?.reading.matchesFormula === true && Math.abs(read["nians"].reading.measuredRatio - 1 / 7) < 1e-6 && read["nians"].reading.predictedFraction.denominator === 7);
 check("nine-point-bradley: saved Fermat configuration satisfies all claims", read["nine-point-bradley"]?.usable === true && read["nine-point-bradley"].claims.eulerParallel === true && read["nine-point-bradley"].claims.fiveConcyclic === true && read["nine-point-bradley"].claims.isFermat === true);
 check("nine-point-circle: saved nine points all lie on one circle", read["nine-point-circle"]?.onCircleMaxResidual < 1e-8 && read["nine-point-circle"].commonCentreWithN === 0 && read["nine-point-circle"].degenerate === false);
+check("nine-point-circle-simple: saved nine-point radius is half the circumradius", read["nine-point-circle-simple"]?.radius === read["nine-point-circle-simple"].circumradius / 2 && read["nine-point-circle-simple"].degenerate === false && read["nine-point-circle-simple"].done === true);
+check("nobbs: saved Nobbs points pass all three Gergonne-line claims", read["nobbs"]?.claimsPassed === 3 && read["nobbs"].pixelValid === true && read["nobbs"].equilateral === false);
+check("non-parallelogram: saved quadrilateral has equal opposite sides and angles", read["non-parallelogram"]?.reading.oppositeSides.equal === true && read["non-parallelogram"].reading.oppositeAngles.equal === true && read["non-parallelogram"].parallelogram === false && Object.values(read["non-parallelogram"].matchesSaved).every(Boolean) === true);
+check("no-pedal-collinearity: saved X, Y, Z are collinear", read["no-pedal-collinearity"]?.collinear === true && Math.abs(read["no-pedal-collinearity"].twiceSignedArea) < 1e-6 && Object.values(read["no-pedal-collinearity"].savedPointsMatch).every(Boolean) === true);
+check("no-regular-pentagon-2: saved pentagon has golden parallel diagonals", read["no-regular-pentagon-2"]?.pentagon.verify.ok === true && Math.abs(read["no-regular-pentagon-2"].phi - (1 + Math.sqrt(5)) / 2) < 1e-6);
+check("obtuse-triangle: eight choices always give six obtuse and two acute", read["obtuse-triangle"]?.counts.obtuse === 6 && read["obtuse-triangle"].counts.acute === 2 && read["obtuse-triangle"].counts.right === 0);
+check("occluded-wheel: saved Palisade wheel and fence geometry", read["occluded-wheel"]?.valid === true && read["occluded-wheel"].wheel.spokes === 20 && read["occluded-wheel"].fence.bars === 25 && read["occluded-wheel"].canvas.rimBandWidth === 5);
+check("occluder-importance: saved occluders are invisible and the object translates", read["occluder-importance"]?.pureTranslation === true && read["occluder-importance"].occludersInvisible === true && read["occluder-importance"].occluderColour.hex === "#ffffff");
+check("octagon-by-overlap: saved coverage identity gives one sixth", read["octagon-by-overlap"]?.reading.coverage.holds === true && read["octagon-by-overlap"].reading.coverage.isOneSixth === true && Math.abs(read["octagon-by-overlap"].ratio - 1 / 6) < 1e-6);
+check("octagon-in-parallelogram: saved triangle decomposition gives one sixth", read["octagon-in-parallelogram"]?.valid === true && Object.values(read["octagon-in-parallelogram"].claims).every(Boolean) === true && Math.abs(read["octagon-in-parallelogram"].ratio - 1 / 6) < 1e-6);
 {
   const wg = read.wgraphs;
   check("wgraphs: the cheapest edge is the only legal first mark", wg?.markedCount === 0 && wg.legalMoves.join() === "2" && wg.minimumSpanningTreeWeight === 16);
@@ -3343,6 +3353,30 @@ check("delta-hedging: one day in, 0.52 shares held", read["delta-hedging"]?.day 
   check("nine-point-bradley/bradley_configuration: Euler lines, equilateral centres and five concyclic points", brad.claims.eulerParallel === true && brad.claims.eulerConcurrent === true && brad.claims.tEquilateral === true && brad.claims.fiveConcyclic === true);
   const nine = runGameLogic("nine-point-circle", "nine_points", {});
   check("nine-point-circle/nine_points: all nine points share one radius", nine.onCircleMaxResidual < 1e-8 && Object.values(nine.distancesFromN).every((d) => Math.abs(d - nine.radius) < 1e-8));
+}
+
+// The batch-47 tutor actions also run their real cores, not just saved positions.
+{
+  const npc = runGameLogic("nine-point-circle-simple", "nine_point_claims", {});
+  check("nine-point-circle-simple/nine_point_claims: six nine-point claims hold", Object.values(npc.claims).every(Boolean) === true && npc.ninePointRadius === npc.halfCircumradius);
+  const ger = runGameLogic("nobbs", "gergonne_line", {});
+  check("nobbs/gergonne_line: collinearity, concurrency and polarity all pass", ger.claimsPassed === 3 && Object.values(ger.residuals).every((v) => Math.abs(v) < 1e-8));
+  const eq = runGameLogic("non-parallelogram", "equal_sides_and_angles", {});
+  check("non-parallelogram/equal_sides_and_angles: equal opposite sides and angles without a parallelogram", eq.reading.oppositeSides.equal === true && eq.reading.oppositeAngles.equal === true && eq.reading.parallelogram === false);
+  const coll = runGameLogic("no-pedal-collinearity", "collinearity", {});
+  check("no-pedal-collinearity/collinearity: X, Y, Z collinear with tiny signed area", coll.collinear === true && Math.abs(coll.twiceSignedArea) < 1e-8 && Math.abs(coll.relativeSignedArea) < 1e-8);
+  const pent = runGameLogic("no-regular-pentagon-2", "pentagon_construction", {});
+  check("no-regular-pentagon-2/pentagon_construction: five parallelisms and eleven golden ratios", pent.verify.ok === true && pent.parallelClaims.every((c) => c.ok === true) && pent.pageRatios.length === 11);
+  const obt = runGameLogic("obtuse-triangle", "eight_choices", {});
+  check("obtuse-triangle/eight_choices: 6/8 obtuse with antipodal acute pair", obt.counts.obtuse === 6 && obt.counts.acute === 2 && obt.probability.fraction === 0.75 && obt.acutePair.length === 2);
+  const pal = runGameLogic("occluded-wheel", "palisade_setup", {});
+  check("occluded-wheel/palisade_setup: wheel and fence move independently", pal.motion.stillWithoutWheelSpeed === true && pal.motion.stillWithoutFenceSpeed === true && pal.motion.wheelAndFenceIndependent === true && pal.motion.movesHorizontallyOnly === true);
+  const wob = runGameLogic("occluder-importance", "wobble_geometry", {});
+  check("occluder-importance/wobble_geometry: pure translation with stationary occluders", wob.checks.pureTranslation === true && wob.checks.occludersDoNotMoveWithFrame === true && wob.checks.occludersMatchBackground === true && wob.checks.objectSideLengthsUnchanged === true);
+  const cov = runGameLogic("octagon-by-overlap", "octagon_and_overlap_areas", {});
+  check("octagon-by-overlap/octagon_and_overlap_areas: coverage sum gives 1/6", cov.octagon.isOneSixth === true && cov.allFractionsHold === true);
+  const tri = runGameLogic("octagon-in-parallelogram", "area_from_eight_triangles", {});
+  check("octagon-in-parallelogram/area_from_eight_triangles: eight triangles leave 1/6", Math.abs(tri.octagonFraction - 1 / 6) < 1e-6 && Object.values(tri.checks).every(Boolean) === true);
 }
 
 // A game with no reader, and a position that makes no sense.
