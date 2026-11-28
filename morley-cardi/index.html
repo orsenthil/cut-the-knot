@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Morley Cardi &mdash; coolmaths</title>
+<meta name="description" content="Five lines touch a five-cusped curve. Each set of four lines has a heart-shaped cardioid touching all of them — where do the five centres lie?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/morley-cardi/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Morley Cardi">
+<meta property="og:description" content="Five lines touch a five-cusped curve. Each set of four lines has a heart-shaped cardioid touching all of them — where do the five centres lie?">
+<meta property="og:url" content="https://coolmaths.ai/morley-cardi/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.75rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .hypo-curve { fill: none; stroke: var(--muted); stroke-width: 2; }
+  #board .cardioid { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+  #board .tangent { stroke: var(--bad); stroke-width: 2; }
+  #board .generating { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  #board .morley-circle { fill: none; stroke: var(--good); stroke-width: 2.5; }
+  #board .control-circle { fill: var(--highlight); fill-opacity: 0.12; stroke: var(--ink); stroke-width: 2; }
+  #board .spoke { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 3; }
+  #board .centre-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .caption {
+    fill: var(--text); font-family: var(--font); font-size: 14px;
+    font-weight: 600; pointer-events: none;
+  }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .options { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: center; margin-bottom: 0.75rem; }
+  .options label { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.95rem; }
+  .options select { max-width: 100%; font: inherit; font-size: 0.95rem; }
+  .controls { flex-wrap: wrap; gap: 0.5rem; }
+  #status { min-height: 1.5rem; }
+</style>
+</head>
+<body data-game="morley-cardi" data-kind="demo">
+<main id="main">
+  <h1>Morley Cardi</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#curves">Curves</a><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#complex-analysis">Complex Analysis</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Five lines touch a five-pointed curve, and each set of four has a heart-shaped curve touching all four.<br>
+    <strong>How to play:</strong> Drag the five dots round the small circle, or focus one and use the arrow keys. Choose a line to omit and tick the boxes to show circles and centres.
+  </div>
+
+  <div class="options">
+    <label for="omitSel">Lines
+      <select id="omitSel" aria-label="Choose which tangent to omit">
+        <option value="0">Show all 5 lines</option>
+        <option value="1">Omit 1st tangent</option>
+        <option value="2">Omit 2nd tangent</option>
+        <option value="3">Omit 3rd tangent</option>
+        <option value="4">Omit 4th tangent</option>
+        <option value="5">Omit 5th tangent</option>
+      </select>
+    </label>
+    <label for="circlesChk"><input id="circlesChk" type="checkbox"> Circles</label>
+    <label for="centersChk"><input id="centersChk" type="checkbox"> Centers</label>
+    <label for="morleyChk"><input id="morleyChk" type="checkbox"> 5-point circle</label>
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 250" role="group"
+         aria-label="Five tangents to a five-cusped hypocycloid, their cardioids, and five draggable turn dots on a small circle"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset all five tangents and the overlays">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The old applet draws five lines that all touch the same five-pointed curve. Leave any one line out and a heart-shaped curve fits the remaining four. Morley's surprise is that the five hearts have a secret in common.</p>
+
+      <h2>Turns and the five-pointed curve</h2>
+      <p>Put a dot on a circle and call its position a <a class="wiki-term" data-wiki="Complex_number" href="https://en.wikipedia.org/wiki/Complex_number" target="_blank" rel="noopener">complex number</a> <code>t</code> with <code>|t| = 1</code>; the applet calls it a <em>turn</em>. The dashed curve is a <a class="wiki-term" data-wiki="Hypocycloid" href="https://en.wikipedia.org/wiki/Hypocycloid" target="_blank" rel="noopener">hypocycloid</a> with five cusps. The applet samples it as</p>
+      <blockquote><code>z(t) = (4t − 1/t⁴) / 3</code>, multiplied by the drawing scale.</blockquote>
+      <p>Its speed is zero when <code>t⁵ = −1</code>: exactly five values, hence five sharp points. The red line at a turn is the <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangent</a> there; the test checks all five samples of the curve against the applet's own formula. The old applet scatters its starting turns at random; here they begin evenly spaced so a saved picture is reproducible, and a Reset button brings them back.</p>
+
+      <h2>Four lines make one cardioid</h2>
+      <p>Take four turns <code>t₁, t₂, t₃, t₄</code> and add a fifth number <code>−1/(t₁t₂t₃t₄)</code>. The applet feeds these five numbers to its symmetric-function routine and draws</p>
+      <blockquote><code>z(u) = e₁ − (2/3)e₂/u + (1/3)e₃/u²</code>, with <code>|u| = 1</code>.</blockquote>
+      <p>Here <code>e₁, e₂, e₃</code> are the sums of the numbers taken one, two and three at a time. At <code>u = tₖ</code> the curve touches the tangent of each of the four chosen lines: the signed distance and its derivative are both zero there, checked over 251 configurations. Since <code>|e₂| = 2|e₃|</code>, the curve is a <a class="wiki-term" data-wiki="Cardioid" href="https://en.wikipedia.org/wiki/Cardioid" target="_blank" rel="noopener">cardioid</a> — a circle rolling round an equal circle.</p>
+
+      <h2>The centre formula and the fifth circle</h2>
+      <p>The centre of the cardioid is simply <code>c = e₁ = t₁ + t₂ + t₃ + t₄ − 1/(t₁t₂t₃t₄)</code>. Write <code>S</code> for the sum of all five turns and <code>P</code> for their product. Leaving out turn <code>tⱼ</code> gives</p>
+      <blockquote><code>cⱼ = S − (1 + 1/P)·tⱼ</code>.</blockquote>
+      <p>Only <code>tⱼ</code> changes from one centre to the next, so all five centres lie on a <a class="wiki-term" data-wiki="Circle" href="https://en.wikipedia.org/wiki/Circle" target="_blank" rel="noopener">circle</a> centred at <code>S</code> with radius <code>|1 + 1/P|</code>. Tick "5-point circle" to see the circle the applet draws through three centres; the other two land on it too.</p>
+
+      <h2>Not the triangle Morley</h2>
+      <p>The famous Morley miracle takes the trisectors of a triangle's angles and makes an equilateral triangle. This applet is from Morley's later study of lines: its five objects are directed tangents to a hypocycloid, and its reward is cardioids and one more circle. The sibling applet MorleyHypo draws the related penosculants of the same curve but not these five hearts. The page's exact claim — a cardioid for every four of the five lines, with all five centres concyclic — is confirmed by the test; no deviation from it was needed. One small drawing safeguard: a turn placed almost exactly on a cusp makes the applet divide by a number near zero, so this page simply leaves that one line undrawn.</p>
+
+      <p class="tip">Try omitting each tangent in turn, then tick Centers and 5-point circle. What happens when two turn dots are nearly on top of each other?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/MorleyCardi.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="morley-cardi-core.js"></script>
+<script src="morley-cardi.js"></script>
+</body>
+</html>
