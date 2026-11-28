@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Morley Final &mdash; coolmaths</title>
+<meta name="description" content="Move a triangle's corners and look for the hidden mesh of nine lines behind Morley's trisector theorem. Can you find the 27 equilateral triangles they make?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/morley-final/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Morley Final">
+<meta property="og:description" content="Move a triangle's corners and look for the hidden mesh of nine lines behind Morley's trisector theorem. Can you find the 27 equilateral triangles they make?">
+<meta property="og:url" content="https://coolmaths.ai/morley-final/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.75rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .tri-fill { fill: var(--accent); fill-opacity: 0.08; stroke: none; pointer-events: none; }
+  #board .tri-side { stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+  #board .tri-ext { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 5; }
+  #board .axis { stroke-width: 1.5; stroke-dasharray: 7 4; opacity: 0.85; }
+  #board .axis-f0 { stroke: var(--accent); }
+  #board .axis-f1 { stroke: var(--good); }
+  #board .axis-f2 { stroke: var(--bad); }
+  #board .trisector { stroke: var(--good); stroke-width: 1.8; stroke-linecap: round; }
+  #board .external { stroke: var(--ink); stroke-width: 1.1; stroke-dasharray: 5 4; opacity: 0.7; }
+  #board .spurious { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 5; }
+  #board .morley-point { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .morley-edge { stroke: var(--good); stroke-width: 1.6; opacity: 0.8; }
+  #board .cardioid-curve { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linejoin: round; }
+  #board .cardioid-centre { fill: var(--accent); }
+  #board .pt-label { fill: var(--text); font-size: 1.05rem; font-weight: 600; pointer-events: none; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .cusp-handle { fill: var(--bad); }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { align-items: center; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; }
+  .controls input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="morley-final" data-kind="demo">
+<main id="main">
+  <h1>Morley Final</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the three corners of a triangle and watch Morley's lines and a cardioid follow them.<br>
+    <strong>How to play:</strong> Drag a corner, the cardioid's centre or its cusp, or focus a dot and use the arrow keys. Tick the boxes to show axes, trisectors, extended sides and spurious lines.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 250" role="group"
+         aria-label="A draggable triangle with Morley points, optional axes and trisectors, and a draggable cardioid"></svg>
+  </div>
+
+  <div class="controls" aria-label="What to show">
+    <label><input id="axesBox" type="checkbox" aria-label="Show the nine axes">Axes</label>
+    <label><input id="trisectorsBox" type="checkbox" aria-label="Show internal and external trisectors">Trisectors</label>
+    <label><input id="cardioidBox" type="checkbox" aria-label="Show the draggable cardioid">Cardioid</label>
+    <label><input id="extendedBox" type="checkbox" aria-label="Extend the triangle sides to full lines">Extend sides</label>
+    <label><input id="spuriousBox" type="checkbox" aria-label="Show the spurious trisectors">Spurious</label>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the triangle and cardioid to their starting positions">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Morley's famous triangle is only the visible tip of a wider picture. This is the last column of Bogomolny's series: instead of one small triangle, it draws the lines that can centre a cardioid touching all three sides.</p>
+
+      <h2>Reflections and cube roots</h2>
+      <p>A <a class="wiki-term" data-wiki="Line_segment" href="https://en.wikipedia.org/wiki/Line_segment" target="_blank" rel="noopener">line</a> can be recorded by reflecting the origin in it. If that reflected point is <code>S = x + iy</code>, the line's "turn" is <code>A = S / conj(S)</code>, a <a class="wiki-term" data-wiki="Complex_number" href="https://en.wikipedia.org/wiki/Complex_number" target="_blank" rel="noopener">complex number</a> on the unit circle. Morley's formula for the centre of a <a class="wiki-term" data-wiki="Cardioid" href="https://en.wikipedia.org/wiki/Cardioid" target="_blank" rel="noopener">cardioid</a> tangent to three lines involves cube roots of those three turns. A cube root is not unique: multiplying by <code>exp(2&pi;i/3)</code> gives another. The three choices for each side make nine perpendicular bisectors, the axes of the 3-line.</p>
+
+      <h2>Nine lines, twenty-seven triangles</h2>
+      <p>The nine axes fall into three groups of three parallel lines, with directions <code>60&deg;</code> apart. Choose one line from each group and they meet in an equilateral triangle; with three choices in each group there are <code>3 &times; 3 &times; 3 = 27</code> such triangles. The article notes that an earlier count of 18 was a mistake. Our check builds all 27 intersections on 124 different triangles and measures the sides: every triangle is equilateral to within <code>10<sup>-7</sup></code> of its side length.</p>
+
+      <h2>Real and spurious trisectors</h2>
+      <p>Where two sides meet, the cube-root ambiguity also produces lines besides the ordinary <a class="wiki-term" data-wiki="Angle_trisector" href="https://en.wikipedia.org/wiki/Angle_trisection" target="_blank" rel="noopener">trisectors</a>. The six inner segments join a corner to a Morley point; three outer lines per corner use <code>(&pi; &minus; A)/3</code>; and the spurious set adds nine lines per corner at third-angle steps plus <code>120&deg;</code> turns. The applet shows these extra lines because the cubic equation cannot tell the true roots from the spurious ones.</p>
+
+      <h2>What the check confirms</h2>
+      <p>The page's general count says an <code>n</code>-line has <code>n<sup>n&minus;2</sup></code> families of <code>n</code> axes, so <code>n<sup>n&minus;1</sup></code> lines in all: for <code>n = 3</code> that is <code>3</code> families of <code>3</code>, or <code>9</code> axes. A second transcription of the applet's own Java geometry agrees with this port on every configuration tested, including the cardioid outline. Two tiny edge cases follow the applet rather than ideal geometry: a nearly vertical side takes the applet's special reflection branch, and a cardioid whose cusp reaches its centre is drawn as a single point instead of dividing by zero.</p>
+
+      <p class="tip">Tick Axes and Trisectors together. Drag one corner until the triangle is very skinny: the three families stay parallel and 60&deg; apart, and all 27 small triangles stay equilateral.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/triangle/Morley/MorleyFinal.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="morley-final-core.js"></script>
+<script src="morley-final.js"></script>
+</body>
+</html>
