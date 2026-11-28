@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Peano &mdash; coolmaths</title>
+<meta name="description" content="Can one unbroken line visit every small square of a grid? Refine Peano's curve and three Wunderlich curves, then turn the picture into a maze.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/peano/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Peano">
+<meta property="og:description" content="Can one unbroken line visit every small square of a grid? Refine Peano's curve and three Wunderlich curves, then turn the picture into a maze.">
+<meta property="og:url" content="https://coolmaths.ai/peano/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 32rem; padding: 0.6rem; }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: manipulation;
+    cursor: pointer;
+    border-radius: 8px;
+  }
+  #board:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  #board .grid { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+  #board .grid.grid-maze { stroke: var(--ink); stroke-width: 1.1; }
+  #board .wall { fill: none; stroke: var(--stage); stroke-width: 2.6; }
+  #board .curve {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .hint-line { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.85rem; }
+  .controls { flex-wrap: wrap; gap: 0.5rem 1rem; }
+  .controls fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; }
+  .controls legend { padding: 0; font-size: 0.85rem; color: var(--muted); }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; }
+  .controls input { accent-color: var(--accent); }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="peano" data-kind="demo">
+<main id="main">
+  <h1>Peano</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#curves">Curves</a><a class="tag" href="../index.html#sequences">Sequences</a><a class="tag" href="../index.html#algorithms">Algorithms</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Watch one unbroken line visit every small square of a grid, then turn it into a maze; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Click the picture or press Next refinement to make the grid finer. Choose Peano or one of the three Wunderlich curves, and switch the blue line and the maze on or off.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 500" role="group" tabindex="0"
+         aria-label="A Peano curve drawn on a square grid. Press Enter, Space or an arrow key to refine it."></svg>
+    <p class="hint-line">The line starts in the lower left square. Maze on makes the grid dark and cuts a door wherever the line crosses a wall.</p>
+  </div>
+
+  <div class="controls">
+    <fieldset>
+      <legend>Curve</legend>
+      <label><input type="radio" name="author" value="peano" checked> Peano</label>
+      <label><input type="radio" name="author" value="w1"> Wunderlich 1</label>
+      <label><input type="radio" name="author" value="w2"> Wunderlich 2</label>
+      <label><input type="radio" name="author" value="w3"> Wunderlich 3</label>
+    </fieldset>
+    <label><input id="curveBox" type="checkbox" checked> Blue curve</label>
+    <label><input id="mazeBox" type="checkbox"> Maze</label>
+    <button id="nextBtn" type="button" class="primary">Next refinement</button>
+    <button id="resetBtn" type="button">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A line can be drawn so that it passes through every point of a square. No single finite drawing can do that, but the drawings here get finer without end. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/Peano.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows.</p>
+
+      <h2>Nine copies, eight joins</h2>
+      <p>At level 1 a single S visits the nine squares of a <code>3 by 3</code> grid. For the next level, the applet puts a copy of that S in each of the nine small squares, turns some copies over, and joins them with eight single steps. Level <code>n</code> therefore visits <code>9ⁿ</code> cells of side <code>3⁻ⁿ</code>. A cell takes <code>9⁻ⁿ = (3⁻ⁿ)²</code> of the time interval, exactly the scaling the page states for the <a class="wiki-term" data-wiki="Peano_curve" href="https://en.wikipedia.org/wiki/Peano_curve" target="_blank" rel="noopener">Peano curve</a>. The logic test confirms <code>9ⁿ - 1</code> steps and a grid side of <code>3ⁿ</code> at every level. Finite stages never cross themselves; only the limiting <a class="wiki-term" data-wiki="Space-filling_curve" href="https://en.wikipedia.org/wiki/Space-filling_curve" target="_blank" rel="noopener">space-filling curve</a> does.</p>
+
+      <h2>Reading the applet's string</h2>
+      <p>The Java applet stores a curve as a word of digits: <code>0</code> down, <code>1</code> right, <code>2</code> up, <code>3</code> left. Its first word is <code>22100122</code>. To grow it, the applet reflects the word left-right or up-down, rotates its digits, and lays nine copies in a row with the eight joining steps written between them. This is the <a class="wiki-term" data-wiki="Self-similarity" href="https://en.wikipedia.org/wiki/Self-similarity" target="_blank" rel="noopener">self-similar</a> rule: the same small S appears at every scale. The test transcribed all four assembly methods a second time and compared the words for every author and level 1 to 5; all 20 agree with the original bytecode, and every cell of every grid up to <code>243 by 243</code> is visited exactly once.</p>
+
+      <h2>Switch-back, meander and maze</h2>
+      <p>Wunderlich's first two curves and Peano's are <em>switch-back</em>: they end in the corner diagonally opposite the start. The third is <em>meandering</em>: it ends in the same bottom row on the far side. The test checks that distinction at all five levels. The page says the meandering type has just two curves, mirror images in the <code>(0,0)-(1,1)</code> diagonal; the test confirms the mirror of Wunderlich 3 is a different full curve that the applet does not show, but that classification comes from Sagan's book rather than from this one applet. Maze mode draws the grid in ink and cuts a gap wherever the line crosses it, closing the two open ends; that is the maze you see.</p>
+
+      <h2>How many curves?</h2>
+      <p>The page counts curves by nine binary choices: <code>2⁹ = 512</code> words. Of these <code>2 · 2⁴ = 32</code> read the same backwards, so <code>512 - 32 = 480</code> form mirror pairs; that gives <code>480/2 + 32 = 272</code> curves apart from central symmetry. The test enumerates all 512 words to confirm every number — the page's garbled "2 4 2 = 32" means <code>2 · 2⁴</code>. Two small changes here: the applet's canvas is <code>550 by 600</code> pixels while this board is <code>500 by 500</code> units, yet both yield the same five levels; and the Reset button and arrow keys are page conveniences the Java panel did not have.</p>
+
+      <p class="tip">Try Wunderlich 3 with the maze on, then step to level 5 and look for the long snaking corridors.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Peano.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="peano-core.js"></script>
+<script src="peano.js"></script>
+</body>
+</html>
