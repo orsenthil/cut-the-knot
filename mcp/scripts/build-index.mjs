@@ -959,6 +959,16 @@ const CORE_GLOBALS = {
   "ortho-circum/ortho-circum-core.js": ["OrthoCircumCore"],
   "ortho-circum-ortho/ortho-circum-ortho-core.js": ["OrthoCircumOrthoCore"],
   "orthodiagonal-2/orthodiagonal-2-core.js": ["Orthodiagonal2Core"],
+  "orthodiagonal-quadri/orthodiagonal-quadri-core.js": ["OrthodiagonalQuadriCore"],
+  "orthologic-pedal/orthologic-pedal-core.js": ["OrthologicPedalCore"],
+  "orthologic-quadri/orthologic-quadri-core.js": ["OrthologicQuadriCore"],
+  "orthopole/orthopole-core.js": ["OrthopoleCore"],
+  "ortho-reflections/ortho-reflections-core.js": ["OrthoReflectionsCore"],
+  "ortho-system-in-rect/ortho-system-in-rect-core.js": ["OrthoSystemInRectCore"],
+  "other-twins/other-twins-core.js": ["OtherTwinsCore"],
+  "outer-butterfly/outer-butterfly-core.js": ["OuterButterflyCore"],
+  "pairs-of-homologous-lines/pairs-of-homologous-lines-core.js": ["PairsOfHomologousLinesCore"],
+  "pappus/pappus-core.js": ["PappusCore"],
 };
 
 const games = [];

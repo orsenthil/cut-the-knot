@@ -2565,6 +2565,16 @@ check("ortho-circle-triad: saved congruent circles all have radius HO", read["or
 check("ortho-circum: saved circumcevian and pedal triangles are similar", read["ortho-circum"]?.reading.similar === true && read["ortho-circum"].reading.maxAngleDifferenceDeg < 1e-8);
 check("ortho-circum-ortho: saved orthic side DE is perpendicular to CO", read["ortho-circum-ortho"]?.allClaimsHold === true && read["ortho-circum-ortho"].nagelPerpendicular === true && read["ortho-circum-ortho"].degenerate === false);
 check("orthodiagonal-2: saved red and blue square totals equal", read["orthodiagonal-2"]?.diagonalsPerpendicular === true && read["orthodiagonal-2"].squares.redEqualsBlue === true && read["orthodiagonal-2"].squares.redIsTwiceOriginal === true);
+check("orthodiagonal-quadri: saved reflections of P are concyclic", read["orthodiagonal-quadri"]?.concyclic === true && read["orthodiagonal-quadri"].convex === true && read["orthodiagonal-quadri"].cyclicDefect < 1e-8);
+check("orthologic-pedal: saved pedal triangle is orthologic to ABC", read["orthologic-pedal"]?.orthologic === true && read["orthologic-pedal"].concurrencyError < 1e-8 && Object.values(read["orthologic-pedal"].equalAngles).every(Boolean) === true);
+check("orthologic-quadri: saved SH is perpendicular to PQ", read["orthologic-quadri"]?.drawn === true && read["orthologic-quadri"].claims.perpendicular === true && read["orthologic-quadri"].claims.maxwell === true && read["orthologic-quadri"].measures.perpendicularError < 1e-8);
+check("orthopole: saved perpendiculars concur at the orthopole", read["orthopole"]?.concurs === true && read["orthopole"].concurrencyError < 1e-8 && read["orthopole"].savedReadable === true);
+check("ortho-reflections: saved reflected lines concur on the circumcircle", Object.values(read["ortho-reflections"]?.claimsHold ?? {}).every(Boolean) === true && read["ortho-reflections"].crossingsDrawn === 3 && read["ortho-reflections"].degenerate === false);
+check("ortho-system-in-rect: saved projections form an orthocentric system", read["ortho-system-in-rect"]?.drawing.perpendicular?.orthocentric === true && read["ortho-system-in-rect"].savedReadable === true);
+check("other-twins: enclosing circle equals the big brother in size", read["other-twins"]?.equalRadii === true && read["other-twins"].centersDiffer === true && read["other-twins"].brotherRadius === read["other-twins"].enclosingRadius);
+check("outer-butterfly: saved classifier balances both wing pairs", read["outer-butterfly"]?.reading.aligned === true && read["outer-butterfly"].reading.balanced === true && read["outer-butterfly"].reading.MOutsideCircle === true);
+check("pairs-of-homologous-lines: spiral centre and perspectives on the circle", read["pairs-of-homologous-lines"]?.valid === true && read["pairs-of-homologous-lines"].core.main.onCircle === true && read["pairs-of-homologous-lines"].core.similarityD_to_Dprime.mapsDontoDprime === true);
+check("pappus: saved three crossings are collinear", read["pappus"]?.reading.collinear === true && read["pappus"].reading.collinearityError < read["pappus"].reading.tolerance);
 {
   const wg = read.wgraphs;
   check("wgraphs: the cheapest edge is the only legal first mark", wg?.markedCount === 0 && wg.legalMoves.join() === "2" && wg.minimumSpanningTreeWeight === 16);
@@ -3411,6 +3421,30 @@ check("delta-hedging: one day in, 0.52 shares held", read["delta-hedging"]?.day 
   check("ortho-circum-ortho/nagel_perpendicular: DE, EF, FD perpendicular to CO, AO, BO", nagel.orthicPerpendicular.DE_perp_CO.residual < 1e-8 && nagel.intersectionK.rightAngleAtK < 1e-8 && nagel.degenerate === false);
   const quarter = runGameLogic("orthodiagonal-2", "quarter_turn", {});
   check("orthodiagonal-2/quarter_turn: perpendicular diagonals of equal squared length", quarter.diagonalsPerpendicular === true && quarter.dotProduct === 0 && quarter.equalLengths === true);
+}
+
+// The batch-49 tutor actions also run their real cores, not just saved positions.
+{
+  const refl = runGameLogic("orthodiagonal-quadri", "reflections", {});
+  check("orthodiagonal-quadri/reflections: doubled feet circle is concyclic", refl.concyclic === true && refl.reflectionCircleIsFeetCircleDoubled === true && refl.cyclicDefect < 1e-8 && refl.convex === true);
+  const pedal = runGameLogic("orthologic-pedal", "pedal_orthology", {});
+  check("orthologic-pedal/pedal_orthology: P' is the isogonal conjugate", pedal.orthologic === true && pedal.concurrencyError < 1e-8 && Object.values(pedal.equalAngles).every(Boolean) === true);
+  const quad = runGameLogic("orthologic-quadri", "sh_perpendicular_pq", {});
+  check("orthologic-quadri/sh_perpendicular_pq: SH perpendicular PQ via Maxwell", quad.drawn === true && quad.claims.perpendicular === true && quad.claims.maxwell === true && quad.measures.perpendicularError < quad.tolerance);
+  const op = runGameLogic("orthopole", "orthopole_concurrence", {});
+  check("orthopole/orthopole_concurrence: three crossings coincide", op.concurs === true && op.concurrencyError < 1e-8 && op.perpendicularError < 1e-8);
+  const carnot = runGameLogic("ortho-reflections", "carnot_reflections", {});
+  check("ortho-reflections/carnot_reflections: three reflections concur on the circle", Object.values(carnot.claimsHold ?? {}).every(Boolean) === true && carnot.crossingsDrawn === 3 && carnot.degenerate === false);
+  const system = runGameLogic("ortho-system-in-rect", "orthocentric_system", {});
+  check("ortho-system-in-rect/orthocentric_system: all perpendicular pairs and angles", system.valid === true && Object.values(system.perpendicular).every(Boolean) === true && system.anglesDegrees.BPD === 90 && system.anglesDegrees.BPX_plus_DWZ === 90);
+  const twins = runGameLogic("other-twins", "enclosing_equals_brother", {});
+  check("other-twins/enclosing_equals_brother: equal radii but different centres", twins.equalRadii === true && twins.centersDiffer === true && twins.brother.radius === twins.enclosing.radius);
+  const butterfly = runGameLogic("outer-butterfly", "butterfly_claim", {});
+  check("outer-butterfly/butterfly_claim: MX=MY and OX=OY with M outside", butterfly.aligned === true && butterfly.balanced === true && butterfly.midpoint_MXeqMY === true && butterfly.centreEqual_OXeqOY === true && butterfly.MOutsideCircle === true);
+  const hom = runGameLogic("pairs-of-homologous-lines", "homologous_and_circle", {});
+  check("pairs-of-homologous-lines/homologous_and_circle: spiral centre and perspectives on circle", hom.reading.main.onCircle === true && hom.reading.perspective.V.onCircle === true && hom.reading.perspective.W.onCircle === true && hom.reading.similarityD_to_Dprime.mappingError < 1e-8);
+  const pap = runGameLogic("pappus", "crossings_collinear", {});
+  check("pappus/crossings_collinear: Pappus line through all three crossings", pap.collinear === true && pap.collinearityError < pap.tolerance);
 }
 
 // A game with no reader, and a position that makes no sense.

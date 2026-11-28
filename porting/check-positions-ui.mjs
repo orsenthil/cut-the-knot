@@ -1462,6 +1462,16 @@ const GAMES = {
   "ortho-circum": (page) => dragFirstHandle(page),
   "ortho-circum-ortho": (page) => dragFirstHandle(page),
   "orthodiagonal-2": (page) => dragFirstHandle(page),
+  "orthodiagonal-quadri": (page) => dragFirstHandle(page),
+  "orthologic-pedal": (page) => dragFirstHandle(page),
+  "orthologic-quadri": (page) => dragFirstHandle(page),
+  "orthopole": (page) => dragFirstHandle(page),
+  "ortho-reflections": (page) => dragFirstHandle(page),
+  "ortho-system-in-rect": (page) => dragFirstHandle(page),
+  "other-twins": (page) => dragFirstHandle(page),
+  "outer-butterfly": (page) => dragFirstHandle(page),
+  "pairs-of-homologous-lines": (page) => dragFirstHandle(page),
+  "pappus": (page) => dragFirstHandle(page),
   "binomial-option-tree": async (page) => {
     await page.selectOption("#nIn", "6");
   },
