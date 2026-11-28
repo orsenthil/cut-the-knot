@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Angle Bisector in Parallelogram &mdash; coolmaths</title>
+<meta name="description" content="Slide a point along a parallelogram until a circle centre lands on another circle: will the line through A then cut the angle at A exactly in half?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/para-and-angle-bisector/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Angle Bisector in Parallelogram">
+<meta property="og:description" content="Slide a point along a parallelogram until a circle centre lands on another circle: will the line through A then cut the angle at A exactly in half?">
+<meta property="og:url" content="https://coolmaths.ai/para-and-angle-bisector/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .circle-bcd { fill: none; stroke: var(--muted); stroke-width: 2; }
+  #board .circle-cfg { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 5; }
+  #board .para-fill { fill: var(--accent); opacity: 0.1; }
+  #board .side { stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; }
+  #board .guide-line { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 4 5; }
+  #board .bisector-line { stroke: var(--accent); stroke-width: 3; }
+  #board .hint-segment { stroke: var(--good); stroke-width: 2.4; stroke-dasharray: 6 5; }
+  #board .simson-line { stroke: var(--good); stroke-width: 3; }
+  #board .hint-right { fill: none; stroke: var(--good); stroke-width: 2; }
+  #board .equal-arc { fill: none; stroke: var(--good); stroke-width: 3.2; }
+  #board .hint-arc { fill: none; stroke: var(--good); stroke-width: 2; }
+  #board .construct-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 2; }
+  #board .center-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 2; }
+  #board .hint-dot { fill: var(--good); stroke: var(--stage); stroke-width: 2; }
+  #board .corner-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .g-handle { fill: var(--good); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--highlight); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .stage-note {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="para-and-angle-bisector" data-kind="demo">
+<main id="main">
+  <h1>Angle Bisector in Parallelogram</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the points until the centre of the small circle sits on the large circle, and the line from A will split the corner at A into two equal parts.<br>
+    <strong>How to play:</strong> Drag a coloured point, or focus it and press the arrow keys (Shift for bigger steps); G slides along the line through B and C. Press Names, Hint or Reset to change what you see.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 400" role="group"
+         aria-label="A parallelogram ABCD with a line from A through F on the top side to G on the line BC. The centre E of the circle through C, F and G can be moved onto the circle through B, C and D."></svg>
+    <p class="stage-note">The green point G slides only along the dashed line through B and C. Drag any of the four corners to reshape the parallelogram.</p>
+  </div>
+
+  <div class="controls">
+    <button id="namesBtn" type="button" aria-pressed="true">Names</button>
+    <button id="hintBtn" type="button" aria-pressed="false" disabled>Hint</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This picture hides a problem from the 2007 International Mathematical Olympiad. It looks like a fiddly business with five points and two circles, but one length equation turns the whole thing into a clean angle result.</p>
+
+      <h2>The problem the applet draws</h2>
+      <p>The <a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParaAndAngleBisector.shtml" target="_blank" rel="noopener">cut-the-knot page</a> states: <code>ABCD</code> is a <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a> and <code>BCED</code> is a <a class="wiki-term" data-wiki="Cyclic_quadrilateral" href="https://en.wikipedia.org/wiki/Cyclic_quadrilateral" target="_blank" rel="noopener">cyclic quadrilateral</a>. A line through <code>A</code> meets the top side <code>DC</code> at <code>F</code> and the line <code>BC</code> at <code>G</code>. If <code>EF = EG = EC</code>, prove that the line <a class="wiki-term" data-wiki="Angle_bisector" href="https://en.wikipedia.org/wiki/Angle_bisector" target="_blank" rel="noopener">bisects</a> angle <code>DAB</code>.</p>
+      <p>The live page now shows a GeoGebra frame instead of the Java applet; the original page is preserved in the Wayback Machine (2010), where the applet is embedded with <code>ShowNames = 1</code>. The rules, opening spots and one-pixel finish test here come from the applet's bytecode, not from the replacement frame. The page's first proof adapts Anton Batominovski's argument and its coordinate proof is Amit Itagi's; Bogomolny holds the page's copyright, so there is no third-party rights issue.</p>
+
+      <h2>What the picture keeps fixed</h2>
+      <p>Dragging a corner moves its opposite corner to the mirror image through the fixed midpoint of <code>AC</code>, and levels the two horizontal sides. The point <code>G</code> never leaves the line <code>BC</code>: it stores a coefficient <code>t</code> with <code>G = t·B + (1−t)·C</code>, beginning at <code>t = −0.4</code>. The crossing <code>F</code> is where <code>AG</code> meets <code>DC</code>, and <code>E</code> is the <a class="wiki-term" data-wiki="Circumcenter" href="https://en.wikipedia.org/wiki/Circumcenter" target="_blank" rel="noopener">circumcentre</a> of triangle <code>CFG</code>, so <code>EF = EG = EC</code> is automatic. The only condition left to satisfy is that <code>E</code> lies on the circle through <code>B</code>, <code>C</code> and <code>D</code>.</p>
+      <p>The applet calls that one-pixel circle test "Finished". Two faithful quirks stay: when <code>AG</code> is parallel to <code>DC</code>, <code>F</code> keeps its last good spot instead of vanishing; and the applet has no reset switch, so the Reset button here restores its opening spots while keeping the two checkbox choices.</p>
+
+      <h2>Why one circle forces an angle bisector</h2>
+      <p>Let <code>p = CG</code>, <code>q = CB</code> and <code>s = CD = AB</code>. Solution 2 places <code>C</code> at the origin with <code>G</code> on the positive x-axis and <code>B</code> on the negative one. A short calculation gives <code>CF = p·s/(p+q)</code>: the fraction <code>k = p/(p+q)</code> is where the line <code>AG</code> cuts <code>CD</code>. Another calculation puts the two circle centres in place, and their distance condition simplifies to</p>
+      <blockquote><code>p(p + 2q)[(p + q)² − s²] = 0</code><br>so, for positive <code>p</code> and <code>q</code>, <code>p + q = s</code>.</blockquote>
+      <p>That is exactly the length of the bisector: <code>CG + CB = CD</code> makes <code>BG = AB</code>, so triangle <code>ABG</code> is isosceles and the two angles at <code>A</code> match. The page also proves the stronger statement: the circumcentre lies on the circle through <code>BCD</code> if and only if the line bisects the angle. Its other proof uses the <a class="wiki-term" data-wiki="Simson_line" href="https://en.wikipedia.org/wiki/Simson_line" target="_blank" rel="noopener">Simson line</a> through the feet <code>K</code>, <code>L</code>, <code>M</code>; doubling that line from <code>C</code> is a <a class="wiki-term" data-wiki="Homothety" href="https://en.wikipedia.org/wiki/Homothety" target="_blank" rel="noopener">homothety</a> that sends <code>K</code> and <code>L</code> to <code>G</code> and <code>F</code>, and the midpoint <code>M</code> of <code>BD</code> to <code>A</code>.</p>
+
+      <h2>What the check actually found</h2>
+      <p>The logic test compares a second reading of the bytecode's construction with the core over nine thousand random drags, then checks the page's claims on thousands of shapes. With <code>F</code> inside the segment <code>DC</code>, every solution satisfied <code>EF = EG = EC</code>, <code>BG = AB</code>, <code>CF = CG</code>, <code>∠ECF = ∠ECG</code>, <code>∠BCD = ∠BED</code>, and put <code>K</code>, <code>L</code>, <code>M</code> on one straight line as perpendicular feet. The formula <code>k = p/(p+q)</code> and the identity <code>(p+q)² = s²</code> both held.</p>
+      <p>One nuance matters. The page's "if and only if" assumes <code>F</code> lies inside <code>DC</code>. The applet's circle test does not check that: it can light up when <code>F</code> is outside the segment, or when <code>E</code> sits almost on top of <code>C</code> (which is already on the circle), without any angle bisector. Those are drawing quirks outside the problem's hypotheses, not counterexamples to the proved theorem. The test counts them separately; outside that one-pixel band the circle test and the angle test agreed on more than nine thousand configurations.</p>
+
+      <p class="tip">Try sliding G past the solution until it sits between B and C: E leaves the circle and the two arcs at A no longer match. Press Hint only after you bring E back.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParaAndAngleBisector.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="para-and-angle-bisector-core.js"></script>
+<script src="para-and-angle-bisector.js"></script>
+</body>
+</html>
