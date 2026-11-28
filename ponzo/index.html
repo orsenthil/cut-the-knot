@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ponzo &mdash; coolmaths</title>
+<meta name="description" content="Two red blocks sit in a fan of slanted lines. Are they really different sizes? Move the sliders and drag the blocks to find out.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/ponzo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Ponzo">
+<meta property="og:description" content="Two red blocks sit in a fan of slanted lines. Are they really different sizes? Move the sliders and drag the blocks to find out.">
+<meta property="og:url" content="https://coolmaths.ai/ponzo/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .rail { stroke: var(--muted); stroke-width: 1.1; }
+  /* Red is the blocks' own colour, as in the applet; the handles and labels
+     use the site's tokens so both themes stay readable. */
+  #board .block { fill: #d94841; }
+  #board .block-handle { stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .left-handle { fill: var(--accent); }
+  #board .right-handle { fill: var(--good); }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--highlight); stroke-width: 6; }
+  #board .block-label {
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .knobs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 0.55rem 1rem;
+    width: 100%;
+    max-width: 38rem;
+    margin-top: 1rem;
+  }
+  .knobs label { display: flex; flex-direction: column; gap: 0.2rem; white-space: normal; min-width: 0; }
+  .knobs .knob-head { display: flex; justify-content: space-between; gap: 0.4rem; font-size: 0.85rem; }
+  .knobs output { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .knobs input[type="range"] { width: 100%; min-height: 2rem; margin: 0; accent-color: var(--accent); }
+  .controls button { min-height: 2.75rem; }
+  .hint-line { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body data-game="ponzo" data-kind="demo">
+<main id="main">
+  <h1>Ponzo</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Two red blocks are exactly the same size, but the slanted lines around them make one look longer; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a block, or focus it and press the arrow keys (Shift for bigger steps). Move the sliders to change the lines and blocks, then press Reset to start over.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 328" role="group"
+         aria-label="A fan of straight guide lines with two focusable, equal-sized red blocks, one on each side."></svg>
+    <p class="hint-line">The blue dot moves the left block and the green dot the right one. Their sizes never change; only the lines around them do.</p>
+  </div>
+
+  <div class="controls knobs" aria-label="Ponzo options">
+    <label for="opt-N"><span class="knob-head"><span>Guide lines</span><output id="val-N" for="opt-N">25</output></span><input id="opt-N" type="range" min="5" max="30" step="1" value="25"></label>
+    <label for="opt-Diff"><span class="knob-head"><span>Line spread</span><output id="val-Diff" for="opt-Diff">400</output></span><input id="opt-Diff" type="range" min="0" max="400" step="1" value="400"></label>
+    <label for="opt-W"><span class="knob-head"><span>Block width %</span><output id="val-W" for="opt-W">2</output></span><input id="opt-W" type="range" min="0" max="100" step="1" value="2"></label>
+    <label for="opt-H"><span class="knob-head"><span>Block height %</span><output id="val-H" for="opt-H">60</output></span><input id="opt-H" type="range" min="0" max="100" step="1" value="60"></label>
+    <label for="opt-Gap"><span class="knob-head"><span>Block gap %</span><output id="val-Gap" for="opt-Gap">30</output></span><input id="opt-Gap" type="range" min="0" max="100" step="1" value="30"></label>
+  </div>
+
+  <div class="controls">
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/Ponzo.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Ponzo Java applet (checked November 2026). It makes one testable claim: the two red blocks are exactly the same size, yet they do not appear so. It gives no formula. This port keeps the applet's five sliders and its integer drawing arithmetic; the two draggable handles and Reset were added so you can explore the picture. The applet tag is 400 by 400, minus a 72-pixel control strip, so the drawing area here is 400 by 328.</p>
+
+      <h2>The claim: two equal rectangles</h2>
+      <p>The applet's <code>Draw</code> method paints both blocks with the very same two numbers, so the page's "exactly the same size" claim is a fact of the drawing code, not a matter of opinion:</p>
+      <blockquote><code>barWidth = trunc(400 × W / 100)</code><br><code>barHeight = trunc(328 × H / 100)</code><br><code>gap = trunc(400 × Gap / 100)</code><br><code>x = trunc((400 − 2 barWidth − gap) / 2)</code><br><code>y = trunc((328 − barHeight) / 2)</code></blockquote>
+      <p>The right block is drawn at <code>x + barWidth + gap</code> with those same width and height. Java integer division truncates towards zero, so <code>400 × 2 / 100 = 8</code> exactly, and odd settings never round up. The logic test transcribed the method a second time and compared both rectangles over all <code>101 × 101 × 101 = 1,030,301</code> width/height/gap settings, every line-count and spread pair, and 5,000 random pictures. No unequal pair appeared: dragging a block changes only where it sits, never its size.</p>
+
+      <h2>Why the lines make a difference</h2>
+      <p>The guide lines are a fan. For line <code>i</code> the applet draws a segment from <code>(0, YL0 + LSide × i)</code> to <code>(400, YR0 + RSide × i)</code>, where <code>LSide = trunc(492 / (N − 1))</code> and <code>RSide = trunc((492 − Diff) / (N − 1))</code>. At the opening settings these are 20 and 3: neighbouring lines stand 20 board units apart at the left edge but only 8.78 units near the right block, and they meet at <code>(471, 164)</code>, just off the board. This converging <a class="wiki-term" data-wiki="Perspective_(graphical)" href="https://en.wikipedia.org/wiki/Perspective_(graphical)" target="_blank" rel="noopener">perspective</a> gives the eye a <a class="wiki-term" data-wiki="Vanishing_point" href="https://en.wikipedia.org/wiki/Vanishing_point" target="_blank" rel="noopener">vanishing point</a> and makes the block nearer it look longer: the classic <a class="wiki-term" data-wiki="Ponzo_illusion" href="https://en.wikipedia.org/wiki/Ponzo_illusion" target="_blank" rel="noopener">Ponzo illusion</a>. "They do not appear as such" is a claim about perception, so the test checks the geometry that causes it, not what any particular viewer sees.</p>
+
+      <h2>Sliders, quirks and additions</h2>
+      <p>The five scrollbars keep their applet ranges: <code>N</code> 5–30, <code>Diff</code> 0–400, and <code>W</code>, <code>H</code>, <code>Gap</code> each 0–100, opening at 25, 400, 2, 60 and 30. For <code>Diff</code> from 0 to 12 the fan is parallel and no vanishing point exists; at <code>W = H = Gap = 100</code> the blocks are 400 by 328 and overhang the board. Both are faithful consequences of the integer code. The original has no draggable objects and no Reset, so the handles and button here are additions for exploring; they cannot change the equal sizes. The page credits Mario Ponzo in 1913 and mentions <a class="wiki-term" data-wiki="Optical_illusion" href="https://en.wikipedia.org/wiki/Optical_illusion" target="_blank" rel="noopener">other illusions</a> and the separate PonzoII applet; those are historical remarks, not formulas to check.</p>
+
+      <p class="tip">Try setting Line spread to 0: the guide lines become parallel. Does the right block look the same size now? Then drag the two blocks side by side and compare them again.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Ponzo.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="ponzo-core.js"></script>
+<script src="ponzo.js"></script>
+</body>
+</html>
