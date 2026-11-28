@@ -909,6 +909,16 @@ const CORE_GLOBALS = {
   "mixtilinear-like/mixtilinear-like-core.js": ["MixtilinearLikeCore"],
   "mixtilinear-sangaku/mixtilinear-sangaku-core.js": ["MixtilinearSangakuCore"],
   "mixtilinear-sangaku-3/mixtilinear-sangaku-3-core.js": ["MixtilinearSangaku3Core"],
+  "mm-parallel/mm-parallel-core.js": ["MmParallelCore"],
+  "moebius/moebius-core.js": ["MoebiusCore"],
+  "monge-desargues/monge-desargues-core.js": ["MongeDesarguesCore"],
+  "monge-theorem/monge-theorem-core.js": ["MongeTheoremCore"],
+  "more-pascal/more-pascal-core.js": ["MorePascalCore"],
+  "more-similar-triangles/more-similar-triangles-core.js": ["MoreSimilarTrianglesCore"],
+  "morley/morley-core.js": ["MorleyCore"],
+  "morley-cardi/morley-cardi-core.js": ["MorleyCardiCore"],
+  "morley-circles/morley-circles-core.js": ["MorleyCirclesCore"],
+  "morley-final/morley-final-core.js": ["MorleyFinalCore"],
 };
 
 const games = [];

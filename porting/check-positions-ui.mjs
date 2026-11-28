@@ -1406,6 +1406,16 @@ const GAMES = {
   "mixtilinear-like": (page) => dragFirstHandle(page),
   "mixtilinear-sangaku": (page) => dragFirstHandle(page),
   "mixtilinear-sangaku-3": (page) => dragFirstHandle(page),
+  "mm-parallel": (page) => dragFirstHandle(page),
+  "moebius": (page) => dragFirstHandle(page),
+  "monge-desargues": (page) => dragFirstHandle(page),
+  "monge-theorem": (page) => dragFirstHandle(page),
+  "more-pascal": (page) => dragFirstHandle(page),
+  "more-similar-triangles": (page) => dragFirstHandle(page),
+  "morley": (page) => dragFirstHandle(page),
+  "morley-cardi": (page) => dragFirstHandle(page),
+  "morley-circles": (page) => dragFirstHandle(page),
+  "morley-final": (page) => dragFirstHandle(page),
   "binomial-option-tree": async (page) => {
     await page.selectOption("#nIn", "6");
   },

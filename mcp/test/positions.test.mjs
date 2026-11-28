@@ -2515,6 +2515,16 @@ check("mixtilinear-construction: saved radius and chord identities hold", read["
 check("mixtilinear-like: saved reciprocal identity round-trips", read["mixtilinear-like"]?.savedGeoMatchesCore === true && read["mixtilinear-like"].reading.reciprocal === read["mixtilinear-like"].reading.expected && read["mixtilinear-like"].reading.residual === 0);
 check("mixtilinear-sangaku: saved right-angle circle has radius 2r", read["mixtilinear-sangaku"]?.savedReadable === true && read["mixtilinear-sangaku"].reading.radiusRatio === 2 && read["mixtilinear-sangaku"].reading.identities.twiceR.holds === true && read["mixtilinear-sangaku"].reading.identities.legsMinusDiameter.holds === true);
 check("mixtilinear-sangaku-3: saved diameters give the circumcircle rule", read["mixtilinear-sangaku-3"]?.valid === true && read["mixtilinear-sangaku-3"].savedMatchesCore === true && read["mixtilinear-sangaku-3"].difference < 1e-8 && Math.abs(read["mixtilinear-sangaku-3"].computed - read["mixtilinear-sangaku-3"].actual) < 1e-8);
+check("mm-parallel: saved HK is parallel to AB in the parallelogram", read["mm-parallel"]?.matchesSaved.H === true && read["mm-parallel"].matchesSaved.claims.hkParallelAB === true && read["mm-parallel"].reading.claims.parallelogram === true);
+check("moebius: saved one-half-turn band is one-sided", read["moebius"]?.savedMatchesCore === true && read["moebius"].reading.parity === "odd" && read["moebius"].reading.boundaryComponents === 1 && read["moebius"].reading.centerLine.laps === 2);
+check("monge-desargues: saved tangent centres are collinear by Desargues", read["monge-desargues"]?.reading.collinearity.holds === true && read["monge-desargues"].reading.perspectiveFromInfinity === true && read["monge-desargues"].reading.desargues.theoremApplies === true);
+check("monge-theorem: saved Monge points collinear through the tangent incenter", read["monge-theorem"]?.collinear === true && read["monge-theorem"].concurrence === true && read["monge-theorem"].incenterEquidistant === true);
+check("more-pascal: saved hexagon satisfies Pascal and the enumerated counts", read["more-pascal"]?.core.collinearity.collinear === true && read["more-pascal"].core.counts.cLines === 15 && read["more-pascal"].core.counts.pPoints === 45 && read["more-pascal"].core.counts.pascals === 60);
+check("more-similar-triangles: saved Z' lies on line ABC", read["more-similar-triangles"]?.valid === true && read["more-similar-triangles"].reading.lineCheck.ZP_on_line === true && read["more-similar-triangles"].reading.lineCheck.perpendicularMissZP === 0);
+check("morley: saved trisector triangle is equilateral at n=3", read["morley"]?.reading.equilateral === true && read["morley"].reading.angleSum === 180 && read["morley"].reading.clears35Degrees === true);
+check("morley-cardi: saved five cardioid centres are concyclic", read["morley-cardi"]?.cardioids === 5 && Object.values(read["morley-cardi"].checks).every(Boolean) === true);
+check("morley-circles: saved 1/3 centre lines concur at Morley's centre", read["morley-circles"]?.savedMorleysMatch === true && read["morley-circles"].reading.equilateral === true && read["morley-circles"].reading.linesConcurrent === true);
+check("morley-final: saved nine axes form 27 equilateral triangles", read["morley-final"]?.reading.axes.threeParallelFamilies === true && read["morley-final"].reading.axes.sixtyDegreesApart === true && read["morley-final"].reading.triangles.total === 27 && read["morley-final"].reading.triangles.allEquilateral === true);
 {
   const wg = read.wgraphs;
   check("wgraphs: the cheapest edge is the only legal first mark", wg?.markedCount === 0 && wg.legalMoves.join() === "2" && wg.minimumSpanningTreeWeight === 16);
@@ -3241,6 +3251,30 @@ check("delta-hedging: one day in, 0.52 shares held", read["delta-hedging"]?.day 
   check("mixtilinear-sangaku/sangaku_radii: r1 = 2r and r1 = a+b-c", sang.radiusRatio === 2 && sang.identities.twiceR.holds === true && sang.identities.legsMinusDiameter.holds === true);
   const s3 = runGameLogic("mixtilinear-sangaku-3", "sangaku_rule", { x: 19.338941, y: 15.327828, z: 17.499831 });
   check("mixtilinear-sangaku-3/sangaku_rule: printed denominator is the typo", s3.rule.computed !== s3.rule.printed && s3.rule.correctDenominator === "(x−y)²z²" && s3.whereTheMisprintAgrees.whenXEqualsY.agrees === true);
+}
+
+// The batch-44 tutor actions also run their real cores, not just saved positions.
+{
+  const par = runGameLogic("mm-parallel", "theorem", {});
+  check("mm-parallel/theorem: parallelogram HK parallel AB and general Pappus concurrence", par.openingParallelogram.claims.hkParallelAB === true && par.generalPappus.claims.concurrent === true && par.generalPappus.claims.parallelogram === false);
+  const band = runGameLogic("moebius", "topology", {});
+  check("moebius/topology: odd half turns give one boundary and two laps", band.parity === "odd" && band.boundaryComponents === 1 && band.centerLine.laps === 2 && band.cut.bands === 1);
+  const md = runGameLogic("monge-desargues", "monge_centres", {});
+  check("monge-desargues/monge_centres: X, Y, Z collinear", md.collinearity.holds === true && md.collinearity.distance < md.collinearity.tolerance);
+  const mt = runGameLogic("monge-theorem", "monge_and_desargues", {});
+  check("monge-theorem/monge_and_desargues: tangent incenter and collinear Monge points", mt.incenter.concurrence === true && mt.incenter.equidistantFromTangents === true && mt.collinear === true);
+  const pascal = runGameLogic("more-pascal", "pascal_line", {});
+  check("more-pascal/pascal_line: opposite-side intersections collinear with the index quirk", pascal.collinearity.collinear === true && pascal.indexQuirk.sameLine === true && pascal.specialPoints.onPascal.steiner < 1e-6);
+  const sim = runGameLogic("more-similar-triangles", "collinearity", {});
+  check("more-similar-triangles/collinearity: Z' stays on ABC", sim.reading.lineCheck.ZP_on_line === true && sim.reading.lineCheck.perpendicularMissZP === 0 && sim.reading.oppositeTriangle.oppositeToABX === true);
+  const sectors = runGameLogic("morley", "sectors", {});
+  check("morley/sectors: n=3 gives an equilateral triangle", sectors.equilateral === true && sectors.angleSum === 180 && sectors.clears35Degrees === true && sectors.clears53Degrees === true);
+  const five = runGameLogic("morley-cardi", "five_centres", {});
+  check("morley-cardi/five_centres: centres concyclic and tangent to four lines", five.circle.allFiveOnCircle === true && Object.values(five.checks).every(Boolean) === true);
+  const circles = runGameLogic("morley-circles", "six_centres", {});
+  check("morley-circles/six_centres: 1/3 centre lines concur", circles.equilateral === true && circles.linesConcurrent === true && circles.centreOnAllThreeLines === true);
+  const axes = runGameLogic("morley-final", "nine_axes", {});
+  check("morley-final/nine_axes: three 60-degree families and 27 equilateral triangles", axes.axes.count.lines === 9 && axes.axes.sixtyDegreesApart === true && axes.triangles.total === 27 && axes.triangles.allEquilateral === true);
 }
 
 // A game with no reader, and a position that makes no sense.
