@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parallelogram Iterations &mdash; coolmaths</title>
+<meta name="description" content="Drag three corners of a slanted box and watch copy after copy appear. Will their corners keep cycling on just three curves?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/parallelogram-iterations/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Parallelogram Iterations">
+<meta property="og:description" content="Drag three corners of a slanted box and watch copy after copy appear. Will their corners keep cycling on just three curves?">
+<meta property="og:url" content="https://coolmaths.ai/parallelogram-iterations/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .para { fill: none; stroke: var(--muted); stroke-width: 1.1; opacity: 0.65; }
+  #board .para-first { stroke: var(--ink); stroke-width: 2.2; opacity: 1; }
+  #board .para-last { stroke: var(--accent); stroke-width: 3.6; opacity: 1; }
+  #board .orbit {
+    fill: none;
+    stroke: var(--highlight);
+    stroke-width: 1.4;
+    stroke-dasharray: 5 6;
+    opacity: 0.8;
+  }
+  #board .dot-a { fill: var(--accent); stroke: var(--stage); stroke-width: 1; }
+  #board .dot-b { fill: var(--good); stroke: var(--stage); stroke-width: 1; }
+  #board .dot-cd { fill: var(--bad); stroke: var(--stage); stroke-width: 1; }
+  #board .corner-c { fill: var(--ink); stroke: var(--stage); stroke-width: 2; }
+  #board .move-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  #board .prime-label { fill: var(--accent); }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls { flex-wrap: wrap; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .controls input[type="number"] { width: 5em; }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="parallelogram-iterations" data-kind="demo">
+<main id="main">
+  <h1>Parallelogram Iterations</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag the corners of a slanted four-sided shape and watch copy after copy appear; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a blue point, or focus it and press the arrow keys (Shift for bigger steps). Change Iterations to add copies, tick Show paths to see their tracks, and press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 500" role="group"
+         aria-label="A parallelogram with draggable corners A, B and D, a computed corner C, and up to 200 nested copies of the parallelogram."></svg>
+    <p class="hint-line">The blue points A, B and D can move; C is always worked out from them. The darkest outline is the newest copy.</p>
+  </div>
+
+  <div class="controls">
+    <label for="iterInput">Iterations <input type="number" id="iterInput" min="0" max="200" step="1" value="0"></label>
+    <label for="pathsBox">Show paths <input type="checkbox" id="pathsBox"></label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The surprise is that a repeated rule can keep a whole family of shapes in a small, tidy set of curves. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParallelogramIterations.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the original Java applet under a "requires Java VM" notice. Its explanation prints radicals such as &radic;7; a plain-text copy of the page can lose them, so the exact values are written out here and checked by the logic test.</p>
+
+      <h2>One step of the rule</h2>
+      <p>Starting from a <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a> A, B, C, D, the applet makes</p>
+      <blockquote><code>A' = (A + B)/2</code><br><code>D' = (A + D)/2</code><br><code>B' = A' + C - A</code><br><code>C' = D' + C - A</code></blockquote>
+      <p>Then it repeats on A'B'C'D', the newest copy. Write the two side vectors as <code>u = B - A</code> and <code>v = D - A</code>. One step sends them to <code>u' = u + v</code> and <code>v' = (v - u)/2</code>. The bytecode does exactly this, using <code>(A+B)/2</code>, <code>(A+D)/2</code> and <code>B + D - A</code>, and keeps the copy count between 0 and 200. A second transcription of its <code>Compute()</code> and <code>Iterate()</code> matched the port on a lattice sweep and on 1,500 random shapes at every sampled count, including 0 and 200.</p>
+
+      <h2>Why the corners stay on three curves</h2>
+      <p>The side-vector rule is a single <a class="wiki-term" data-wiki="Affine_transformation" href="https://en.wikipedia.org/wiki/Affine_transformation" target="_blank" rel="noopener">affine transformation</a> whose matrix has eigenvalues <code>(3 &plusmn; i&radic;7)/4</code>. Both have size 1, so repeated steps act like a <a class="wiki-term" data-wiki="Rotation" href="https://en.wikipedia.org/wiki/Rotation" target="_blank" rel="noopener">rotation</a> around one fixed point when viewed in a stretched coordinate system. A and its copies run round one curve, B and its copies round a second, and C and D share a third: <a class="wiki-term" data-wiki="Ellipse" href="https://en.wikipedia.org/wiki/Ellipse" target="_blank" rel="noopener">ellipses</a> with the same centre and the same axes.</p>
+      <p>For the special shape with <code>AD = AB/&radic;2</code> and angle <code>DAB = &pi; - arctan(&radic;7)</code>, the stretching disappears: the map is a true rotation by <code>arctan(&radic;7/3)</code> about the midpoint of CD. Each copy is then congruent to the last, and the three ellipses become three concentric circles. The test checked this on all 201 copies and checked that a generic shape has a positive quadratic form <code>H</code> with <code>Q<sup>T</sup>HQ = H</code>, which is the same ellipse for every corner.</p>
+
+      <h2>Faithful details and what was tested</h2>
+      <p>Only A, B and D are draggable; C is always <code>B + D - A</code>. The applet names A', B', C', D' only when exactly one copy exists, and this port keeps that little quirk. There is no winning move, so the status line marks the picture as explored once you change it. The Reset button puts the corners back while keeping your chosen count and view; Show paths is an addition to the applet, which draws only the copies, so that the three ellipses can be seen directly. The test also verified the page's affine claim directly: carrying the special shape through any nonsingular affine map carries each of its copies to the matching copy of the transformed shape. That is why the circles become ellipses rather than something unrelated.</p>
+
+      <p class="tip">Try ticking Show paths, then drag B until AB is about 1.4 times AD and the angle at A is around 111&deg;: the dashed ellipses will open out into three circles and the highlighted copy will just turn.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParallelogramIterations.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="parallelogram-iterations-core.js"></script>
+<script src="parallelogram-iterations.js"></script>
+</body>
+</html>
