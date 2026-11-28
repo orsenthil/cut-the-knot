@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Morley Circles &mdash; coolmaths</title>
+<meta name="description" content="Three lines near the corners of a triangle make a small triangle inside. At one third of each corner it becomes equilateral — and the centres of six surrounding triangles line up in a surprising way.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/morley-circles/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Morley Circles">
+<meta property="og:description" content="Three lines near the corners of a triangle make a small triangle inside. At one third of each corner it becomes equilateral — and the centres of six surrounding triangles line up in a surprising way.">
+<meta property="og:url" content="https://coolmaths.ai/morley-circles/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The board scales with its viewBox; every colour is a site token. */
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.5rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .tri-edge { fill: none; stroke: var(--ink); stroke-width: 2; }
+  #board .morley-edge { fill: none; stroke: var(--bad); stroke-width: 2.6; }
+  #board .spoke { fill: none; stroke: var(--accent); stroke-width: 1.6; opacity: 0.85; }
+  #board .guide { stroke: var(--muted); stroke-width: 1.8; }
+  #board .guide-far { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; opacity: 0.7; }
+  #board .center-circle { fill: none; stroke-width: 1.5; opacity: 0.9; }
+  #board .circle-q { stroke: var(--bad); }
+  #board .circle-o { stroke: var(--accent); }
+  #board .center-dot { stroke: var(--ink); stroke-width: 1; }
+  #board .dot-q { fill: var(--bad); }
+  #board .dot-o { fill: var(--accent); }
+  #board .nap-base { fill: none; stroke: var(--highlight); stroke-width: 2; }
+  #board .nap-apex { fill: none; stroke: var(--highlight); stroke-width: 1.3; stroke-dasharray: 4 3; }
+  #board .point-label { fill: var(--text); font: 600 0.9rem var(--font); pointer-events: none; }
+  #board .morley-label { fill: var(--bad); font: 600 0.8rem var(--font); pointer-events: none; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { flex-wrap: wrap; }
+  .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; }
+  .control-group label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.3rem; min-width: 0; }
+  .control-group input[type="number"] { width: 4.5rem; min-width: 0; }
+  #fractionText { flex-basis: 100%; min-width: 0; }
+  .disabled-label { opacity: 0.5; }
+  #status { min-height: 1.4rem; }
+</style>
+</head>
+<body data-game="morley-circles" data-kind="demo">
+<main id="main">
+  <h1>Morley Circles</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture, not a game: at one third of each corner, the three lines inside make a perfect equilateral triangle.<br>
+    <strong>How to play:</strong> Drag a corner dot, or focus it and use the arrow keys. Change the two numbers to try other slices, and tick the boxes to show circles, centre lines and extra triangles.
+  </div>
+
+  <div class="controls">
+    <div class="control-group" role="group" aria-label="Angle fraction">
+      <label for="denInput">Top number (1 to 100)
+        <input id="denInput" type="number" min="1" max="100" step="1" value="1" aria-label="Top number of the angle fraction, 1 to 100">
+      </label>
+      <span aria-hidden="true">/</span>
+      <label for="numInput">bottom (3 to 100)
+        <input id="numInput" type="number" min="3" max="100" step="1" value="3" aria-label="Bottom number of the angle fraction, 3 to 100">
+      </label>
+      <span id="fractionText">Angle slices: 1/3 of each corner</span>
+    </div>
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 250" role="group"
+         aria-label="Three draggable corners of a triangle, the inner Morley triangle and the centres of six surrounding triangles"></svg>
+  </div>
+
+  <div class="controls">
+    <div class="control-group" role="group" aria-label="Circle centres">
+      <label><input type="radio" name="centreKind" id="inRadio" value="incenter" checked> Incenters</label>
+      <label><input type="radio" name="centreKind" id="circRadio" value="circumcenter"> Circumcenters</label>
+      <label><input type="checkbox" id="extendChk"> Extend lines</label>
+      <label><input type="checkbox" id="triChk"> Triangles</label>
+      <label id="napLabel"><input type="checkbox" id="napChk"> Napoleons</label>
+      <label><input type="checkbox" id="circlesChk"> Circles</label>
+    </div>
+    <div class="control-group" role="group" aria-label="Which centres to join">
+      <label><input type="radio" name="lineMode" value="0" checked aria-label="Join opposite centre pairs"> Opposite centres</label>
+      <label><input type="radio" name="lineMode" value="1" aria-label="Join outer centres to the opposite corners"> Outer to corners</label>
+      <label><input type="radio" name="lineMode" value="2" aria-label="Join inner centres to their own corner"> Inner to corners</label>
+      <label><input type="radio" name="lineMode" value="3" aria-label="Join outer centres to the Morley points"> Outer to Morley</label>
+      <label><input type="radio" name="lineMode" value="4" aria-label="Join inner centres to the Morley points"> Inner to Morley</label>
+    </div>
+    <button id="thirdBtn" type="button" aria-label="Set the angle fraction back to one third">Set 1/3</button>
+    <button id="resetBtn" type="button" class="primary" aria-label="Put the three corners back where they started">Reset diagram</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Near each corner of a triangle, two lines are drawn a little way in from its two sides. Where neighbouring lines cross, a small triangle appears. It seems unremarkable — until the lines are cut at exactly one third of every corner.</p>
+
+      <h2>Building the inner triangle</h2>
+      <p>Write the fraction as <code>top/bottom</code>. At corner A, two rays leave A, each turned by <code>f &times; A</code> away from one of the sides meeting there; the same happens at B and C. The two rays next to side AB meet at one point, and similarly for the other sides. Those three points form the inner triangle. <a class="wiki-term" data-wiki="Morley%27s_trisector_theorem" href="https://en.wikipedia.org/wiki/Morley%27s_trisector_theorem" target="_blank" rel="noopener">Morley's trisector theorem</a> says that at <code>f = 1/3</code> this inner triangle is <a class="wiki-term" data-wiki="Equilateral_triangle" href="https://en.wikipedia.org/wiki/Equilateral_triangle" target="_blank" rel="noopener">equilateral</a>. The logic test confirms it in 400 varied triangles: the three side lengths agree to better than one billionth of a board unit.</p>
+
+      <h2>What is proved, and what is only a hunch</h2>
+      <p>The old page makes three claims. Two are cautious: joining the incentres of opposite triangles “appears” to give concurrent lines, and the same “seems” true of the circumcentres. The third is a theorem of Nikos Dergiades, corrected by Samuele Mongodi: for <code>f = 1/3</code>, the lines joining the six circumcentres of the surrounding triangles meet at the centre of Morley's triangle. Our test finds that exact meeting at one third (gap below a billionth), while at <code>f = 1/4</code> it fails in more than a quarter of the triangles tried, with gaps up to about 0.4 board units. The incentre lines at one third are very close but not exactly concurrent, so “appears” is the right word. The page also says <code>0 &lt; r &lt; 1</code>; the applet's counters actually range from <code>1/100</code> to <code>100/3</code>, and the port keeps that wider range. At <code>f = 1/2</code> the three inner points collapse together and no surrounding circles can be drawn.</p>
+
+      <h2>Why the six circumcentres meet</h2>
+      <p>Put <code>A = 3x</code>, <code>B = 3y</code>, <code>C = 3z</code>. Let Q<sub>A</sub> be the centre of the <a class="wiki-term" data-wiki="Circumcircle" href="https://en.wikipedia.org/wiki/Circumcircle" target="_blank" rel="noopener">circumcircle</a> of BCA′, and O<sub>A</sub> that of AB′C′. The angle BQ<sub>A</sub>A′ is <code>2z</code>, because a central angle is twice the angle on the circle subtending the same arc. Since Q<sub>A</sub> is a circumcentre, triangle BA′Q<sub>A</sub> is isosceles, so the angle Q<sub>A</sub>A′B is <code>(180 − 2z)/2 = 90 − z</code> — this is Mongodi's repair to Dergiades' argument. Together with the angle BA′C′ <code>= 60 + z</code>, the angle Q<sub>A</sub>A′C′ is exactly 150°. In an equilateral triangle that makes Q<sub>A</sub>A′ an <a class="wiki-term" data-wiki="Angle_bisector" href="https://en.wikipedia.org/wiki/Angle_bisector" target="_blank" rel="noopener">angle bisector</a> at A′ and therefore the perpendicular bisector of B′C′. It must pass through O<sub>A</sub>. The same argument at the other two vertices puts all three lines at the centre of Morley's triangle.</p>
+
+      <h2>Reading the old applet</h2>
+      <p>The six dots are the six <a class="wiki-term" data-wiki="Incenter" href="https://en.wikipedia.org/wiki/Incenter" target="_blank" rel="noopener">incenters</a> or circumcentres chosen by the radio buttons. The applet's “Triangles” and “Napoleons” boxes act on two triangles made from these six centres, not on the seven Morley triangles: <a class="wiki-term" data-wiki="Napoleon%27s_theorem" href="https://en.wikipedia.org/wiki/Napoleon%27s_theorem" target="_blank" rel="noopener">Napoleon's theorem</a> supplies the equilateral triangles built outwards on their sides. One quirk stays: an “incircle” is drawn with radius equal to the mean of its three distances to the sides, and a circumcircle with the mean of its three vertex distances. The original five line-mode radios had blank labels, so the ones here describe what the bytecode selects. Reset and “Set 1/3” are new conveniences; the applet only had the clickable counters and checkboxes.</p>
+
+      <p class="tip">Try “Outer to Morley” with Circumcenters and one third: the three blue lines run through the middle of the small red triangle. Then change the top number to 2 and watch them drift apart.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/MorleyCircles.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="morley-circles-core.js"></script>
+<script src="morley-circles.js"></script>
+</body>
+</html>
