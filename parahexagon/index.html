@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parahexagon &mdash; coolmaths</title>
+<meta name="description" content="Drag the corners of any hexagon and watch the centres of its consecutive triangles: do they always make a new hexagon whose opposite sides match? Turn on Hint and Cycle to see why.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/parahexagon/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Parahexagon">
+<meta property="og:description" content="Drag the corners of any hexagon and watch the centres of its consecutive triangles: do they always make a new hexagon whose opposite sides match? Turn on Hint and Cycle to see why.">
+<meta property="og:url" content="https://coolmaths.ai/parahexagon/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .outer-shape { fill: none; stroke: var(--ink); stroke-width: 2; }
+  #board .para-shape {
+    fill: var(--accent); fill-opacity: 0.12;
+    stroke: var(--accent); stroke-width: 3.5; stroke-linejoin: round;
+  }
+  #board .guide-diagonal { stroke: var(--bad); stroke-width: 1.8; opacity: 0.85; }
+  #board .guide-median { stroke: var(--highlight); stroke-width: 2.2; }
+  #board .triangle-side { stroke: var(--highlight); stroke-width: 2.4; }
+  #board .centroid-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .bary-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 2; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .corner-label, #board .centroid-label {
+    font-family: var(--font);
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  #board .corner-label { font-size: 13px; fill: var(--text); }
+  #board .centroid-label { font-size: 11px; fill: var(--good); }
+  .stage-note {
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="parahexagon" data-kind="demo">
+<main id="main">
+  <h1>Parahexagon</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag the corners of a hexagon and watch a second hexagon appear from the centres of its triangles; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a numbered corner, or focus it and use the arrow keys (Shift for bigger steps). Press Hint for guide lines, Cycle to step through the triangles, or New picture to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Six draggable hexagon corners P1 to P6, the inner hexagon of their triangle centres, and optional hint lines and medians."></svg>
+    <p class="stage-note">The outer shape is the hexagon you drag; the blue inner shape joins the centres of its six groups of three neighbouring corners.</p>
+  </div>
+
+  <div class="controls">
+    <button id="hintBtn" type="button" aria-pressed="false">Hint</button>
+    <button id="cycleBtn" type="button" aria-label="Cycle 0 of 7. Press to show the next triangle, then wrap back to none.">Cycle 0 / 7</button>
+    <button id="resetBtn" type="button" class="primary">New picture</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The surprise is that a completely arbitrary hexagon hides a well-behaved one. Cut-the-knot's page still explains the construction, but it no longer embeds the Java applet: it now shows a GeoGebra model. This port follows the archive of the original <code>Parahexagon.class</code> applet (a 2013 snapshot of the page embeds it twice), and keeps its two controls and its drawing order.</p>
+
+      <h2>What the applet actually draws</h2>
+      <p>Label the corners <code>P1</code> to <code>P6</code> around a <a class="wiki-term" data-wiki="Hexagon" href="https://en.wikipedia.org/wiki/Hexagon" target="_blank" rel="noopener">hexagon</a>. For each corner <code>Pi</code>, the applet's <code>BaryCenter(i)</code> averages the three consecutive corners <code>P(i-1)</code>, <code>Pi</code>, <code>P(i+1)</code>, wrapping the indices around the end. That average is the <a class="wiki-term" data-wiki="Centroid" href="https://en.wikipedia.org/wiki/Centroid" target="_blank" rel="noopener">centroid</a> of the triangle, and it is called <code>Qi</code> here. Joining <code>Q1</code> to <code>Q2</code> and so on draws the inner blue hexagon.</p>
+      <p>The two controls are faithful to the applet. <em>Cycle</em> has seven positions: at 0 nothing extra is drawn, and at <code>n+1</code> it marks the triangle <code>P(n-1)</code>, <code>Pn</code>, <code>P(n+1)</code> and its centroid. <em>Hint</em> always adds the three lines from each corner to the corner opposite it, and when Cycle is not 0 it adds the two <a class="wiki-term" data-wiki="Median_(geometry)" href="https://en.wikipedia.org/wiki/Median_(geometry)" target="_blank" rel="noopener">medians</a> from <code>P(n-1)</code> and <code>P(n+2)</code> to the midpoint of the shared side <code>Pn P(n+1)</code>. One small quirk: Cycle highlights only the first of the two triangles, while the hint medians belong to the pair. Neither control changes the construction. The New picture button is new here: the applet only randomises its corners on startup, placing one in each 60-degree slice of a circle.</p>
+
+      <h2>Why the opposite sides match</h2>
+      <p>Moving from one centroid to the next slides the averaging window along by one corner: it drops <code>P(i-1)</code> and picks up <code>P(i+2)</code>. So</p>
+      <blockquote><code>Q(i+1) - Qi = ( P(i+2) - P(i-1) ) / 3</code></blockquote>
+      <p>Three steps later the same formula gives <code>Q(i+4) - Q(i+3) = ( P(i-1) - P(i+2) ) / 3</code>, because <code>i+5</code> wraps to <code>i-1</code>. That is exactly the negative of the first vector: three opposite side pairs are parallel and the same length, so the inner hexagon is a <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a> analogue with six sides. The page's sharper claim, that the side joining the centres of <code>P4P5P6</code> and <code>P5P6P1</code> is one third of <code>P1P4</code>, is the same formula with <code>i = 1</code>.</p>
+      <p>The logic test checked all these identities on all <code>9^6 = 531,441</code> hexagons from a 3-by-3 grid, then on 6,000 continuous hexagons: the largest relative error was below <code>1e-12</code>. It also checked the page's statement that a centroid lies two thirds of the way along each median, and verified the 2:1 claim even when the corners are collinear, where the picture collapses but the identity does not.</p>
+
+      <h2>From Varignon to a parahexagon</h2>
+      <p>The same sliding-window argument works for any polygon with an even number <code>2m</code> of vertices: average each block of <code>m</code> consecutive vertices and the resulting <code>2m</code>-gon has opposite sides parallel and equal. For a quadrilateral, <code>m = 2</code>, those averages are the midpoints of the four sides and the result is the <a class="wiki-term" data-wiki="Varignon%27s_theorem" href="https://en.wikipedia.org/wiki/Varignon%27s_theorem" target="_blank" rel="noopener">Varignon parallelogram</a>, exactly the generalisation the page mentions. The logic test confirmed it on 1,000 random quadrilaterals.</p>
+      <p>One degenerate case is worth knowing about: the applet finds its median intersection with an old routine that returns a non-number when the two lines are parallel. If you drag three neighbouring corners onto one straight line, the port simply hides that dot instead of drawing a point at infinity; the centroids and the parahexagon are still drawn from the averages.</p>
+
+      <p class="tip">Try Cycle 2 and Hint together, then drag <code>P4</code>: the blue side from <code>Q1</code> to <code>Q2</code> moves by exactly one third of the corner's movement, while the following side, <code>Q2</code> to <code>Q3</code>, keeps pointing the same way.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Parahexagon.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="parahexagon-core.js"></script>
+<script src="parahexagon.js"></script>
+</body>
+</html>
