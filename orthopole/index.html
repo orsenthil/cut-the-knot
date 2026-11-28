@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orthopole &mdash; coolmaths</title>
+<meta name="description" content="Drop perpendiculars from a triangle to a line, then from their feet to the opposite sides. Will those three new lines always meet at one point?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/orthopole/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Orthopole">
+<meta property="og:description" content="Drop perpendiculars from a triangle to a line, then from their feet to the opposite sides. Will those three new lines always meet at one point?">
+<meta property="og:url" content="https://coolmaths.ai/orthopole/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 38rem;
+    padding: 0.5rem;
+    overflow-x: auto;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .line-m {
+    fill: none; stroke: var(--text); stroke-width: 2.2; stroke-dasharray: 7 5;
+    cursor: grab; pointer-events: stroke;
+  }
+  #board .line-m:active, #board .tri-shape:active { cursor: grabbing; }
+  #board .line-m:focus-visible, #board .tri-shape:focus-visible {
+    outline: none; stroke: var(--good); stroke-width: 5;
+  }
+  #board .tri-shape {
+    fill: var(--accent); fill-opacity: 0.07; stroke: var(--ink); stroke-width: 2.2;
+    stroke-linejoin: round; cursor: grab; pointer-events: all;
+  }
+  #board .vertex-perp { stroke: var(--bad); stroke-width: 1.7; pointer-events: none; }
+  #board .side-perp { stroke: var(--good); stroke-width: 2; pointer-events: none; }
+  #board .drop-line { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 4; pointer-events: none; }
+  #board .foot-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 1.2; pointer-events: none; }
+  #board .cross-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 1; pointer-events: none; }
+  #board .ortho-dot { fill: var(--good); stroke: var(--stage); stroke-width: 2; pointer-events: none; }
+  #board .right-mark { fill: none; stroke: var(--highlight); stroke-width: 1.5; pointer-events: none; }
+  #board .glabel {
+    fill: var(--text); font-family: var(--font); font-size: 14px; font-weight: 600;
+    pointer-events: none;
+  }
+  #board .glabel.foot-label { fill: var(--accent); font-size: 12px; }
+  #board .glabel.ortho-label { fill: var(--good); font-size: 12px; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { flex-wrap: wrap; gap: 0.5rem; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; min-width: 0; }
+</style>
+</head>
+<body data-game="orthopole" data-kind="demo">
+<main id="main">
+  <h1>Orthopole</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> A triangle and a line sit on the board, and three new lines always meet at one spot; watch what happens when you move the pieces.<br>
+    <strong>How to play:</strong> Drag a blue dot, the triangle or the line with a mouse or finger, or focus one and use the arrow keys. Tick the boxes to show or hide the helper lines, and press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 450" role="group"
+         aria-label="A triangle ABC and a line m, with perpendiculars from the vertices to m, perpendiculars from their feet to the opposite sides, and the point where the three new lines meet"></svg>
+  </div>
+
+  <div class="controls">
+    <label><input id="namesBox" type="checkbox" checked aria-label="Show the names of the points"> Names</label>
+    <label><input id="perpsBox" type="checkbox" checked aria-label="Show the six perpendicular lines"> Perpendiculars</label>
+    <label><input id="feetBox" type="checkbox" checked aria-label="Show the feet and the three crossings"> Feet and crossings</label>
+    <button id="newBtn" type="button" class="primary" aria-label="Reset the points and the options to the start">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Move the triangle or the line and the three green lines keep landing on the same spot. That spot has a name, and there is a short reason why it cannot wander.</p>
+
+      <h2>Two rounds of perpendiculars</h2>
+      <p>Drop <a class="wiki-term" data-wiki="Perpendicular" href="https://en.wikipedia.org/wiki/Perpendicular" target="_blank" rel="noopener">perpendiculars</a> from A, B and C onto the line m; their feet are a, b and c. Now drop perpendiculars from a onto BC, from b onto AC and from c onto AB. The article claims these three new lines always pass through one point, called the <a class="wiki-term" data-wiki="Orthopole" href="https://en.wikipedia.org/wiki/Orthopole" target="_blank" rel="noopener">orthopole</a> of the triangle and the line. The logic test checks 240 different drawings: the largest gap between the three crossings is under a millionth of a triangle side.</p>
+
+      <h2>Three ratios that cancel</h2>
+      <p>Let D be the point where the perpendicular from A to m meets BC. Because the triangles ACD and bPa have <a class="wiki-term" data-wiki="Similar_triangles" href="https://en.wikipedia.org/wiki/Similar_triangles" target="_blank" rel="noopener">pairwise perpendicular sides</a>, they are similar, so <code>AD/CD = ab/Pa</code>. The same idea with ABD and cQa gives <code>BD/AD = Qa/ac</code>, and the parallel feet on m give <code>CD/BD = ac/ab</code>. Multiplying all three makes every length cancel: <code>1 = Qa/Pa</code>, so <code>Pa = Qa</code>. Both P and Q sit on the line through a perpendicular to BC, so they are the same point. The test checks all three formulas and the conclusion numerically.</p>
+
+      <h2>What the original applet draws</h2>
+      <p>The Java applet intersects the green lines in pairs and marks the barycentre of the three crossings, rounded to whole pixels; when the lines really concur, that is the same point. It also keeps a tiny quirk of its foot routine: if a foot lies within <code>sqrt(0.1)</code> of the start of a side, it snaps back to that point. This port keeps both behaviours. Darij Grinberg gave a shorter proof using <a class="wiki-term" data-wiki="Carnot%27s_theorem" href="https://en.wikipedia.org/wiki/Carnot%27s_theorem" target="_blank" rel="noopener">Carnot's theorem</a>; the check here follows the article's ratio proof instead.</p>
+
+      <p class="tip">Tick the crossings, drag the line until it lies almost along a side, and watch the three yellow crossings split apart and come back together.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Orthopole.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="orthopole-core.js"></script>
+<script src="orthopole.js"></script>
+</body>
+</html>
