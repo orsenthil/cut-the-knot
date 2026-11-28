@@ -6754,6 +6754,559 @@ check("a nonsense position throws, for my_position to report", threw);
   })());
 }
 
+// The Prettiest Four Squares tutor actions all run the game's real core.
+{
+  const level = { A: { x: 100, y: 208.33333333333334 }, B: { x: 200, y: 208.33333333333334 }, C: { x: 320, y: 208.33333333333334 }, names: false, hint: true };
+  const ratio = runGameLogic("prettiest-four-squares", "two_to_one_and_area", level);
+  check("prettiest-four-squares/two_to_one_and_area: on the hinged line both ratios are 2 and the areas are 4 to 1",
+    ratio.condition.lampOn === true && ratio.condition.hinged === true &&
+    ratio.condition.relationFollows === true && ratio.squares.kinsIsSquare === true &&
+    ratio.squares.sideRatio === 2 && ratio.squares.diagonalRatio === 2 &&
+    ratio.squares.areaRatio === 4 && ratio.holdsOnThisPicture === true &&
+    ratio.squares.sideBEKH === 39.051248 && ratio.squares.sideKINS === 78.102497 &&
+    ratio.squares.areaBEKH === 762.5 && ratio.squares.areaKINS === 3050);
+
+  const saved = runGameLogic("prettiest-four-squares", "two_to_one_and_area", examples["prettiest-four-squares"].state);
+  check("prettiest-four-squares/two_to_one_and_area: the page's saved picture is off the line, so 2-to-1 does not follow",
+    saved.condition.lampOn === false && saved.condition.hinged === true &&
+    saved.condition.relationFollows === false && saved.holdsOnThisPicture === false &&
+    Math.abs(saved.squares.sideRatio - 2.932992) < 1e-6 &&
+    Math.abs(saved.squares.diagonalRatio - 2.932992) < 1e-6 &&
+    Math.abs(saved.squares.areaRatio - 8.602441) < 1e-6);
+
+  const bottema = runGameLogic("prettiest-four-squares", "bottema_and_1827", level);
+  check("prettiest-four-squares/bottema_and_1827: the right isosceles triangles and UV = SI = 2KB hold",
+    bottema.allRightIsosceles === true && bottema.bottema.holds === true &&
+    bottema.bottema.UV === 110.45361 && bottema.bottema.SI === 110.45361 &&
+    bottema.bottema.twoKB === 110.45361 && bottema.midpointCheck === true &&
+    bottema.rightAngleLKM === true && bottema.straightRKT === true);
+  check("prettiest-four-squares/bottema_and_1827: all eight dashed-line lengths agree",
+    bottema.equalities1827.length === 8 && bottema.equalities1827.every((e) => e.holds === true) &&
+    bottema.equalities1827[0].left === 25 && bottema.equalities1827[1].left === 30 &&
+    bottema.equalities1827[7].left === 39.051248);
+
+  const sangaku = runGameLogic("prettiest-four-squares", "sangaku_cosine", { b: 3, d: 4, X: 0.25 });
+  check("prettiest-four-squares/sangaku_cosine: b = 3, d = 4, X = 0.25 recovers d from a and c",
+    sangaku.triangle.a === 4.358899 && sangaku.triangle.c === 5.567764 &&
+    sangaku.formula.recoveredD === 4 && sangaku.formula.cosineCheck === true &&
+    sangaku.formula.matchesD === true && sangaku.allSweepValuesMatch === true);
+
+  check("prettiest-four-squares: a non-finite handle and a bad X are rejected", (() => {
+    try {
+      runGameLogic("prettiest-four-squares", "two_to_one_and_area", { A: { x: NaN, y: 1 } });
+      return false;
+    } catch { /* expected */ }
+    try {
+      runGameLogic("prettiest-four-squares", "sangaku_cosine", { b: 3, d: 4, X: 1 });
+      return false;
+    } catch { return true; }
+  })());
+  check("prettiest-four-squares: an unsupported state version is rejected", (() => {
+    try {
+      describePosition("prettiest-four-squares", examples["prettiest-four-squares"].state, 2);
+      return false;
+    } catch { return true; }
+  })());
+}
+
+// Ponzo II: the page's "always aligned" claim and the ported applet's four
+// scrollbars and odd/even V quirk, all read from the real core.
+{
+  const saved = read["ponzo-ii"];
+  check("ponzo-ii: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.saved.N === 5 && saved.saved.r === 10 &&
+    saved.saved.A === 10 && saved.saved.E === 2 &&
+    saved.saved.moves === 1 && saved.saved.explored === true &&
+    saved.reading.circles.centers.length === 5 &&
+    saved.reading.circles.centers.every((p) => p.y === 112) &&
+    saved.reading.circles.radius === 31 && saved.reading.circles.innerRadius === 28 &&
+    saved.reading.circles.aligned === true && saved.reading.circles.equalRadii === true &&
+    saved.reading.vShapes.count === 5 && saved.reading.fatStrokes === 120 &&
+    saved.reading.result === "done");
+
+  const aligned = runGameLogic("ponzo-ii", "aligned_equal_circles", examples["ponzo-ii"].state);
+  check("ponzo-ii/aligned_equal_circles: one y = 112 and equal radii across 247,968 settings",
+    aligned.checks.aligned === true && aligned.checks.equalRadii === true &&
+    JSON.stringify(aligned.checks.distinctCentreYs) === "[112]" &&
+    JSON.stringify(aligned.checks.distinctRadii) === "[31]" &&
+    aligned.sweep.settings === 247968 && aligned.sweep.alignedEverywhere === true &&
+    aligned.sweep.equalRadiiEverywhere === true && aligned.sweep.firstFailure === null &&
+    aligned.circles[0].x === 33 && aligned.circles[4].x === 405,
+    JSON.stringify(aligned.sweep));
+
+  const bars = runGameLogic("ponzo-ii", "scrollbar_ranges", {
+    name: "r", values: [4, 5, 10.5, 100, 101, "42", null, ""],
+  });
+  check("ponzo-ii/scrollbar_ranges: AWT stops at max minus visible and clamps dragged values",
+    bars.ranges.map((v) => `${v.name}:${v.min}-${v.max}:${v.visible}:${v.rawMax}`).join(",") ===
+      "N:3-9:1:10,r:5-100:10:110,A:0-40:10:50,E:1-9:2:11" &&
+    bars.ranges.every((v) => v.maxIsRawMaxMinusVisible === true) &&
+    bars.clamped.map((v) => v.clamped).join(",") === "5,5,11,100,100,42,,",
+    JSON.stringify(bars.clamped));
+  check("ponzo-ii/scrollbar_ranges: move clamps and counts, reset clears the exploration",
+    bars.move.askedFor === 150 && bars.move.got === 100 && bars.move.moves === 1 &&
+    bars.move.explored === true && bars.move.result === "done" &&
+    bars.refusedNonNumeric === true && bars.reset.N === 5 && bars.reset.r === 10 &&
+    bars.reset.A === 10 && bars.reset.E === 2 && bars.reset.moves === 0 &&
+    bars.reset.explored === false,
+    JSON.stringify(bars.move));
+
+  const shapes = runGameLogic("ponzo-ii", "v_shapes_and_quirks", { r: 10, A: 10, E: 2 });
+  check("ponzo-ii/v_shapes_and_quirks: odd N draws N Vs, even N draws N+1",
+    shapes.vCount === 5 && shapes.totalStrokes === 120 &&
+    JSON.stringify(shapes.strokeOffsets) === "[-1,0,1]" &&
+    shapes.sweep.find((v) => v.N === 5).vCount === 5 &&
+    shapes.sweep.find((v) => v.N === 6).vCount === 7 &&
+    shapes.sweep.find((v) => v.N === 6).oneExtraV === true &&
+    shapes.sweep.every((v) => v.strokesMatchFormula === true),
+    JSON.stringify(shapes.sweep.map((v) => [v.N, v.vCount])));
+  check("ponzo-ii/v_shapes_and_quirks: N = 7 and 9 hang off the left, the extra V off the right",
+    shapes.sweep.find((v) => v.N === 7).overhangsLeft === true &&
+    shapes.sweep.find((v) => v.N === 9).overhangsLeft === true &&
+    shapes.sweep.find((v) => v.N === 5).overhangsLeft === false &&
+    shapes.sweep.find((v) => v.N === 6).overhangsRight === true);
+
+  check("ponzo-ii: bad sliders, a bad scrollbar name and an unsupported version are rejected", (() => {
+    try {
+      runGameLogic("ponzo-ii", "aligned_equal_circles", { N: 10 });
+      return false;
+    } catch { /* expected */ }
+    try {
+      runGameLogic("ponzo-ii", "scrollbar_ranges", { name: "Z" });
+      return false;
+    } catch { /* expected */ }
+    try {
+      describePosition("ponzo-ii", examples["ponzo-ii"].state, 2);
+      return false;
+    } catch { return true; }
+  })());
+}
+
+
+// Possible Impossible: five flat patches, two 90-degree folds, one projection.
+{
+  const pi = read["possible-impossible"];
+  check("possible-impossible: the saved view is re-measured by the core",
+    pi?.stateVersion === 1 && pi.yaw === -32 && pi.moves === 1 && pi.explored === true &&
+    pi.reading.result === "done" && pi.reading.tiles === 576 &&
+    pi.reading.description === "Turned -32°, tilted 20°, zoom 1.0×, transparency Off.");
+
+  const patches = runGameLogic("possible-impossible", "five_patches", {});
+  check("possible-impossible/five_patches: five patches, 576 tiles, 288 of each colour",
+    patches.patches.length === 5 && patches.wholeScene.tiles === 576 &&
+    patches.wholeScene.blue === 288 && patches.wholeScene.green === 288 &&
+    patches.paritySamples[0].color === "blue" && patches.paritySamples[1].color === "green" &&
+    patches.patches[0].planeInScene === "z = 0" && patches.patches[4].planeInScene === "y = 0");
+
+  const turns = runGameLogic("possible-impossible", "crease_turns", {});
+  check("possible-impossible/crease_turns: the two quarter-turns land every tile in a plane",
+    turns.maps.clockwise.holds === true && turns.maps.counterclockwise.holds === true &&
+    turns.allInCoordinatePlanes === true && turns.tilesChecked === 576 &&
+    turns.patches[0].plane === "z = 0" && turns.patches[4].plane === "y = 0");
+
+  const view = runGameLogic("possible-impossible", "project_view",
+    { yaw: -32, pitch: 20, zoom: 1, transparent: false });
+  check("possible-impossible/project_view: zoom scales about the centre and paints far to near",
+    view.tiles === 576 && view.paintOrderFarToNear === true && view.projection.onlyScales === true &&
+    view.dialHandles.Turn.x === 178 && view.rollDegrees === 45 && view.projection.zoomUsed === 1.2);
+
+  const orbit = runGameLogic("possible-impossible", "orbit_control",
+    { yaw: -32, pitch: 20, moves: 1, explored: true, move: { type: "zoom", delta: 1 } });
+  check("possible-impossible/orbit_control: a zoom step is one move and ends exploration",
+    orbit.after.zoom === 1.2 && orbit.after.moves === 2 && orbit.movesAdded === 1 &&
+    orbit.after.explored === true && orbit.changed.join() === "zoom" && orbit.result === "done");
+
+  check("possible-impossible: a bad zoom step and a bad patch are rejected", (() => {
+    try {
+      runGameLogic("possible-impossible", "orbit_control", { move: { type: "zoom", delta: 2 } });
+      return false;
+    } catch { /* expected */ }
+    try {
+      runGameLogic("possible-impossible", "five_patches", { piece: 9 });
+      return false;
+    } catch { return true; }
+  })());
+  check("possible-impossible: an unsupported state version is rejected", (() => {
+    try {
+      describePosition("possible-impossible", examples["possible-impossible"].state, 2);
+      return false;
+    } catch { return true; }
+  })());
+}
+
+// Projected polygon: the feet slide round the circle while every distance
+// between them stays fixed, the N = 2 four points are concyclic with radius
+// R / (2 sin alpha), and the page's 180-degree angle sum is false away from 90.
+{
+  const sweep = runGameLogic("projected-poly", "congruence_sweep", {
+    n: 3, angle: 90,
+    a: [[346.741499, 224.680396], [229.762942, 347.930902], [180.491322, 178.107416]],
+    p: [170.173591, 189.769240], samples: 8,
+  });
+  check("projected-poly/congruence_sweep: feet move but the polygon keeps its shape",
+    sweep.congruentButNotIdentical === true && sweep.maxFootDrift > 100 &&
+    sweep.maxSegmentDrift < 1e-6 && sweep.chordFormula.holds === true &&
+    Math.abs(sweep.allPairDistances[1] - 87.149286) < 1e-6);
+
+  const quad = runGameLogic("projected-poly", "cyclic_quadrilateral", {
+    n: 2, angle: 30, a: [[350, 250], [150, 250]], p: [250, 150], samples: 8,
+  });
+  check("projected-poly/cyclic_quadrilateral: P, M1, O, M2 share a circle of radius R / (2 sin alpha)",
+    quad.goodSamples === 8 && quad.allConcyclic === true && quad.radiusHolds === true &&
+    quad.samples[0].circle.radius === 100 && quad.samples[0].OP === 100);
+  const at90 = runGameLogic("projected-poly", "cyclic_quadrilateral", {
+    n: 2, angle: 90, a: [[350, 250], [150, 250]], p: [250, 150], samples: 4,
+  });
+  check("projected-poly/cyclic_quadrilateral: at 90 degrees OP is a diameter of radius R/2",
+    at90.openingAngleIsDiameter === true && at90.samples[0].expectedRadius === 50 &&
+    at90.samples[0].diameter === at90.samples[0].OP);
+
+  const sums = runGameLogic("projected-poly", "angle_sums", {
+    n: 2, angle: 30, a: [[350, 250], [150, 250]], p: [250, 150], samples: 8,
+  });
+  check("projected-poly/angle_sums: at 30 degrees the sums are 60 and 300, not 180",
+    sums.pageClaimAlways180 === false && sums.sumsSeen.join(",") === "60,300" &&
+    sums.allAnglesAlphaOrSupplement === true && sums.formsSeen.includes("2 alpha") &&
+    sums.formsSeen.includes("360 - 2 alpha"));
+  const sums90 = runGameLogic("projected-poly", "angle_sums", {
+    n: 2, angle: 90, a: [[350, 250], [150, 250]], p: [250, 150], samples: 4,
+  });
+  check("projected-poly/angle_sums: at 90 degrees the page's claim happens to hold",
+    sums90.pageClaimAlways180 === true && sums90.sumsSeen.join(",") === "180");
+
+  const drag = runGameLogic("projected-poly", "drag_p", {
+    n: 3, angle: 90, a: [[350, 250], [150, 250], [250, 150]], point: [400, 300],
+  });
+  check("projected-poly/drag_p: an off-circle pointer lands on the circumference",
+    drag.before.distanceFromCircle > 50 && drag.after.distanceFromCircle === 0 &&
+    drag.reading.p.x === 344.86833 && drag.reading.moves === 1 &&
+    drag.reading.explored === true && drag.reading.result === "done");
+
+  check("projected-poly: bad options and a bad point are rejected", (() => {
+    try {
+      runGameLogic("projected-poly", "congruence_sweep", { n: 21 });
+      return false;
+    } catch { /* expected */ }
+    try {
+      runGameLogic("projected-poly", "angle_sums", { angle: 5 });
+      return false;
+    } catch { /* expected */ }
+    try {
+      runGameLogic("projected-poly", "drag_p", {});
+      return false;
+    } catch { return true; }
+  })());
+  check("projected-poly: the saved position is re-measured, not just echoed",
+    read["projected-poly"]?.n === 3 && read["projected-poly"].angle === 90 &&
+    read["projected-poly"].moves === 1 && read["projected-poly"].explored === true &&
+    read["projected-poly"].result === "done" &&
+    read["projected-poly"].reading.circumradius === 50 &&
+    read["projected-poly"].reading.allPairDistances.length === 3);
+  check("projected-poly: an unsupported state version is rejected", (() => {
+    try {
+      describePosition("projected-poly", examples["projected-poly"].state, 2);
+      return false;
+    } catch { return true; }
+  })());
+}
+
+// Proizvolov Brainteaser: the angle claim, the corrected circle claims and the guard.
+{
+  const saved = read["proizvolov-brainteaser"];
+  check("proizvolov-brainteaser: the page's saved rectangle is re-measured by the core",
+    saved?.stateVersion === 1 && saved.reading.width === 297 && saved.reading.height === 320 &&
+    saved.moves === 1 && saved.explored === true && saved.reading.result === "done" &&
+    saved.P.x === 276 && saved.P.y === 146.666667 && saved.reading.angles.equal === true &&
+    saved.reading.circles.AXY.concyclic === false && saved.reading.circles.AST.POnCircle === true);
+
+  const corners = { A: [78, 360], B: [375, 360], C: [375, 40], D: [78, 40] };
+  const ang = runGameLogic("proizvolov-brainteaser", "angle_equality", corners);
+  check("proizvolov-brainteaser/angle_equality: XAY and DPY agree on the saved rectangle",
+    ang.angles.XAY === ang.angles.DPY && ang.angles.equal === true &&
+    Math.abs(ang.angles.difference) < 1e-9 && ang.angles.XAYDegrees > 36 && ang.P.x === 276);
+
+  const falseCircle = runGameLogic("proizvolov-brainteaser", "false_concyclicity", corners);
+  check("proizvolov-brainteaser/false_concyclicity: A, X, P, Y are not concyclic",
+    falseCircle.circleAXY.concyclic === false && falseCircle.circleAXY.matchesExpected === true &&
+    Math.abs(falseCircle.circleAXY.signedAtP + (297 ** 2 + 320 ** 2) / 9) < 1e-6);
+
+  const trueCircle = runGameLogic("proizvolov-brainteaser", "true_circle", corners);
+  check("proizvolov-brainteaser/true_circle: P lies on A, S, T and X, Y do not",
+    trueCircle.circleAST.POnCircle === true && trueCircle.circleAST.XOnCircle === false &&
+    trueCircle.circleAST.YOnCircle === false && trueCircle.circleAST.signedAtP === 0 &&
+    trueCircle.circleAST.radius === 145.788641 && trueCircle.S.x === 196.8);
+
+  const guard = runGameLogic("proizvolov-brainteaser", "compute_guard",
+    { A: [100, 100], B: [101.5, 100], D: [100, 300] });
+  check("proizvolov-brainteaser/compute_guard: under two units freezes, at two it builds",
+    guard.minSide === 2 && guard.narrowStart.frozen === true && guard.narrowStart.X === null &&
+    guard.narrowStart.circleValid === false && guard.dragFromValid.oldPictureKept === true &&
+    guard.dragFromValid.frozen === true && guard.atLimit.frozen === false &&
+    guard.atLimit.width === 2 && guard.atLimit.circleValid === true);
+
+  check("proizvolov-brainteaser: a bad corner or state version is rejected", (() => {
+    try {
+      runGameLogic("proizvolov-brainteaser", "angle_equality", { A: [Number.NaN, 10] });
+      return false;
+    } catch { /* expected */ }
+    try {
+      describePosition("proizvolov-brainteaser", examples["proizvolov-brainteaser"].state, 2);
+      return false;
+    } catch { return true; }
+  })());
+}
+
+// Problem With Reflections: reflection unfolding and the shortest walk.
+{
+  const u = runGameLogic("problem-with-reflections", "unfold_and_bound", {});
+  check("problem-with-reflections/unfold_and_bound: unfolding keeps the walk length and perimeter >= target",
+    u.unfoldingHolds === true && u.lowerBoundHolds === true &&
+    Math.abs(u.lengths.gap - (u.lengths.perimeter - u.lengths.target)) < 1e-6);
+
+  const sw = runGameLogic("problem-with-reflections", "shortest_walk", { A: [150, 141], tB: 0.5, tC: 0.5 });
+  check("problem-with-reflections/shortest_walk: the shortcut makes the walk equal A0A1",
+    sw.moveLegal === true && sw.before.onShortestPath === false && sw.after.onShortestPath === true &&
+    Math.abs(sw.after.gap) < 1e-6 && sw.reachesTheBound === true);
+
+  const af = runGameLogic("problem-with-reflections", "angle_formula", {});
+  check("problem-with-reflections/angle_formula: 2*OA*sin(theta) is the shortest length",
+    af.formulaMatches === true && af.imagesEqualRadius === true &&
+    Math.abs(af.formula2OAsinTheta - af.shortestLength) < 1e-6 && af.angleDeg < 90);
+
+  const cc = runGameLogic("problem-with-reflections", "crossing_condition", {});
+  check("problem-with-reflections/crossing_condition: acute corner, crossings on both sides",
+    cc.isAcute === true && cc.optimal.crossingsExist === true && cc.optimal.onSegments === true &&
+    cc.optimal.rawParameterB !== null && cc.optimal.rawParameterC !== null);
+
+  const saved = read["problem-with-reflections"];
+  check("problem-with-reflections: the page's saved picture is re-measured by the core",
+    saved.stateVersion === 1 && saved.moves === 1 && saved.explored === true &&
+    saved.ridersMatch === true && saved.reading.lowerBoundHolds === true &&
+    saved.reading.lengths.perimeter > saved.reading.lengths.target);
+  check("problem-with-reflections: an unsupported state version is rejected", (() => {
+    try {
+      describePosition("problem-with-reflections", examples["problem-with-reflections"].state, 2);
+      return false;
+    } catch { return true; }
+  })());
+}
+
+
+// The power-and-altitudes tutor actions run the real core, not just saved positions.
+{
+  const saved = read["power-and-altitudes"];
+  check("power-and-altitudes: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.width === 480 && saved.height === 400 &&
+    saved.A.x === 120 && saved.explored === true && saved.result === undefined &&
+    saved.reading.ok === true && Math.abs(saved.reading.powers.errors.gh2MinusEhfh) < 1e-8 &&
+    Math.abs(saved.reading.powers.errors.magnitudeMinusAhbh) < 1e-8 &&
+    saved.reading.eyes.pageFound === false && saved.reading.result === "done",
+    JSON.stringify(saved?.reading?.powers));
+
+  const identity = runGameLogic("power-and-altitudes", "power_identity", { angleC: -36, angleD: -99 });
+  check("power-and-altitudes/power_identity: GH² = EH·FH = AH·BH, the power of H",
+    identity.identityHolds === true && Object.values(identity.identities).every(Boolean) &&
+    Math.abs(identity.powers.errors.gh2MinusEhfh) < 1e-8 &&
+    Math.abs(identity.powers.errors.ahbhMinusEhfh) < 1e-8 &&
+    Math.abs(identity.powers.errors.magnitudeMinusAhbh) < 1e-8 &&
+    identity.powers.signedPower < 0 && identity.thales.rightAngles === true &&
+    Math.abs(identity.powers.proportion.difference) < 1e-8,
+    JSON.stringify(identity.powers));
+
+  const mid = runGameLogic("power-and-altitudes", "midpoint_equivalence", { angleC: -13 });
+  check("power-and-altitudes/midpoint_equivalence: E midway iff G midway, dead eye stays dark",
+    mid.equivalent === true && Math.abs(mid.conditions[0].rootAngleD + 49.001535) < 1e-3 &&
+    Math.abs(mid.conditions[1].rootAngleD - mid.conditions[0].rootAngleD) < 1e-3 &&
+    mid.conditions.every((c) => c.eMid === true && c.gMidFH === true && c.found === true) &&
+    mid.eyes.gMidEH_dead === false && mid.eyes.appletValid === true &&
+    mid.eyes.pageFound === true && mid.eyes.pixelTolerance === 1,
+    JSON.stringify(mid.conditions));
+
+  const golden = runGameLogic("power-and-altitudes", "golden_ratio", { angleC: -36 });
+  check("power-and-altitudes/golden_ratio: both golden directions keep the same ratio",
+    golden.claimHolds === true && Math.abs(golden.phi - 1.618034) < 1e-6 &&
+    golden.orientations.length === 2 &&
+    golden.orientations.every((o) => o.rootAngleD !== null && o.holds === true &&
+      Math.abs(o.geOverEh - o.gfOverGh) < 1e-6) &&
+    Math.abs(golden.orientations[0].rootAngleD + 131.637171) < 1e-3 &&
+    Math.abs(golden.orientations[1].rootAngleD + 80.772355) < 1e-3,
+    JSON.stringify(golden.orientations));
+
+  check("power-and-altitudes: a bad angle and an unsupported version are rejected", (() => {
+    try {
+      runGameLogic("power-and-altitudes", "power_identity", { angleC: Number.NaN });
+      return false;
+    } catch { /* expected */ }
+    try {
+      describePosition("power-and-altitudes", examples["power-and-altitudes"].state, 2);
+      return false;
+    } catch { return true; }
+  })());
+}
+
+
+// Product In Ellipse: the focal-distance products, the feet and the hint chord,
+// each measured by the game's own core on the saved picture and on a sweep.
+{
+  const saved = read["product-in-ellipse"];
+  check("product-in-ellipse: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.center.x === 250 &&
+    saved.V.length === 4 && saved.agreement.centreMatchesCorners === true &&
+    saved.agreement.TOnEllipse === true &&
+    saved.reading.ellipse.halfAxes.a === 122 && saved.reading.ellipse.halfAxes.b === 56 &&
+    saved.reading.distances.product === 3136 && saved.reading.products.hold === true &&
+    saved.reading.feet.onMajorCircle === true && saved.reading.hintChord.length === 112 &&
+    saved.reading.hintChord.appletUCollapses === true && saved.reading.result === "done");
+
+  const prod = runGameLogic("product-in-ellipse", "focal_tangent_products",
+    { center: [250, 225], a: 122, b: 56, samples: 12 });
+  check("product-in-ellipse/focal_tangent_products: both products are b² at every angle",
+    prod.picture.distances.product === 3136 && prod.picture.distances.product2 === 3136 &&
+    prod.picture.products.hold === true && prod.sweep.count === 12 &&
+    prod.sweep.productsHold === true && prod.sweep.maxProductError < 1e-6 &&
+    prod.sweep.rows[3].angleDegrees === -90 && prod.sweep.rows[3].T.y === 169);
+
+  const tall = runGameLogic("product-in-ellipse", "focal_tangent_products",
+    { center: [250, 225], a: 56, b: 122, angleDegrees: -40, samples: 8 });
+  check("product-in-ellipse/focal_tangent_products: a tall ellipse uses the short axis for b",
+    tall.picture.ellipse.orientation === "vertical" && tall.picture.ellipse.minor === 56 &&
+    tall.picture.distances.bSquared === 3136 && tall.picture.products.hold === true &&
+    tall.sweep.productsHold === true);
+
+  const feet = runGameLogic("product-in-ellipse", "feet_on_major_circle",
+    { center: [250, 225], a: 122, b: 56, angleDegrees: -42, samples: 8 });
+  check("product-in-ellipse/feet_on_major_circle: all three feet lie on the major circle",
+    feet.picture.feet.onMajorCircle === true &&
+    feet.picture.feet.radiiFromCentre.every((r) => r === 122) &&
+    feet.sweep.feetOnMajorCircle === true);
+  check("product-in-ellipse/feet_on_major_circle: the power of F2 is −b²",
+    feet.picture.diameterCircle.powerOfF2 === -3136 &&
+    feet.picture.diameterCircle.chordProduct === 3136 &&
+    feet.picture.diameterCircle.chordProductError < 1e-6);
+
+  const chord = runGameLogic("product-in-ellipse", "perpendicular_chord",
+    { center: [250, 225], a: 122, b: 56, samples: 8 });
+  check("product-in-ellipse/perpendicular_chord: UV = 2b, perpendicular to P2P'",
+    chord.picture.hintChord.length === 112 && chord.picture.hintChord.lengthError < 1e-6 &&
+    chord.picture.hintChord.midpointAtFocus === true &&
+    chord.picture.hintChord.perpendicularToDiameter === true &&
+    chord.sweep.chordHasLength2b === true);
+  check("product-in-ellipse/perpendicular_chord: the applet's U collapses onto the feet",
+    chord.picture.hintChord.appletUCollapses === true && chord.sweep.appletUDrawn > 0 &&
+    chord.sweep.appletUCollapsesWhenDrawn === true);
+
+  const drag = runGameLogic("product-in-ellipse", "drag_and_toggles",
+    { corner: "V0", cornerPoint: [100, 300], dragT: [390, 190], toggle: "hint" });
+  check("product-in-ellipse/drag_and_toggles: the core's guard, drag, projection and toggle",
+    drag.guard.refused === true && drag.corner.centreFixed === true &&
+    drag.corner.halfAxesAfter.a === 150 && drag.corner.halfAxesAfter.b === 75 &&
+    drag.point.onEllipse === true && drag.toggle.to === false && drag.toggle.moves === 3 &&
+    drag.reset.flagsKept === true && drag.reset.moves === 4 && drag.result === "done");
+  check("product-in-ellipse/drag_and_toggles: both products follow the new ellipse",
+    drag.products.after.bSquared === 5625 && drag.products.bothHold === true);
+
+  check("product-in-ellipse: bad arguments and an unsupported version are rejected", (() => {
+    try {
+      runGameLogic("product-in-ellipse", "focal_tangent_products", { a: 0 });
+      return false;
+    } catch { /* expected */ }
+    try {
+      runGameLogic("product-in-ellipse", "drag_and_toggles", { corner: "V9" });
+      return false;
+    } catch { /* expected */ }
+    try {
+      describePosition("product-in-ellipse", examples["product-in-ellipse"].state, 2);
+      return false;
+    } catch { return true; }
+  })());
+}
+
+
+// The projective-45 tutor actions all run the game's real core.
+{
+  const m = runGameLogic("projective-45", "angle_and_pythagoras", { angleDeg: 35 });
+  check("projective-45/angle_and_pythagoras: Thales, Pythagoras and the 45° corner",
+    m.angleMANDeg === 45 && m.anglesDeg.MPN === 90 && m.pythagoras.error < 1e-8 &&
+    m.lengths.PM === m.lengths.BM && m.lengths.PN === m.lengths.CN &&
+    Object.values(m.claims).every(Boolean) === true && m.allClaimsHold === true);
+
+  const sweep = runGameLogic("projective-45", "sweep_the_circle", { samples: 12 });
+  check("projective-45/sweep_the_circle: the target angle never moves around the circle",
+    sweep.samples === 12 && sweep.held === 12 && sweep.failures === 0 &&
+    sweep.allHold === true && sweep.targetAnglesDeg.join() === "45" &&
+    sweep.worst.thalesError < 1e-8 && sweep.worst.pythagorasError < 1e-8 &&
+    sweep.worst.targetAngleError < 1e-8);
+
+  const turn = runGameLogic("projective-45", "quarter_turn_proof", { angleDeg: 35 });
+  check("projective-45/quarter_turn_proof: quarter turn sends B to C and M to M'",
+    turn.mappedBError < 1e-8 && turn.mappedMError < 1e-8 &&
+    turn.anglesDeg.MAMp === 90 && turn.angleMANPlusNAMpDeg === 90 &&
+    turn.claims.congruentBySSS === true && turn.claims.twoEqualHalves === true &&
+    turn.allHold === true);
+
+  const ends = runGameLogic("projective-45", "degenerate_endpoint", { at: "M" });
+  check("projective-45/degenerate_endpoint: P = M makes acos NaN, nearby is still 45°",
+    ends.at === "M" && ends.landsOnEndpoint === true && ends.usable === false &&
+    ends.angleMAN === null && ends.moves === 1 && ends.result === "done" &&
+    ends.nearby.angleMANDeg === 45);
+  const atN = runGameLogic("projective-45", "degenerate_endpoint", { at: "N" });
+  check("projective-45/degenerate_endpoint: P = N behaves the same way",
+    atN.at === "N" && atN.landsOnEndpoint === true && atN.usable === false &&
+    atN.angleMAN === null && atN.nearby.angleMANDeg === 45);
+
+  const saved = read["projective-45"];
+  check("projective-45: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.angleDeg === 35.147983 &&
+    saved.reading.angleMANDeg === 45 && saved.reading.claims.thales === true &&
+    saved.reading.claims.pythagoras === true && saved.reading.explored === true &&
+    saved.savedDerived.B.x === 84.273145);
+
+  check("projective-45: bad arguments and a bad state version are rejected", (() => {
+    try {
+      runGameLogic("projective-45", "angle_and_pythagoras", { angleDeg: Number.NaN });
+      return false;
+    } catch { /* expected */ }
+    try {
+      runGameLogic("projective-45", "degenerate_endpoint", { at: "Q" });
+      return false;
+    } catch { /* expected */ }
+    try {
+      runGameLogic("projective-45", "sweep_the_circle", { samples: 2 });
+      return false;
+    } catch { /* expected */ }
+    try {
+      describePosition("projective-45", examples["projective-45"].state, 2);
+      return false;
+    } catch { return true; }
+  })());
+}
+
+// The PoP Collinearity tutor actions all run the game's real core.
+{
+  const pic = runGameLogic("pop-collinearity", "build_picture", {
+    A: [155.666667, 108.333333], B: [108.333333, 443.181818],
+    C: [541.666667, 443.181818], P: [221, 242.272727],
+  });
+  check("pop-collinearity/build_picture: Q lands on AP and the two power products agree",
+    pic.ok === true && pic.APQ.withinOneUnit === true &&
+    Math.abs(pic.APQ.distanceFromQToLineAP) < 1e-8 &&
+    Math.abs(pic.constructed.Q.x - 308.865814) < 1e-4 &&
+    pic.powers.ratioGap === 0 && Math.abs(pic.powers.parallelCross) < 1e-8);
+  const sweep = runGameLogic("pop-collinearity", "check_apq", {});
+  check("pop-collinearity/check_apq: three free P positions keep Q on AP, BC and DE are skipped",
+    sweep.drawnCount === 3 && sweep.allDrawnAreCollinear === true &&
+    sweep.skipped.length === 2 && sweep.skipped.every((s) => s.ok === false));
+  const saved = describePosition("pop-collinearity", examples["pop-collinearity"].state, 1);
+  check("pop-collinearity: the saved picture rebuilds with Q on AP and the saved riders unchanged",
+    saved.result === "done" && saved.reading.ok === true && saved.reading.APQ.withinOneUnit === true &&
+    saved.savedVsCore.D === 0 && saved.savedVsCore.E === 0);
+  check("pop-collinearity: bad arguments and state versions are rejected", (() => {
+    try { runGameLogic("pop-collinearity", "build_picture", { coefB: 1.2 }); return false; } catch { /* expected */ }
+    try { runGameLogic("pop-collinearity", "check_apq", { points: [[1, 2], "bad"] }); return false; } catch { /* expected */ }
+    try { describePosition("pop-collinearity", examples["pop-collinearity"].state, 2); return false; } catch { return true; }
+  })());
+}
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);
