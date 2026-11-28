@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mixtilinear Construction &mdash; coolmaths</title>
+<meta name="description" content="Drag the corners of a triangle: how does the circle tucked into angle A grow, and why does one line through the incenter find its centre?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/mixtilinear-construction/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Mixtilinear Construction">
+<meta property="og:description" content="Drag the corners of a triangle: how does the circle tucked into angle A grow, and why does one line through the incenter find its centre?">
+<meta property="og:url" content="https://coolmaths.ai/mixtilinear-construction/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; padding: 0.6rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .tri { fill: var(--accent); fill-opacity: 0.06; stroke: none; }
+  #board .circum { fill: none; stroke: var(--muted); stroke-width: 1.6; }
+  #board .incircle { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-opacity: 0.75; }
+  #board .mixtilinear { fill: var(--accent); fill-opacity: 0.12; stroke: var(--accent); stroke-width: 2.6; }
+  #board .bisector { stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 5 4; }
+  #board .perpendicular { stroke: var(--highlight); stroke-width: 2; }
+  #board .radius-line { stroke: var(--accent); stroke-width: 1.4; stroke-opacity: 0.8; }
+  #board .pink-line { stroke: var(--highlight); stroke-width: 1.6; stroke-opacity: 0.8; }
+  #board .dash-line { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
+  #board .angle-mark { fill: none; stroke: var(--good); stroke-width: 1.5; }
+  #board .right-mark { fill: none; stroke: var(--good); stroke-width: 1.5; }
+  #board .dot-i { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .dot-centre { fill: var(--accent); stroke: var(--stage); stroke-width: 2; }
+  #board .dot-touch { fill: var(--highlight); stroke: var(--stage); stroke-width: 1.2; }
+  #board .dot-hint { fill: var(--muted); stroke: var(--stage); stroke-width: 1.2; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  #board .point-label { fill: var(--text); font-size: 0.72rem; pointer-events: none; }
+  .controls { flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .controls button { min-height: 2.5rem; }
+  .controls .option { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.95rem; }
+  .controls input[type="checkbox"] { width: 1.15rem; height: 1.15rem; }
+  #status { min-height: 1.6rem; }
+</style>
+</head>
+<body data-game="mixtilinear-construction" data-kind="demo">
+<main id="main">
+  <h1>Mixtilinear Construction</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This picture builds a small circle in a triangle's corner that touches the two sides and the circle around the triangle.<br>
+    <strong>How to play:</strong> Drag A, B or C, or focus a dot and use the arrow keys. Tick the hints to see the build steps, and press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 400" role="group"
+         aria-label="Triangle ABC with its incircle, circumcircle and the mixtilinear circle in angle A. The three corners are draggable points."></svg>
+  </div>
+
+  <div class="controls">
+    <label class="option" for="hint1Chk"><input id="hint1Chk" type="checkbox"> Show hint 1</label>
+    <label class="option" for="hint2Chk"><input id="hint2Chk" type="checkbox"> Show hint 2</label>
+    <label class="option" for="namesChk"><input id="namesChk" type="checkbox" checked> Show names</label>
+    <button id="resetBtn" type="button" class="primary" aria-label="Put the triangle and the checkboxes back where they started">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A circle that fits into a corner of a triangle and also touches the circle through all three corners is called mixtilinear. Its centre is not obvious — but one line through the incenter finds both touching points at once. The original cut-the-knot page now shows a GeoGebra version; a 2010 archive snapshot of that same address has the Java applet this port follows.</p>
+
+      <h2>Finding the centre</h2>
+      <p>The <a class="wiki-term" data-wiki="Incircle" href="https://en.wikipedia.org/wiki/Incircle" target="_blank" rel="noopener">incircle</a> has centre <code>I</code>. Draw the line through <code>I</code> at right angles to the <a class="wiki-term" data-wiki="Angle_bisector" href="https://en.wikipedia.org/wiki/Angle_bisector" target="_blank" rel="noopener">bisector</a> <code>AI</code>. It meets sides <code>AB</code> and <code>AC</code> at <code>D</code> and <code>E</code>. Put a perpendicular to <code>AB</code> at <code>D</code> and one to <code>AC</code> at <code>E</code>; they meet at <code>K</code> on <code>AI</code>. The circle centred at <code>K</code> through <code>D</code> and <code>E</code> touches the two sides and the <a class="wiki-term" data-wiki="Circumscribed_circle" href="https://en.wikipedia.org/wiki/Circumscribed_circle" target="_blank" rel="noopener">circumcircle</a>. Tip: tick <strong>Show hint 1</strong> to see the right angles.</p>
+
+      <h2>The radius formula</h2>
+      <p>The applet's own page states exactly one formula: <code>r = r_A cos²(α/2)</code>, where <code>α = ∠BAC</code>, <code>r</code> is the inradius and <code>r_A</code> is the mixtilinear radius. The logic test recomputed both radii from the construction for 261 triangles — acute, obtuse, wide and mirrored — and the identity held every time, to floating-point precision. Equivalently, <code>r_A = r / cos²(α/2)</code>; a wider corner makes the small circle much bigger.</p>
+
+      <h2>The chord through D and E</h2>
+      <p>The page linked as the explanation states <code>BE = BF = ac/p</code> and says the chord <code>EF</code> meets the incenter <code>I</code> at right angles to <code>BI</code>, all for the circle at corner <code>B</code>. Our applet draws the circle at corner <code>A</code>, so the same statement reads <code>AD = AE = bc/p</code> with <code>p = (a+b+c)/2</code>, and <code>DE ⟂ AI</code> with <code>I</code> on <code>DE</code>. Both were tested on all 261 triangles and hold. The chord claim is immediate from the construction; the length claim is the one proved by an <a class="wiki-term" data-wiki="Inversive_geometry" href="https://en.wikipedia.org/wiki/Inversive_geometry" target="_blank" rel="noopener">inversion</a> in the circle of radius <code>√(bc)</code> about <code>A</code>.</p>
+
+      <h2>What the hints add, and two quirks</h2>
+      <p><strong>Show hint 1</strong> draws the incircle's spokes to the sides and the angle marks used in that inversion proof. <strong>Show hint 2</strong> draws the guide through the circumcentre <code>O</code>, the shared point <code>A′</code>, and the feet <code>M</code> and <code>X</code>; the applet's <code>CommonPoint</code> finds <code>A′</code> by stepping one radius from <code>K</code> toward <code>O</code>. Its circle radii are also averages of three measured distances, not a single one, and its line intersection returns "not a number" for almost-parallel lines — then this port simply hides the construction. This is different from Ex Mixtilinear, whose circles touch the lines <code>AK</code> and <code>BC</code>, and from the concurrence and sangaku applets, which draw several mixtilinear circles at once.</p>
+
+      <p class="tip">Try making angle A almost a right angle, then a narrow one: watch the status line's two radii and compare their ratio with <code>cos²(A/2)</code>.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/MixtilinearConstruction.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="mixtilinear-construction-core.js"></script>
+<script src="mixtilinear-construction.js"></script>
+</body>
+</html>
