@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two Parallels in a Triangle &mdash; coolmaths</title>
+<meta name="description" content="Move a point along the bottom side of a triangle and draw two lines through it parallel to the other sides. What length rule connects the new line across the triangle to the two pieces of the bottom side?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/parallels-in-triangle/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Two Parallels in a Triangle">
+<meta property="og:description" content="Move a point along the bottom side of a triangle and draw two lines through it parallel to the other sides. What length rule connects the new line across the triangle to the two pieces of the bottom side?">
+<meta property="og:url" content="https://coolmaths.ai/parallels-in-triangle/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The board scales with its viewBox; every colour comes from a site token. */
+  #stage {
+    width: 100%;
+    max-width: 36rem;
+    padding: 0.6rem;
+  }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .tri-area { fill: var(--accent); opacity: 0.08; }
+  #board .guide { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 7 5; fill: none; }
+  #board .side { stroke: var(--ink); stroke-width: 2.2; fill: none; }
+  #board .de-line { stroke-width: 3.6; stroke-linecap: round; }
+  #board .de-ok { stroke: var(--good); }
+  #board .de-out { stroke: var(--bad); }
+  #board .statement-line { stroke: var(--highlight); stroke-width: 2; stroke-dasharray: 3 6; fill: none; }
+  #board .derived-point { fill: var(--highlight); stroke: var(--stage); stroke-width: 1.5; }
+  #board .point-label {
+    fill: var(--text); font: 600 0.9rem var(--font); pointer-events: none;
+    paint-order: stroke; stroke: var(--stage); stroke-width: 3px; stroke-linejoin: round;
+  }
+  #board .corner-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .inner-handle { fill: var(--good); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  .controls label { cursor: pointer; }
+  .controls button { min-height: 2.75rem; }
+  .stage-note { margin: 0.4rem 0 0; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body data-game="parallels-in-triangle" data-kind="demo">
+<main id="main">
+  <h1>Two Parallels in a Triangle</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#area">Area</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture, not a game: move the point on the bottom side and watch a new line inside the triangle stay level with that side.<br>
+    <strong>How to play:</strong> Drag A, B, C or X, or focus a point and use the arrow keys (Shift for bigger steps). Tick Names or Statement to show more, and press Reset diagram to start over.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 400" role="group"
+         aria-label="Triangle ABC with a draggable point X on the bottom side, two lines through X parallel to the other sides, and the line DE joining their crossings"></svg>
+    <p class="stage-note">The green line DE stays level with BC while X sits between B and C.</p>
+  </div>
+
+  <div class="controls">
+    <label><input id="namesBox" type="checkbox" checked> Names</label>
+    <label><input id="statementBox" type="checkbox"> Statement</label>
+    <button id="resetBtn" type="button" class="primary">Reset diagram</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A triangle, two lines through a point on its base, and a segment joining two crossings: the segment always lies flat across the triangle, and its length obeys a neat rule with the two parts of the base. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParallelsInTriangle.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet twice, at 500 &times; 400 with <code>Show=0</code> and <code>Show=1</code>; this port follows those rules and starts with names on, as in the second copy.</p>
+
+      <h2>The construction</h2>
+      <p>Let X be a point on BC. Draw XV parallel to AB (meeting CA at V) and XW parallel to AC (meeting AB at W). Put <code>D = BV &cap; XW</code> and <code>E = CW &cap; XV</code>. The page's proof uses <a class="wiki-term" data-wiki="Similar_triangles" href="https://en.wikipedia.org/wiki/Similar_triangles" target="_blank" rel="noopener">similar triangles</a> to get <code>EV/AW = CE/CW = EX/BW</code> and <code>DV/BD = AW/BW</code>, hence <code>EV/EX = DV/BD</code>. That common ratio puts D and E at the same fraction along VB and VX, so by the <a class="wiki-term" data-wiki="Intercept_theorem" href="https://en.wikipedia.org/wiki/Intercept_theorem" target="_blank" rel="noopener">intercept theorem</a> (a homothety centred at V) DE is parallel to BX. The logic test checked both ratio chains on 39 positions of X and on more than 4,000 random triangles.</p>
+
+      <h2>The reciprocal formula</h2>
+      <p>Affine coordinates make the length easy. Write <code>L = BC</code> and <code>u = BX</code>, so <code>CX = L - u</code>. Solving the two parallels gives <code>DE = u(L-u)/L = BX&middot;CX/BC</code>. Dividing by <code>BX&middot;CX</code> gives exactly the page's claim</p>
+      <blockquote><code>1 / DE = 1 / BX + 1 / CX.</code></blockquote>
+      <p>The same algebra gives <code>DP/DE = BX/CX</code>, <code>(BX - DE)/DE = BX/CX</code> and <code>EP = BX</code>, where P is the intersection of AB and DE — the remaining steps of the page's proof. The test verified the formula and the incidences on the whole 39-point lattice and on thousands of random triangles; the largest relative error was below <code>1e-7</code>. These are ordinary <a class="wiki-term" data-wiki="Multiplicative_inverse" href="https://en.wikipedia.org/wiki/Multiplicative_inverse" target="_blank" rel="noopener">reciprocals</a>, not an average: DE is smaller than either BX or CX.</p>
+
+      <h2>Where the claim stops</h2>
+      <p>The page says X is "on the side BC", meaning the segment. The applet's own line restriction lets X slide past B or C onto the whole line. There DE is still parallel to BC, but the reciprocal formula fails: for <code>u = -50</code> with <code>L = 300</code> the measured <code>DE</code> is about 58.3 while <code>1/BX + 1/CX</code> is about 0.0229, not <code>1/DE &asymp; 0.0171</code>. The port keeps that freedom and the status line says plainly when X is past an end. It also keeps the applet's guard that calls a triangle flat when two y coordinates differ by less than one unit, and its habit of leaving the last good drawing in place when a guard trips.</p>
+
+      <h2>Small differences from the applet</h2>
+      <p>The original used its canvas pixel size for the starting points (integer divisions: B at <code>W/5, 5H/6</code>, C at <code>4W/5</code>, A at <code>0.3B<sub>x</sub> + 0.7C<sub>x</sub>, 30</code>, X at <code>2W/3</code>); the port uses the page's declared 500 &times; 400 board so every device sees the same picture. The Reset diagram button is new: the Java panel had only two checkboxes. Its Statement checkbox adds the dashed red extension of DE and the labels P and Q, exactly as the applet's statement mode does. Three local numbers computed in the applet's <code>init()</code> are unused and are not reproduced.</p>
+
+      <p class="tip">Try this: drag X slowly from B to C and watch DE grow to its longest at the midpoint, then shrink again. Drag X past C to see the parallel survive while the formula breaks.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParallelsInTriangle.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="parallels-in-triangle-core.js"></script>
+<script src="parallels-in-triangle.js"></script>
+</body>
+</html>
