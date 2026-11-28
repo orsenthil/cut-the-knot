@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Outer Butterfly &mdash; coolmaths</title>
+<meta name="description" content="M sits outside the circle, yet the butterfly's two wings still meet the line equally far from M. Drag the points: when does MX = MY?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/outer-butterfly/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Outer Butterfly">
+<meta property="og:description" content="M sits outside the circle, yet the butterfly's two wings still meet the line equally far from M. Drag the points: when does MX = MY?">
+<meta property="og:url" content="https://coolmaths.ai/outer-butterfly/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.75rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .ob-circle { fill: none; stroke: var(--ink); stroke-width: 1.8; opacity: 0.75; }
+  #board .ob-classifier { stroke: var(--muted); stroke-width: 2.2; }
+  #board .ob-spike { stroke: var(--ink); stroke-width: 1.8; stroke-dasharray: 7 5; opacity: 0.8; }
+  #board .ob-fill-a { fill: var(--highlight); fill-opacity: 0.38; stroke: none; }
+  #board .ob-fill-b { fill: var(--accent); fill-opacity: 0.3; stroke: none; }
+  #board.xor-mode .ob-fill-a, #board.xor-mode .ob-fill-b {
+    fill: #fff; fill-opacity: 0.55; mix-blend-mode: difference;
+  }
+  #board .ob-wing-edge { fill: none; stroke: var(--accent); stroke-width: 2.2; }
+  #board .ob-point { fill: var(--accent); stroke: var(--stage); stroke-width: 1.5; }
+  #board .ob-x { fill: var(--accent); stroke: var(--stage); stroke-width: 1.5; }
+  #board .ob-y { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .ob-right { fill: none; stroke: var(--good); stroke-width: 1.6; }
+  #board .ob-label {
+    fill: var(--text); font-family: var(--font); font-size: 16px;
+    font-weight: 600; pointer-events: none;
+  }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { flex-wrap: wrap; gap: 0.5rem; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.45rem; min-width: 0; }
+  .controls input[type="checkbox"] { accent-color: var(--accent); }
+</style>
+</head>
+<body data-game="outer-butterfly" data-kind="demo">
+<main id="main">
+  <h1>Outer Butterfly</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Lines through a point outside a circle make a shape like a butterfly, and the two wing tips land on the straight line.<br>
+    <strong>How to play:</strong> Tick Show draggable points, then drag M, A, C, O, P or the grey line with a mouse or finger, or focus a point and use the arrow keys. Press Check the claim to see whether both tips are equally far from M.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="A circle with two lines through the outside point M and a butterfly whose wings meet the horizontal line at X and Y"></svg>
+  </div>
+
+  <div class="controls">
+    <label><input id="showPoints" type="checkbox" aria-label="Show the draggable points"> Show draggable points</label>
+    <label><input id="colorIt" type="checkbox" aria-label="Colour the butterfly wings"> Color it</label>
+    <label><input id="xor" type="checkbox" disabled aria-label="Use XOR painting on the coloured wings"> XOR</label>
+    <button id="checkBtn" type="button" aria-label="Check whether the two wing tips are equally far from M">Check the claim</button>
+    <button id="resetBtn" type="button" class="primary" aria-label="Draw a new outer butterfly">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The applet's own page says only that this is a variant of the Butterfly problem. The article it links to states the general claim, and this page tests it on hundreds of drawings. The surprise is that the point in the middle does not have to lie inside the circle.</p>
+
+      <h2>A butterfly outside the circle</h2>
+      <p>In the usual <a class="wiki-term" data-wiki="Butterfly_theorem" href="https://en.wikipedia.org/wiki/Butterfly_theorem" target="_blank" rel="noopener">Butterfly theorem</a>, M is the midpoint of a chord inside a circle. Here M starts outside: the circle has centre O and radius r, and M is 7r/5 below O. Two lines through M cut the circle at A, B and C, D. The grey line crosses AD at Y and CB at X. Starting with that grey line through M and at right angles to OM, the two tips satisfy <code>MX = MY</code>, and also <code>OX = OY</code>. The logic test checks this on 400 drawings with M both inside and outside the circle; the largest difference it found was smaller than 0.0000001.</p>
+
+      <h2>Why the tips stay level</h2>
+      <p>Each line through M gives a <a class="wiki-term" data-wiki="Power_of_a_point" href="https://en.wikipedia.org/wiki/Power_of_a_point" target="_blank" rel="noopener">power of a point</a> product: <code>MA &times; MB = MC &times; MD = OM&sup2; &minus; r&sup2;</code> (in signed lengths, negative when M is inside). Inscribed angles make the triangles at M similar, so <code>MX&sup2;/MY&sup2;</code> equals the ratio of the two products, which is 1. Hence <code>MX = MY</code>. The test checks the products and the equal distances on every drawing, not just the sample shown.</p>
+
+      <h2>The complete quadrangle</h2>
+      <p>The linked article states a wider form: for a <a class="wiki-term" data-wiki="Complete_quadrangle" href="https://en.wikipedia.org/wiki/Complete_quadrangle" target="_blank" rel="noopener">complete quadrangle</a> on a circle, if a line cuts two opposite sides at equal distances from the centre, it cuts the other pair at equal distances too. When the two secants meet on the grey line, those first two crossings are the same point, so the condition is automatic. The test also builds 200 quadrangles whose secants do <em>not</em> meet on the line, some with a tilted line, and checks that equal distances on AB and CD still force equal distances on AD and CB.</p>
+
+      <h2>What breaks it</h2>
+      <p>The equality is an <a class="wiki-term" data-wiki="Invariant_(mathematics)" href="https://en.wikipedia.org/wiki/Invariant_(mathematics)" target="_blank" rel="noopener">invariant</a> only while the grey line is at right angles to OM and passes through M. Drag M sideways or slide the grey line and MX stops matching MY; the test checks that too. The original starts A and C at random angles; this port uses a fixed seed so a screenshot can be reproduced. AWT's XOR paint mode has no SVG equivalent, so the checkbox here imitates it with a difference blend. No page of the applet gives a number to check, so the figures in the first section come from the linked article and this port's own tests.</p>
+
+      <p class="tip">Try this: move M across to the other side of the circle, then slide the grey line back through M. Press Check the claim each time.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/OuterButterfly.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="outer-butterfly-core.js"></script>
+<script src="outer-butterfly.js"></script>
+</body>
+</html>
