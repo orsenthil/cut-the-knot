@@ -3447,6 +3447,37 @@ check("delta-hedging: one day in, 0.52 shares held", read["delta-hedging"]?.day 
   check("pappus/crossings_collinear: Pappus line through all three crossings", pap.collinear === true && pap.collinearityError < pap.tolerance);
 }
 
+// The para-and-sim-try tutor actions also run their real cores, not just saved positions.
+{
+  const sim = runGameLogic("para-and-sim-try", "measure_similarities", {});
+  check("para-and-sim-try/measure_similarities: three triangles similar and midpoint parallels", sim.finite === true && sim.asShown === true && sim.pageClaimVerified === true && Object.values(sim.similarities).every((v) => v.holds === true) && sim.midpointParallel === true && Math.abs(sim.angles.anglePDQMinusAlphaDeg) < 1e-6 && Math.abs(sim.angles.fourAngleSumDeg - 180) < 1e-6);
+  const drag = runGameLogic("para-and-sim-try", "drag_and_invariant", { handle: "A", target: [150, 70] });
+  check("para-and-sim-try/drag_and_invariant: dragging A re-places D with the invariant intact", drag.handle === "A" && drag.after.handles.A.x === 150 && drag.after.handles.D.x === 60 && drag.after.parallelogramResidual.x === 0 && drag.after.parallelogramResidual.y === 0 && drag.after.moves === 1 && drag.after.explored === true && drag.reading.pageClaimVerified === true);
+}
+
+// The parabola-mirror tutor actions also run their real core, not just saved positions.
+{
+  const focal = runGameLogic("parabola-mirror", "focal_definition", { t: 120 });
+  check("parabola-mirror/focal_definition: focus and directrix distances equal",
+    focal.focal.equalDistances === true && focal.focal.toFocus === 122 && focal.focal.toDirectrix === 122 &&
+    focal.focal.focalError < 1e-8 && focal.focal.reflectionIsFoot === true && focal.drawnP.x === 345);
+  const angles = runGameLogic("parabola-mirror", "tangent_angle_equality", { t: 122 });
+  check("parabola-mirror/tangent_angle_equality: tangent makes equal angles",
+    angles.angles.equal === true && angles.angles.differenceDeg < 1e-9 &&
+    Math.abs(angles.angles.incidenceDeg - angles.angles.reflectionDeg) < 1e-9 &&
+    angles.angles.arcCount === 3 && angles.angles.drawnAngleDeg === 39);
+  const ray = runGameLogic("parabola-mirror", "reflected_ray_parallel", { t: -140 });
+  check("parabola-mirror/reflected_ray_parallel: outgoing ray straight up",
+    ray.reflectedRay.parallelToAxis === true && Math.abs(ray.reflectedRay.outgoingDirection.x) < 1e-9 &&
+    ray.reflectedRay.outgoingDirection.y < 0 && ray.focal.reflectionIsFoot === true &&
+    ray.reflectedRay.drawnOutgoingPoint.x === 85);
+  const vertex = runGameLogic("parabola-mirror", "focal_definition", { t: 0 });
+  check("parabola-mirror/focal_definition: at the vertex arcs are hidden but the ray still points up",
+    vertex.angles.drawnAngleDeg === null && vertex.angles.arcCount === 0 &&
+    vertex.focal.toFocus === 50 && vertex.focal.toDirectrix === 50 &&
+    vertex.reflectedRay.parallelToAxis === true);
+}
+
 // A game with no reader, and a position that makes no sense.
 check("a game with no reader gives null", describePosition("hanoi", {}, 1) === null);
 let threw = false;
@@ -3456,6 +3487,688 @@ try {
   threw = true;
 }
 check("a nonsense position throws, for my_position to report", threw);
+
+// The parabola-focal tutor actions also run the real core, not just saved positions.
+{
+  const equal = runGameLogic("parabola-focal", "focal_equality", { t: 51 });
+  check("parabola-focal/focal_equality: AF = AA' on the exact curve", equal.exact.AF === equal.exact.AAp && Math.abs(equal.exact.equidistanceError) < 1e-9 && equal.wholeSliderRange.maxExactEquidistanceError < 1e-9 && equal.wholeSliderRange.count === 511);
+  check("parabola-focal/focal_equality: the rounded drawing stays close", equal.drawn.difference < 2 && equal.wholeSliderRange.maxDrawnDifference < 2);
+  const angles = runGameLogic("parabola-focal", "tangent_angles", { t: 51 });
+  check("parabola-focal/tangent_angles: the two half angles agree", angles.halvesEqual === true && Math.abs(angles.exact.differenceDeg) < 1e-8 && angles.wholeSliderRange.maxHalfAngleDifferenceDeg < 1e-8);
+  check("parabola-focal/tangent_angles: the drawn angle and slope come from the picture", Math.abs(angles.drawn.angleAtA_footToBisectorDeg - 62.987335) < 1e-5 && angles.drawn.tangentSlope === -0.51);
+  const bisect = runGameLogic("parabola-focal", "perpendicular_bisector", { t: 51 });
+  check("parabola-focal/perpendicular_bisector: FA' perpendicular and AT the bisector", bisect.perpendicularDot === 0 && Math.abs(bisect.tangentResidualAtMidpoint) < 1e-8 && bisect.rightAngles === true);
+  const sides = runGameLogic("parabola-focal", "signed_tangent_distance", { t: 51, u: [0, 51, 100] });
+  check("parabola-focal/signed_tangent_distance: zero at A, negative elsewhere and at the focus", sides.focusOnNegativeSide === true && sides.onlyContactAtA === true && sides.offsets.every((row) => row.matchesPageFormula === true) && sides.offsets[0].pageCrossProduct === -13.005 && Math.abs(sides.offsets[1].signedDistance) < 1e-8 && sides.offsets[0].signedDistance < 0);
+}
+
+// The pappus-pyth tutor actions also run their real core, not just saved positions.
+{
+  const area = runGameLogic("pappus-pyth", "signed_area_identity", {});
+  check("pappus-pyth/signed_area_identity: signed areas add to zero", area.signedIdentityHolds === true && area.outwardParallelograms === true && area.ordinarySumHolds === true && Math.abs(area.areas.signedSum) < 1e-6);
+  const shear = runGameLogic("pappus-pyth", "four_shear_stages", {});
+  check("pappus-pyth/four_shear_stages: four area-preserving shears land on their targets", shear.stages.length === 4 && shear.framesPerSlide > 1 && shear.allAreasPreserved === true && shear.allEndAtTarget === true && shear.allStopAtFirstFrame === true);
+  const parallel = runGameLogic("pappus-pyth", "parallel_far_edges", {});
+  check("pappus-pyth/parallel_far_edges: C on AB gives no crossing H", parallel.crossingDrawn === false && parallel.crossingH === null && parallel.exactIntersection === null && parallel.result === "done");
+  const saved = read["pappus-pyth"];
+  check("pappus-pyth: the page's saved picture is re-measured by the core", saved.width === 400 && saved.stage === 0 && saved.moves === 1 && saved.reading.signedIdentityHolds === true && saved.reading.areas.onAB !== null);
+}
+
+// The parabola-lambert tutor actions also run their real core, not just saved positions.
+{
+  const claims = runGameLogic("parabola-lambert", "lambert_claims", { t1: 190, t2: -130, moves: 1, explored: true });
+  check("parabola-lambert/lambert_claims: S circumcentre with both equal-angle triples", Object.values(claims.claims).every(Boolean) === true && claims.exact.crossingS.x === claims.exact.circumcentre.x && claims.exact.crossingS.y === claims.exact.circumcentre.y && claims.exact.distancesFromS.toF === claims.exact.distancesFromS.toFootB && claims.exact.angleFAS_FApBp_FSB.every((v) => Math.abs(v - claims.exact.angleFAS_FApBp_FSB[0]) < 1e-8));
+  check("parabola-lambert/lambert_claims: drawn crossing sits near the rounded circumcentre", claims.sliders.t1 === 190 && claims.sliders.t2 === -130 && claims.drawn.crossingMinusCentre > 0 && claims.drawn.crossingMinusCentre < 1);
+  const orth = runGameLogic("parabola-lambert", "orthoptic_pairs", {});
+  check("parabola-lambert/orthoptic_pairs: 14 pairs with the if-and-only-if holding", orth.count === 14 && orth.pairs.length === 14 && orth.conditionProduct === -14400 && orth.conditionsMatchEquation === true && orth.allRightAngles === true);
+  check("parabola-lambert/orthoptic_pairs: 180 and -80 lands S on the directrix", orth.pairs.some((p) => p.t1 === 180 && p.t2 === -80 && p.angleASBDeg === 90 && p.exactCrossing.y === orth.directrixY) === true);
+  const cross = runGameLogic("parabola-lambert", "tangent_crossing", { t1: 180, t2: -80 });
+  check("parabola-lambert/tangent_crossing: perpendicular tangents meet on the exact directrix", cross.orthoptic === true && cross.onDirectrix === true && cross.tangents.slopeProduct === -1 && cross.exact.distanceFromDirectrix === 0 && cross.exact.angleASBDeg === 90);
+  check("parabola-lambert/tangent_crossing: the drawn crossing is close but pixel-rounded", cross.drawn.distanceFromDirectrix > 0 && cross.drawn.distanceFromDirectrix < 1 && Math.abs(cross.drawn.crossing.x - 330) < 1);
+}
+
+
+// The parabolic-mirror tutor actions also run the real core, not just saved positions.
+{
+  const focus = runGameLogic("parabolic-mirror", "rays_from_focus", {});
+  check("parabolic-mirror/rays_from_focus: light from the focus leaves parallel to the axis",
+    focus.source.x === 200 && focus.source.y === 200 && focus.sourceAtFocus === true &&
+    focus.raysLeaveParallel === true && focus.maxSidewaysResidual < focus.tolerance &&
+    focus.samples.some((s) => s.t === 40 && s.outgoing.x === 0 && s.offAxisDegrees === 0));
+  const reverse = runGameLogic("parabolic-mirror", "reverse_rays_through_focus", {});
+  check("parabolic-mirror/reverse_rays_through_focus: parallel rays cross the axis at the focus",
+    reverse.focus.y === 200 && reverse.focusMathY === -200 && reverse.allRaysCrossFocus === true &&
+    reverse.maxErrorFromFocus < reverse.tolerance && reverse.samples.every((s) => s.axisCrossingMathY === -200));
+  const old = runGameLogic("parabolic-mirror", "original_spot", {});
+  check("parabolic-mirror/original_spot: the applet's dot sits 150 above the focus and tilts the beam",
+    old.originalSource.y === 50 && old.originalAboveFocusBy === 150 && old.focusStillParallel === true &&
+    old.originalSpotTiltsTheBeam === true && old.samples[0].fromOriginalSpot.offAxisDegrees > 31 &&
+    old.samples[0].fromOriginalSpot.offAxisDegrees < 33 && old.samples[1].fromOriginalSpot.offAxisDegrees > 57 &&
+    old.samples[1].fromOriginalSpot.offAxisDegrees < 58);
+  const saved = describePosition("parabolic-mirror", examples["parabolic-mirror"].state, 1);
+  check("parabolic-mirror: the page's saved picture is read by the core",
+    saved.source.x === 200 && saved.source.y === 200 && saved.N === 5 &&
+    saved.reading.sourceAtFocus === true && saved.reading.rays.incidentSegments === 8 &&
+    saved.reading.offAxisDegreesAtHit === 0 && saved.reading.parallelIncomingThroughFocus === true &&
+    saved.reading.result === "done");
+}
+
+
+// The pappus-dual tutor actions run the real core on the grid of nine crossings.
+{
+  const drawn = runGameLogic("pappus-dual", "drawn_triples", {});
+  check("pappus-dual/drawn_triples: red at (240,140), blue at (32,252), both concurrent",
+    drawn.points.length === 9 && drawn.drawn.red.meet.x === 240 && drawn.drawn.red.meet.y === 140 &&
+    drawn.drawn.blue.meet.x === 32 && drawn.drawn.blue.meet.y === 252 &&
+    drawn.drawn.red.concurrent === true && drawn.drawn.blue.concurrent === true);
+  const bad = runGameLogic("pappus-dual", "misprinted_triples", {});
+  check("pappus-dual/misprinted_triples: the printed triples are AH,DI,GE and BD,AI,FH and fail",
+    bad.printed[0].pointPairs.join(",") === "AH,DI,GE" && bad.printed[1].pointPairs.join(",") === "BD,AI,FH" &&
+    bad.printed[0].concurrent === false && bad.printed[1].concurrent === false &&
+    bad.printed[0].residual > 0 && bad.printed[1].residual > 0);
+  check("pappus-dual/misprinted_triples: no naming makes either concur on all three grids",
+    bad.acrossAllNamings.labellings === 36 &&
+    bad.acrossAllNamings.first.concurrentUnderAnyNaming === false &&
+    bad.acrossAllNamings.second.concurrentUnderAnyNaming === false);
+  const six = runGameLogic("pappus-dual", "six_concurrent_triples", {});
+  check("pappus-dual/six_concurrent_triples: six triples, including the two drawn",
+    six.count === 6 && six.triples.length === 6 && six.drawnAmongThem === true &&
+    six.triples.some((t) => t.name === "AE|CH|FG") && six.triples.some((t) => t.name === "AI|BF|DH"));
+  const saved = read["pappus-dual"];
+  check("pappus-dual: the page's saved grid is re-measured by the core",
+    saved?.moves === 1 && saved.explored === true && saved.reading.drawn.red.concurrent === true &&
+    Math.abs(saved.meets.blue.x - 39.60396) < 1e-6);
+}
+
+// The parabola-envelope tutor actions also run their real core, not just saved positions.
+{
+  const tan = runGameLogic("parabola-envelope", "tangent_envelope", { t: 54 });
+  check("parabola-envelope/tangent_envelope: eleven tangents touch once at right angles",
+    tan.picture.givenLineY === 260 && tan.picture.focus.x === 200 && tan.picture.focus.y === 210 &&
+    tan.picture.directrixY === 310 && tan.picture.tangentCount === 11 &&
+    tan.picture.offsets.join(",") === "-133,-107,-80,-53,-27,0,27,53,80,107,133" &&
+    tan.allTouchOnce === true && tan.worst.perpendicularError < 1e-8 &&
+    tan.current.touch.x === 308 && Math.abs(tan.current.touch.y - 201.68) < 1e-6);
+  const focal = runGameLogic("parabola-envelope", "focal_property", { t: 54 });
+  check("parabola-envelope/focal_property: PF equals the directrix gap and T is the midpoint",
+    Math.abs(focal.focusDistance - focal.directrixDistance) < 1e-8 &&
+    focal.claims.equalDistances === true && focal.claims.TIsMidpoint === true &&
+    focal.midpoint.x === 254 && focal.midpoint.y === 260 &&
+    focal.claims.foldLandsOnDirectrix === true && focal.claims.tangentBisectsAngle === true &&
+    Math.abs(focal.current.directrixPoint.x - 308) < 1e-8);
+  const fold = runGameLogic("parabola-envelope", "paperfolding_wording", { t: 54 });
+  check("parabola-envelope/paperfolding_wording: folding onto the given line gives a different apex",
+    fold.drawn.apex.y === 260 && fold.foldToGivenLine.apex.y === 235 &&
+    fold.foldToGivenLine.differentApex === true && fold.foldToGivenLine.satisfiesFocusLineDefinition === true &&
+    fold.heightsAtSameOffset.u === 108 && Math.abs(fold.heightsAtSameOffset.gap - 83.32) < 1e-6 &&
+    fold.realCrease.foldsFocusToDirectrix === true && fold.realCrease.error < 1e-8);
+  const clip = runGameLogic("parabola-envelope", "clip_details", { p: [150, 260], q: [100, 314] });
+  check("parabola-envelope/clip_details: DoubLine clips a steep line top to bottom",
+    clip.input.branch === "steep: top and bottom edges" && clip.clipped[0].x === 391 &&
+    clip.clipped[1].x === 113 && clip.offsetsByN.length === 10 &&
+    clip.offsetsByN[0].feet === 3 && clip.offsetsByN[9].feet === 21);
+}
+
+// The para-and-angle-bisector actions run the real circle-and-angle core.
+{
+  const solved = runGameLogic("para-and-angle-bisector", "solve_bisector", {});
+  check("para-and-angle-bisector/solve_bisector: CG + CB = CD puts E on the circle and splits the angle",
+    solved.solutionFound === true && solved.reachableOnBoard === true &&
+    solved.reading.circles.E_on_BCD === true && solved.reading.angles.bisects === true &&
+    Math.abs(solved.reading.lengths.pPlusQMinusS) < 1e-6 &&
+    Math.abs(solved.reading.angles.gapDeg) < 1e-6 &&
+    Math.abs(solved.reading.simsonLineResidual) < 1e-9);
+  const frac = runGameLogic("para-and-angle-bisector", "length_fraction", {
+    A: [153, 300], B: [370, 300], C: [347, 175], D: [130, 175], coef: -0.4,
+  });
+  check("para-and-angle-bisector/length_fraction: k = CG/(CG+CB) = CF/CD, but the saved G is not the solution",
+    frac.identities.kMatchesCFOverCD === true &&
+    Math.abs(frac.fraction.k - 0.285714) < 1e-5 &&
+    frac.circles.E_on_BCD === false && frac.angles.bisects === false &&
+    frac.iffHoldsUnderHypothesis === true);
+  const quirk = runGameLogic("para-and-angle-bisector", "circle_test_quirk", {});
+  check("para-and-angle-bisector/circle_test_quirk: the one-pixel test fires without a bisector near C",
+    quirk.cases.some((c) => c.coef === -0.01 && c.finished === true && c.bisects === false &&
+      c.firesWithoutBisector === true && c.E_to_C < 2) &&
+    quirk.cases.some((c) => c.coef === 0.001 && c.F_inside_DC === false && c.finished === true));
+  check("para-and-angle-bisector: the page's saved position is read with the core",
+    read["para-and-angle-bisector"]?.moves === 1 &&
+    read["para-and-angle-bisector"].explored === true &&
+    read["para-and-angle-bisector"].reading.circles.E_on_BCD === false);
+}
+
+
+// The parabola-mesh tutor actions also run their real core, not just saved positions.
+{
+  const env = runGameLogic("parabola-mesh", "envelope_equation", {
+    n: 5, O: [303, 250], points: [[200, 125], [400, 125]],
+  });
+  check("parabola-mesh/envelope_equation: intercept sum 6/5 and every line tangent",
+    env.interceptSum === 1.2 && env.tangents.count === 5 && env.tangents.allTangent === true &&
+    env.tangents.worstResiduals.line < 1e-9 && env.tangents.worstResiduals.slope < 1e-9 &&
+    env.envelope.overshootFraction === 0.2 && env.envelope.touchesFirstRayAt.x === 179.4 &&
+    env.envelope.touchesFirstRayAt.y === 100);
+  const lim = runGameLogic("parabola-mesh", "finite_vs_limit", {});
+  check("parabola-mesh/finite_vs_limit: touch overshoot shrinks like 1/n, drawn ends are exact",
+    lim.scales.length === 4 && lim.overshootShrinksWithN === true &&
+    lim.scales[0].interceptSum === 1.5 && lim.scales[3].interceptSum === 1.01 &&
+    lim.scales[3].overshootPixels.relativeToSA === 0.01 &&
+    lim.scales[3].firstCrossingNearB.distanceToB < lim.scales[0].firstCrossingNearB.distanceToB / 10 &&
+    lim.scales.every((row) => row.drawnLinesThroughEnds.firstThroughB === 0 &&
+      row.drawnLinesThroughEnds.lastThroughA === 0));
+  const mesh = runGameLogic("parabola-mesh", "line_construction", {
+    n: 3, O: [300, 250], points: [[200, 125], [400, 125], [300, 400]], alternate2: true,
+  });
+  check("parabola-mesh/line_construction: three meshes of three lines with the wrap pair",
+    mesh.meshCount === 3 && mesh.lineCount === 9 && mesh.rays === 3 &&
+    mesh.meshesWithSamples.every((m) => m.affineFrame === true && m.lines === 3 &&
+      m.sample.every((s) => s.endpointResiduals.from < 1e-8 && s.endpointResiduals.to < 1e-8)) &&
+    mesh.meshesWithSamples[1].sample[0].drawn.color === "red");
+  const saved = read["parabola-mesh"];
+  check("parabola-mesh: the page's saved position is re-measured by the core",
+    saved?.n === 5 && saved.moves === 1 && saved.explored === true &&
+    saved.points.length === 2 && saved.reading.interceptSum === 1.2 &&
+    saved.reading.envelope.overshootFraction === 0.2);
+}
+
+
+// The para-from-tri tutor actions also run their real core, not just saved positions.
+{
+  const apex = runGameLogic("para-from-tri", "alternating_apexes", {});
+  check("para-from-tri/alternating_apexes: four equilateral tips alternate orientation",
+    apex.triangles.length === 4 && apex.allEquilateral === true &&
+    apex.triangles.map((t) => t.orientation).join(",") === "1,-1,1,-1" &&
+    apex.board.turnDeg === 60 && apex.board.width === 600);
+  const drawn = runGameLogic("para-from-tri", "alternating_apexes", {
+    A: [424.24355652982143, 280], B: [230.00000000000003, 331.24355652982143],
+    C: [162.12691457829087, 234.31074487337025], D: [370, 88.7564434701786],
+    moves: 1, explored: true,
+  });
+  check("para-from-tri/alternating_apexes: the page's saved corners rebuild its four tips",
+    Math.abs(drawn.apexes.P.x - 282.743557) < 1e-5 &&
+    Math.abs(drawn.apexes.P.y - 137.401924) < 1e-5 &&
+    drawn.apexes.S.x === 562.743557 && drawn.moves === 1 &&
+    drawn.explored === true && drawn.allEquilateral === true);
+
+  const para = runGameLogic("para-from-tri", "parallelogram_claim", {});
+  check("para-from-tri/parallelogram_claim: P+R=Q+S, shared midpoint, opposite sides",
+    para.parallelogram.holds === true && para.parallelogram.centreErrorScaled < para.tolerance &&
+    para.parallelogram.midpointGap < para.tolerance &&
+    para.parallelogram.residualPQ_SR < para.tolerance &&
+    para.parallelogram.residualQR_PS < para.tolerance &&
+    para.family.length === 3 && para.allFamilyHold === true);
+  const crossed = runGameLogic("para-from-tri", "parallelogram_claim", {
+    A: [100, 100], B: [300, 250], C: [300, 100], D: [100, 250],
+  });
+  check("para-from-tri/parallelogram_claim: a crossed quadrilateral still gives a parallelogram",
+    crossed.parallelogram.holds === true && crossed.parallelogram.centreErrorScaled < crossed.tolerance);
+
+  const chain = runGameLogic("para-from-tri", "rotation_chain", {});
+  check("para-from-tri/rotation_chain: four rotations carry A to B to C to D and home",
+    chain.legs.length === 4 && chain.legs.every((leg) => leg.error < chain.tolerance) &&
+    chain.chainErrorScaled < chain.tolerance && chain.totalAngleDeg === 0 &&
+    chain.sample.returnsHome === true && chain.translations.cancel === true);
+
+  const saved = read["para-from-tri"];
+  check("para-from-tri: the page's saved picture is re-measured by the core",
+    saved?.moves === 1 && saved.explored === true && saved.savedTipsMatchCore === true &&
+    saved.reading.parallelogram.holds === true && saved.showNames === false &&
+    Math.abs(saved.P.x - 282.743557) < 1e-5);
+}
+
+
+// The para-in-triangle tutor actions measure the corner areas and the Hint gate.
+{
+  const area = runGameLogic("para-in-triangle", "corner_areas", {
+    A: [91, 320], B: [405, 320], C: [360, 160], a: 0.3, b: 0.3, c: 0.4,
+  });
+  check("para-in-triangle/corner_areas: BOL=acS, COM=abS, AON=bcS",
+    area.totalArea === 25120 && area.cornerAreas.map((r) => r.measuredArea).join() === "3014.4,2260.8,3014.4" &&
+    area.cornerAreas.every((r) => Math.abs(r.measuredArea - r.productArea) < 1e-6) &&
+    area.cornerAreas.map((r) => r.fractionOfS).join() === "0.12,0.09,0.12" &&
+    area.equalCornerAreas === false);
+  check("para-in-triangle/corner_areas: primed COLp has area abS and O is off the ring",
+    Math.abs(area.primedAreas.COLp.measuredArea - 2260.8) < 1e-6 &&
+    Math.abs(area.primedAreas.COLp.relativeError) < 1e-9 && area.distanceToTarget > 2);
+  const centre = runGameLogic("para-in-triangle", "centroid_characterisation", {
+    A: [91, 320], B: [405, 320], C: [360, 160], a: 0.3, b: 0.3, c: 0.4,
+  });
+  check("para-in-triangle/centroid_characterisation: only the interior centroid equalises all three areas",
+    centre.cases.length === 4 && centre.onlyCentroidInsideHasEqualAreas === true &&
+    centre.cases[1].equalCornerAreas === true && centre.cases[1].atTarget === true &&
+    Math.abs(centre.centroidCornerFraction - 0.111111) < 1e-6 && centre.cases[0].equalCornerAreas === false);
+  check("para-in-triangle/centroid_characterisation: b=c gives OL=OL' but unequal areas; a vertex is the exception",
+    centre.cases[2].bEqualsC === true && centre.cases[2].OLequalsOLprime === true &&
+    centre.cases[2].agreesWithBEqualsC === true && centre.cases[2].equalCornerAreas === false &&
+    centre.cases[3].equalCornerAreas === true && centre.cases[3].atTarget === false);
+  const hint = runGameLogic("para-in-triangle", "hint_gating", {
+    A: [91, 320], B: [405, 320], C: [360, 160], a: 0.3, b: 0.3, c: 0.4,
+  });
+  check("para-in-triangle/hint_gating: the two-unit target gate is strict",
+    hint.hitRadius === 2 && hint.cases.length === 4 &&
+    hint.cases[0].hintTickAccepted === false &&
+    hint.cases[1].distanceToTarget === 1 && hint.cases[1].hintTickAccepted === true &&
+    hint.cases[2].distanceToTarget === 0 && hint.cases[2].hintTickAccepted === true &&
+    hint.cases[2].hintShown === true && hint.cases[3].distanceToTarget === 2 &&
+    hint.cases[3].atTarget === false && hint.cases[3].hintTickAccepted === false);
+  check("para-in-triangle/hint_gating: the revealed primed triangles each have a ninth of the area",
+    hint.cases[2].primedTriangles &&
+    Object.values(hint.cases[2].primedTriangles).every((t) =>
+      t.visible === true && Math.abs(t.area - 25120 / 9) < 1e-6));
+  const saved = read["para-in-triangle"];
+  check("para-in-triangle: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.explored === true &&
+    saved.savedAgreesWithCore === true && saved.reading.totalArea === 25120 &&
+    saved.reading.equalCornerAreas === false && saved.reading.equalProducts === false &&
+    saved.reading.distanceToTarget > 2);
+}
+
+
+// The para-carpets tutor actions run the real parallelogram-and-feet core.
+{
+  const pairs = runGameLogic("para-carpets", "equal_area_pairs", {
+    A: [84, 240], B: [240, 240], C: [320, 60], D: [164, 60],
+    coef: 0.6, moves: 1, explored: true,
+  });
+  check("para-carpets/equal_area_pairs: the two pairs match and each carpet is half the parallelogram",
+    pairs.areas.AMB === 8424 && pairs.areas.CMB === 8424 &&
+    pairs.areas.AMD === 5616 && pairs.areas.CMD === 5616 &&
+    pairs.areas.matchingPairs.join() === "AMB=CMB,AMD=CMD" &&
+    pairs.carpets.red === 14040 && pairs.carpets.blue === 14040 &&
+    pairs.carpets.halfOfParallelogram === 14040 &&
+    pairs.carpets.areaOfParallelogram === 28080 && pairs.carpets.balanced === true &&
+    pairs.feet.equalHeights === true && pairs.MOnDiagonal.onOneOfThem === true &&
+    pairs.moves === 1 && pairs.result === "done");
+  const feet = runGameLogic("para-carpets", "perpendicular_feet", {
+    A: [84, 240], B: [240, 240], C: [320, 60], D: [164, 60], coef: 0.6,
+  });
+  check("para-carpets/perpendicular_feet: AE = CF and both feet lie on BD",
+    feet.feet.AE === 143.714932 && feet.feet.CF === 143.714932 &&
+    feet.feet.equalHeights === true && feet.feet.E.x === 216.397318 &&
+    feet.feet.F.x === 187.602682 && feet.feet.betweenBAndD === true &&
+    Math.abs(feet.feet.parametersFromB.E - 0.310562) < 1e-6 &&
+    Math.abs(feet.feet.parametersFromB.F - 0.689438) < 1e-6 &&
+    feet.BD.squaredLength === 38176 && feet.appletConstants.shortCutUsed === false);
+  const interior = runGameLogic("para-carpets", "interior_point_sums", { M: [200, 180], moves: 1, explored: true });
+  check("para-carpets/interior_point_sums: off the diagonal the pairs break but both sums stay at half",
+    interior.offDiagonal.onDiagonal === false && interior.offDiagonal.distanceToBD === 12.18 &&
+    interior.offDiagonal.pairEqualitiesBreak === true &&
+    interior.measuredPoint.areas.matchingPairs.length === 0 &&
+    interior.offDiagonal.redSum === 14400 && interior.offDiagonal.blueSum === 14400 &&
+    interior.offDiagonal.halfOfParallelogram === 14400 &&
+    interior.offDiagonal.sumsStillHalf === true && interior.offDiagonal.carpetsDrawn === true &&
+    interior.sameCoefficientOnDiagonal.areas.matchingPairs.join() === "AMB=CMB,AMD=CMD");
+  const outside = runGameLogic("para-carpets", "interior_point_sums", { M: [60, 60] });
+  check("para-carpets/interior_point_sums: past the end of BD the carpets are hidden",
+    outside.offDiagonal.carpetsDrawn === false && outside.offDiagonal.sumsStillHalf === false &&
+    outside.measuredPoint.carpets.drawn === false && outside.measuredPoint.areas.CMD === 0);
+  const swapped = runGameLogic("para-carpets", "swapped_corners", {
+    A: [300, 240], B: [240, 240], C: [320, 60], D: [380, 60],
+    coef: 0.6, moves: 1, explored: true,
+  });
+  check("para-carpets/swapped_corners: crossing A past B swaps the drawn corners and the matching pairs",
+    swapped.quirk.crossed === true && swapped.quirk.drawnCornersSwapped === true &&
+    swapped.drawn.A.x === 240 && swapped.drawn.B.x === 300 &&
+    swapped.drawn.C.x === 380 && swapped.drawn.D.x === 320 &&
+    swapped.drawn.M.x === 324 && swapped.quirk.MIsOnDrawnAC === true &&
+    Math.abs(swapped.MOnDiagonal.toBD - 11.93) < 1e-6 &&
+    swapped.quirk.aTrianglePairs.join() === "AMB=AMD,CMB=CMD" &&
+    swapped.areas.AMB === 3240 && swapped.areas.AMD === 3240 &&
+    swapped.carpets.red === 5400 && swapped.carpets.blue === 5400);
+  const saved = read["para-carpets"];
+  check("para-carpets: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.A.x === 84 && saved.M.x === 194.4 &&
+    saved.coef === 0.6 && saved.moves === 1 && saved.explored === true &&
+    saved.reading.areas.matchingPairs.join() === "AMB=CMB,AMD=CMD" &&
+    saved.reading.carpets.balanced === true && saved.reading.feet.equalHeights === true);
+  check("para-carpets: four unrelated corners are rejected", (() => {
+    try {
+      runGameLogic("para-carpets", "equal_area_pairs", {
+        A: [80, 240], B: [240, 240], C: [320, 60], D: [140, 60],
+      });
+      return false;
+    } catch {
+      return true;
+    }
+  })());
+}
+
+
+// The Para In Para Carpet actions run the real geometry core on a saved box.
+{
+  const box = { Am: [94, 320], Bm: [270, 320], Cm: [360, 80], Dm: [184, 80], coef: 0.6 };
+  const carpet = runGameLogic("para-in-para-carpet", "area_equality", box);
+  check("para-in-para-carpet/area_equality: blue triangles add up to the red triangle",
+    carpet.equality.holds === true && carpet.trapezoidStep.holds === true &&
+    carpet.areas.redTriangle === 7165.714286 && carpet.areas.blueSum === 7165.714286 &&
+    carpet.areas.blueBEN === 4752 && carpet.areas.blueDFP === 2413.714286);
+  const ratios = runGameLogic("para-in-para-carpet", "ratio_identities", box);
+  check("para-in-para-carpet/ratio_identities: both ratio chains and the two carpets hold",
+    ratios.firstRatio.holds === true && ratios.secondRatio.holds === true &&
+    ratios.carpets.holds === true && ratios.firstRatio.areaOverArea === 0.6 &&
+    ratios.secondRatio.areaOverArea === 0.4 && ratios.carpets.sum === 21120 &&
+    ratios.carpets.half === 21120);
+  const kite = runGameLogic("para-in-para-carpet", "off_diagonal_dart_kite", { ...box, M: [280, 150] });
+  check("para-in-para-carpet/off_diagonal_dart_kite: the proof's kite is blue, the applet's triangle is not",
+    kite.applet.differs === true && kite.applet.blueMinusRed === 8510 &&
+    kite.proof.equal === true && kite.proof.shape === "kite" &&
+    kite.proof.matchesPage === true && kite.proof.redQuadrilateral === 6812.471831);
+  const dart = runGameLogic("para-in-para-carpet", "off_diagonal_dart_kite", { ...box, M: [150, 250] });
+  check("para-in-para-carpet/off_diagonal_dart_kite: on the other side the red shape is a dart",
+    dart.proof.equal === true && dart.proof.shape === "dart" &&
+    dart.applet.blueMinusRed === -11390 && dart.proof.redQuadrilateral === 4275.899449);
+  const saved = read["para-in-para-carpet"];
+  check("para-in-para-carpet: the page's saved picture is re-measured by the core",
+    saved?.coef === 0.6 && saved.noDraw === false && saved.red === 7165.714286 &&
+    saved.reading.equality.holds === true && saved.reading.matchesSaved.points === true &&
+    saved.reading.matchesSaved.red === true && saved.reading.matchesSaved.blue === true);
+}
+
+
+// The parallel-chords tutor actions also run their real core, not just saved positions.
+{
+  const pq = runGameLogic("parallel-chords", "xy_parallel", {});
+  check("parallel-chords/xy_parallel: XY shares the chords' direction, Z is at infinity",
+    pq.parallel === true && pq.residuals.xyToChords < pq.tolerance &&
+    pq.residuals.cdToChords < pq.tolerance && pq.crossings.X.drawn !== null &&
+    pq.crossings.Y.drawn !== null && pq.crossings.Z.offBoard === true &&
+    pq.crossings.Z.exact === null);
+  const pascal = runGameLogic("parallel-chords", "pascal_collinearity", {
+    hold: false, drag: { name: "D", point: [250, 130] },
+  });
+  check("parallel-chords/pascal_collinearity: Z, X and Y line up once the chords are unlocked",
+    pascal.draggedHandle === "D" && pascal.exactZOnBoard === true &&
+    pascal.crossings.Z.drawn !== null && pascal.collinear === true &&
+    pascal.parallel === false && pascal.residuals.pascal < pascal.tolerance);
+  const angles = runGameLogic("parallel-chords", "angle_equalities", {});
+  check("parallel-chords/angle_equalities: the four angle pairs agree, unsigned and directed",
+    angles.pairs.length === 4 && angles.pairs.every((p) => p.unsignedEqual && p.directedAgrees) &&
+    angles.allDirectedAgree === true && angles.supplementaryPairs.length === 0);
+  const caveat = runGameLogic("parallel-chords", "angle_equalities", {
+    Q: cores["parallel-chords"].ParallelChordsCore.circlePoint(13 * Math.PI / 12),
+  });
+  check("parallel-chords/angle_equalities: Q on the minor arc makes unsigned angles supplementary",
+    caveat.pairs[0].unsignedEqual === false && caveat.pairs[0].unsignedSupplementary === true &&
+    caveat.pairs[0].directedAgrees === true && caveat.allDirectedAgree === true &&
+    caveat.supplementaryPairs.join() === "AQC = BPD");
+  const drag = runGameLogic("parallel-chords", "hold_drag", { handle: "A", point: [200, 195] });
+  check("parallel-chords/hold_drag: dragging A re-places D and restores the parallel chords",
+    drag.handle === "A" && drag.otherEnd === "D" && drag.after.handles.A.x === 200 &&
+    drag.after.handles.A.y === 195 && drag.before.handles.D.x !== drag.after.handles.D.x &&
+    drag.after.residuals.xyToChords < drag.after.tolerance);
+  const saved = read["parallel-chords"];
+  check("parallel-chords: the page's saved crossings are re-measured by the core",
+    saved?.A.x === 179.050316 && saved.X.x === 186.701984 &&
+    saved.Y.x === 210.007824 && saved.Z === null && saved.options.hold === true &&
+    saved.agreement.XMatchesCore === true && saved.agreement.YMatchesCore === true &&
+    saved.agreement.ZMatchesCore === true && saved.reading.parallel === true &&
+    saved.reading.collinear === true);
+}
+
+
+// The parallel-lines-in-crossing-circles actions run the real crossing-circles core.
+{
+  const saved = {
+    P: [323, 174.4], Q: [320, 261.6], A: [192, 218],
+    D: [403.7605254035857, 233.72245108705093],
+    B: [349.10281129653714, 165.71234677458764],
+    C: [246.6577141070488, 286.0101043124631],
+    options: { mode: "chord", names: false, hint: false, statement: false },
+    moves: 1, explored: true,
+  };
+  const eq = runGameLogic("parallel-lines-in-crossing-circles", "equal_chords", saved);
+  check("parallel-lines-in-crossing-circles/equal_chords: the two parallel chords are equal",
+    eq.valid === true && eq.chords.equal === true &&
+    Math.abs(eq.chords.AB - 165.575638) < 1e-5 &&
+    Math.abs(eq.chords.CD - 165.575638) < 1e-5 &&
+    Math.abs(eq.chords.difference) < 1e-9 && eq.chords.parallelError < 1e-9 &&
+    eq.moves === 1 && eq.explored === true && eq.result === "done");
+
+  const mid = runGameLogic("parallel-lines-in-crossing-circles", "midpoint_rectangle", saved);
+  check("parallel-lines-in-crossing-circles/midpoint_rectangle: signed midpoint lengths and rectangle",
+    mid.valid === true && mid.midpoint.areMidpoints === true &&
+    mid.rectangle.isRectangle === true &&
+    Math.abs(mid.signed.UW - 82.787819) < 1e-5 &&
+    Math.abs(mid.signed.VX - mid.signed.UW) < 1e-5 &&
+    Math.abs(mid.chordHalfLengths.halfAB - mid.signed.UW) < 1e-5 &&
+    Math.abs(mid.chordHalfLengths.halfCD - mid.signed.VX) < 1e-5 &&
+    Object.values(mid.identities).every((row) => row.holds === true));
+
+  const fix = runGameLogic("parallel-lines-in-crossing-circles", "fix_parallelism", saved);
+  check("parallel-lines-in-crossing-circles/fix_parallelism: FixD and FixA restore parallel chords",
+    fix.valid === true && fix.saved.parallelResidual < 1e-9 &&
+    fix.displaced_D.parallelResidual > 0.1 && fix.fixed_D.repaired === true &&
+    fix.fixed_D.parallelResidual < 1e-9 && fix.fixed_D.chords.equal === true &&
+    fix.displaced_A.parallelResidual > 0.1 && fix.fixed_A.repaired === true &&
+    fix.fixed_A.parallelResidual < 1e-9 && fix.fixed_A.chords.equal === true &&
+    Math.abs(fix.fixed_D.point.x - fix.saved.D.x) < 1e-5 &&
+    Math.abs(fix.fixed_A.point.x - fix.saved.A.x) < 1e-5);
+
+  const quirk = runGameLogic("parallel-lines-in-crossing-circles", "crossing_other_quirk", saved);
+  check("parallel-lines-in-crossing-circles/crossing_other_quirk: Other() switches only near its reference",
+    quirk.valid === true && quirk.switchDistance === 3 &&
+    quirk.crossings.length === 2 && quirk.crossings[0].distanceFromQ === 0 &&
+    quirk.reference_Q.chosenIndex === 1 && quirk.reference_away.chosenIndex === 0 &&
+    quirk.reference_away.distanceToFirst === 6 && quirk.switchedAwayFromQ === true &&
+    quirk.nullIntersectionGives === null);
+
+  const sl = read["parallel-lines-in-crossing-circles"];
+  check("parallel-lines-in-crossing-circles: the page's saved position is re-measured",
+    sl?.stateVersion === 1 && sl.moves === 1 && sl.explored === true &&
+    sl.options.mode === "chord" && sl.reading.handles.P.x === 323 &&
+    sl.reading.valid === true && sl.reading.chords.equal === true &&
+    Math.abs(sl.reading.chords.AB - 165.575638) < 1e-5 &&
+    sl.reading.rectangle.isRectangle === true);
+}
+
+// The Para Carpets 1 actions run the real half-area, altitude and dissection core.
+{
+  const box = {
+    Am: [84, 240], Bm: [240, 240], Cm: [320, 60], Dm: [164, 60], M: [192, 132],
+    showNames: false, showHint: false, noDraw: false, moves: 1, explored: true,
+  };
+  const sums = runGameLogic("para-carpets-1", "half_area_sums", box);
+  check("para-carpets-1/half_area_sums: both shaded pairs take half the parallelogram",
+    sums.triangles.AMB === 8424 && sums.triangles.BMC === 8640 &&
+    sums.triangles.CMD === 5616 && sums.triangles.DMA === 5400 &&
+    sums.carpets.red === 14040 && sums.carpets.blue === 14040 &&
+    sums.carpets.halfOfParallelogram === 14040 &&
+    sums.carpets.areaOfParallelogram === 28080 &&
+    sums.carpets.redIsHalf === true && sums.carpets.blueIsHalf === true &&
+    sums.carpets.insideParallelogram === true && sums.diagonal.matchingPairs.length === 0);
+
+  const heights = runGameLogic("para-carpets-1", "altitudes_and_strip", box);
+  check("para-carpets-1/altitudes_and_strip: ME + MF is EF inside the strip",
+    heights.heights.ME === 108 && heights.heights.MF === 72 &&
+    heights.heights.EF === 180 && heights.heights.sum === 180 &&
+    heights.heights.AB === 156 && heights.heights.CD === 156 &&
+    heights.heights.inStrip === true && heights.heights.EOnAB === true &&
+    heights.heights.FOnCD === true && heights.identity.holds === true &&
+    heights.identity.heightGap === 0 && heights.identity.halfAreaSumsHold === true);
+  const outside = runGameLogic("para-carpets-1", "altitudes_and_strip", { ...box, M: [250, 25] });
+  check("para-carpets-1/altitudes_and_strip: outside the strip the height identity breaks",
+    outside.heights.inStrip === false && outside.heights.ME === 215 &&
+    outside.heights.MF === 35 && outside.heights.EF === 180 &&
+    outside.heights.sum === 250 && outside.identity.holds === false &&
+    outside.identity.heightGap === 70 && outside.identity.halfAreaSumsHold === false &&
+    outside.carpets.red === 19500 && outside.carpets.blue === 14040 &&
+    outside.carpets.redIsHalf === false && outside.carpets.blueIsHalf === true);
+
+  const onBD = runGameLogic("para-carpets-1", "diagonal_pairings", { ...box, M: [183, 105] });
+  check("para-carpets-1/diagonal_pairings: on BD the pairs sharing MB and MD match",
+    onBD.diagonals.onBD === true && onBD.diagonals.onAC === false &&
+    onBD.triangles.AMB === 10530 && onBD.triangles.BMC === 10530 &&
+    onBD.triangles.CMD === 3510 && onBD.triangles.DMA === 3510 &&
+    onBD.diagonals.expectedPairs.join() === onBD.diagonals.measuredPairs.join() &&
+    onBD.diagonals.midpointOfAC.x === 202);
+  const onAC = runGameLogic("para-carpets-1", "diagonal_pairings", { ...box, M: [143, 195] });
+  check("para-carpets-1/diagonal_pairings: on AC the other two pairs match",
+    onAC.diagonals.onAC === true && onAC.diagonals.onBD === false &&
+    onAC.triangles.AMB === 3510 && onAC.triangles.DMA === 3510 &&
+    onAC.triangles.BMC === 10530 && onAC.triangles.CMD === 10530 &&
+    onAC.diagonals.expectedPairs.join() === onAC.diagonals.measuredPairs.join());
+  const centre = runGameLogic("para-carpets-1", "diagonal_pairings", { ...box, M: [202, 150] });
+  check("para-carpets-1/diagonal_pairings: at the crossing all four triangles are equal",
+    centre.diagonals.onAC === true && centre.diagonals.onBD === true &&
+    Object.values(centre.triangles).every((a) => a === 7020) &&
+    centre.diagonals.measuredPairs.length === 4);
+
+  const cells = runGameLogic("para-carpets-1", "henderson_four_cuts", box);
+  check("para-carpets-1/henderson_four_cuts: four cells tile the box, each cut in half",
+    cells.u === 0.384615 && cells.v === 0.6 && cells.MInsideInBothDirections === true &&
+    cells.cells.length === 4 &&
+    cells.cells.map((c) => c.area).join() === "6480,10368,6912,4320" &&
+    cells.cells.every((c) => c.bisected === true && c.diagonalIsOppositeCorners === true) &&
+    cells.tiling.totalOfFourCells === 28080 && cells.tiling.parallelogram === 28080 &&
+    cells.tiling.tilesWhole === true && cells.carpets.eachIsHalf === true);
+
+  const saved = read["para-carpets-1"];
+  check("para-carpets-1: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.Am.x === 84 && saved.M.x === 192 &&
+    saved.moves === 1 && saved.explored === true && saved.noDraw === false &&
+    saved.reading.carpets.red === 14040 && saved.reading.carpets.blue === 14040 &&
+    saved.reading.heights.sum === 180 && saved.reading.heights.sumEqualsEF === true &&
+    saved.reading.henderson.cellAreas.join() === "6480,10368,6912,4320" &&
+    saved.reading.henderson.allCellsBisected === true);
+}
+
+
+
+// The parallel-chords-in-ellipse actions run the real ellipse geometry core.
+{
+  const mid = runGameLogic("parallel-chords-in-ellipse", "midline_through_centre", {});
+  check("parallel-chords-in-ellipse/midline_through_centre: both midpoints lie with the centre",
+    mid.parallel === true && mid.passesThroughCentre === true &&
+    mid.midlineOffsetFromCentre < mid.tolerance &&
+    mid.chords.AB.length === 2 && mid.chords.CD.length === 2 &&
+    mid.midline !== null && mid.midpoints.separation > mid.tolerance);
+  const affine = runGameLogic("parallel-chords-in-ellipse", "affine_circle_proof", { t: 0.25 });
+  check("parallel-chords-in-ellipse/affine_circle_proof: circle ends and midpoints survive the stretch",
+    affine.preserved === true && affine.chords.length === 2 &&
+    affine.chords.every((c) => c.hidden === false && c.unitRadiusError < affine.tolerance &&
+      c.midpointError < affine.tolerance && c.distanceRatio === 0.25 && c.ratioError < affine.tolerance));
+  const two = runGameLogic("parallel-chords-in-ellipse", "two_midlines_meet_at_centre", {
+    center: [280, 250], a: 182, b: 166, slopes: [0.4, -0.9], offset: 60,
+  });
+  check("parallel-chords-in-ellipse/two_midlines_meet_at_centre: two chord families cross at O",
+    two.families.length === 2 && two.families.every((f) => f.passesThroughCentre) &&
+    two.meetsAtCentre === true && two.crossingDistanceFromCentre < two.tolerance &&
+    two.crossing.x === 280 && two.crossing.y === 250);
+  const deg = runGameLogic("parallel-chords-in-ellipse", "degenerate_cases", {});
+  check("parallel-chords-in-ellipse/degenerate_cases: the corner, hidden-chord and 2px quirks",
+    deg.corner.nearCentreRefused === true && deg.corner.centreUnchanged === 0 &&
+    deg.corner.halfAxesAfter.a === 200 && deg.horizontal.chordHidden === true &&
+    deg.horizontal.centreLineChordHidden === true &&
+    deg.closeLines.midpointSeparation < deg.closeLines.minSeparation &&
+    deg.closeLines.freshMidline === false && deg.closeLines.oldLineRetained === true);
+  const saved = read["parallel-chords-in-ellipse"];
+  check("parallel-chords-in-ellipse: the page's saved picture is re-measured by the core",
+    saved?.a === 182 && saved.b === 166 && saved.moves === 1 &&
+    saved.reading.passesThroughCentre === true &&
+    saved.reading.chords.lengthAB === 276.662807 &&
+    saved.agreement.VMatchesCore === true && saved.agreement.lastMidlineMatchesCore === true);
+}
+
+
+// Parahexagon: the six centroid centres and the sliding 1/3 window on a simple hexagon.
+{
+  const P = [[0, 0], [30, 0], [30, 30], [0, 30], [-15, 15], [15, -15]];
+  const centres = runGameLogic("parahexagon", "six_centroids", { P, cycle: 2, hint: true, moves: 3, explored: true });
+  check("parahexagon/six_centroids: each centre is the mean of three consecutive corners",
+    centres.centres.map((c) => c.point.x).join() === "15,20,20,5,0,0" &&
+    centres.centres.map((c) => c.point.y).join() === "-5,10,20,25,10,0" &&
+    centres.centres[1].triangle === "P1, P2, P3" &&
+    centres.residuals.allHold === true && centres.guides.oppositeCornerLines === 3 &&
+    centres.guides.medians === 2 && centres.moves === 3 && centres.result === "done");
+
+  const slide = runGameLogic("parahexagon", "sliding_window_one_third", { P });
+  check("parahexagon/sliding_window_one_third: all six steps move one third of the dropped-to-added corner",
+    slide.steps.length === 6 && slide.steps.every((s) => s.distance === 0) &&
+    slide.steps[0].drops === "P6" && slide.steps[0].adds === "P3" &&
+    slide.steps[0].actual.x === 5 && slide.steps[0].actual.y === 15 &&
+    slide.pageClaim.holds === true && slide.pageClaim.distance === 0 &&
+    slide.pageClaim.oneThirdOfP1P4.y === -10 && slide.largestRelativeError === 0);
+
+  const sides = runGameLogic("parahexagon", "opposite_sides_and_varignon", { P });
+  check("parahexagon/opposite_sides_and_varignon: opposite sides cancel and the midpoints make a Varignon parallelogram",
+    sides.pairs.length === 3 && sides.pairs.every((p) => p.sum.x === 0 && p.sum.y === 0 && p.cross === 0) &&
+    sides.pairs[0].lengths[0] === sides.pairs[0].lengths[1] && sides.largestRelativeError === 0 &&
+    sides.varignon.holds === true &&
+    sides.varignon.midpoints.map((m) => `${m.x},${m.y}`).join(" ") === "0,10 20,0 35,15 15,25");
+
+  const cycle = runGameLogic("parahexagon", "cycle_median", { P, cycle: 2, hint: true });
+  check("parahexagon/cycle_median: the median intersection is the marked centroid",
+    cycle.triangleNumber === 2 && cycle.medians.length === 2 && cycle.oppositeCornerLines.length === 3 &&
+    cycle.centre.x === 20 && cycle.centre.y === 10 &&
+    cycle.marker.drawn === true && cycle.marker.point.x === 20 && cycle.marker.point.y === 10 &&
+    cycle.centreToMarker === 0 && cycle.medianResidual === 0);
+  const collinear = runGameLogic("parahexagon", "cycle_median", {
+    P: [[0, 0], [20, 0], [40, 0], [40, 20], [20, 20], [0, 20]], cycle: 2, hint: true,
+  });
+  check("parahexagon/cycle_median: collinear neighbours still have a centroid but no drawn marker",
+    collinear.centre.x === 20 && collinear.centre.y === 0 && collinear.marker.nan === true &&
+    collinear.marker.drawn === false && collinear.marker.point === null && collinear.centreToMarker === null);
+
+  const saved = read["parahexagon"];
+  check("parahexagon: the page's dragged corner is re-measured by the core",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.explored === true && saved.cycle === 0 &&
+    saved.P.length === 6 && saved.P[0].x === 267.951905 &&
+    saved.reading.residuals.allHold === true && saved.reading.cycle === null &&
+    saved.reading.centres[0].point.x === 244.30127 && saved.reading.centres[1].point.y === 200);
+}
+
+
+// The Parallel Chords 2 actions run the real circle-through-B-C-D core.
+{
+  const saved = read["parallel-chords-2"];
+  check("parallel-chords-2: the page's saved picture is re-measured by the core",
+    saved?.A.x === 228 && saved.B.x === 138.39746 && saved.C.x === 311.60254 &&
+    saved.D.x === 225 && saved.showNames === true && saved.chords === 1 &&
+    saved.chordCountMatchesStart === true &&
+    saved.reading.exact.chordDirectionDegrees === 1.718873 &&
+    saved.reading.exact.powerResidual < saved.reading.tolerance &&
+    saved.reading.claims.parallelToTangent === true &&
+    saved.reading.claims.chordIsDrawable === true);
+
+  const picture = examples["parallel-chords-2"].state;
+  const pq = runGameLogic("parallel-chords-2", "pq_direction", picture);
+  check("parallel-chords-2/pq_direction: PQ keeps the direction set by the triangle",
+    pq.claims.parallelToTangent === true && pq.claims.sameAngleAtSide === true &&
+    pq.claims.powerOfAHolds === true && pq.claims.chordIsDrawable === true &&
+    Math.abs(pq.exact.chordDirectionDegrees - 1.718873) < 1e-5 &&
+    pq.exact.directionGapDegrees === 0 && pq.exact.parallelSine < pq.tolerance &&
+    pq.drawn.gapPixels === 108.28889);
+
+  const power = runGameLogic("parallel-chords-2", "power_of_a", {
+    ...picture,
+    Ds: [[225, 350], [225, 120], [100, 300], [360, 300]],
+  });
+  check("parallel-chords-2/power_of_a: the directed products match on every circle",
+    power.rows.length === 4 && power.identityHoldsEverywhere === true &&
+    power.rows.every((row) => row.AB_times_AP === row.AC_times_AQ &&
+      row.powerResidual < power.tolerance && row.stale === false) &&
+    Math.abs(power.rows[0].AB_times_AP - 18759) < 1e-6 &&
+    power.rows[0].chordLength !== power.rows[1].chordLength);
+
+  const converse = runGameLogic("parallel-chords-2", "tangent_and_converse", picture);
+  check("parallel-chords-2/tangent_and_converse: the tangent and both directions of the converse hold",
+    converse.bothDirectionsHold === true &&
+    Math.abs(converse.tangentAtA.directionDegrees - 1.718873) < 1e-5 &&
+    converse.tangentAtA.parallelSine < converse.tolerance &&
+    converse.converse.fromParallel.cyclic === true &&
+    converse.converse.fromEqualPower.parallel === true &&
+    Math.abs(converse.converse.fromParallel.fractionU - 0.621144) < 1e-4);
+
+  const stale = runGameLogic("parallel-chords-2", "stale_chord_quirk", picture);
+  check("parallel-chords-2/stale_chord_quirk: a sub-pixel PQ keeps the previous chord",
+    stale.thresholdPixels === 1 && stale.samples.length === 4 &&
+    stale.samples[1].stale === true && stale.samples[1].gapPixels === 0 &&
+    stale.samples[3].stale === false && stale.samples[3].gapPixels > 1 &&
+    stale.collapse.keptPreviousChord === true &&
+    stale.collapse.afterChord.stale === true && stale.collapse.afterGapPixels === 0 &&
+    stale.collapse.afterTrail === 1 && stale.collapse.moves === 1 &&
+    stale.collapse.result === "done");
+}
 
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
