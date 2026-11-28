@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pascal In Quadrilateral &mdash; coolmaths</title>
+<meta name="description" content="Drag the four corners of a quadrilateral on a circle: will E, F, X and the circle's centre always fall on one straight line?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pascal-in-quadrilateral/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Pascal In Quadrilateral">
+<meta property="og:description" content="Drag the four corners of a quadrilateral on a circle: will E, F, X and the circle's centre always fall on one straight line?">
+<meta property="og:url" content="https://coolmaths.ai/pascal-in-quadrilateral/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .diagonal { stroke: var(--muted); stroke-width: 2; }
+  #board .circumcircle { fill: none; stroke: var(--muted); stroke-width: 2; }
+  #board .perp-line { stroke: var(--ink); stroke-width: 2.2; stroke-dasharray: 7 5; opacity: 0.7; }
+  #board .ef-line { stroke: var(--accent); stroke-width: 4; }
+  #board .diameter { stroke: var(--bad); stroke-width: 2; opacity: 0.6; }
+  #board .hex-side { stroke: var(--bad); stroke-width: 4; opacity: 0.8; }
+  #board .cross-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 2; }
+  #board .right-angle { fill: none; stroke: var(--accent); stroke-width: 2; }
+  #board .free-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .circle-handle { fill: var(--good); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 18px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="pascal-in-quadrilateral" data-kind="demo">
+<main id="main">
+  <h1>Pascal In Quadrilateral</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the four corners of a quadrilateral on a circle and watch four special points stay on one straight line; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag A, B, C or D, or focus a point and press the arrow keys (Shift for bigger steps). Press Names, Statement or Hint to change what you see, and Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 600 550" role="group"
+         aria-label="Four draggable points A, B, C and D on a circle, with the perpendiculars, the crossings E, F and X, and the line through them"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="namesBtn" type="button" aria-pressed="true">Names</button>
+    <button id="statementBtn" type="button" aria-pressed="false">Statement</button>
+    <button id="hintBtn" type="button" aria-pressed="false">Hint</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Move a corner of a <a class="wiki-term" data-wiki="Cyclic_quadrilateral" href="https://en.wikipedia.org/wiki/Cyclic_quadrilateral" target="_blank" rel="noopener">cyclic quadrilateral</a> and four seemingly unrelated points refuse to leave one line. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PascalInQuadrilateral.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows; the problem is due to Darij Grinberg and the short proof to Jean-Pierre Ehrmann.</p>
+
+      <h2>The four points on one line</h2>
+      <p>Given <code>A B C D</code> on a circle with centre <code>O</code>, draw the line through <code>B</code> at right angles to <code>BD</code> and the line through <code>C</code> at right angles to <code>AC</code>; call their crossing <code>E</code>. Do the same at <code>D</code> and <code>A</code> to get <code>F</code>. Let <code>X = AB ∩ CD</code>. The page claims that <code>O</code>, <code>E</code>, <code>F</code> and <code>X</code> are <a class="wiki-term" data-wiki="Collinearity" href="https://en.wikipedia.org/wiki/Collinearity" target="_blank" rel="noopener">collinear</a>. The logic test measured the distance of <code>X</code> and <code>O</code> from the line <code>EF</code> on 1,518 valid positions: every value stayed below <code>1e-6</code> of the board scale. If <code>AB</code> and <code>CD</code> are parallel, <code>X</code> runs off to infinity; the applet's own routine returns <code>NaN</code> when the determinant is below <code>1</code>, and this port keeps that behaviour and hides the dot.</p>
+
+      <h2>A parallelogram with the circle's centre</h2>
+      <p>The four perpendiculars meet in four corners: <code>E</code>, <code>F</code>, <code>G</code> and <code>H</code>. They form a <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a> because opposite sides are both perpendicular to <code>AC</code> or both perpendicular to <code>BD</code>. Its diagonals <code>EF</code> and <code>GH</code> share a midpoint, and that midpoint is <code>O</code>. This was checked on the same 1,518 pictures: both midpoints matched <code>O</code> to <code>1e-5</code> board units. So <code>O</code> lies on <code>EF</code> and is exactly its midpoint, which is the page's stronger claim.</p>
+
+      <h2>The hexagon behind X</h2>
+      <p>Take the <a class="wiki-term" data-wiki="Antipode" href="https://en.wikipedia.org/wiki/Antipode" target="_blank" rel="noopener">antipodes</a> <code>A'</code> and <code>D'</code>, and apply <a class="wiki-term" data-wiki="Pascal%27s_theorem" href="https://en.wikipedia.org/wiki/Pascal%27s_theorem" target="_blank" rel="noopener">Pascal's theorem</a> to the hexagon <code>A B D' D C A'</code>. Its three opposite-side crossings are <code>X = AB ∩ DC</code>, <code>BD' ∩ CA' = E</code>, and <code>D'D ∩ A'A = O</code>; the test found all three on the <code>EF</code> line. The page says the theorem puts <code>E</code>, <code>F</code> and <code>X</code> on Pascal's line; strictly it gives <code>X</code>, <code>E</code> and <code>O</code>, and <code>F</code> joins them because <code>O</code> is the midpoint of <code>EF</code>. When <code>D'</code> happens to be <code>B</code>, the hexagon has two equal vertices and this proof degenerates, though the collinearity still holds.</p>
+      <p>Two faithful applet quirks: the radius is the average of the three distances from the computed centre to <code>A</code>, <code>B</code> and <code>C</code> rather than one exact distance, and dragging <code>A</code>, <code>B</code> or <code>C</code> re-snaps <code>D</code> along the line <code>CD</code> to the new circle. The original has no Reset button or clamped handles; both were added here so a phone can restore the starting picture and no point can be lost off the board.</p>
+      <p class="tip">Press Hint to draw the hexagon <code>ABD'DCA'</code> in red, then drag <code>D</code> around the circle and watch the blue line swing while <code>O</code> stays at the middle of <code>EF</code>.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PascalInQuadrilateral.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pascal-in-quadrilateral-core.js"></script>
+<script src="pascal-in-quadrilateral.js"></script>
+</body>
+</html>
