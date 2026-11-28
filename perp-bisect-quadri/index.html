@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Perp Bisect Quadri &mdash; coolmaths</title>
+<meta name="description" content="Drag the four corners of a quadrilateral: the bisectors of its sides make a new quadrilateral, and doing it again makes a copy with the same shape. Why?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/perp-bisect-quadri/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Perp Bisect Quadri">
+<meta property="og:description" content="Drag the four corners of a quadrilateral: the bisectors of its sides make a new quadrilateral, and doing it again makes a copy with the same shape. Why?">
+<meta property="og:url" content="https://coolmaths.ai/perp-bisect-quadri/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .main-poly { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+  #board .bisector { stroke: var(--muted); stroke-width: 1.8; stroke-dasharray: 7 5; opacity: 0.85; }
+  #board .circ { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-dasharray: 3 4; }
+  #board .diagonal-main { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 9 5; }
+  #board .iterate-one { fill: none; stroke: var(--good); stroke-width: 3.5; stroke-linejoin: round; }
+  #board .iterate-two { fill: none; stroke: var(--bad); stroke-width: 3.5; stroke-linejoin: round; }
+  #board .diagonal-one { stroke: var(--good); stroke-width: 2.2; stroke-dasharray: 5 4; }
+  #board .diagonal-two { stroke: var(--bad); stroke-width: 2.2; stroke-dasharray: 5 4; }
+  #board .vertex-one { fill: var(--good); stroke: var(--stage); stroke-width: 2; }
+  #board .vertex-two { fill: var(--bad); stroke: var(--stage); stroke-width: 2; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 16px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .controls { flex-wrap: wrap; gap: 0.4rem; }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="perp-bisect-quadri" data-kind="demo">
+<main id="main">
+  <h1>Perp Bisect Quadri</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag the four corners of a shape and watch two new shapes appear from the halfway lines of its sides; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag A, B, C or D, or focus one and press the arrow keys (Shift for bigger steps). Press the switches to show lines, circles or names, choose one or two rounds, and press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Four draggable corners A, B, C and D, the bisectors of the sides, and the two quadrilaterals built from them"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="namesBtn" type="button" aria-pressed="false">Names</button>
+    <button id="bisectorsBtn" type="button" aria-pressed="true">Bisectors</button>
+    <button id="circlesBtn" type="button" aria-pressed="false">Circles</button>
+    <button id="diagonalsBtn" type="button" aria-pressed="false">Diagonals</button>
+    <button id="oneIterBtn" type="button" aria-pressed="true">One iterate</button>
+    <button id="twoIterBtn" type="button" aria-pressed="false">Two iterates</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Move one corner of a four-sided shape and the bisectors of its sides move too. Do the same again and the last shape has the same angles as the first — even though nothing in the drawing was copied by hand. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PerpBisectQuadri.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds this applet and carries the whole story, from Josef Langr's 1953 problem to Bennett's 1997 solution and King's later improvements.</p>
+
+      <h2>One round: lines that become corners</h2>
+      <p>A <a class="wiki-term" data-wiki="Perpendicular_bisector" href="https://en.wikipedia.org/wiki/Perpendicular_bisector" target="_blank" rel="noopener">perpendicular bisector</a> of <code>AB</code> is the line through the midpoint of <code>AB</code> at right angles to it. The bisectors of <code>AB</code> and <code>AD</code> meet at <code>A₁</code>, which is the centre of the circle through <code>A, B, D</code>. Likewise <code>C₁</code> is the centre of the circle through <code>B, C, D</code>. Both circles pass through <code>B</code> and <code>D</code>, so the line <code>A₁C₁</code> is itself the perpendicular bisector of the diagonal <code>BD</code>. Turn on Circles and Diagonals to see this; the logic test checked all four circumcentres and this bisector on 1,601 quadrilaterals.</p>
+
+      <h2>Two rounds: the same shape again</h2>
+      <p>The same argument on the first new shape says that <code>B₂D₂</code> is the perpendicular bisector of <code>A₁C₁</code>, and so <code>BD</code> is parallel to <code>B₂D₂</code>. The sides match up in parallel pairs as well: <code>A₂D₂</code> is perpendicular to <code>A₁D₁</code>, which is perpendicular to <code>AD</code>. Equal angles and parallel sides make <code>A₂B₂C₂D₂</code> <a class="wiki-term" data-wiki="Similarity_(geometry)" href="https://en.wikipedia.org/wiki/Similarity_(geometry)" target="_blank" rel="noopener">similar</a> to <code>ABCD</code> — in fact it is a <a class="wiki-term" data-wiki="Homothetic_transformation" href="https://en.wikipedia.org/wiki/Homothetic_transformation" target="_blank" rel="noopener">homothety</a>, sometimes with a negative factor, so the copy is turned halfway round. The page asks for the ratio of similitude but never gives a number: the test found one common ratio for all four sides of each picture, but it changes with the shape (roughly 0.0003 to 84 in these samples). There is no universal constant to find.</p>
+
+      <h2>When the drawing collapses</h2>
+      <p>King's two improvements make Bennett's argument safe. If <code>ABCD</code> is not cyclic, the first new shape does not collapse: its four corners stay distinct and no three line up. And that first shape is never cyclic, so the second round is legal too. The test confirmed both on the well-spaced samples. At the edge, the page is right that a cyclic <code>ABCD</code> collapses <code>A₁B₁C₁D₁</code> to a single point — the common <a class="wiki-term" data-wiki="Circumcircle" href="https://en.wikipedia.org/wiki/Circumcircle" target="_blank" rel="noopener">circumcircle</a> centre. When two bisectors are parallel, the applet's own intersection routine returns NaN and this port hides the missing corners.</p>
+
+      <h2>Applet quirks kept here</h2>
+      <p>The applet numbers its first new corners one step around the ring from the page (its <code>A₁</code> is the page's <code>D₁</code>); this port uses the page's names so the claims above read correctly, and the test checks the rotation separately. The original draws each bisector several times when two rounds are chosen — the same four lines, just overdrawn — and takes the average of three centre-to-corner distances as a circle's radius. It has no Reset button or clamped handles; both were added here so a phone can restore the starting picture and no corner can be lost off the board.</p>
+
+      <p class="tip">Choose Two iterates and Diagonals, then drag <code>D</code>: the dashed lines keep meeting at right angles while the red copy holds the shape of the original, even as it grows or shrinks dramatically.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PerpBisectQuadri.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="perp-bisect-quadri-core.js"></script>
+<script src="perp-bisect-quadri.js"></script>
+</body>
+</html>
