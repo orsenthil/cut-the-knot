@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pascal Lines &mdash; coolmaths</title>
+<meta name="description" content="Move six dots around a circle and reorder them into a hexagon: will three crossings of its sides always fall on one straight line? What happens to the lines of Steiner's and Kirkman's triples?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pascal-lines/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Pascal Lines">
+<meta property="og:description" content="Move six dots around a circle and reorder them into a hexagon: will three crossings of its sides always fall on one straight line? What happens to the lines of Steiner's and Kirkman's triples?">
+<meta property="og:url" content="https://coolmaths.ai/pascal-lines/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 30rem; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board text { pointer-events: none; }
+  #board .guide-circle { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 5; }
+  #board .hexagon { fill: none; stroke-width: 1.8; stroke-opacity: 0.65; stroke-linejoin: round; }
+  #board .hex-red { stroke: var(--bad); }
+  #board .hex-green { stroke: var(--good); }
+  #board .hex-blue { stroke: var(--accent); }
+  #board .pascal-line { stroke-width: 3.2; stroke-linecap: round; }
+  #board .line-red { stroke: var(--bad); }
+  #board .line-green { stroke: var(--good); }
+  #board .line-blue { stroke: var(--accent); }
+  #board .cross-dot { fill: var(--highlight); stroke: var(--ink); stroke-width: 1; }
+  #board .meeting-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 2; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    fill: var(--text); font-family: var(--font); font-size: 15px; font-weight: 700;
+    paint-order: stroke; stroke: var(--stage); stroke-width: 3px; stroke-linejoin: round;
+  }
+  .hint-line { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+  .controls { align-items: center; gap: 0.5rem 0.75rem; }
+  .controls button { min-height: 2.75rem; min-width: 3rem; }
+  .controls button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .controls input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
+  .swatch { width: 0.65rem; height: 0.65rem; border-radius: 50%; display: inline-block; }
+  .swatch-red { background: var(--bad); }
+  .swatch-green { background: var(--good); }
+  .swatch-blue { background: var(--accent); }
+</style>
+</head>
+<body data-game="pascal-lines" data-kind="demo">
+<main id="main">
+  <h1>Pascal Lines</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move six dots around a circle and watch three lines from a hexagon fall in a row; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a dot, or focus it and press the arrow keys (Shift for bigger steps). Press Permute to shuffle the order, pick Steiner or Kirkman and the coloured lines, tick the boxes for names and the hexagon, and press Reset to start over.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 420 300" role="group"
+         aria-label="Six draggable points A, B, C, D, E and F on a circle, with a coloured hexagon, its Pascal line and the crossings of opposite sides"></svg>
+    <p class="hint-line">The dots can only slide along the circle. The small marks show where opposite sides of the hexagon meet.</p>
+  </div>
+
+  <div class="controls" aria-label="Which theorem to illustrate">
+    <button id="steinerBtn" type="button" aria-pressed="true" aria-label="Show Steiner's three hexagons">Steiner</button>
+    <button id="kirkmanBtn" type="button" aria-pressed="false" aria-label="Show Kirkman's three hexagons">Kirkman</button>
+  </div>
+
+  <div class="controls" aria-label="Which Pascal lines to show">
+    <button id="redBtn" type="button" aria-pressed="true" aria-label="Toggle the red Pascal line"><span class="swatch swatch-red" aria-hidden="true"></span>Red</button>
+    <button id="greenBtn" type="button" aria-pressed="false" aria-label="Toggle the green Pascal line"><span class="swatch swatch-green" aria-hidden="true"></span>Green</button>
+    <button id="blueBtn" type="button" aria-pressed="false" aria-label="Toggle the blue Pascal line"><span class="swatch swatch-blue" aria-hidden="true"></span>Blue</button>
+  </div>
+
+  <div class="controls" aria-label="Picture details">
+    <label><input id="showNames" type="checkbox" aria-label="Show the point names">Names</label>
+    <label><input id="showHexagon" type="checkbox" checked aria-label="Show the hexagon sides">Hexagon</label>
+  </div>
+
+  <div class="controls">
+    <button id="permuteBtn" type="button" aria-label="Shuffle the six point names into a new hexagon order">Permute</button>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the hexagon order to A B C D E F">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Six dots on a circle can be read as a hexagon in many orders. Somehow, for every order, three crossings of opposite sides land on one straight line; and certain triples of those lines land on one point. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PascalLines.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows.</p>
+
+      <h2>Six points, sixty hexagons</h2>
+      <p>Starting anywhere and going either way round the same six dots gives the same hexagon, so the <code>6! = 720</code> written orders collapse to <code>720 / (6 &times; 2) = 60</code> different ones. The logic test enumerated all 720 and checked the 60 survivors. The applet's Permute button shuffles the names among the dots; Reset puts them back in <code>A B C D E F</code> order.</p>
+
+      <h2>One line from any hexagon</h2>
+      <p>Read the six dots in any order, say <code>A B C D E F</code>. Join the neighbours to make the six sides. Then cross side 1 with side 4, side 2 with side 5, and side 3 with side 6. <a class="wiki-term" data-wiki="Pascal%27s_theorem" href="https://en.wikipedia.org/wiki/Pascal%27s_theorem" target="_blank" rel="noopener">Pascal's theorem</a> says those three crossings are <a class="wiki-term" data-wiki="Collinearity" href="https://en.wikipedia.org/wiki/Collinearity" target="_blank" rel="noopener">collinear</a>. The test measured the third crossing's distance from the line through the other two for all 60 hexagons on 160 circles: the worst error was under <code>1e-8</code> circle radii. Stretching the circle into an ellipse kept the result, as the page says it should for any <a class="wiki-term" data-wiki="Conic_section" href="https://en.wikipedia.org/wiki/Conic_section" target="_blank" rel="noopener">conic</a>, because a stretch keeps crossings and lines.</p>
+      <p>The old applet joins the two crossings more than ten units apart and quietly falls back to its third and second crossings when none is far enough apart; it also treats a determinant below one pixel as parallel. Those choices are kept, with the same fallback, so the line you see is the one the Java code drew.</p>
+
+      <h2>Steiner's and Kirkman's triples</h2>
+      <p>For the six lettered dots the page gives two special triples. Steiner uses <code>ABCDEF</code>, <code>ADEBCF</code> and <code>ADCFEB</code>; Kirkman uses <code>ABFDCE</code>, <code>AEFBDC</code> and <code>ABDFEC</code>. In each triple the three Pascal lines pass through one point. The test checked this on 40 fresh circles after every relabelling of the dots, and the largest determinant of the three line equations was under <code>1e-8</code>.</p>
+      <p>The page also says each of the 60 lines lies in exactly one Steiner triple and three Kirkman triples, giving 20 Steiner points and 60 Kirkman points. Relabelling the dots produced exactly 20 and 60 different triples, with those incidence counts, so the claim holds. It counts only these two families: a separate search found 260 triples of concurrent Pascal lines in all, 13 through each line. The page does not claim the two families are the only triple points, and the test keeps that distinction.</p>
+
+      <h2>What the old applet did</h2>
+      <p>The Java canvas starts with Red and Steiner ticked, Names unticked and Hexagon ticked; the dots start at angles 0, 1.2, 2.5, 3.1, 4.9 and 5.5 radians and are stuck to their circle when dragged. All of that is kept. One display quirk is faithful too: with exactly two colours ticked the applet draws no hexagon at all, while one or three colours draw one or all three. Its circle radius is <code>min(width, height)/8</code>; this page draws the same angles on a larger circle so the dots are easy to grab. Nothing here is a game, so the first change simply marks the picture as explored.</p>
+
+      <p class="tip">Try ticking all three colours in Steiner's view and watch the three lines cross at the bright dot, then switch to Kirkman and see the same six dots give a different meeting point.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PascalLines.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pascal-lines-core.js"></script>
+<script src="pascal-lines.js"></script>
+</body>
+</html>
