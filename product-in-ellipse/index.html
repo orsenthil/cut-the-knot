@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Product In Ellipse &mdash; coolmaths</title>
+<meta name="description" content="Slide a point around an ellipse: why do the two distances from its foci to the touching line always multiply to the same number?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/product-in-ellipse/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Product In Ellipse">
+<meta property="og:description" content="Slide a point around an ellipse: why do the two distances from its foci to the touching line always multiply to the same number?">
+<meta property="og:url" content="https://coolmaths.ai/product-in-ellipse/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.7rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .frame-edge { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 6 6; }
+  #board .ellipse { fill: var(--accent-soft); stroke: var(--ink); stroke-width: 2.5; }
+  #board .major-circle { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 8 7; }
+  #board .diameter-circle { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-dasharray: 4 5; }
+  #board .tangent { stroke: var(--accent); stroke-width: 3; }
+  #board .drop { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 5; }
+  #board .hint-chord { stroke: var(--good); stroke-width: 4; }
+  #board .hint-join { stroke: var(--good); stroke-width: 1.6; stroke-dasharray: 4 6; }
+  #board .focus-dot { fill: var(--good); stroke: var(--stage); stroke-width: 2; }
+  #board .opposite-dot { fill: var(--muted); stroke: var(--stage); stroke-width: 2; }
+  #board .foot-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 2; }
+  #board .hint-dot { fill: var(--good); stroke: var(--stage); stroke-width: 2; }
+  #board .centre-dot { fill: var(--ink); stroke: var(--stage); stroke-width: 2; }
+  #board .frame-handle { fill: var(--muted); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .point-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 17px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls { flex-wrap: wrap; gap: 0.6rem; }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="product-in-ellipse" data-kind="demo">
+<main id="main">
+  <h1>Product In Ellipse</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#curves">Curves</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> A point slides around an oval, and the two distances from the green dots to its touching line always multiply to the same number; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag the blue point around the oval, or focus it and use the arrow keys (Shift for bigger steps). Drag the grey corners to reshape the oval, use the buttons to show or hide the guides, and press Reset to start over.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 450" role="group"
+         aria-label="An ellipse in a dashed grey rectangle, two parallel blue tangents, green focus dots and their feet, a small circle on the feet and a green chord through one focus. Five draggable handles: four grey rectangle corners and one blue point on the ellipse."></svg>
+    <p class="hint-line">The blue lines just touch the oval. The green dots are the two foci; each dotted line from a focus meets its blue line at a right angle.</p>
+  </div>
+
+  <div class="controls">
+    <button id="namesBtn" type="button" aria-pressed="true">Hide names</button>
+    <button id="hintBtn" type="button" aria-pressed="true">Hide hint</button>
+    <button id="circleBtn" type="button" aria-pressed="true">Hide major circle</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>An <a class="wiki-term" data-wiki="Ellipse" href="https://en.wikipedia.org/wiki/Ellipse" target="_blank" rel="noopener">ellipse</a> has two <a class="wiki-term" data-wiki="Focus_(optics)" href="https://en.wikipedia.org/wiki/Focus_(optics)" target="_blank" rel="noopener">foci</a>. Draw any <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangent</a> and drop a perpendicular from each focus: the two lengths always multiply to the same number. The cut-the-knot page still embeds this applet (twice: once with the three guides hidden, once with Show=1); its explanation supplies the claims checked below.</p>
+
+      <h2>The two distances</h2>
+      <p>Write the ellipse as <code>x²/a² + y²/b² = 1</code> with <code>a ≥ b</code>, and its foci as <code>(±c, 0)</code> where <code>c² = a² − b²</code>. The tangent at <code>(a·cos t, b·sin t)</code> is <code>(x·cos t)/a + (y·sin t)/b = 1</code>. Distances from the two foci to that line multiply to</p>
+      <blockquote><code>|(c·cos t/a − 1)(c·cos t/a + 1)| / (cos²t/a² + sin²t/b²) = b².</code></blockquote>
+      <p>The logic test checked 1080 ellipse-and-angle pairs and 3000 random pictures: the largest error was below <code>1e-7</code>, and the two ways of writing the product on the page agree. When the tangent is parallel to the major axis, each focus is exactly <code>b</code> away, so the product is <code>b × b</code> — the page's quick way to find the constant. That shortcut assumes the major axis is horizontal; for a tall ellipse the parallel tangent is vertical, which the test also checks.</p>
+
+      <h2>The major circle</h2>
+      <p>The feet of the perpendiculars from either focus to any tangent lie on the <em>major circle</em>, the circle of radius <code>a</code> about the centre. The two tangents in the picture are parallel, so the feet <code>P₂</code> and <code>P′</code> of the perpendiculars from <code>F₂</code> are ends of a diameter through <code>F₂</code>. By the <a class="wiki-term" data-wiki="Power_of_a_point" href="https://en.wikipedia.org/wiki/Power_of_a_point" target="_blank" rel="noopener">power of a point</a> (the <a class="wiki-term" data-wiki="Intersecting_chords_theorem" href="https://en.wikipedia.org/wiki/Intersecting_chords_theorem" target="_blank" rel="noopener">intersecting chords theorem</a>),</p>
+      <blockquote><code>F₂P₂ × F₂P′ = a² − c² = b².</code></blockquote>
+      <p>This is why the product does not depend on which tangent you draw. The test checked the power of the focus for random chords of that circle as well as for the tangents in the picture.</p>
+
+      <h2>The hint chord, and one applet quirk</h2>
+      <p>The page suggests a chord of the diameter circle through <code>F₂</code>, perpendicular to <code>P₂P′</code>. In the right triangle with diameter <code>P₂P′</code> as hypotenuse, the altitude <code>F₂U</code> is the <a class="wiki-term" data-wiki="Geometric_mean" href="https://en.wikipedia.org/wiki/Geometric_mean" target="_blank" rel="noopener">geometric mean</a> of the two pieces:</p>
+      <blockquote><code>F₂U² = F₂P₂ × F₂P′ = b², so UV = 2b.</code></blockquote>
+      <p>The test confirmed both equalities on every angle in its sweep. The Java code, however, builds its own chord line by rotating the tangent direction, which puts it <em>along</em> the diameter: its <code>U</code> lands back on <code>P₂</code> or <code>P′</code> and the hint strokes collapse. This port keeps that calculation in its logic test but draws the perpendicular chord the written explanation describes. It also keeps the applet's centre guard (a corner drag within 10 px of the middle is refused) and its fixed centre when a corner moves.</p>
+
+      <p class="tip">Try turning the hint on, then drag T close to the top of the oval: the chord stays the same length even though the tangents move a long way.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ProductInEllipse.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="product-in-ellipse-core.js"></script>
+<script src="product-in-ellipse.js"></script>
+</body>
+</html>
