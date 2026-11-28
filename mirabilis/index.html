@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mirabilis &mdash; coolmaths</title>
+<meta name="description" content="Move the point on a wonderful spiral — does the curve change, or only turn? Show a second spiral, then try to keep them apart.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/mirabilis/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Mirabilis">
+<meta property="og:description" content="Move the point on a wonderful spiral — does the curve change, or only turn? Show a second spiral, then try to keep them apart.">
+<meta property="og:url" content="https://coolmaths.ai/mirabilis/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 36rem;
+    padding: 0.5rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .guide-ring { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 6; }
+  #board .spiral { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  #board .main { stroke: var(--accent); stroke-width: 2.5; }
+  #board .other { stroke: var(--good); stroke-width: 2; stroke-dasharray: 6 4; }
+  #board .centre-dot { fill: var(--ink); stroke: var(--stage); stroke-width: 1.5; }
+  #board .point-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 1.5; }
+  #board .second-dot { fill: var(--good); }
+  #board .n-label { fill: var(--text); font-size: 15px; font-weight: 700; pointer-events: none; }
+  #board .second-label { fill: var(--good); }
+  #board .hint { fill: var(--muted); font-size: 11px; pointer-events: none; }
+  #board .geom-handle { fill: var(--accent); fill-opacity: 0.55; stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 4; }
+  .slider-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; }
+  .slider-row label { font-size: 0.9rem; min-width: 5.5rem; }
+  .slider-row input[type="range"] { flex: 1 1 8rem; min-width: 6rem; accent-color: var(--accent); }
+  .check-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; }
+  .check-row input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+</style>
+</head>
+<body data-game="mirabilis" data-kind="demo">
+<main id="main">
+  <h1>Mirabilis</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#curves">Curves</a><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#sequences">Sequences</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the point on a curve and watch the curve turn around its centre instead of changing shape; there is nothing to win.<br>
+    <strong>How to play:</strong> Drag the dots, or focus one and use the arrow keys. Use the sliders and the checkbox to move a second curve and show it.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 320 240" role="group"
+         aria-label="A logarithmic spiral with a centre O, a point P on the spiral and a second spiral with point Q"></svg>
+  </div>
+
+  <div class="controls slider-row">
+    <label for="radiusControl">Second radius</label>
+    <input id="radiusControl" type="range" min="20" max="180" value="22" step="1"
+           aria-label="Radius of the second spiral's control point from O">
+    <label for="phaseControl">Phase</label>
+    <input id="phaseControl" type="range" min="0" max="360" value="0" step="1"
+           aria-label="Angle of the second spiral's control point around O, in degrees">
+  </div>
+  <div class="controls">
+    <label class="check-row" for="showSecond">
+      <input id="showSecond" type="checkbox" aria-label="Show the second spiral">
+      Show second spiral
+    </label>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset both spirals to their starting points">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Moving the point P does not stretch this curve. It only turns it around its centre — and a second copy keeps crossing the first one however far you move it. That is the wonder of the <a class="wiki-term" data-wiki="Logarithmic_spiral" href="https://en.wikipedia.org/wiki/Logarithmic_spiral" target="_blank" rel="noopener">logarithmic spiral</a>.</p>
+
+      <h2>One rule for every point</h2>
+      <p>The applet draws <code>r = C·a^φ</code> with <code>a = 1.1</code>, where <code>r</code> is the distance from the centre O and <code>φ</code> is the turn angle in radians. Each time <code>φ</code> grows by <code>2π</code> (one full turn), the radius is multiplied by <code>1.1^(2π) ≈ 1.82</code>. The curve keeps the same <a class="wiki-term" data-wiki="Shape" href="https://en.wikipedia.org/wiki/Shape" target="_blank" rel="noopener">shape</a> at every size: it is <a class="wiki-term" data-wiki="Self-similarity" href="https://en.wikipedia.org/wiki/Self-similarity" target="_blank" rel="noopener">self-similar</a>.</p>
+
+      <h2>Why dragging P only turns it</h2>
+      <p>From the angle and distance of P the applet recovers <code>C = |OP| / a^(8π + φ)</code>. Every point on that curve gives the <em>same</em> <code>C</code>, so dragging P along it changes only <code>φ</code>: the whole curve turns through that angle and nothing else changes. The live page says "however you move the latter the spiral remains the same: at most it rotates"; the logic test walks many turns of the curve and confirms this.</p>
+
+      <h2>Why two curves keep crossing</h2>
+      <p>The second spiral has its own point Q but the same centre O, so its constant <code>C</code> is generally different. Its equation is the first one with a shifted angle: <code>r₂(φ + gap) = r₁(φ)</code> for <code>gap = ln(C₁/C₂)/ln(a)</code>. Two such curves are the same <a class="wiki-term" data-wiki="Rotation" href="https://en.wikipedia.org/wiki/Rotation" target="_blank" rel="noopener">rotation</a> of each other, and each is drawn from about 2 px out to the canvas diagonal — more than a full turn — so they must overlap near the centre. The applet's checkbox is labelled "Show second spiral"; here it starts unchecked and the slider sets Q's distance. The live page mentions two sliders (radius and "phase"); this port keeps both, as sliders for Q's distance and direction around O.</p>
+
+      <h2>How the curve is drawn</h2>
+      <p><code>UpdateConstants</code> reads P, then <code>Draw</code> walks half a turn at a time. It takes <code>N = |4·ln|OP||</code> steps to start with and multiplies the step count by <code>1.16</code> each half-turn, stopping when the radius reaches the canvas diagonal. Segments ending within 2 px of O are skipped. At exactly <code>|OP| = 1</code> the step count is zero and the old applet spins forever; this port stops safely and asks you to move P away from O.</p>
+
+      <p class="tip">Press S to show the second spiral, then drag Q: the two curves stay tangled no matter how far away you put it.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Mirabilis.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="mirabilis-core.js"></script>
+<script src="mirabilis.js"></script>
+</body>
+</html>
