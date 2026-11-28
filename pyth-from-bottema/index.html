@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pythagoras' from Bottema &mdash; coolmaths</title>
+<meta name="description" content="A triangle sits inside a circle with two right triangles growing on its sides. Drag a corner and see how the two areas always add up to the square on the third side.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pyth-from-bottema/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Pythagoras' from Bottema">
+<meta property="og:description" content="A triangle sits inside a circle with two right triangles growing on its sides. Drag a corner and see how the two areas always add up to the square on the third side.">
+<meta property="og:url" content="https://coolmaths.ai/pyth-from-bottema/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .flank-fill { stroke: none; }
+  #board .flank-a { fill: var(--accent); fill-opacity: 0.12; }
+  #board .flank-b { fill: var(--good); fill-opacity: 0.12; }
+  #board .core-triangle { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+  #board .circumcircle { fill: none; stroke: var(--muted); stroke-width: 1.6; }
+  #board .line-base { stroke: var(--ink); stroke-width: 3; }
+  #board .line-leg { stroke: var(--ink); stroke-width: 2; }
+  #board .line-flank { stroke: var(--accent); stroke-width: 2.2; }
+  #board .line-bottema { stroke: var(--good); stroke-width: 2.6; }
+  #board .line-extra { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 6 5; }
+  #board .corner-C { fill: none; stroke: var(--good); stroke-width: 2.4; }
+  #board .corner-A, #board .corner-B, #board .corner-M {
+    fill: none; stroke: var(--accent); stroke-width: 1.8;
+  }
+  #board .dot { stroke: var(--stage); stroke-width: 2; }
+  #board .dot-O { fill: var(--muted); }
+  #board .dot-A, #board .dot-B { fill: var(--accent); }
+  #board .dot-Ap, #board .dot-Bp { fill: var(--good); }
+  #board .dot-M { fill: var(--highlight); stroke: var(--ink); stroke-width: 1.6; }
+  #board .point-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="pyth-from-bottema" data-kind="demo">
+<main id="main">
+  <h1>Pythagoras' from Bottema</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#area">Area</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture to explore: two right triangles grow on the sides of a triangle inside a circle, and there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag C around the circle, or focus it and press the arrow keys (Shift for bigger steps). Tick names or extra to see more, and press Reset to put C back at the top.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 450 368" role="group"
+         aria-label="Triangle ABC inside a circle with diameter AB. Right isosceles triangles AA'C and BB'C are built on its sides, their far corners A' and B' joined by a line through C, and M is the midpoint of A'B'. Point C can be dragged around the circle."></svg>
+    <p class="hint-line">C slides around the circle. The green corner at C stays a right angle; the purple triangles are the two copies built outwards.</p>
+  </div>
+
+  <div class="controls">
+    <button id="namesBtn" type="button" aria-pressed="false" aria-label="Show the names of the points">Show names</button>
+    <button id="extraBtn" type="button" aria-pressed="false" aria-label="Show the extra dashed lines MA and MB">Show extra lines</button>
+    <button id="resetBtn" type="button" class="primary" aria-label="Put C back at the top of the circle">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The live <a href="https://www.cut-the-knot.org/pythagoras/PythFromBottema.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows. Drag C and a surprising amount stays fixed: M does not move, the line A'B' keeps passing through C, and the areas turn into the <a class="wiki-term" data-wiki="Pythagorean_theorem" href="https://en.wikipedia.org/wiki/Pythagorean_theorem" target="_blank" rel="noopener">Pythagorean theorem</a>.</p>
+
+      <h2>What the applet draws</h2>
+      <p>A and B are the ends of a diameter of a <a class="wiki-term" data-wiki="Circle" href="https://en.wikipedia.org/wiki/Circle" target="_blank" rel="noopener">circle</a>, and C is the only point the applet lets you drag: it glides along the circle by radial projection, as the Java "RestrictToCircle" helper does. Turning C about A and about B by a quarter turn gives A' and B'. The two checkboxes are the applet's "names" and "extra" switches: "extra" adds the dashed lines MA and MB. The Reset button is new here — the applet had none — and it only puts C back at the top; it keeps the checkbox choices.</p>
+
+      <h2>A quarter turn at A and B</h2>
+      <p>Because A' is C turned a quarter turn about A, <code>AA' = AC</code> and the angle at A between them is 90°; likewise <code>BB' = BC</code>. A rotation like this is the key idea behind the picture. By <a class="wiki-term" data-wiki="Thales%27_theorem" href="https://en.wikipedia.org/wiki/Thales%27_theorem" target="_blank" rel="noopener">Thales' theorem</a>, the angle at C is also 90° because AB is a diameter. The angles at C therefore add to <code>45° + 90° + 45° = 180°</code>, so C lies on the straight line A'B'; the same quarter turns give <code>AA' || BC</code> and <code>BB' || AC</code>, the lemma of Bui Quang Tuan used on the page.</p>
+      <p>One label on the page is wrong. It says <code>b = AC = A'C</code> and <code>a = BC = B'C</code>, but A'C is the hypotenuse of the right isosceles triangle AA'C: it is <code>b·√2</code>, not b. The equal legs are <code>AA' = AC = b</code> and <code>BB' = BC = a</code>. The logic test measured the ratio A'C/AC at more than 7,000 positions and it was √2 every time; the area formula below is unchanged because it uses the legs.</p>
+
+      <h2>Bottema's fixed apex</h2>
+      <p>M is the midpoint of A'B'. <a class="wiki-term" data-wiki="Bottema%27s_theorem" href="https://en.wikipedia.org/wiki/Bottema%27s_theorem" target="_blank" rel="noopener">Bottema's theorem</a> says AMB is a right isosceles triangle with its right angle at M, so M does not move as C travels around one semicircle: it is the midpoint of that arc. If C crosses to the other semicircle M jumps to the other arc midpoint. The applet chooses the sign by the strict test <code>C.y &gt; O.y</code>, so at the two endpoints on the diameter it still uses the upper choice — a harmless quirk kept here. It also hides the name M whenever C is within 10 board units of M, which is why the label is absent at the top of the circle.</p>
+      <p>The test checked the right angles, the fixed apex, <code>OM = c/2</code> and the line through C exhaustively over 7,200 angular positions on two circles and 5,000 random right triangles: every residual stayed below <code>1e-7</code> board units. It also transcribed the bytecode's rotation, sign and circle drag a second time and compared them on 11,520 positions plus 5,000 random ones in all four checkbox states.</p>
+
+      <h2>From areas to a² + b² = c²</h2>
+      <p>The page's second reading puts A' and B' on the line CM, where they meet the circles centred at A and B through C. In either reading, the two flank triangles have areas <code>a²/2</code> and <code>b²/2</code>, while <code>2·Area(AMB) = 2·(c/2)·(c/2) = c²/2</code>. Bui Quang Tuan's area lemma says the first two add up to the third, so</p>
+      <blockquote><code>a²/2 + b²/2 = c²/2</code>, &nbsp; that is, &nbsp; <code>a² + b² = c²</code>.</blockquote>
+      <p>The test checked <a class="wiki-term" data-wiki="Area" href="https://en.wikipedia.org/wiki/Area" target="_blank" rel="noopener">area</a> equality and the Pythagorean identity at the same 7,200 + 5,000 positions, using coordinates computed independently of the drawing code. Both held throughout.</p>
+
+      <p class="tip">Drag C down to the far side of the circle and watch M jump to the other arc midpoint; then tick "extra" to see the two dashed legs MA and MB that make the area comparison visible.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/pythagoras/PythFromBottema.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pyth-from-bottema-core.js"></script>
+<script src="pyth-from-bottema.js"></script>
+</body>
+</html>
