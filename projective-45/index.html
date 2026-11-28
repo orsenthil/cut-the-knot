@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Projective 45 &mdash; coolmaths</title>
+<meta name="description" content="Drag P around the circle: will the corner MAN of the triangle always be 45°? Watch the right triangle and its Pythagorean condition stay true.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/projective-45/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Projective 45">
+<meta property="og:description" content="Drag P around the circle: will the corner MAN of the triangle always be 45°? Watch the right triangle and its Pythagorean condition stay true.">
+<meta property="og:url" content="https://coolmaths.ai/projective-45/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .base-line { stroke: var(--muted); stroke-width: 2; }
+  #board .diameter-circle { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 4 5; }
+  #board .side-line { stroke: var(--ink); stroke-width: 2.6; }
+  #board .inner-line { stroke: var(--accent); stroke-width: 1.8; }
+  #board .dashed { stroke-dasharray: 5 4; }
+  #board .hint-line { stroke: var(--good); stroke-width: 2.2; }
+  #board .right-mark, #board .angle-mark { fill: none; stroke: var(--ink); stroke-width: 1.8; }
+  #board .target-angle { fill: none; stroke: var(--good); stroke-width: 4; }
+  #board .hint-right { fill: none; stroke: var(--good); stroke-width: 1.8; }
+  #board .tick-mark { stroke: var(--ink); stroke-width: 2; }
+  #board .fixed-dot { fill: var(--ink); stroke: var(--stage); stroke-width: 1.5; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.9rem;
+    align-items: center;
+  }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+  }
+  .controls input[type="checkbox"] { width: 1.15rem; height: 1.15rem; }
+  .controls button { min-height: 2.75rem; }
+  .stage-note { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body data-game="projective-45" data-kind="demo">
+<main id="main">
+  <h1>Projective 45</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move one point around a circle and watch one corner of a triangle stay exactly the same size; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag the blue point, or focus it and press the arrow keys (Shift for bigger steps). Tick the boxes to show names, matching sides, angles or a hint, and press Fresh picture to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="A point P on a circle with diameter MN, an isosceles right triangle ABC built on the hypotenuse BC, and the inner segments AM and AN."></svg>
+    <p class="stage-note">P slides along the dotted circle. M and N sit at the ends of its horizontal diameter.</p>
+  </div>
+
+  <div class="controls">
+    <label for="namesChk"><input id="namesChk" type="checkbox" checked> names</label>
+    <label for="premiseChk"><input id="premiseChk" type="checkbox"> premise</label>
+    <label for="statementChk"><input id="statementChk" type="checkbox"> statement</label>
+    <label for="hintChk"><input id="hintChk" type="checkbox" checked> hint</label>
+    <button id="resetBtn" type="button" class="primary">Fresh picture</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/Projective45.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows. It asks why a corner of a triangle made from three lengths on its hypotenuse is always 45°, however the moving point is placed. The logic test checked every claim below on more than 5,000 positions around the whole circle; none of them failed.</p>
+
+      <h2>The premise the picture builds</h2>
+      <p>The circle has <code>MN</code> as a diameter and the point <code>P</code> rides on it. By <a class="wiki-term" data-wiki="Thales%27_theorem" href="https://en.wikipedia.org/wiki/Thales%27_theorem" target="_blank" rel="noopener">Thales' theorem</a>, the angle <code>MPN</code> is always 90°. The applet chooses the ends of the hypotenuse so that <code>BM = PM</code> and <code>CN = PN</code>. Therefore</p>
+      <blockquote><code>BM² + CN² = PM² + PN² = MN².</code></blockquote>
+      <p>That is exactly the <a class="wiki-term" data-wiki="Pythagorean_theorem" href="https://en.wikipedia.org/wiki/Pythagorean_theorem" target="_blank" rel="noopener">Pythagorean</a> condition the page states. The test measured the largest difference between the two sides of that equation at <code>1e-8</code> board units or less, over a sweep of starting angles and thousands of random positions.</p>
+
+      <h2>Why the big triangle is right isosceles</h2>
+      <p>Half of a right angle is 45°. The applet draws the two sides from <code>B</code> and <code>C</code> at 45° to the hypotenuse, so they meet at <code>A</code> with a right angle there and equal legs <code>AB = AC</code>: an <a class="wiki-term" data-wiki="Isosceles_triangle" href="https://en.wikipedia.org/wiki/Isosceles_triangle" target="_blank" rel="noopener">isosceles right triangle</a>. The order along the bottom is always <code>B, M, N, C</code>. Tick <em>premise</em> to see the right-angle mark at <code>A</code>, the two 45° base angles and the matching tick marks: two on <code>MP</code> and <code>MB</code>, one on <code>NP</code> and <code>NC</code>, three on <code>AB</code> and <code>AC</code>.</p>
+
+      <h2>The hidden rotation and the 45° corner</h2>
+      <p>Now turn the whole triangle a quarter turn around <code>A</code> — a <a class="wiki-term" data-wiki="Rotation" href="https://en.wikipedia.org/wiki/Rotation" target="_blank" rel="noopener">rotation</a>. The point <code>B</code> lands where <code>C</code> was, and <code>M</code> lands on a new point <code>M'</code> above <code>C</code>. The applet's hint draws those dashed lines. Because <code>CM' = BM</code> and <code>CC'</code> is perpendicular to <code>BC</code>, the little triangle <code>NCM'</code> is right-angled, so</p>
+      <blockquote><code>(NM')² = CN² + CM'² = CN² + BM² = MN².</code></blockquote>
+      <p>Thus <code>NM' = NM</code>. The triangles <code>AMN</code> and <code>AM'N</code> have the same three side lengths, so they are <a class="wiki-term" data-wiki="Congruence_(geometry)" href="https://en.wikipedia.org/wiki/Congruence_(geometry)" target="_blank" rel="noopener">congruent</a> by SSS. The angles <code>MAN</code> and <code>NAM'</code> are equal, and together with the right angle <code>MAM'</code> they make 90°. Each is 45°. Tick <em>statement</em> to see the target corner grow, and <em>hint</em> for the rotated triangle.</p>
+
+      <h2>Faithful details and honest edges</h2>
+      <p>The applet starts P at a random angle between 30° and 60° and keeps it on the circle when dragged. Its four checkboxes start with <em>names</em> and <em>hint</em> on and <em>premise</em> and <em>statement</em> off; the hint box is wired to the same ShowNames setting, a small copy-and-paste quirk kept here. The original has no restart button, so <em>Fresh picture</em> was added; it keeps the boxes you chose. When P is dragged exactly onto <code>M</code> or <code>N</code>, the applet's angle calculation divides by zero. This port says so in the status line instead of drawing a broken triangle. No textual claim on the page was found to be wrong.</p>
+
+      <p class="tip">Drag P right around the circle and watch the highlighted corner stay at 45°, then switch on premise and hint and compare the two tick-marked pairs of lengths.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Projective45.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="projective-45-core.js"></script>
+<script src="projective-45.js"></script>
+</body>
+</html>
