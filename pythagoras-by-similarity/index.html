@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pythagoras By Similarity &mdash; coolmaths</title>
+<meta name="description" content="Three similar houses stand on the sides of a right triangle. Drag the corners, open the hint, and see why the two smaller living rooms must fill the big one.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pythagoras-by-similarity/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Pythagoras By Similarity">
+<meta property="og:description" content="Three similar houses stand on the sides of a right triangle. Drag the corners, open the hint, and see why the two smaller living rooms must fill the big one.">
+<meta property="og:url" content="https://coolmaths.ai/pythagoras-by-similarity/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .main-triangle { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+  #board .side-square { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; stroke-linejoin: round; }
+  #board .living { stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; fill-opacity: 0.32; }
+  #board .living-a, #board .attic-a { fill: #d95c50; }
+  #board .living-b, #board .attic-b { fill: #e0b93c; }
+  #board .living-c, #board .attic-c { fill: #4a90d9; }
+  #board .attic { stroke: none; fill-opacity: 0.5; }
+  #board .roof-edge { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+  #board .hint-red { fill: #d95c50; fill-opacity: 0.4; stroke: none; }
+  #board .hint-yellow { fill: #e0b93c; fill-opacity: 0.4; stroke: none; }
+  #board .altitude { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 4; }
+  #board .right-angle { fill: none; stroke: var(--accent); stroke-width: 1.8; }
+  #board .roof-split { fill: none; stroke: var(--accent); stroke-width: 2; }
+  #board .point-label, #board .house-label {
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .vertex-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .shape-handle { fill: var(--muted); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  .hint-line { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="pythagoras-by-similarity" data-kind="demo">
+<main id="main">
+  <h1>Pythagoras By Similarity</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#area">Area</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the corners of a right-angled triangle and watch three little houses change shape with it; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag A, B, C or the triangle's middle dot, or focus a dot and use the arrow keys (Shift for bigger steps). Press Show hint to see how the roof pieces fit, and Reset to put the triangle back.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 560 500" role="group"
+         aria-label="A right triangle A B C with three draggable corner dots and a centre dot. Squares stand on its sides, and three similar houses with square living rooms and triangular attics sit below."></svg>
+    <p class="hint-line">A slides sideways, B slides up or down, and C is free; the right angle stays at C. The red house sits on BC, the yellow one on CA, and the blue one on AB. The small grey dot moves the whole triangle.</p>
+  </div>
+
+  <div class="controls">
+    <button id="hintBtn" type="button" aria-pressed="false">Show hint</button>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the triangle to its starting points">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Three houses built from one blueprint sit on the sides of a right triangle. Each house is a square living room with a right-triangle attic on its roof. Move a corner and every house changes size — yet the two smaller living rooms always add up to the big one. The live <a href="https://www.cut-the-knot.org/pythagoras/PythagorasBySimilarity.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows; the page credits Alexander Givental with this "three little pigs" telling of Euclid's argument.</p>
+
+      <h2>One blueprint, three sizes</h2>
+      <p>Let <code>a = |BC|</code> and <code>b = |CA|</code> be the two short sides and <code>c = |AB|</code> the long one. The angle at <code>C</code> is a <a class="wiki-term" data-wiki="Right_triangle" href="https://en.wikipedia.org/wiki/Right_triangle" target="_blank" rel="noopener">right angle</a>: <code>A</code> stays on <code>C</code>'s row and <code>B</code> in <code>C</code>'s column. Each attic is a right triangle whose roof corners have angles <code>&alpha;</code> and <code>90&deg; &minus; &alpha;</code>, where <code>&alpha;</code> is the angle at <code>B</code>. So the three attics are <a class="wiki-term" data-wiki="Similar_triangles" href="https://en.wikipedia.org/wiki/Similar_triangles" target="_blank" rel="noopener">similar triangles</a>, and the three <a class="wiki-term" data-wiki="Square_(geometry)" href="https://en.wikipedia.org/wiki/Square_(geometry)" target="_blank" rel="noopener">squares</a> are similar too. The applet builds them with quarter turns about the triangle's corners; this page draws those same vertices.</p>
+
+      <h2>The ratio that never changes</h2>
+      <p>The page claims that for two similar triangles linked by a scaling, <code>Area(S)/Area(T) = Area(S')/Area(T')</code>: when a shape is scaled by <code>k</code>, its <a class="wiki-term" data-wiki="Area" href="https://en.wikipedia.org/wiki/Area" target="_blank" rel="noopener">area</a> grows by <code>k&sup2;</code>, and the same factor applies to both members of the pair. Here an attic on a side of length <code>s</code> has area <code>m&middot;s&sup2;</code> with <code>m = sin(2&alpha;)/4</code>, while its living room has area <code>s&sup2;</code>. Therefore</p>
+      <blockquote><code>living room / attic = 1/m = 4/sin(2&alpha;)</code></blockquote>
+      <p>is the same number for all three houses. The logic test checked this and the common factor <code>m</code> on a 144-triangle lattice sweep plus 4,000 random right triangles: every difference stayed below <code>1e-8</code>.</p>
+
+      <h2>Why the big house holds the two small ones</h2>
+      <p>Drop the <a class="wiki-term" data-wiki="Altitude_(triangle)" href="https://en.wikipedia.org/wiki/Altitude_(triangle)" target="_blank" rel="noopener">altitude</a> from <code>C</code> to <code>AB</code>. It cuts the big triangle into two smaller copies of itself, so their areas add: <code>E_a + E_b = E_c</code>. Because each attic area is <code>m</code> times the square of its own side, multiplying by that one factor gives <code>m&middot;a&sup2; + m&middot;b&sup2; = m&middot;c&sup2;</code>, and dividing by <code>m</code> gives the <a class="wiki-term" data-wiki="Pythagorean_theorem" href="https://en.wikipedia.org/wiki/Pythagorean_theorem" target="_blank" rel="noopener">Pythagorean theorem</a> <code>a&sup2; + b&sup2; = c&sup2;</code>. Show hint draws the very same cut inside the big roof: its two pieces have the areas of the red and yellow attics. The test checked both sums and both splits on every sampled triangle, with error below <code>1e-8</code>.</p>
+
+      <h2>The page's other claims, checked</h2>
+      <p>The page's perimeter puzzle asks for the second small triangle when one small perimeter is <code>2</code> and the whole one <code>10</code>. Areas go as the squares of perimeters, so <code>4 + X = 100</code> and the answer is <code>&radic;96 = 4&radic;6</code>; the test confirms it exactly. Its quotation of <a class="wiki-term" data-wiki="Euclid" href="https://en.wikipedia.org/wiki/Euclid" target="_blank" rel="noopener">Euclid</a> V.16, <code>A/B = C/D &rArr; A/C = B/D</code>, also held on 500 random quadruples. The "only right triangles split into two smaller copies of themselves" statement was tested on 1,500 non-right triangles, with no counterexample found; that is a sample check, not a proof.</p>
+      <p>Two faithful quirks: <code>Compute</code> stops drawing the houses when either short side is under two pixels (the status line says so), and the applet's about-string still calls itself "Pairs of incricles in a quadrilateral", a leftover from a sibling applet. The applet has only the Show hint checkbox, no keyboard input and no Reset button; the Reset here restores its exact starting points and keeps the hint setting. A harmless difference: the applet rounds its filled polygons to whole pixels, while the SVG keeps exact coordinates.</p>
+
+      <p class="tip">Turn on Show hint and drag <code>C</code> until one leg is very short: watch the two roof pieces change size but still fill the blue attic, right up to the two-pixel cut-off.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/pythagoras/PythagorasBySimilarity.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pythagoras-by-similarity-core.js"></script>
+<script src="pythagoras-by-similarity.js"></script>
+</body>
+</html>
