@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pompeiu 2 &mdash; coolmaths</title>
+<meta name="description" content="Move P around an equilateral triangle: can the three distances PA, PB and PC always make a triangle? Reveal the two parallel-line triangles and watch what happens on the circle.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pompeiu-2/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Pompeiu 2">
+<meta property="og:description" content="Move P around an equilateral triangle: can the three distances PA, PB and PC always make a triangle? Reveal the two parallel-line triangles and watch what happens on the circle.">
+<meta property="og:url" content="https://coolmaths.ai/pompeiu-2/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .circumcircle { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  #board .p-ray { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 3 4; }
+  #board .base-side, #board .parallel-guide { stroke: var(--ink); stroke-width: 1.8; opacity: 0.75; }
+  #board .parallel-guide { stroke-dasharray: 6 4; opacity: 0.55; }
+  #board .first-side { stroke: var(--accent); stroke-width: 3.4; }
+  #board .second-side { stroke: var(--good); stroke-width: 3.4; stroke-dasharray: 7 4; }
+  #board .prop-arm { stroke: var(--highlight); stroke-width: 2; }
+  #board .prop-core { stroke: var(--accent); stroke-width: 2.6; }
+  #board .base-dot { fill: var(--ink); stroke: var(--stage); stroke-width: 2; }
+  #board .first-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 2; }
+  #board .second-dot { fill: var(--good); stroke: var(--stage); stroke-width: 2; }
+  #board .prop-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 2; }
+  #board .p-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  #board .point-label { fill: var(--text); }
+  .controls { flex-wrap: wrap; }
+  .controls button { min-height: 2.75rem; }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body data-game="pompeiu-2" data-kind="demo">
+<main id="main">
+  <h1>Pompeiu 2</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the point P around an equilateral triangle and watch the three distances to its corners turn into a triangle; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag P, or focus it and use the arrow keys (Shift for bigger steps). Press the triangle, propeller and hint buttons to show different parts of the picture.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 250" role="group"
+         aria-label="Pompeiu's diagram: an equilateral triangle ABC, its circumcircle, a draggable point P, and the two triangles cut out by lines through P parallel to the sides."></svg>
+    <p class="hint-line">The orange triangle is A'B'C', the green dashed one is A''B''C''. Both have sides PA, PB and PC.</p>
+  </div>
+
+  <div class="controls" aria-label="Show parts of the diagram">
+    <button id="namesBtn" type="button" aria-pressed="false">Names</button>
+    <button id="firstBtn" type="button" aria-pressed="false">Triangle A′B′C′</button>
+    <button id="secondBtn" type="button" aria-pressed="false">Triangle A″B″C″</button>
+    <button id="propellerBtn" type="button" aria-pressed="false">Propeller</button>
+    <button id="hintBtn" type="button" aria-pressed="false">Hint lines</button>
+    <button id="circleBtn" type="button">Put P on the circle</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A point and an equilateral triangle give three distances. Surprisingly, those three lengths are always the sides of a triangle — unless the point sits on the triangle's <a class="wiki-term" data-wiki="Circumscribed_circle" href="https://en.wikipedia.org/wiki/Circumscribed_circle" target="_blank" rel="noopener">circumcircle</a>, where the triangle collapses to a straight line. The <a href="https://www.cut-the-knot.org/Curriculum/Geometry/Pompeiu2.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows. Its sibling applet Pompeiu proves the same theorem by a 60° rotation and also covers van Schooten's theorem; this one uses parallels and the asymmetric propeller instead.</p>
+
+      <h2>Two triangles made by parallel lines</h2>
+      <p>Keep the <a class="wiki-term" data-wiki="Equilateral_triangle" href="https://en.wikipedia.org/wiki/Equilateral_triangle" target="_blank" rel="noopener">equilateral triangle</a> ABC fixed and draw through P a line parallel to each side. The first three crossings on BC, CA and AB are A', B', C'; taking the parallels the other way gives A'', B'', C''. A'CB'P is an isosceles <a class="wiki-term" data-wiki="Trapezoid" href="https://en.wikipedia.org/wiki/Trapezoid" target="_blank" rel="noopener">trapezoid</a>, so <code>A'B' = PC</code>; the same argument gives <code>B'C' = PA</code> and <code>C'A' = PB</code>. That is Pompeiu's triangle: its sides are exactly the three distances PA, PB and PC. The logic test checked all three equalities on 5,000 random positions; the largest error was below <code>1e-8</code> board units.</p>
+
+      <h2>One turn, and a propeller</h2>
+      <p>The two triangles are congruent. Better still, a 60° turn about P carries A', B', C' onto A'', B'', C'': each of PA'A'', PB'B'', PC'C'' is equilateral. The checked turn matched all six vertices to <code>1e-7</code>. Press Propeller to see the six extra segments. Their midpoints At, Bt, Ct are the midpoints of PA, PB and PC, so AtBtCt is ABC shrunk by <a class="wiki-term" data-wiki="Homothetic_transformation" href="https://en.wikipedia.org/wiki/Homothetic_transformation" target="_blank" rel="noopener">homothety</a> with centre P and coefficient 1/2 — the pair of triangles is the Asymmetric Propeller. The five display buttons change only what is drawn; the applet has just one draggable point, P.</p>
+
+      <h2>When the triangle goes flat</h2>
+      <p>On the circumcircle the longest of PA, PB, PC equals the sum of the other two — the equilateral case of <a class="wiki-term" data-wiki="Ptolemy%27s_theorem" href="https://en.wikipedia.org/wiki/Ptolemy%27s_theorem" target="_blank" rel="noopener">Ptolemy's theorem</a>, also known as van Schooten's theorem. Away from the circle the <a class="wiki-term" data-wiki="Triangle_inequality" href="https://en.wikipedia.org/wiki/Triangle_inequality" target="_blank" rel="noopener">triangle inequality</a> is strict. The test swept 21,261 positions on the board and 4,000 points on the circle: the excess never rose above <code>1e-8</code>, and every circle point was flat to <code>1e-8</code>. Hubert Shutrick's short proof for P inside ABC uses <code>PA &lt; BC &lt; PB + PC</code> when PA is the longest; the test confirmed that chain for every sampled interior point. Two faithful quirks: the applet's checkbox really is spelled "properller", and its "hint" draws the six grey segments while hiding the parallel guides.</p>
+
+      <h2>An angle identity with a boundary</h2>
+      <p>The page quotes Shutrick's identity <code>∠B'A'C' = ∠BPC − 60°</code> without saying where P must be. It is true for every point inside ABC, and the same goes for the other two corners: a barycentric sweep of more than 600 interior points made all three identities agree to <code>1e-8</code> radians. It is not true everywhere. Put P two radii to the right of A: then <code>∠BPC ≈ 38.2°</code> but <code>∠B'A'C' ≈ 21.8°</code>, which is <code>60° − ∠BPC</code>, not <code>∠BPC − 60°</code>. The maths section therefore states the identity for interior points and the test asserts the outside failure rather than copying the page's unrestricted wording. Reset and "Put P on the circle" are additions: the original applet has neither, so Reset restores the opening picture while keeping your button choices, and the circle button reaches the flat case in one press.</p>
+
+      <p class="tip">Tick Hint lines, press "Put P on the circle" and then drag P a hair inward: watch the flat line open into Pompeiu's triangle.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Pompeiu2.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pompeiu-2-core.js"></script>
+<script src="pompeiu-2.js"></script>
+</body>
+</html>
