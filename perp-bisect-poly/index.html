@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Perp Bisect Poly &mdash; coolmaths</title>
+<meta name="description" content="Drag the corners of a polygon and watch new polygons appear from the perpendicular bisectors of its sides. For a four-sided shape, is the second new polygon just a scaled copy of the first?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/perp-bisect-poly/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Perp Bisect Poly">
+<meta property="og:description" content="Drag the corners of a polygon and watch new polygons appear from the perpendicular bisectors of its sides. For a four-sided shape, is the second new polygon just a scaled copy of the first?">
+<meta property="og:url" content="https://coolmaths.ai/perp-bisect-poly/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 44rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .bisector {
+    stroke: var(--muted); stroke-width: 1.4;
+    stroke-dasharray: 5 5; opacity: 0.8;
+  }
+  #board .iter-poly { fill: none; stroke-width: 2.4; stroke-linejoin: round; }
+  #board .original-poly { stroke: var(--ink); }
+  /* The applet's eight-colour cycle, kept as a real palette for the drawings. */
+  #board .iter-0 { stroke: #3f74c4; }
+  #board .iter-1 { stroke: #c45555; }
+  #board .iter-2 { stroke: #3f8a56; }
+  #board .iter-3 { stroke: #a95aa8; }
+  #board .iter-4 { stroke: #bf7b34; }
+  #board .iter-5 { stroke: #b96b93; }
+  #board .iter-6 { stroke: #95953d; }
+  #board .iter-7 { stroke: #3d8f8f; }
+  #board .geom-handle {
+    fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab;
+  }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .corner-label {
+    font-family: var(--font); font-size: 14px; font-weight: 700;
+    fill: var(--text); pointer-events: none;
+    paint-order: stroke; stroke: var(--stage); stroke-width: 3px; stroke-linejoin: round;
+  }
+  .stage-note { margin: 0.4rem 0 0; color: var(--muted); font-size: 0.9rem; }
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: 0.7rem 1.2rem;
+  }
+  .controls .option {
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem;
+    font-size: 0.95rem;
+  }
+  .controls input[type="range"] { width: min(10rem, 42vw); }
+  .controls output { min-width: 1.4rem; font-variant-numeric: tabular-nums; }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="perp-bisect-poly" data-kind="demo">
+<main id="main">
+  <h1>Perp Bisect Poly</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#constructions">Constructions</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag the corners of a shape and watch new shapes appear from the lines that cut each side in half at a right angle. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a corner with a mouse or finger, or focus it and use the arrow keys (Shift for bigger steps). Change Corners, Total iterates or Iterates shown, tick Show bisectors, or press New polygon.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 660 480" role="group"
+         aria-label="A polygon with draggable numbered corners, the perpendicular bisectors of its sides, and the polygons formed by their intersections.">
+    </svg>
+    <p class="stage-note">Q0 is the polygon you drag. Each dashed line cuts one side in half at a right angle; the coloured outlines are the polygons Q1, Q2, ... made where those lines meet.</p>
+  </div>
+
+  <div class="controls">
+    <label class="option" for="nRange">Corners (N)
+      <input id="nRange" type="range" min="4" max="16" step="1" value="4">
+      <output id="nValue" for="nRange">4</output>
+    </label>
+    <label class="option" for="kRange">Total iterates
+      <input id="kRange" type="range" min="0" max="20" step="1" value="0">
+      <output id="kValue" for="kRange">0</output>
+    </label>
+    <label class="option" for="lRange">Iterates shown
+      <input id="lRange" type="range" min="0" max="20" step="1" value="2">
+      <output id="lValue" for="lRange">2</output>
+    </label>
+    <label class="option" for="bisectToggle">
+      <input id="bisectToggle" type="checkbox" checked> Show bisectors
+    </label>
+    <button id="newBtn" type="button" class="primary">New polygon</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Start with any polygon and draw the <a class="wiki-term" data-wiki="Perpendicular_bisector" href="https://en.wikipedia.org/wiki/Perpendicular_bisector" target="_blank" rel="noopener">perpendicular bisector</a> of every side. Those lines enclose a new polygon; repeat, and a whole sequence appears. The live cut-the-knot page still embeds the original Java applet (checked in its HTML with <code>WIDTH=660 HEIGHT=550</code>), so this port follows the applet's bytecode rather than a screenshot.</p>
+
+      <h2>The construction</h2>
+      <p>For a side from <code>P</code> to <code>Q</code>, the applet takes its midpoint <code>M = (P + Q) / 2</code> and draws the line through <code>M</code> in the direction <code>M + (P.y - Q.y, Q.x - P.x)</code>. That direction is a quarter turn from the side, so every point of the line is the same distance from <code>P</code> and <code>Q</code>. Consecutive bisectors meet at a point, and each such point is the <a class="wiki-term" data-wiki="Circumcenter" href="https://en.wikipedia.org/wiki/Circumcenter" target="_blank" rel="noopener">circumcentre</a> of three neighbouring corners. Joining those meeting points gives the next polygon <code>Q1</code>, then the same rule gives <code>Q2</code>, and so on. The logic test checks on tens of thousands of random corners that every new corner is equally far from the two sides that made it and lies on both bisectors.</p>
+
+      <h2>Why four sides are special</h2>
+      <p>The page reports a theorem from 1997: for a <a class="wiki-term" data-wiki="Quadrilateral" href="https://en.wikipedia.org/wiki/Quadrilateral" target="_blank" rel="noopener">quadrilateral</a>, <code>Q2</code> is homothetic to <code>Q0</code> &mdash; a scaled and shifted copy, never a distorted one. The construction turns every side a quarter turn, so the sides of <code>Q2</code> are parallel to those of <code>Q0</code>; for four sides their lengths also share one scale factor. The logic test confirms the claim on all <code>27,405</code> four-corner subsets of a 6-by-5 lattice (all <code>16,328</code> convex ones, with <code>1,286</code> degenerate cases where the lines fail to meet) and on <code>5,000</code> random quadrilaterals. The scale can be smaller or larger than one, and can even be negative; square-shaped starts collapse to a single point instead.</p>
+
+      <h2>Beyond four sides</h2>
+      <p>The page asks whether any similar relation holds when there are more than four sides, and does not claim an answer. The logic test checked <code>3,000</code> random pentagons and hexagons: fewer than one percent had a <code>Q2</code> that was a scaled copy of the start, so four sides really are special. A pentagon's bisectors can also stop meeting altogether; when that happens the port says so in the status line instead of drawing a broken polygon.</p>
+
+      <h2>Faithful quirks and changes</h2>
+      <p>The applet calls its bisector-making routine twice on the same polygon, so each bisector is stored twice and every iterate's corner list contains its tour of the shape two times over, then four, eight and so on. The drawing is unchanged, so this port keeps the multiplicity in its logic test but draws each corner once; otherwise twenty iterates of a sixteen-corner polygon would be slow. Its intersection routine also refuses points when the determinant is below one pixel, or when a point lands exactly at <code>(0, 0)</code>, ending the whole sequence; both cut-offs are kept. The defaults are the applet's: four corners, no iterates drawn and two shown. The <em>New polygon</em> button is new &mdash; in the applet only changing <code>N</code> makes a fresh random polygon.</p>
+
+      <p class="tip">Try a four-corner shape with Total iterates set to 6 and watch Q2: drag one corner and check that it stays a scaled copy of the shape you dragged. Then set Corners to 5 and see whether the pattern survives.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PerpBisectPoly.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="perp-bisect-poly-core.js"></script>
+<script src="perp-bisect-poly.js"></script>
+</body>
+</html>
