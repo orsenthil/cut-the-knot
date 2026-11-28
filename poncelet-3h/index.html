@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Poncelet 3H &mdash; coolmaths</title>
+<meta name="description" content="Slide a point around a circle and a triangle appears whose sides just touch a smaller circle. Will the middle and meeting points of the little contact triangle stay put?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/poncelet-3h/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Poncelet 3H">
+<meta property="og:description" content="Slide a point around a circle and a triangle appears whose sides just touch a smaller circle. Will the middle and meeting points of the little contact triangle stay put?">
+<meta property="og:url" content="https://coolmaths.ai/poncelet-3h/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.75rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .outer-circle { fill: none; stroke: var(--ink); stroke-width: 2.4; }
+  #board .inner-circle { fill: none; stroke: var(--accent); stroke-width: 2.4; }
+  #board .abc-triangle {
+    fill: var(--stage); fill-opacity: 0.25;
+    stroke: var(--muted); stroke-width: 1.8; stroke-linejoin: round;
+  }
+  #board .klm-triangle {
+    fill: var(--accent); fill-opacity: 0.12;
+    stroke: var(--accent); stroke-width: 2.6; stroke-linejoin: round;
+  }
+  #board .altitude-line, #board .median-line {
+    fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 5 4;
+  }
+  #board .median-line { stroke-dasharray: 2 5; }
+  #board .centre-dot { fill: var(--ink); }
+  #board .inner-dot { fill: var(--accent); }
+  #board .contact-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 1.3; }
+  #board .centroid-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.3; }
+  #board .ortho-dot { fill: var(--bad); stroke: var(--stage); stroke-width: 1.3; }
+  #board .nine-dot { fill: var(--highlight); stroke: var(--ink); stroke-width: 1; }
+  #board .point-label {
+    fill: var(--text); font-family: var(--font); font-size: 15px; font-weight: 600;
+    pointer-events: none; paint-order: stroke; stroke: var(--stage);
+    stroke-width: 3px; stroke-linejoin: round;
+  }
+  #board .centroid-dot + .point-label { fill: var(--good); }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+  /* The shared rule keeps labels on one line; the long slider caption has to
+     wrap when the player's text is twice its usual size. */
+  .controls label { white-space: normal; }
+  .controls button { min-height: 2.75rem; }
+  .slider-control { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .slider-control label { font-size: 0.95rem; }
+  .slider-control input { width: min(11rem, 60vw); accent-color: var(--accent); }
+  #distValue { font-variant-numeric: tabular-nums; min-width: 1.5rem; }
+  .flag-controls { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; }
+  .flag-controls label { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.95rem; }
+  .flag-controls input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
+</style>
+</head>
+<body data-game="poncelet-3h" data-kind="demo">
+<main id="main">
+  <h1>Poncelet 3H</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Slide the point A around the big circle to make triangles that just touch the small circle, and watch the little triangle's three special centres stay put; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag A, or focus it and use the arrow keys (Shift for bigger steps). Move the slider to change the small circle, tick the display boxes, and press the check button to see what stays fixed.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 450" role="group"
+         aria-label="A large circle with a draggable point A, a smaller circle inside it, a triangle ABC touching the small circle, its contact triangle KLM, and the fixed centres G, H and the nine-point centre"></svg>
+  </div>
+
+  <div class="controls">
+    <div class="slider-control">
+      <label for="distSlider">Distance between the circle centres</label>
+      <input id="distSlider" type="range" min="0" max="142" step="1" value="40"
+             aria-label="Distance d between the circle centres, from 0 to 142">
+      <output id="distValue" for="distSlider">40</output>
+    </div>
+    <div class="flag-controls">
+      <label><input id="namesBox" type="checkbox"> Show names</label>
+      <label><input id="altitudesBox" type="checkbox"> Show altitudes</label>
+      <label><input id="mediansBox" type="checkbox"> Show medians</label>
+    </div>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset A and the distance slider to their opening positions">Reset</button>
+    <button id="newBtn" type="button" aria-label="Move A to a new random place on the big circle">New triangle</button>
+    <button id="checkBtn" type="button" aria-label="Check that the triangle touches the small circle and that the three centres do not move">Check what stays fixed</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Slide one point and a whole triangle of touching sides appears. Inside it sits a smaller triangle whose centre, middle point and corner-meeting point refuse to move. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/Poncelet3H.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet at 500 by 450 pixels; this port follows that applet's rules and numbers. Its sibling Poncelet3E instead uses an <a href="https://en.wikipedia.org/wiki/Incircle_and_excircles_of_a_triangle" target="_blank" rel="noopener">excircle</a> outside the big circle, with the distance <code>d &gt; R</code>; here the small circle is inside, with <code>d &lt; R</code>.</p>
+
+      <h2>Two circles, one formula</h2>
+      <p>Let the big circle have radius <code>R = 150</code> and centre <code>O</code>. Put the small circle's centre <code>I</code> a distance <code>d</code> to the right. The applet sets its radius to</p>
+      <blockquote><code>r = (R&sup2; &minus; d&sup2;) / (2R)</code><br><code>1/(R &minus; d) + 1/(R + d) = 1/r</code></blockquote>
+      <p>These are the same statement, known as <a class="wiki-term" data-wiki="Euler%27s_formula_in_geometry" href="https://en.wikipedia.org/wiki/Euler%27s_formula_in_geometry" target="_blank" rel="noopener">Euler's formula</a> for two circles in <a class="wiki-term" data-wiki="Poncelet%27s_porism" href="https://en.wikipedia.org/wiki/Poncelet%27s_porism" target="_blank" rel="noopener">Poncelet's porism</a>. The logic test checked the identity at all 143 slider positions (0 to 142) and checked the second line of the page's condition with an error below <code>1e-12</code>. From any starting point A on the big circle the two tangents to the small circle meet the big circle again at B and C, so ABC is both inside and just touching: the page's "continuum" of triangles is real. The test built 264 such triangles at eleven distances and found every side tangent to the small circle to within <code>1e-7</code> of the board's size.</p>
+
+      <h2>The triangle that will not move</h2>
+      <p>The touch points of the three sides form the <a class="wiki-term" data-wiki="Incircle_and_excircles" href="https://en.wikipedia.org/wiki/Incircle_and_excircles" target="_blank" rel="noopener">intouch triangle</a> KLM. Its corners lie on the small circle, so its circumcentre is the fixed point I. The applet averages K, L and M to get the <a class="wiki-term" data-wiki="Centroid" href="https://en.wikipedia.org/wiki/Centroid" target="_blank" rel="noopener">centroid</a> G, and averages three crossing altitudes to get the <a class="wiki-term" data-wiki="Orthocenter" href="https://en.wikipedia.org/wiki/Orthocenter" target="_blank" rel="noopener">orthocenter</a> H. For every triangle, <code>H = 3G &minus; 2I</code>, so the <a class="wiki-term" data-wiki="Euler_line" href="https://en.wikipedia.org/wiki/Euler_line" target="_blank" rel="noopener">Euler line</a> through those points is fixed for a fixed pair of circles. Halfway from I to H sits the <a class="wiki-term" data-wiki="Nine-point_circle" href="https://en.wikipedia.org/wiki/Nine-point_circle" target="_blank" rel="noopener">nine-point centre</a>: the test found the six side-midpoints and altitude feet all on its circle, of radius <code>r/2</code>, and found that G, H and that centre drift by less than <code>1e-6</code> pixels across 32 positions of A at eleven distances. A second transcription of the applet's bytecode agreed with this port at all 6,864 combinations of the 143 slider values and 48 angles.</p>
+
+      <h2>Where the picture has habits</h2>
+      <p>The claim needs one small correction: at <code>d = 0</code> the circles are concentric, KLM is equilateral and <code>G = H = I</code>, so there is no single Euler line to be fixed; for every <code>d &gt; 0</code> the page's claim holds. The applet also treats two lines as parallel when their determinant is under one pixel, so a few nearly symmetric positions leave H undefined and undrawn — this port keeps that behaviour. Its projection routine returns the point itself when a line end is within <code>0.1</code> pixels. The original chose its starting A at random in the first quadrant; this port starts at a fixed angle so the picture is reproducible, and adds Reset and New triangle buttons to an applet that had only the slider and three checkboxes. Those checkboxes, including the page's <code>ShowNames=0</code> setting, all start unchecked.</p>
+
+      <p class="tip">Try ticking names and altitudes, then drag A slowly past the top of the big circle: the little triangle turns inside out while G, H and the nine-point centre stay exactly where they were.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Poncelet3H.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="poncelet-3h-core.js"></script>
+<script src="poncelet-3h.js"></script>
+</body>
+</html>
