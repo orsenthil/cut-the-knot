@@ -6130,6 +6130,630 @@ check("a nonsense position throws, for my_position to report", threw);
   })());
 }
 
+// The Pompeiu 2 tutor actions also run the real core, not just saved positions.
+{
+  const saved = read["pompeiu-2"];
+  check("pompeiu-2: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.P.x === 223 && saved.moves === 1 &&
+    saved.explored === true && saved.result === "done" &&
+    saved.reading.lengths.PA === 39.5 && saved.reading.lengths.PB === 76.63387 &&
+    saved.reading.lengths.PC === 76.63387 &&
+    saved.reading.parallelTriangles.sides.first["A'B'"] === 76.63387 &&
+    saved.reading.parallelTriangles.sides.second["B''C''"] === 39.5 &&
+    saved.reading.parallelTriangles.allSidesMatch === true &&
+    saved.reading.propeller.At.point.x === 242.75 &&
+    saved.reading.triangleInequality.strict === true &&
+    saved.reading.triangleInequality.flat === false && saved.reading.inside === true);
+
+  const tri = runGameLogic("pompeiu-2", "pompeiu_triangle", { P: [223, 105] });
+  check("pompeiu-2/pompeiu_triangle: both parallel triangles have sides PA, PB, PC",
+    tri.parallelTriangles.allSidesMatch === true &&
+    tri.parallelTriangles.equalities.first.every((e) => e.holds === true) &&
+    tri.parallelTriangles.equalities.second.every((e) => e.holds === true) &&
+    tri.parallelTriangles.equalities.first.map((e) => e.label).join(";") ===
+      "A'B' = PC;B'C' = PA;C'A' = PB" &&
+    tri.lengths.side === 108.253175 &&
+    tri.triangleInequality.strict === true && tri.triangleInequality.flat === false &&
+    tri.circumcircle.radius === 62.5 && tri.inside === true && tri.result === null);
+
+  const prop = runGameLogic("pompeiu-2", "propeller_rotation", examples["pompeiu-2"].state);
+  check("pompeiu-2/propeller_rotation: the 60-degree turn and the three midpoints check out",
+    prop.turnDeg === 60 && prop.rotation.length === 3 &&
+    prop.rotation.every((r) => r.holds === true && r.equilateral.holds === true &&
+      Math.abs(r.error) < 1e-8) &&
+    prop.rotation.map((r) => r.corner).join(",") === "A,B,C" &&
+    prop.allMidpointsHold === true && prop.asymmetricPropeller === true &&
+    prop.midpoints.At.point.x === 242.75 && prop.midpoints.Bt.point.x === 195.875 &&
+    Object.values(prop.midpoints).every((m) => m.midpointOf.startsWith("P")));
+
+  const circle = runGameLogic("pompeiu-2", "circumcircle_flattening", { angleDeg: -30 });
+  check("pompeiu-2/circumcircle_flattening: the circumcircle point flattens the triangle",
+    circle.requestedAngleDeg === -30 && circle.P.x === 254.126588 &&
+    circle.P.y === 73.75 && circle.onCircle === true && circle.flat === true &&
+    circle.longestGap === 0 && circle.inequality === 0 &&
+    Math.abs(circle.lengths.PB - circle.lengths.PA - circle.lengths.PC) < 1e-5 &&
+    circle.inside === false && circle.interiorComparison.strict === true &&
+    circle.interiorComparison.inequality < 0);
+
+  const off = runGameLogic("pompeiu-2", "circumcircle_flattening", examples["pompeiu-2"].state);
+  check("pompeiu-2/circumcircle_flattening: a saved interior point is not flat",
+    off.requestedAngleDeg === null && off.P.x === 223 && off.onCircle === false &&
+    off.flat === false && off.inequality < 0 && off.interiorComparison.strict === true);
+
+  const angle = runGameLogic("pompeiu-2", "shutrick_angle_identity", { P: [223, 105] });
+  check("pompeiu-2/shutrick_angle_identity: all three identities hold at an interior P",
+    angle.angles.inside === true && angle.angles.allHold === true &&
+    angle.angles.checks.length === 3 &&
+    angle.angles.checks.every((c) => c.holds === true && Math.abs(c.gapRad) < 1e-8) &&
+    angle.angles.checks[0].corner === "A'" &&
+    Math.abs(angle.angles.angleBPCDeg - 89.869511) < 1e-5 &&
+    angle.outsideExample.inside === false);
+
+  const outside = runGameLogic("pompeiu-2", "shutrick_angle_identity", { P: [325, 105] });
+  check("pompeiu-2/shutrick_angle_identity: the page's identity fails outside ABC",
+    outside.angles.inside === false && outside.angles.allHold === false &&
+    outside.angles.checks[0].holds === false &&
+    Math.abs(outside.angles.angleBPCDeg - 38.213211) < 1e-5 &&
+    Math.abs(outside.angles.angleAtADeg - 21.786789) < 1e-5 &&
+    Math.abs(outside.outsideExample.alternativeAtA.expectedDeg - 21.786789) < 1e-5 &&
+    outside.outsideExample.alternativeAtA.holds === true &&
+    outside.identityHoldsOnlyInside === true);
+
+  check("pompeiu-2: a non-finite P is rejected", (() => {
+    try {
+      runGameLogic("pompeiu-2", "pompeiu_triangle", { P: [Number.NaN, 105] });
+      return false;
+    } catch {
+      return true;
+    }
+  })());
+  check("pompeiu-2: an unsupported state version is rejected", (() => {
+    try {
+      describePosition("pompeiu-2", examples["pompeiu-2"].state, 2);
+      return false;
+    } catch {
+      return true;
+    }
+  })());
+}
+
+
+// The Poncelet in Ellipse tutor actions run the real tangent traverse.
+{
+  const saved = read["poncelet-in-ellipse"];
+  check("poncelet-in-ellipse: the page's opening picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.explored === true &&
+    saved.lambda === 40 && saved.reading.outer.semiAxes.A === 130 &&
+    saved.reading.inner.semiAxes.A === 90 && saved.reading.inner.semiAxes.B === 60 &&
+    saved.reading.checks.nested === true && saved.reading.chain.sides === 0 &&
+    saved.reading.chain.closed === false && saved.savedVerticesMatchCore === true &&
+    saved.result === "done");
+
+  const tri = runGameLogic("poncelet-in-ellipse", "tangent_traverse", { lambda: 57.0815, sides: 3 });
+  const quad = runGameLogic("poncelet-in-ellipse", "tangent_traverse", { lambda: 33.5778, sides: 4 });
+  check("poncelet-in-ellipse/tangent_traverse: 3 and 4 sides close at the two page gaps",
+    tri.chain.sides === 3 && tri.chain.closed === true && tri.chain.closureGap < 1e-3 &&
+    tri.checks.porism === true && quad.chain.sides === 4 && quad.chain.closed === true &&
+    quad.chain.closureGap < 1e-3 && quad.checks.tangentsTouchInner === true &&
+    quad.checks.verticesOnOuter === true);
+
+  const opening = runGameLogic("poncelet-in-ellipse", "tangent_traverse", { sides: 3 });
+  check("poncelet-in-ellipse/tangent_traverse: the opening gap 40 does not close",
+    opening.chain.sides === 3 && opening.chain.closed === false && opening.chain.closureGap > 1);
+
+  const triPorism = runGameLogic("poncelet-in-ellipse", "closing_gap_and_porism", { n: 3, starts: 12 });
+  const quadPorism = runGameLogic("poncelet-in-ellipse", "closing_gap_and_porism", { n: 4, starts: 12 });
+  check("poncelet-in-ellipse/closing_gap_and_porism: core finds the gaps and all starts close",
+    Math.abs(triPorism.closingLambda - 57.081545) < 1e-5 &&
+    triPorism.sweep.allClose === true && triPorism.atTheSolidPoint.closed === true &&
+    Math.abs(quadPorism.closingLambda - 33.577798) < 1e-5 &&
+    quadPorism.sweep.allClose === true && quadPorism.atTheSolidPoint.closed === true);
+
+  const circles = runGameLogic("poncelet-in-ellipse", "concentric_circle_cases", { starts: 12 });
+  check("poncelet-in-ellipse/concentric_circle_cases: R/r=2 and sqrt2 close with coincident foci",
+    circles.cases.length === 2 &&
+    circles.cases.every((c) => c.radiusRatioMatchesClaim === true && c.fociCoincide === true &&
+      c.sweep.allClose === true && c.atTheSolidPoint.closed === true) === true &&
+    circles.cases[0].radiusRatio === 2 &&
+    Math.abs(circles.cases[1].radiusRatio - Math.SQRT2) < 1e-5);
+
+  check("poncelet-in-ellipse: bad arguments and an unsupported state version are rejected", (() => {
+    try {
+      runGameLogic("poncelet-in-ellipse", "tangent_traverse", { sides: 99 });
+      return false;
+    } catch { /* expected */ }
+    try {
+      runGameLogic("poncelet-in-ellipse", "closing_gap_and_porism", { n: 5 });
+      return false;
+    } catch { /* expected */ }
+    try {
+      describePosition("poncelet-in-ellipse", examples["poncelet-in-ellipse"].state, 2);
+      return false;
+    } catch { return true; }
+  })());
+}
+
+// Poly Addition: pairwise sums use A + B - O, the labels name their addends,
+// moving O translates every sum, and the applet's Wrap skips true hull corners.
+{
+  const saved = read["poly-addition"];
+  check("poly-addition: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.nLeft === 3 && saved.nRight === 4 &&
+    saved.origin.x === 240 && saved.origin.y === 165 && saved.pointer.x === 340 &&
+    saved.left.length === 3 && saved.right.length === 4 && saved.spare.length === 4 &&
+    saved.moves === 1 && saved.explored === true &&
+    saved.reading.sumCount === 12 && saved.reading.labelsMatchCore === true &&
+    saved.reading.outline.map((v) => v.label).join(",") === "23,03,00,01,20,10" &&
+    saved.reading.result === "done");
+
+  const sum = runGameLogic("poly-addition", "minkowski_sum", examples["poly-addition"].state);
+  check("poly-addition/minkowski_sum: all 12 pairs are plotted and labelled",
+    sum.sumCount === 12 && sum.sums.length === 12 && sum.labelsMatchCore === true &&
+    sum.outline.length === 6 && sum.outline.map((v) => v.label).join(",") === "23,03,00,01,20,10" &&
+    sum.outline.every((v) => v.equalsPairSum === true) &&
+    sum.outline[1].point.x === 284 && sum.outline[1].point.y === 124 &&
+    sum.central === false && sum.result === "done");
+
+  const moved = runGameLogic("poly-addition", "origin_translation",
+    { ...examples["poly-addition"].state, shift: [30, -20] });
+  check("poly-addition/origin_translation: moving O shifts every sum the opposite way",
+    moved.shift.x === 30 && moved.shift.y === -20 &&
+    moved.from.x === 240 && moved.to.x === 270 && moved.to.y === 145 &&
+    moved.sumsCompared === 12 && moved.maxSumError === 0 && moved.maxHullError === 0 &&
+    moved.shapeUnchanged === true &&
+    moved.outlineBefore.map((v) => v.label).join(",") === moved.outlineAfter.map((v) => v.label).join(","));
+
+  const on = runGameLogic("poly-addition", "corner_labels",
+    { ...examples["poly-addition"].state, i: 2, j: 3 });
+  check("poly-addition/corner_labels: name 23 is left 2 plus right 3, from O",
+    on.label === "23" && on.leftCorner.x === 75 && on.rightCorner.x === 384 &&
+    on.pairSum.x === 219 && on.pairSum.y === 88 &&
+    on.coreSum.x === on.pairSum.x && on.matchesCore === true &&
+    on.namesAtThisPoint.join() === "23" && on.onRedOutline === true);
+
+  const inside = runGameLogic("poly-addition", "corner_labels",
+    { ...examples["poly-addition"].state, i: 2, j: 1 });
+  check("poly-addition/corner_labels: a valid sum can sit inside the red outline",
+    inside.label === "21" && inside.pairSum.x === 219 && inside.pairSum.y === 170 &&
+    inside.matchesCore === true && inside.onRedOutline === false &&
+    inside.outlineLabels.includes("20") && inside.outlineLabels.includes("10"));
+
+  const wrap = runGameLogic("poly-addition", "wrap_angle_quirk", examples["poly-addition"].state);
+  check("poly-addition/wrap_angle_quirk: the drawn outline misses true hull corners",
+    wrap.thetaUpLeft === 135 && wrap.thetaDownLeft === 135 && wrap.sameThetaForUpAndDownLeft === true &&
+    wrap.drawnCount === 6 && wrap.hullCount === 7 &&
+    wrap.missingPoints.map((v) => v.label).join(",") === "22,11,12" &&
+    wrap.extraPoints.map((v) => v.label).join(",") === "20,10" &&
+    wrap.drawnIsConvex === false && wrap.trueHull.length === 7);
+
+  check("poly-addition: bad arguments and an off-board shift are rejected", (() => {
+    try { runGameLogic("poly-addition", "corner_labels", { i: 9, j: 0 }); return false; } catch { /* expected */ }
+    try { runGameLogic("poly-addition", "origin_translation", { shift: [1000, 0] }); return false; } catch { /* expected */ }
+    try { describePosition("poly-addition", examples["poly-addition"].state, 2); return false; } catch { return true; }
+  })());
+}
+
+
+
+// Ponzo: the two red blocks are painted from one barW/barH, and the fan of
+// guide lines supplies the illusion. These actions run the page's own core.
+{
+  const saved = read.ponzo;
+  check("ponzo: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.saved.left.x === 139 && saved.saved.right.x === 264 &&
+    saved.saved.moves === 1 && saved.reading.bars.barW === 8 && saved.reading.bars.barH === 196 &&
+    saved.reading.offsets.left.dx === 3 && saved.reading.offsets.right.dx === 0 &&
+    saved.reading.blocks.sameSize === true && saved.reading.matchesSavedCentres === true &&
+    saved.reading.resultIfExplored === "done");
+
+  const equal = runGameLogic("ponzo", "equal_blocks", examples["ponzo"].state);
+  check("ponzo/equal_blocks: both blocks stay 8 by 196 across 343 size settings",
+    equal.picture.bars.barW === 8 && equal.picture.bars.barH === 196 &&
+    equal.picture.blocks.sameSize === true &&
+    equal.sweep.settings === 343 && equal.sweep.unequalPairs === 0 &&
+    equal.sweep.alwaysSameSize === true &&
+    equal.extremes.max.barW === 400 && equal.extremes.max.barH === 328 &&
+    equal.extremes.max.overhangs === true &&
+    equal.extremes.zero.barW === 0 && equal.extremes.zero.barH === 0);
+
+  const fan = runGameLogic("ponzo", "fan_and_vanishing_point", examples["ponzo"].state);
+  check("ponzo/fan_and_vanishing_point: the opening fan converges just off the board",
+    fan.rails.LSide === 20 && fan.rails.RSide === 3 && fan.rails.count === 25 &&
+    fan.vanishingPoint.x === 470.588235 && fan.vanishingPoint.y === 164 &&
+    fan.spacing.left === 14.0925 && fan.spacing.right === 8.78 &&
+    fan.apparent.right > fan.apparent.left && fan.converging === true);
+  check("ponzo/fan_and_vanishing_point: Diff 0 to 12 is parallel, with equal apparent sizes at Diff 0",
+    fan.parallelLineSpreads.count === 13 &&
+    fan.parallelLineSpreads.first === 0 && fan.parallelLineSpreads.last === 12 &&
+    fan.parallelLineSpreads.values.join(",") === "0,1,2,3,4,5,6,7,8,9,10,11,12" &&
+    fan.atDiffZero.LSide === 20 && fan.atDiffZero.RSide === 20 &&
+    fan.atDiffZero.vanishingPoint === null && fan.atDiffZero.spacingLeft === 20 &&
+    fan.atDiffZero.spacingRight === 20 && fan.atDiffZero.apparentLeft === 0.4 &&
+    fan.atDiffZero.equalApparent === true);
+
+  const ints = runGameLogic("ponzo", "integer_division", { N: 25, Diff: 400, W: 2, H: 60, Gap: 30 });
+  check("ponzo/integer_division: Java truncates 20.5 to 20 and 3.833333 to 3",
+    ints.steps.every((v) => v.matchesCore === true) &&
+    ints.steps[0].exact === 20.5 && ints.steps[0].javaInt === 20 &&
+    ints.steps[1].exact === 3.833333 && ints.steps[1].javaInt === 3 &&
+    ints.steps[4].exact === 196.8 && ints.steps[4].javaInt === 196 &&
+    ints.scrollbars[0].value === 5 && ints.scrollbars[1].value === 400 &&
+    ints.scrollbars[3].value === 42 && ints.scrollbars[4].value === null &&
+    ints.smallPicture.barH === 3 && ints.smallPicture.exactBarH === 3.28);
+
+  const drag = runGameLogic("ponzo", "move_a_block", {
+    ...examples["ponzo"].state, handle: "left", to: { x: 200, y: 120 },
+  });
+  check("ponzo/move_a_block: dragging the left block keeps its size and ends the play",
+    drag.before.center.x === 139 && drag.before.offset.dx === 3 &&
+    drag.after.center.x === 200 && drag.after.center.y === 120 &&
+    drag.after.offset.dx === 64 && drag.after.offset.dy === -44 &&
+    drag.after.size.w === 8 && drag.after.size.h === 196 &&
+    drag.clampedToBoard === false && drag.moves === 2 && drag.explored === true &&
+    drag.result === "done" && drag.sameSize === true &&
+    drag.reset.left.x === 136 && drag.reset.right.x === 264 && drag.reset.moves === 0);
+
+  check("ponzo: bad sliders, a bad handle and an unsupported version are rejected", (() => {
+    try {
+      runGameLogic("ponzo", "equal_blocks", { ...examples["ponzo"].state, W: 101 });
+      return false;
+    } catch { /* expected */ }
+    try {
+      runGameLogic("ponzo", "move_a_block", { handle: "middle", to: { x: 200, y: 120 } });
+      return false;
+    } catch { /* expected */ }
+    try {
+      describePosition("ponzo", examples["ponzo"].state, 2);
+      return false;
+    } catch { return true; }
+  })());
+}
+
+// The Poncelet 3E tutor actions run the real core on the saved figure and on sweeps of A.
+{
+  const saved = read["poncelet-3e"];
+  check("poncelet-3e: the page's saved figure is re-measured by the core",
+    saved?.stateVersion === 1 && saved.d === 200 && saved.moves === 1 &&
+    saved.explored === true && saved.reading.result === "done" &&
+    saved.A.x === 55.018613 && saved.G.x === 277.040816 &&
+    saved.H.x === 131.122449 && saved.reading.checks.eulerLine === true &&
+    saved.reading.checks.feetOnExcircle === true &&
+    Object.values(saved.reading.savedVsCore).every((v) => v === 0));
+
+  const rel = runGameLogic("poncelet-3e", "circle_relation", {});
+  check("poncelet-3e/circle_relation: d² = R² + 2Rr and the page's circle formula",
+    rel.eulerRelation.holds === true && rel.separationD === 200 &&
+    rel.radius === 122.571429 && Math.abs(rel.pageFormulaResidual) < 1e-9 &&
+    rel.genuineExcircle === true && rel.absoluteValueFlipsSign === false &&
+    rel.checks.eulerLine === true);
+
+  const low = runGameLogic("poncelet-3e", "circle_relation", { d: 100 });
+  check("poncelet-3e/circle_relation: the absolute value flips the sign below d = R",
+    low.separationD === 100 && low.radius === 11.357143 &&
+    low.expectedSignedRadius === -11.357143 && low.absoluteValueFlipsSign === true &&
+    low.genuineExcircle === false && low.tiny === false && low.pageFormulaResidual !== 0);
+
+  const fig = runGameLogic("poncelet-3e", "excircle_construction",
+    { d: 200, angle: 3.7000980142279785 });
+  check("poncelet-3e/excircle_construction: extouch feet on the excircle, sides tangent",
+    fig.drawn === true && fig.inputs.angleDegrees === 212 &&
+    fig.vertices.A.x === 55.018613 && fig.vertices.B.x === 237.248616 &&
+    fig.extouch.K.x === 229.021648 && fig.centres.ninePoint.x === 240.561224 &&
+    fig.checks.feetOnExcircle === true && fig.checks.sidesTangent === true &&
+    fig.checks.ninePointMidpoint === true);
+
+  const sweep = runGameLogic("poncelet-3e", "continuum_of_triangles", { d: 200, steps: 12 });
+  check("poncelet-3e/continuum_of_triangles: triangles move while the centres stay put",
+    sweep.sweep.steps === 12 && sweep.sweep.drawn === 7 && sweep.sweep.skipped === 5 &&
+    sweep.distinctTriangles === 7 && sweep.fixedPoints.allFixed === true &&
+    sweep.fixedPoints.I.x === 350 && sweep.fixedPoints.G.x === 277.040816 &&
+    sweep.fixedPoints.H.x === 131.122449 && sweep.fixedPoints.ninePoint.x === 240.561224 &&
+    sweep.movingExtouch.K > 1 && sweep.residuals.maxTouchError < sweep.tolerance);
+
+  const line = runGameLogic("poncelet-3e", "fixed_euler_line", {});
+  check("poncelet-3e/fixed_euler_line: Euler line and nine-point centre fixed at three separations",
+    line.stepsPerSeparation === 24 && line.rows.length === 3 &&
+    line.allHold === true && line.rows.every((r) => r.checks.allFixed && r.checks.eulerHolds &&
+      r.checks.collinear && r.checks.ninePointMidpoint && r.drawn > 0) &&
+    line.rows.map((r) => r.d).join(",") === "150,200,250" &&
+    line.rows[1].centres.I.x === 350 && line.rows[1].centres.ninePoint.x === 240.561224);
+
+  check("poncelet-3e: a bad state version and bad arguments are rejected", (() => {
+    try {
+      describePosition("poncelet-3e", examples["poncelet-3e"].state, 2);
+      return false;
+    } catch { /* expected */ }
+    try {
+      runGameLogic("poncelet-3e", "continuum_of_triangles", { steps: 100 });
+      return false;
+    } catch { /* expected */ }
+    try {
+      runGameLogic("poncelet-3e", "excircle_construction", { angle: Number.NaN });
+      return false;
+    } catch { return true; }
+  })());
+}
+
+
+// Pompeiu: the 60-degree rotation, van Schooten on the circle, the 120-degree lemma.
+{
+  const rot = runGameLogic("pompeiu", "rotation_proof", { P: [220, 105] });
+  check("pompeiu/rotation_proof: APP' has sides AP, BP and CP after a 60-degree turn",
+    rot.rotation.degrees === 60 && rot.equilateral === true && rot.CmapsToA.holds === true &&
+    rot.allHold === true && rot.triangleAPPprime.AP === 42.5 &&
+    rot.triangleAPPprime.PPprime === rot.distancesFromP.BP &&
+    rot.triangleAPPprime.APprime === rot.distancesFromP.CP);
+
+  const on = runGameLogic("pompeiu", "van_schooten", { t: 0.5 });
+  check("pompeiu/van_schooten: on the circle the longest is the sum of the other two",
+    on.onCircle === true && on.flattened === true && on.collinearAPPprime === true &&
+    on.longest === on.sumOfOtherTwo && Math.abs(on.slack) < 1e-6 &&
+    on.angleApPBdegrees === 120 && on.angleAPBdegrees === 60 && on.anglesAre60or120 === true);
+
+  const off = runGameLogic("pompeiu", "van_schooten", { P: [220, 105] });
+  check("pompeiu/van_schooten: inside the circle the triangle is genuine, not flat",
+    off.onCircle === false && off.flattened === false && off.slack < -1 &&
+    off.longest < off.sumOfOtherTwo && off.anglesAre60or120 === false);
+
+  const lem = runGameLogic("pompeiu", "bisector_120_lemma", { AB: 6, AC: 3 });
+  check("pompeiu/bisector_120_lemma: AD is AB*AC/(AB+AC) when angle A is 120 degrees",
+    lem.angleAdegrees === 120 && lem.holds === true && lem.AD === 2 &&
+    lem.ratioHolds === true && lem.BDoverDC === 2);
+
+  check("pompeiu: the saved picture keeps its fixed circle and re-measures AP, BP, CP",
+    read.pompeiu?.A.x === 265.5 && read.pompeiu.circle.radius === 62.5 &&
+    read.pompeiu.moves === 1 && read.pompeiu.explored === true &&
+    read.pompeiu.reading.lengths.AP === 45.5 &&
+    read.pompeiu.reading.drawn.segments === 12 && read.pompeiu.reading.result === "done");
+}
+
+
+// Polygon To Triangle: a shear preserves the ear and shoelace area, every
+// convex corner offers two ears, and repeated shearing ends at a triangle.
+{
+  const saved = read["polygon-to-triangle"];
+  check("polygon-to-triangle: the page's saved 7-gon is re-measured by the core",
+    saved?.stateVersion === 1 && saved.n === 7 && saved.points.length === 7 &&
+    saved.moves === 0 && saved.explored === true && saved.reading.corners === 7 &&
+    Math.abs(saved.reading.area - 24367.796286) < 1e-6 &&
+    saved.reading.convex === true && saved.reading.result === "done");
+
+  const shear = runGameLogic("polygon-to-triangle", "ear_shear",
+    { ...examples["polygon-to-triangle"].state, index: 0 });
+  check("polygon-to-triangle/ear_shear: the exact slide keeps the ear and whole area",
+    shear.earArea.before === 3608.480676 && shear.earArea.unchanged === true &&
+    shear.area.unchanged === true && Math.abs(shear.area.after - 24367.796286) < 1e-6 &&
+    shear.outcome.type === "remove" && shear.outcome.index === 6 &&
+    Math.abs(shear.outcome.coef - 0.521754) < 1e-6 &&
+    shear.corners.before === 7 && shear.corners.after === 6 && shear.convexAfter === true);
+
+  const ears = runGameLogic("polygon-to-triangle", "two_ears", examples["polygon-to-triangle"].state);
+  check("polygon-to-triangle/two_ears: every convex corner drops a neighbour on either side",
+    ears.corners === 7 && ears.convex === true && ears.ears.length === 14 &&
+    ears.targetsThatRemove === 14 && ears.removableCorners === 7 &&
+    ears.atLeastTwoEars === true &&
+    ears.ears.every((e) => e.removed && e.areaKept && e.cornersAfter === 6));
+
+  const reduced = runGameLogic("polygon-to-triangle", "reduce_to_triangle",
+    examples["polygon-to-triangle"].state);
+  check("polygon-to-triangle/reduce_to_triangle: seven corners become an equal-area triangle",
+    reduced.startCorners === 7 && reduced.finalCorners === 3 &&
+    reduced.steps.map((step) => step.cornersAfter).join(",") === "6,5,4,3" &&
+    reduced.reachedTriangle === true && reduced.result === "done" &&
+    reduced.areaPreserved === true &&
+    reduced.steps.every((step) => Math.abs(step.areaAfter - reduced.startArea) < 1e-6));
+
+  const cutoff = runGameLogic("polygon-to-triangle", "collinearity_cutoff",
+    { ...examples["polygon-to-triangle"].state, index: 0, crosses: [0, 49, 50, 60] });
+  check("polygon-to-triangle/collinearity_cutoff: |cross| < 50 drops a neighbour, 50 does not",
+    cutoff.tolerance === 50 && cutoff.samples.length === 4 &&
+    cutoff.samples[0].collinear === true && cutoff.samples[0].removed === true &&
+    cutoff.samples[1].collinear === true && cutoff.samples[1].removed === true &&
+    Math.abs(cutoff.samples[1].area - (cutoff.samples[0].area + 24.5)) < 1e-6 &&
+    cutoff.samples[2].collinear === false && cutoff.samples[2].removed === false &&
+    Math.abs(cutoff.samples[2].area - cutoff.samples[0].area) < 1e-6 &&
+    cutoff.samples[3].removed === false);
+
+  check("polygon-to-triangle: a bad corner index and state version are rejected", (() => {
+    try {
+      runGameLogic("polygon-to-triangle", "ear_shear", { n: 7, index: 7 });
+      return false;
+    } catch { /* expected */ }
+    try {
+      describePosition("polygon-to-triangle", examples["polygon-to-triangle"].state, 2);
+      return false;
+    } catch { return true; }
+  })());
+}
+
+
+// The poly-star tutor actions also run the real core, not just saved positions.
+{
+  const saved = read["poly-star"];
+  check("poly-star: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.n === 5 && saved.d === 2 &&
+    saved.manual === false && saved.running === false && saved.step === 0 &&
+    saved.selected === null && saved.explored === false && saved.changes === 0 &&
+    saved.points.length === 5 && saved.reading.notation === "{5/2}" &&
+    saved.reading.overlap.count === 1 && saved.reading.overlap.distinct === 5 &&
+    saved.reading.circleResidual === 0 && saved.reading.status === null);
+
+  const star = runGameLogic("poly-star", "star_construction", { n: 14, d: 2 });
+  check("poly-star/star_construction: {14/2} is two heptagons in seven places",
+    star.notation === "{14/2}" && star.options.n === 14 && star.options.d === 2 &&
+    star.options.maxD === 13 && star.overlap.count === 2 && star.overlap.length === 7 &&
+    star.overlap.distinct === 7 && star.vertices.length === 14 && star.perimeter > 0);
+
+  const swept = runGameLogic("poly-star", "twist_sweep", { n: 14, d: 2 });
+  check("poly-star/twist_sweep: step 25 is {14/9}, the reverse of {14/5}",
+    swept.n === 14 && swept.d === 2 && swept.steps === 112 &&
+    swept.singleStarWindows.length === 2 &&
+    swept.singleStarWindows[0].from === 25 && swept.singleStarWindows[0].to === 31 &&
+    swept.singleStarWindows[0].step === 9 && swept.singleStarWindows[0].reverseStep === 5 &&
+    swept.firstOverlap.step === 8 && swept.firstOverlap.distinct === 7 &&
+    swept.fullReturn.step === 112 && swept.fullReturn.matchesStart === true &&
+    swept.halfway.distinct === 7);
+
+  const fam = runGameLogic("poly-star", "family_cases", {});
+  check("poly-star/family_cases: twice a prime gives p+2, multiples of four never settle",
+    fam.twicePrime.length === 6 &&
+    fam.twicePrime.every((c) => c.newStep === c.p + 2 && c.coprime === true && c.matchesClaim === true) &&
+    fam.multiplesOfFour.length === 7 &&
+    fam.multiplesOfFour.every((c) => c.constantStepCount === 0 &&
+      c.distinctAtStep8 === c.n / 4 && c.matchesQuarter === true));
+
+  const drag = runGameLogic("poly-star", "manual_drag", {});
+  check("poly-star/manual_drag: the dragged dot's parity chooses the direction",
+    drag.index === 0 && drag.selected === 0 && drag.angleDeg === 45 &&
+    drag.signedTurnsDeg.join(",") === "45,-45,45,-45,45" &&
+    drag.matchesManualFormula === true && drag.explored === true && drag.status === "done");
+
+  check("poly-star: an out-of-range n is rejected", (() => {
+    try {
+      runGameLogic("poly-star", "star_construction", { n: 2 });
+      return false;
+    } catch { return true; }
+  })());
+  check("poly-star: an unsupported state version is rejected", (() => {
+    try {
+      describePosition("poly-star", examples["poly-star"].state, 2);
+      return false;
+    } catch { return true; }
+  })());
+}
+
+// The Poncelet Chain tutor actions all run the real core, not just the saved position.
+{
+  const saved = read["poncelet-chain"];
+  check("poncelet-chain: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.innerCenter.x === 273 && saved.reading.radii.inner === 73.666667 &&
+    saved.reading.radii.outer === 153.333333 && saved.reading.chain.closed === false &&
+    saved.reading.chain.edges === 51 && saved.reading.chain.stops === "limit" &&
+    saved.reading.chain.inscribedError < 1e-10 && saved.reading.chain.tangentError < 1e-8);
+
+  const chain = runGameLogic("poncelet-chain", "chain_from_handles", examples["poncelet-chain"].state);
+  check("poncelet-chain/chain_from_handles: the open chain stays on the big circle and off the small one",
+    chain.radii.inner === 73.666667 && chain.radiusRatio === 0.480435 &&
+    chain.chain.closed === false && chain.chain.edges === 51 && chain.chain.stops === "limit" &&
+    chain.chain.returnsToStartAfter === null &&
+    chain.chain.inscribedError < 1e-10 && chain.chain.tangentError < 1e-8 &&
+    chain.chain.firstVertices.length === 4);
+
+  const pentagon = runGameLogic("poncelet-chain", "porism_polygon", { n: 5, starts: 12 });
+  check("poncelet-chain/porism_polygon: cos(pi/5) closes after five sides from every start",
+    pentagon.circles.radiusRatio === 0.809017 && pentagon.circles.cosPiOverN === 0.809017 &&
+    pentagon.allClosed === true && pentagon.allReturnAfterNSides === true &&
+    pentagon.maxInscribedError < 1e-10 && pentagon.maxTangentError < 1e-8 &&
+    pentagon.distinctPolygons === 12 && pentagon.firstStarts.length === 3 &&
+    pentagon.firstStarts.every((s) => s.closed === true && s.returnsToStartAfter === 5 && s.stops === "limit"));
+
+  const twelve = runGameLogic("poncelet-chain", "porism_polygon", { n: 12, starts: 24 });
+  check("poncelet-chain/porism_polygon: near-equal radii need twelve sides from every start",
+    twelve.allClosed === true && twelve.allReturnAfterNSides === true &&
+    twelve.distinctPolygons === 24 && twelve.circles.radiusRatio === 0.965926 &&
+    twelve.firstStarts.every((s) => s.returnsToStartAfter === 12));
+
+  const pairs = runGameLogic("poncelet-chain", "all_or_nothing", { starts: 12 });
+  check("poncelet-chain/all_or_nothing: each of the 27 circle pairs is all open or all shut",
+    pairs.starts === 12 && pairs.pairs.length === 27 && pairs.allUniform === true &&
+    pairs.uniformPairs === 27 && pairs.closedPairs === 2 && pairs.openPairs === 25 &&
+    pairs.pairs.every((p) => p.uniform === true &&
+      (p.closedStarts === 0 || p.closedStarts === p.total)) &&
+    pairs.pairs.filter((p) => p.closedStarts === 12).map((p) => `${p.ratio}/${p.offset}`).join() === "0.65/5,0.82/15");
+
+  const exception = runGameLogic("poncelet-chain", "pixel_tolerance_exception", { starts: 36 });
+  check("poncelet-chain/pixel_tolerance_exception: near resonance the three-pixel eyes disagree",
+    exception.radiusRatio === 0.93 && exception.offset === 5 && exception.starts === 36 &&
+    exception.closedStarts === 6 && exception.openStarts === 30 && exception.mixed === true &&
+    exception.closedAnglesDegrees.join() === "0,10,320,330,340,350" &&
+    exception.exactSquare.closedStarts === 36 && exception.exactSquare.total === 36 &&
+    exception.pixelTest.tolerancePixels === 3 &&
+    exception.pixelTest.crossingNearAnEndOpensTheEyes === true &&
+    exception.pixelTest.crossingInTheMiddleDoesNotCount === true);
+
+  check("poncelet-chain: bad handles, side counts and versions are rejected", (() => {
+    try {
+      runGameLogic("poncelet-chain", "chain_from_handles", { p: { x: Number.NaN, y: 10 } });
+      return false;
+    } catch { /* expected */ }
+    try {
+      runGameLogic("poncelet-chain", "porism_polygon", { n: 13 });
+      return false;
+    } catch { /* expected */ }
+    try {
+      describePosition("poncelet-chain", examples["poncelet-chain"].state, 2);
+      return false;
+    } catch { return true; }
+  })());
+}
+
+// The poncelet-3h tutor actions also run the real applet-derived core.
+{
+  const saved = read["poncelet-3h"];
+  check("poncelet-3h: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.d === 40 && saved.moves === 1 && saved.explored === true &&
+    saved.reading.result === "done" && Math.abs(saved.A.x - 357.534645) < 1e-6 &&
+    saved.reading.inner.radius === 69.666667 && saved.reading.centres.G.x === 296.192593 &&
+    saved.reading.centres.H.x === 308.577778 && saved.reading.errors.sides < 1e-8 &&
+    saved.reading.constructionOk === true);
+
+  const rel = runGameLogic("poncelet-3h", "circle_relation", { d: 40 });
+  check("poncelet-3h/circle_relation: Euler's identity holds at every slider position",
+    rel.board.outerRadius === 150 && rel.innerRadius === 69.666667 &&
+    rel.identity.holds === true && rel.incircleFormula.matchesCore === true &&
+    rel.everySliderPosition.checked === 143 && rel.everySliderPosition.failures === 0 &&
+    rel.everySliderPosition.maxIdentityError < 1e-12);
+  const clamped = runGameLogic("poncelet-3h", "circle_relation", { d: 999 });
+  check("poncelet-3h/circle_relation: an out-of-range d is clamped to 142",
+    clamped.distance.used === 142 && clamped.distance.clamped === true &&
+    clamped.innerRadius === 7.786667);
+
+  const continuum = runGameLogic("poncelet-3h", "porism_continuum",
+    { d: 40, angles: [0, Math.PI / 4, 1.5, 3, 4.5] });
+  check("poncelet-3h/porism_continuum: five triangles touch I with vertices on O",
+    continuum.trianglesBuilt === 5 && continuum.everySideTouchesInnerCircle === true &&
+    continuum.everyVertexOnOuterCircle === true && continuum.everyTouchPointOnInnerCircle === true &&
+    continuum.maxima.sideError < 1e-8 && continuum.samples[1].B.x === 363.091066);
+
+  const fixed = runGameLogic("poncelet-3h", "fixed_intouch_centres",
+    { d: 40, angles: [0, Math.PI / 4, 1.5, 3, 4.5] });
+  check("poncelet-3h/fixed_intouch_centres: G, H and the nine-point centre never drift",
+    fixed.centres.I.x === 290 && fixed.centres.G.x === 296.192593 &&
+    fixed.centres.H.x === 308.577778 && fixed.centres.ninePoint.x === 299.288889 &&
+    fixed.eulerLine.holds === true && fixed.eulerLine.uniqueLine === true &&
+    fixed.ninePointCircle.radius === 34.833333 && fixed.ninePointCircle.allSixOnCircle === true &&
+    fixed.centresStayFixed === true);
+  const concentric = runGameLogic("poncelet-3h", "fixed_intouch_centres", { d: 0, angles: [0, Math.PI / 4] });
+  check("poncelet-3h/fixed_intouch_centres: d = 0 has no Euler line",
+    concentric.centres.I.x === 250 && concentric.centres.G.x === 250 &&
+    concentric.centres.H.x === 250 && concentric.centres.ninePoint.x === 250 &&
+    concentric.eulerLine.uniqueLine === false && concentric.centresStayFixed === true);
+
+  const drag = runGameLogic("poncelet-3h", "drag_a",
+    { d: 40, angle: Math.PI / 4, to: [400, 100], sliderD: 70, toggle: "names" });
+  check("poncelet-3h/drag_a: pointer projects to O, drag fixes centres, slider changes r",
+    drag.pointer.x === 400 && drag.afterDrag.A.x === 365.233192 &&
+    drag.centresUnchangedAfterDrag === true && drag.slider.innerRadius === 58.666667 &&
+    drag.toggle.value === true && drag.moves === 3 && drag.explored === true && drag.result === "done");
+
+  check("poncelet-3h: a non-finite d and a bad checkbox are rejected", (() => {
+    try {
+      runGameLogic("poncelet-3h", "circle_relation", { d: Number.NaN });
+      return false;
+    } catch { /* expected */ }
+    try {
+      runGameLogic("poncelet-3h", "drag_a", { toggle: "bogus" });
+      return false;
+    } catch { return true; }
+  })());
+  check("poncelet-3h: an unsupported state version is rejected", (() => {
+    try {
+      describePosition("poncelet-3h", examples["poncelet-3h"].state, 2);
+      return false;
+    } catch { return true; }
+  })());
+}
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);

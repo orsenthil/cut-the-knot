@@ -425,9 +425,16 @@ const CORE_GLOBALS = {
   "polar-circle/polar-circle-core.js": ["PolarCircleCore"],
   "pole-polar/pole-polar-core.js": ["PolePolarCore"],
   "poles-polars/poles-polars-core.js": ["PolesPolarsCore"],
+  "poly-addition/poly-addition-core.js": ["PolyAdditionCore"],
+  "poly-star/poly-star-core.js": ["PolyStarCore"],
+  "polygon-to-triangle/polygon-to-triangle-core.js": ["PolygonToTriangleCore"],
   "polygonal-numbers/polygonal-numbers-core.js": ["PolygonalNumbersCore"],
   "polynomial-degree-3/polynomial-degree-3-core.js": ["PolynomialDegree3Core"],
   "polynomial-roots/polynomial-roots-core.js": ["PolynomialRootsCore"],
+  "pompeiu/pompeiu-core.js": ["PompeiuCore"],
+  "poncelet-3e/poncelet-3e-core.js": ["Poncelet3ECore"],
+  "poncelet-chain/poncelet-chain-core.js": ["PonceletChainCore"],
+  "poncelet-in-ellipse/poncelet-in-ellipse-core.js": ["PonceletInEllipseCore"],
   "power-index/power-index-core.js": ["PowerIndexCore"],
   "power-indices/power-indices-core.js": ["PowerIndicesCore"],
   "primes-from-triangle/primes-from-triangle-core.js": ["PrimesFromTriangleCore"],
@@ -1028,6 +1035,9 @@ const CORE_GLOBALS = {
   "pitot/pitot-core.js": ["PitotCore"],
   "pivot/pivot-core.js": ["PivotCore"],
   "pole-polar-triangle/pole-polar-triangle-core.js": ["PolePolarTriangleCore"],
+  "pompeiu-2/pompeiu-2-core.js": ["Pompeiu2Core"],
+  "poncelet-3h/poncelet-3h-core.js": ["Poncelet3HCore"],
+  "ponzo/ponzo-core.js": ["PonzoCore"],
 };
 
 const games = [];
