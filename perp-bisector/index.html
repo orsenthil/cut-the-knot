@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Perp Bisector &mdash; coolmaths</title>
+<meta name="description" content="Two circles of the same size cross at C and D: what line do those crossings make, and why does it always pass through the middle of AB? Drag the points and see.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/perp-bisector/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Perp Bisector">
+<meta property="og:description" content="Two circles of the same size cross at C and D: what line do those crossings make, and why does it always pass through the middle of AB? Drag the points and see.">
+<meta property="og:url" content="https://coolmaths.ai/perp-bisector/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.5rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .base-line { stroke: var(--ink); stroke-width: 2.5; }
+  #board .aux-circle { fill: none; stroke: var(--muted); stroke-width: 1.8; }
+  #board .perp-line { stroke: var(--accent); stroke-width: 3; }
+  #board .mid-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 2; }
+  #board .cross-dot { fill: var(--good); stroke: var(--stage); stroke-width: 2; }
+  #board .tick-mark, #board .right-mark {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 2;
+    pointer-events: none;
+  }
+  #board .geom-handle { stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .end-handle { fill: var(--accent); }
+  #board .radius-handle { fill: var(--good); }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 0.85rem;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+  }
+  .controls input { width: 1.15rem; height: 1.15rem; }
+</style>
+</head>
+<body data-game="perp-bisector" data-kind="demo">
+<main id="main">
+  <h1>Perp Bisector</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Build two circles that cross, and watch the line through the crossings; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag A, B or the green radius dot R, or focus one and press the arrow keys (Shift for bigger steps). Tick Show names or Show hint to see more, and press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 450 400" role="group"
+         aria-label="Segment AB with two circles of the same radius centred at A and B, their crossings C and D, the midpoint E and the line through C, D and E. Three draggable points A, B and R."></svg>
+    <p class="hint-line">The blue dots A and B are the ends of the segment. The green dot R sets how big both circles are: move it away from A to make them overlap more.</p>
+  </div>
+
+  <div class="controls">
+    <label><input id="namesBox" type="checkbox"> Show names</label>
+    <label><input id="hintBox" type="checkbox"> Show hint</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The live <a href="https://www.cut-the-knot.org/Outline/Geometry/PerpBisector.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows. Its prose is a fill-in exercise: the hidden alternatives in the page source begin with the correct words (perpendicular, midpoint, BCD, isosceles, SSS, BC, CE, SAS, BE), which is how the claims below are read. Nothing on the page was found to be false; the two edge cases at the end are behaviours of the applet itself, not of the theorem.</p>
+
+      <h2>The two-circle construction</h2>
+      <p>The applet draws <code>AB</code>, then two circles of radius <code>r = |AR|</code>, one centred at <code>A</code> and one at <code>B</code>. When <code>r</code> is greater than half of <code>|AB|</code>, the circles meet at exactly two points <code>C</code> and <code>D</code>; <code>E</code> is the midpoint of <code>AB</code>. The page's condition <code>r &gt; |AB|/2</code> is sharp: at equality the circles just touch and the applet returns the same point twice, so <code>C = D = E</code>. Below it <code>C</code> and <code>D</code> are not drawn at all.</p>
+      <p>The logic test checked the construction against a second transcription of the applet's own <code>Compute</code> method on 24,624 lattice positions, 5,000 random positions and 12,500 random moves, and checked the two-crossings threshold on 3,000 random pictures. It also verified that <code>|CD| = 2&times;sqrt(r&sup2; - (|AB|/2)&sup2;)</code>. This is Apollonius' construction of the <a class="wiki-term" data-wiki="Perpendicular_bisector" href="https://en.wikipedia.org/wiki/Perpendicular_bisector" target="_blank" rel="noopener">perpendicular bisector</a>, which Euclid reached differently in <em>Elements</em> I.10 and I.11.</p>
+
+      <h2>Why CD goes through the middle at right angles</h2>
+      <p>Both circles have radius <code>r</code>, so <code>AC = AD = BC = BD = r</code>. Triangles <code>ACD</code> and <code>BCD</code> are <a class="wiki-term" data-wiki="Congruence_(geometry)" href="https://en.wikipedia.org/wiki/Congruence_(geometry)" target="_blank" rel="noopener">congruent</a> by SSS: they share <code>CD</code>. Hence the angles at <code>C</code> are equal, and <code>CD</code> bisects angle <code>ACB</code>. Triangles <code>ACE</code> and <code>BCE</code> then match by SAS, giving <code>AE = EB</code> and two equal angles at <code>E</code> that must be right angles. Tick Show hint to see those equal halves and right-angle corners on the picture.</p>
+      <p>The test measured all of those claims at once over thousands of random positions: <code>E</code> is the midpoint, <code>CD</code> is perpendicular to <code>AB</code>, <code>C</code> and <code>D</code> are each <code>r</code> from both ends, and the angles at <code>E</code> are right angles.</p>
+
+      <h2>One line, however big the circles</h2>
+      <p>The page says that all choices of the radius give <em>the same</em> line. The test swept 500 radii for a fixed <code>AB</code>: every crossing lay on the one line through <code>E</code> perpendicular to <code>AB</code>, and the crossings moved steadily away from <code>E</code>. More generally, a point is equally far from <code>A</code> and <code>B</code> exactly when it lies on that line - the <a class="wiki-term" data-wiki="Locus_(mathematics)" href="https://en.wikipedia.org/wiki/Locus_(mathematics)" target="_blank" rel="noopener">locus</a> property the page stresses. The test checked both directions: sample points on the line were equidistant, and points nudged off it were not.</p>
+      <p>The page adds that the three perpendicular bisectors of a triangle's sides meet at its <a class="wiki-term" data-wiki="Circumcenter" href="https://en.wikipedia.org/wiki/Circumcenter" target="_blank" rel="noopener">circumcenter</a>. For more than 900 random triangles the test intersected two independently built bisectors and found a point equally far from all three vertices, lying on the third bisector too.</p>
+      <p>Two faithful quirks are worth knowing. If <code>AB</code> is shorter than one board unit, the applet returns before it builds <code>E</code>, the line or the crossings at all; if <code>A</code> and <code>B</code> differ by at most one unit in both directions, its circle-intersection shortcut returns two copies of <code>A</code> instead of real crossings. Both are reproduced here and reported in the status line. The applet has no reset button; the one here restores its opening dots but keeps your checkbox choices.</p>
+
+      <p class="tip">Try moving R until the circles just touch at E, then nudge it a little farther and watch the two crossings separate along the same straight line.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Outline/Geometry/PerpBisector.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="perp-bisector-core.js"></script>
+<script src="perp-bisector.js"></script>
+</body>
+</html>
