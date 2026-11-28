@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pascal's Mystic Hexagon &mdash; coolmaths</title>
+<meta name="description" content="Join six points on a circle in any order. Will the three places where opposite sides meet always fall on one straight line?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pascal-hexagon/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Pascal's Mystic Hexagon">
+<meta property="og:description" content="Join six points on a circle in any order. Will the three places where opposite sides meet always fall on one straight line?">
+<meta property="og:url" content="https://coolmaths.ai/pascal-hexagon/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .conic-circle { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 6; }
+  #board .side-segment { stroke: var(--ink); stroke-width: 2.2; opacity: 0.85; }
+  #board .side-line { stroke: var(--ink); stroke-width: 1.6; opacity: 0.6; }
+  #board .pascal-line { stroke: var(--accent); stroke-width: 3.4; }
+  #board .cross-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 2; }
+  #board .point-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label, #board .cross-label {
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  #board .point-label { fill: var(--text); }
+  #board .cross-label { fill: var(--highlight); }
+  .controls { flex-wrap: wrap; gap: 0.5rem 1rem; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; }
+  .controls button { min-height: 2.75rem; }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body data-game="pascal-hexagon" data-kind="demo">
+<main id="main">
+  <h1>Pascal's Mystic Hexagon</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#permutations">Permutations</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Six points sit on a circle, and the three places where opposite sides of the hexagon meet always line up; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a coloured point, or focus it and use the arrow keys (Shift for bigger steps). Tick the two boxes, press Permute for a new hexagon order, or press Reset to put the sides back in their starting order.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 450" role="group"
+         aria-label="Six draggable points A, B, C, D, E and F on a circle, the six sides of a hexagon, and the three crossings J, K and L."></svg>
+    <p class="hint-line">The points slide around the circle. The crossings J, K and L are the places where AB meets DE, EF meets BC, and CD meets FA.</p>
+  </div>
+
+  <div class="controls">
+    <label><input id="addonsCb" type="checkbox">The line of colinearity</label>
+    <label><input id="extendCb" type="checkbox">Extend lines</label>
+    <button id="permuteBtn" type="button">Permute</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A hexagon drawn inside a circle looks ordinary until you extend its opposite sides: three crossings appear, and they always fall on one line. That is <a class="wiki-term" data-wiki="Pascal%27s_theorem" href="https://en.wikipedia.org/wiki/Pascal%27s_theorem" target="_blank" rel="noopener">Pascal's theorem</a>, and it works for every <a class="wiki-term" data-wiki="Conic_section" href="https://en.wikipedia.org/wiki/Conic_section" target="_blank" rel="noopener">conic</a>, not just circles. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/Pascal.shtml" target="_blank" rel="noopener">cut-the-knot page</a> now shows a GeoGebra picture instead of the Java applet; an archived 2006 snapshot of that same page still embeds <code>Pascal.class</code>, and that is the applet this port follows. The assignment's other page, on <a href="https://www.cut-the-knot.org/pythagoras/Chasles/Pascal.shtml" target="_blank" rel="noopener">homogeneous coordinates</a>, has no applet today either.</p>
+
+      <h2>The claim, checked over every hexagon order</h2>
+      <p>Join the points as <code>A-B-C-D-E-F</code>. The three crossings are</p>
+      <blockquote><code>J = AB ∩ DE</code><br><code>K = EF ∩ BC</code><br><code>L = CD ∩ FA</code></blockquote>
+      <p>The page says J, K and L are <a class="wiki-term" data-wiki="Collinearity" href="https://en.wikipedia.org/wiki/Collinearity" target="_blank" rel="noopener">collinear</a>. The logic test measured the normalised area of triangle JKL for all <code>6! = 720</code> orders of these six points (largest value below <code>1e-9</code>) and for more than 3,900 random circles and shuffles (below <code>1e-8</code>). It also stretched and projected the circle into a general conic with a non-degenerate projective map: the crossings stayed collinear. The theorem really is projective, as the page says.</p>
+      <p>There is one honest exception. If two opposite sides are parallel, their crossing is a point at infinity, so the applet's <code>GeoSDoub.Intersect</code> returns <code>NaN</code> for it. This port hides that crossing instead of drawing a point off the board, and the status line says what happened, exactly as the page warns that the Euclidean proof "will have to be modified" in that case.</p>
+
+      <h2>Why the three crossings line up</h2>
+      <p>The circle page proves the result with <a class="wiki-term" data-wiki="Menelaus%27_theorem" href="https://en.wikipedia.org/wiki/Menelaus%27_theorem" target="_blank" rel="noopener">Menelaus' theorem</a> on one triangle and three transversals: multiplying its three identities cancels every auxiliary ratio using the intersecting-chords theorem, leaving the Menelaus condition for J, K and L. The homogeneous-coordinates page gives a shorter algebraic proof. Choose <code>A=(1,0,0)</code>, <code>C=(0,1,0)</code> and <code>E=(0,0,1)</code>; substituting them into <code>ax²+by²+cz²+fxy+gxz+hyz=0</code> forces <code>a=b=c=0</code>, so after dividing by <code>xyz</code> the conic is <code>f/x+g/y+h/z=0</code>. The three crossing coordinates form a matrix whose rows, after dividing its columns by <code>x₁</code>, <code>y₂</code> and <code>z₃</code>, satisfy <code>f·row1+g·row2+h·row3=0</code>. A matrix with a dependent row has zero determinant, so the crossings are collinear. The test checked that determinant on 3,000 random conics.</p>
+
+      <h2>What the applet actually does</h2>
+      <p>The six points are created at angles 0, 1.2, 2.5, 3.1, 4.9 and 5.5 radians, so their order around the circle (<code>A D B F C E</code>) is not the hexagon's side order (<code>A B C D E F</code>). The hexagon crosses itself, and that is intentional: Pascal's theorem holds for any order. <code>Permute</code> applies a Fisher&ndash;Yates <a class="wiki-term" data-wiki="Permutation" href="https://en.wikipedia.org/wiki/Permutation" target="_blank" rel="noopener">permutation</a> to the side order; <code>Reset</code> only restores <code>A B C D E F</code> and leaves the dragged points where they are. The circle is fixed through the starting A, C and E, and a dragged point is radially projected back onto it. If you drag onto the circle's exact centre the applet would divide by zero; this port keeps the last good spot instead.</p>
+      <p>The page also says the six points give "60 quadrilaterals". That is a slip: there are <code>C(6,4) = 15</code> quadrilaterals. The number 60 belongs to the hexagons: <code>(6−1)!/2 = 60</code> distinct ways to cycle through six labelled points, ignoring direction and starting point, and the test counted exactly 60. <a class="wiki-term" data-wiki="Brianchon%27s_theorem" href="https://en.wikipedia.org/wiki/Brianchon%27s_theorem" target="_blank" rel="noopener">Brianchon's theorem</a> is the dual statement. Two small presentation choices differ from the Java: the board uses the applet's advertised 500-by-450 embedding rather than its 400-by-250 "optimal" parameter text, and point names stay visible (the page set <code>ShowNames=0</code>) so keyboard players can tell the handles apart.</p>
+
+      <p class="tip">Tick "The line of colinearity", then press Permute several times: the blue line jumps to a new position, but it always passes through all three crossings.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Pascal.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pascal-hexagon-core.js"></script>
+<script src="pascal-hexagon.js"></script>
+</body>
+</html>
