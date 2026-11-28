@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Propeller Tiling &mdash; coolmaths</title>
+<meta name="description" content="Drag the six corners of a propeller-shaped unit cell. Can you see why its copies tile the plane and why three hexagon centres always form a triangle like the first one?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/propeller-tiling/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Propeller Tiling">
+<meta property="og:description" content="Drag the six corners of a propeller-shaped unit cell. Can you see why its copies tile the plane and why three hexagon centres always form a triangle like the first one?">
+<meta property="og:url" content="https://coolmaths.ai/propeller-tiling/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  /* The coloured tiles carry the applet's own palette; mid tones keep them
+     legible on both the light and the dark stage. */
+  #board .tile { stroke: var(--ink); stroke-width: 0.8; stroke-opacity: 0.55; }
+  #board .tile-original { fill: #d9b73b; }
+  #board .tile-inverted { fill: #df8a3c; }
+  #board .tile-copy { fill: #49a276; fill-opacity: 0.9; }
+  #board .guide-spoke { stroke: var(--muted); stroke-width: 1.2; }
+  #board .guide-mid { stroke: var(--accent); stroke-width: 1.4; }
+  #board .theorem-line { stroke: var(--accent); stroke-width: 2; }
+  #board .centre-dot { fill: var(--ink); }
+  #board .hex-dot { fill: #d95656; }
+  #board .mid-dot { fill: var(--stage); stroke: var(--accent); stroke-width: 2; }
+  #board .shape-hit { fill: transparent; pointer-events: all; cursor: grab; }
+  #board .geom-handle { stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .handle-a { fill: var(--good); }
+  #board .handle-p { fill: var(--accent); }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--text); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .controls button { min-height: 2.75rem; }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body data-game="propeller-tiling" data-kind="demo">
+<main id="main">
+  <h1>Propeller Tiling</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the six corners of a propeller picture and watch its copies fit together to cover the plane; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a round point, or focus it and press the arrow keys (Shift for bigger steps). Drag inside the hexagon to move all six points at once, and use the buttons to show names, hide the tiling, start again or try a new triangle.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 600 420" role="group"
+         aria-label="A tiled patch of triangles and hexagons with six draggable points A0, A1, A2, P0, P1 and P2. Black dots mark neighbouring hexagon centres and red dots mark the hexagon centres beside the original triangle."></svg>
+    <p class="hint-line">Green tiles are copies of the yellow unit cell; the orange tile is its half-turn partner. The small blue triangle joins three midpoints, and the blue lines across cells join the black dots.</p>
+  </div>
+
+  <div class="controls">
+    <button id="namesBtn" type="button" aria-pressed="false">Show point names</button>
+    <button id="tilingBtn" type="button" aria-pressed="true">Hide tiling</button>
+    <button id="randomBtn" type="button">New triangle</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Stuart Anderson's article on the <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PropellerTiling.shtml" target="_blank" rel="noopener">original cut-the-knot page</a> proves the asymmetric-propeller theorem without complex numbers. The live page still embeds the Java applet this port follows, and its article text is intact, including the instruction to rotate by &pi;; the plain-text extract used during porting dropped that symbol, not the page. Here the same picture is drawn from plain numbers, so every claim can be measured.</p>
+
+      <h2>Building one unit cell</h2>
+      <p>Start with a triangle <code>A0 A1 A2</code>. Put <code>P_i</code> at the reflection of the <a class="wiki-term" data-wiki="Centroid" href="https://en.wikipedia.org/wiki/Centroid" target="_blank" rel="noopener">centroid</a> in <code>A_i</code>. For each side, apply the direct <a class="wiki-term" data-wiki="Similarity_(geometry)" href="https://en.wikipedia.org/wiki/Similarity_(geometry)" target="_blank" rel="noopener">similarity</a> centred at <code>A_i</code> that sends the next corner to the one after it; the image of <code>P_i</code> is <code>L_i</code>. The yellow original and its three orange/green copies form the unit cell. A <a class="wiki-term" data-wiki="Point_reflection" href="https://en.wikipedia.org/wiki/Point_reflection" target="_blank" rel="noopener">half-turn</a> about <code>M1</code>, the midpoint of <code>P2</code> and <code>L1</code>, supplies the inverted partner; eight copies are placed by <a class="wiki-term" data-wiki="Translation_(geometry)" href="https://en.wikipedia.org/wiki/Translation_(geometry)" target="_blank" rel="noopener">translations</a>.</p>
+
+      <h2>Three periodicities, two of them independent</h2>
+      <p>Write <code>M_i = (P_(i+1) + L_i) / 2</code>. The applet uses the two steps <code>v1 = 2(M1 - M0)</code> and <code>v2 = 2(M2 - M0)</code>; a third step <code>v3 = v2 - v1</code> is their difference, so only two are independent, just as the article says. Following four corresponding sides across the tiling moves a point by one of these steps. The logic test checks all 216 cell points, 108 guide segments and eight blue segments against a second transcription written with complex multiplication, in 375 positions: a lattice sweep and 320 random triangles with freely moved <code>P</code> points.</p>
+
+      <h2>The similar triangle and its midpoints</h2>
+      <p>Take the <code>M0</code> points in the home cell, the cell shifted by <code>v2</code>, and the cell shifted by <code>-v1</code> &mdash; the three black dots. In every tested position their triangle is directly similar to <code>A0 A1 A2</code>, matching the page's claim that corresponding points in three mutually neighbouring cells form a similar triangle. The three red dots bisect its sides, so they form its medial triangle, also similar to the original. The page has a small typo, "they themselves for a triangle"; it means "form a triangle".</p>
+
+      <h2>Hexagons, and two faithful quirks</h2>
+      <p>Because each <a class="wiki-term" data-wiki="Hexagon" href="https://en.wikipedia.org/wiki/Hexagon" target="_blank" rel="noopener">hexagon</a> is copied by a half-turn, its opposite sides are parallel and equal and its centre is the midpoint of each pair of opposite corners. The test confirms that around every red dot. The article's passing remark that each triangle touches three other triangles and three hexagons also holds exactly: the original meets just its three similar copies at its corners, and none of its three sides is shared with another coloured triangle, so each side faces a hexagonal gap.</p>
+      <p>The bytecode keeps an angle branch returning &pi; when the cosine exceeds 0.99, but its other condition needs a negative squared distance, so it can never run: collinear points get angle zero. The port keeps that dead branch. The applet's <code>ShowNames</code> and <code>UseColor</code> flags are set but never read by its drawing code; here they become real Show names and Tiling buttons. Reset, New triangle, keyboard movement and the two-pixel drag limit are presentation additions, not changes to the geometry.</p>
+
+      <p class="tip">Try dragging <code>P1</code> far out until the green cells stretch, then switch the tiling off and back on to see that the red dots remain the midpoints of the black-dot triangle.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PropellerTiling.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="propeller-tiling-core.js"></script>
+<script src="propeller-tiling.js"></script>
+</body>
+</html>
