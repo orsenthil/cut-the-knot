@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Polar Circle &mdash; coolmaths</title>
+<meta name="description" content="Drag a triangle's corners and slide a circle centred at its orthocenter. Can you make the red and magenta circles trade places?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/polar-circle/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Polar Circle">
+<meta property="og:description" content="Drag a triangle's corners and slide a circle centred at its orthocenter. Can you make the red and magenta circles trade places?">
+<meta property="og:url" content="https://coolmaths.ai/polar-circle/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+    overflow: hidden;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .side { stroke: var(--ink); stroke-width: 2.4; fill: none; }
+  #board .altitude { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 4 3; }
+  #board .circle-circum { stroke: #d05252; stroke-width: 2.4; fill: none; }
+  #board .circle-nine { stroke: #c756c7; stroke-width: 2.4; fill: none; }
+  #board .circle-polar { stroke: #35a46b; stroke-width: 2.8; fill: none; }
+  #board .inverse-circum { stroke: #d05252; stroke-width: 1.7; stroke-dasharray: 5 4; fill: none; opacity: 0.85; }
+  #board .inverse-nine { stroke: #c756c7; stroke-width: 1.7; stroke-dasharray: 5 4; fill: none; opacity: 0.85; }
+  #board .inverse-circum-line { stroke: #d05252; stroke-width: 1.7; stroke-dasharray: 5 4; opacity: 0.85; }
+  #board .inverse-nine-line { stroke: #c756c7; stroke-width: 1.7; stroke-dasharray: 5 4; opacity: 0.85; }
+  #board .matched { stroke: var(--good); stroke-width: 3.4; }
+  #board .foot-dot { fill: #c756c7; stroke: var(--stage); stroke-width: 1.5; }
+  #board .h-dot { fill: #35a46b; stroke: var(--stage); stroke-width: 2; }
+  #board .eye-dot { fill: var(--good); stroke: var(--stage); stroke-width: 2; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font: 700 0.85rem var(--font);
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .hint-line {
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls { gap: 0.8rem; }
+  .radius-control {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .radius-control input { width: min(12rem, 60vw); accent-color: var(--accent); }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="polar-circle" data-kind="demo">
+<main id="main">
+  <h1>Polar Circle</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the corners of a triangle and watch three circles change; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a coloured corner, or focus it and press the arrow keys (Shift for bigger steps). Slide the bar to resize the green circle and tick Show names to see the point names.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="A triangle with three draggable corners, its three altitudes, a red circumcircle, a magenta nine-point circle, a green circle at the orthocenter, and the inverses of the red and magenta circles."></svg>
+    <p class="hint-line">Red is the circle through the three corners, magenta is the circle through the altitude feet, and green is the circle you can resize.</p>
+  </div>
+
+  <div class="controls">
+    <label class="radius-control" for="radius">Green circle radius: <output id="radiusOut" for="radius">100</output>
+      <input id="radius" type="range" min="20" max="200" step="1" value="100" aria-label="Green circle radius, from 20 to 200">
+    </label>
+    <label class="radius-control" for="names"><input id="names" type="checkbox"> Show names</label>
+    <button id="resetBtn" type="button" class="primary">Reset picture</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>One green circle centred at the <a class="wiki-term" data-wiki="Orthocenter" href="https://en.wikipedia.org/wiki/Orthocenter" target="_blank" rel="noopener">orthocenter</a> can turn the circle through the corners into the circle through the feet of the altitudes. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PolarCircle.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds this Java applet, twice, with the panel at 600 by 550 pixels; this page uses the applet's suggested 400 by 300 board with the same relative opening triangle, the same radius scrollbar (20 to 200, starting at 100) and the same Show names box (off by default, because the live page passes no ShowNames parameter). The applet has no reset control; the Reset picture button added here restores its opening triangle and radius while keeping the names choice. The page has no formulas rendered as text, so its claims below come from its words and the applet's bytecode.</p>
+
+      <h2>Three equal powers</h2>
+      <p>Drop the altitudes and call their feet <code>Ha</code>, <code>Hb</code>, <code>Hc</code>. The page says the orthocenter <code>H</code> has equal <a class="wiki-term" data-wiki="Power_of_a_point" href="https://en.wikipedia.org/wiki/Power_of_a_point" target="_blank" rel="noopener">powers</a> with respect to the three circles drawn on the sides as diameters, and writes them as</p>
+      <blockquote><code>HA &times; HHa = HB &times; HHb = HC &times; HHc</code>.</blockquote>
+      <p>The logic test measured these products on more than a hundred random obtuse triangles, with a second transcription of the applet's altitude feet and line intersection; they agreed to within a relative error of <code>1e-7</code>. This is the <a class="wiki-term" data-wiki="Radical_center" href="https://en.wikipedia.org/wiki/Radical_center" target="_blank" rel="noopener">radical center</a> property the page names: <code>H</code> is the one point with the same power for all three diameter circles.</p>
+
+      <h2>The radius of the polar circle</h2>
+      <p>The page defines the polar circle as centred at <code>H</code> with radius <code>R</code> satisfying <code>R&sup2; = HA &times; HHa</code>, and says it exists only for obtuse triangles. Because the power of <code>H</code> for a side's diameter circle is exactly <code>R&sup2;</code>, the tangent from <code>H</code> to that circle has length <code>R</code> — which is the applet's way of making the green circle meet each diameter circle at a right angle. The test checked <code>d&sup2; = R&sup2; + r&sup2;</code> for all three diameter circles on every sampled obtuse triangle, and found a negative product for random acute triangles, so a real radius is indeed unavailable there. When you make one angle obtuse by dragging, the status line prints the radius to try.</p>
+
+      <h2>Inversion swaps the two circles</h2>
+      <p>Set the green radius to the polar radius from the line above. Inverting in the green circle then sends each corner to its own altitude foot: <code>A</code> to <code>Ha</code>, <code>B</code> to <code>Hb</code>, <code>C</code> to <code>Hc</code>. So the red circumcircle through the corners becomes the magenta <a class="wiki-term" data-wiki="Nine-point_circle" href="https://en.wikipedia.org/wiki/Nine-point_circle" target="_blank" rel="noopener">nine-point circle</a> through the feet, and the magenta circle becomes the red one. The test checked both directions over a hundred obtuse triangles; it also checked the page's note that a circle and its <a class="wiki-term" data-wiki="Inversive_geometry" href="https://en.wikipedia.org/wiki/Inversive_geometry" target="_blank" rel="noopener">inverse</a> meet only on the green circle, at hundreds of crossing points.</p>
+      <p>The page says that when the radius makes the two red circles coincide you can see orthogonal circles. That is a second, different radius: <code>R&sup2;</code> equal to the power of <code>H</code> for the circumcircle, which is twice the polar-radius squared. At that setting the red circle is its own inverse and is orthogonal to the green one; the test found it and confirmed the right angle. The applet's three little "eye" markers light up at the polar radius instead, when the inverse of the red circle has landed on the magenta one and vice versa. A faithful quirk: when both land within three pixels the applet copies each original circle over its inverse, which is why the dashed circles sit exactly on the solid ones at that setting. Another quirk is its bytecode fallback: if the circle being inverted passes within <code>100</code> units of <code>H</code> in power, the applet draws a tangent line instead of the inverse circle; this page draws that line too.</p>
+
+      <h2>Sides as polars</h2>
+      <p>With respect to the polar circle, the <a class="wiki-term" data-wiki="Pole_and_polar" href="https://en.wikipedia.org/wiki/Pole_and_polar" target="_blank" rel="noopener">polar</a> of <code>A</code> is the line through <code>Ha</code> at right angles to <code>HA</code> — that is the side <code>BC</code>. Likewise the polar of <code>B</code> is <code>CA</code> and the polar of <code>C</code> is <code>AB</code>. A triangle whose sides are the polars of the opposite corners is called self-conjugate, so the page's closing claim that every obtuse triangle is self-conjugate with respect to its polar circle holds. The test checked the perpendicular foot and the dot-product form <code>(A &minus; H) &middot; (X &minus; H) = R&sup2;</code> for all three sides on every sampled obtuse triangle.</p>
+
+      <p class="tip">Drag <code>C</code> down towards <code>AB</code> until the angle at <code>C</code> becomes obtuse, then slide the green radius to the number the status line suggests and watch the dashed circles settle on the solid ones.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PolarCircle.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="polar-circle-core.js"></script>
+<script src="polar-circle.js"></script>
+</body>
+</html>
