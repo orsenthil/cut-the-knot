@@ -1396,6 +1396,16 @@ const GAMES = {
   "midpoints-in-isosceles-triangle": (page) => dragFirstHandle(page),
   "minkowski-addition": (page) => dragFirstHandle(page),
   "miquel": (page) => dragFirstHandle(page),
+  "miquel-theorem-for-circles": (page) => dragFirstHandle(page),
+  "mirabilis": (page) => dragFirstHandle(page),
+  "mirror-size": (page) => dragFirstHandle(page),
+  "mirror-sphere": (page) => dragFirstHandle(page),
+  "missed-bottema": (page) => dragFirstHandle(page),
+  "mixtilinear-concurrence": (page) => dragFirstHandle(page),
+  "mixtilinear-construction": (page) => dragFirstHandle(page),
+  "mixtilinear-like": (page) => dragFirstHandle(page),
+  "mixtilinear-sangaku": (page) => dragFirstHandle(page),
+  "mixtilinear-sangaku-3": (page) => dragFirstHandle(page),
   "binomial-option-tree": async (page) => {
     await page.selectOption("#nIn", "6");
   },

@@ -2505,6 +2505,16 @@ check("midpoints: the saved empty chain round-trips", read["midpoints"]?.n === 0
 check("midpoints-in-isosceles-triangle: AD perpendicular CH with the page slip flagged", read["midpoints-in-isosceles-triangle"]?.ADperpCH === true && read["midpoints-in-isosceles-triangle"].rightAngleAtK === true && read["midpoints-in-isosceles-triangle"].pageCHperpAM === false);
 check("minkowski-addition: the sum shape shifts opposite to the origin", read["minkowski-addition"]?.savedReadable === true && read["minkowski-addition"].sumShift.x === -read["minkowski-addition"].shift.x && read["minkowski-addition"].sumShift.y === -read["minkowski-addition"].shift.y);
 check("miquel: the three pivot circles concur at the saved point", read["miquel"]?.concurrent === true && read["miquel"].largestConcurrencyError < 1e-8 && read["miquel"].savedMiquelPointMatches === true);
+check("miquel-theorem-for-circles: saved five-circle figure round-trips", read["miquel-theorem-for-circles"]?.valid === true && read["miquel-theorem-for-circles"].savedCirclesMatchCore === true && typeof read["miquel-theorem-for-circles"].claimApplies === "boolean");
+check("mirabilis: saved logarithmic spiral keeps its scale per turn", read["mirabilis"]?.reading.point.scalePerFullTurn === 1.82 && read["mirabilis"].reading.rotationGap === 0 && read["mirabilis"].reading.r1Guard.stuck === true);
+check("mirror-size: the saved mirror is half the head-to-toe span", read["mirror-size"]?.savedReadable === true && read["mirror-size"].reading.midline.exactlyHalf === true && read["mirror-size"].reading.rayCrossings.agreeWithMidpoints === true);
+check("mirror-sphere: saved ray stops at MaxIt without reaching the body", read["mirror-sphere"]?.savedReadable === true && read["mirror-sphere"].savedUpMatches === true && read["mirror-sphere"].reading.reflectionsDrawn === 499 && read["mirror-sphere"].reading.reachesBody === false);
+check("missed-bottema: equal arms and 120 degrees at M'", read["missed-bottema"]?.valid === true && read["missed-bottema"].reading.arms.equal === true && read["missed-bottema"].reading.angleAtMprimeDegrees === 120);
+check("mixtilinear-concurrence: saved circles give M, O, I collinear", read["mixtilinear-concurrence"]?.savedReadable === true && read["mixtilinear-concurrence"].reading.claimsHold === true && read["mixtilinear-concurrence"].reading.allInside === true && read["mixtilinear-concurrence"].reading.collinearity < 1e-8);
+check("mixtilinear-construction: saved radius and chord identities hold", read["mixtilinear-construction"]?.savedReadable === true && read["mixtilinear-construction"].reading.valid === true && read["mixtilinear-construction"].reading.claims.radiusFormula.holds === true && read["mixtilinear-construction"].reading.claims.chordLengths.holds === true);
+check("mixtilinear-like: saved reciprocal identity round-trips", read["mixtilinear-like"]?.savedGeoMatchesCore === true && read["mixtilinear-like"].reading.reciprocal === read["mixtilinear-like"].reading.expected && read["mixtilinear-like"].reading.residual === 0);
+check("mixtilinear-sangaku: saved right-angle circle has radius 2r", read["mixtilinear-sangaku"]?.savedReadable === true && read["mixtilinear-sangaku"].reading.radiusRatio === 2 && read["mixtilinear-sangaku"].reading.identities.twiceR.holds === true && read["mixtilinear-sangaku"].reading.identities.legsMinusDiameter.holds === true);
+check("mixtilinear-sangaku-3: saved diameters give the circumcircle rule", read["mixtilinear-sangaku-3"]?.valid === true && read["mixtilinear-sangaku-3"].savedMatchesCore === true && read["mixtilinear-sangaku-3"].difference < 1e-8 && Math.abs(read["mixtilinear-sangaku-3"].computed - read["mixtilinear-sangaku-3"].actual) < 1e-8);
 {
   const wg = read.wgraphs;
   check("wgraphs: the cheapest edge is the only legal first mark", wg?.markedCount === 0 && wg.legalMoves.join() === "2" && wg.minimumSpanningTreeWeight === 16);
@@ -3207,6 +3217,30 @@ check("delta-hedging: one day in, 0.52 shares held", read["delta-hedging"]?.day 
   check("minkowski-addition/opposite_shift: equal opposite shifts and parallelogram", shift.oppositeSum.x === 0 && shift.oppositeSum.y === 0 && shift.shiftLengths.difference === 0 && shift.parallelogram.bothBisectedAtMidAB === true);
   const pivot = runGameLogic("miquel", "pivot_circles", {});
   check("miquel/pivot_circles: three circles meet at one Miquel point", pivot.concurrent === true && pivot.largestConcurrencyError < 1e-8);
+}
+
+// The batch-43 tutor actions also run their real cores, not just saved positions.
+{
+  const six = runGameLogic("miquel-theorem-for-circles", "six_circle_theorem", {});
+  check("miquel-theorem-for-circles/six_circle_theorem: both triples concur", six.redCirclesConcurrent === true && six.purpleCirclesConcurrent === true && six.trueRedCommonPoint.largestGap < 1e-8 && six.truePurpleCommonPoint.largestGap < 1e-8);
+  const spiral = runGameLogic("mirabilis", "self_similarity", { point: [220, 200] });
+  check("mirabilis/self_similarity: a full turn scales the radius by 1.82", spiral.scalePerFullTurn === 1.82 && spiral.stuck === false && spiral.trace.degenerate === false);
+  const mirror = runGameLogic("mirror-size", "half_height", {});
+  check("mirror-size/half_height: mirror H/2 at every distance and eye height", mirror.figure.exactlyHalf === true && mirror.allRowsAreHalf === true && mirror.figure.topToBottom / 2 === mirror.figure.mirrorAC);
+  const ray = runGameLogic("mirror-sphere", "trace_reflection", {});
+  check("mirror-sphere/trace_reflection: non-returning ray is cut off at MaxIt", ray.reflectionsDrawn === 499 && ray.reachesBody === false && ray.stoppedByMaxIt === true);
+  const miss = runGameLogic("missed-bottema", "check_claims", {});
+  check("missed-bottema/check_claims: equal arms and 120 degrees", miss.arms.equal === true && miss.angleAtMprimeDegrees === 120 && Object.values(miss.claims).every(Boolean) === true);
+  const conc = runGameLogic("mixtilinear-concurrence", "concurrence", {});
+  check("mixtilinear-concurrence/concurrence: M common and on OI", conc.claimsHold === true && conc.allInside === true && conc.concurrency === 0 && conc.collinearity === 0);
+  const con = runGameLogic("mixtilinear-construction", "construction", {});
+  check("mixtilinear-construction/construction: radius, chord and perpendicular", con.claims.radiusFormula.holds === true && con.claims.chordLengths.holds === true && con.claims.DE_perpendicular_to_AI_through_I === true);
+  const recip = runGameLogic("mixtilinear-like", "reciprocal_and_invariance", {});
+  check("mixtilinear-like/reciprocal_and_invariance: 1/q sum with q invariant", recip.diagram.holds === true && recip.diagram.residual === 0 && recip.invariant.qUnchanged === true);
+  const sang = runGameLogic("mixtilinear-sangaku", "sangaku_radii", {});
+  check("mixtilinear-sangaku/sangaku_radii: r1 = 2r and r1 = a+b-c", sang.radiusRatio === 2 && sang.identities.twiceR.holds === true && sang.identities.legsMinusDiameter.holds === true);
+  const s3 = runGameLogic("mixtilinear-sangaku-3", "sangaku_rule", { x: 19.338941, y: 15.327828, z: 17.499831 });
+  check("mixtilinear-sangaku-3/sangaku_rule: printed denominator is the typo", s3.rule.computed !== s3.rule.printed && s3.rule.correctDenominator === "(x−y)²z²" && s3.whereTheMisprintAgrees.whenXEqualsY.agrees === true);
 }
 
 // A game with no reader, and a position that makes no sense.

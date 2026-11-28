@@ -899,6 +899,16 @@ const CORE_GLOBALS = {
   "midpoints-in-isosceles-triangle/midpoints-in-isosceles-triangle-core.js": ["MidpointsInIsoscelesTriangleCore"],
   "minkowski-addition/minkowski-addition-core.js": ["MinkowskiAdditionCore"],
   "miquel/miquel-core.js": ["MiquelCore"],
+  "miquel-theorem-for-circles/miquel-theorem-for-circles-core.js": ["MiquelTheoremForCirclesCore"],
+  "mirabilis/mirabilis-core.js": ["MirabilisCore"],
+  "mirror-size/mirror-size-core.js": ["MirrorSizeCore"],
+  "mirror-sphere/mirror-sphere-core.js": ["MirrorSphereCore"],
+  "missed-bottema/missed-bottema-core.js": ["MissedBottemaCore"],
+  "mixtilinear-concurrence/mixtilinear-concurrence-core.js": ["MixtilinearConcurrenceCore"],
+  "mixtilinear-construction/mixtilinear-construction-core.js": ["MixtilinearConstructionCore"],
+  "mixtilinear-like/mixtilinear-like-core.js": ["MixtilinearLikeCore"],
+  "mixtilinear-sangaku/mixtilinear-sangaku-core.js": ["MixtilinearSangakuCore"],
+  "mixtilinear-sangaku-3/mixtilinear-sangaku-3-core.js": ["MixtilinearSangaku3Core"],
 };
 
 const games = [];
