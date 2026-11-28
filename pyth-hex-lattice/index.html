@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pyth Hex Lattice &mdash; coolmaths</title>
+<meta name="description" content="Two different honeycombs cover the plane with the same right triangle. Their hexagons have equal area: what does that tell us about the square on the hypotenuse?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pyth-hex-lattice/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Pyth Hex Lattice">
+<meta property="og:description" content="Two different honeycombs cover the plane with the same right triangle. Their hexagons have equal area: what does that tell us about the square on the hypotenuse?">
+<meta property="og:url" content="https://coolmaths.ai/pyth-hex-lattice/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .hex { stroke-width: 1.4; stroke-linejoin: round; }
+  #board .straight-hex { fill: none; stroke: var(--muted); }
+  #board .straight-hex.filled { fill: var(--accent-soft); stroke: var(--accent); }
+  #board .skewed-hex { fill: none; stroke: var(--muted); stroke-dasharray: 3 3; }
+  #board .skewed-hex.filled { fill: var(--highlight); stroke: var(--accent); }
+  #board .tri-shape {
+    fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.6; stroke-linejoin: round;
+  }
+  #board .tri-right-angle { fill: none; stroke: var(--good); stroke-width: 1.8; }
+  #board .tri-label {
+    font: 700 0.95rem var(--font); fill: var(--text); pointer-events: none;
+    paint-order: stroke; stroke: var(--stage); stroke-width: 3px; stroke-linejoin: round;
+  }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .overlay-handle { fill: var(--highlight); stroke: var(--ink); stroke-width: 2.5; cursor: grab; }
+  #board .overlay-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  .stage-note { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+  .controls { flex-wrap: wrap; }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="pyth-hex-lattice" data-kind="demo">
+<main id="main">
+  <h1>Pyth Hex Lattice</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#area">Area</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This picture shows two honeycomb patterns built from the same right triangle; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Choose Triangle, Demonstration, Stationary or Moving. Drag a corner to change the triangle, drag the small handle to slide one pattern, or press Reset to start over.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 340" role="group"
+         aria-label="Four views of a right triangle and two hexagon tessellations: draggable triangle corners in Triangle view, a draggable overlay handle in Demonstration and Moving views.">
+    </svg>
+    <p class="stage-note">Triangle changes the legs. Demonstration lays the two patterns on top of each other; Stationary and Moving show them one at a time.</p>
+  </div>
+
+  <div class="controls">
+    <button id="triangleBtn" type="button" data-mode="triangle" aria-pressed="true">Triangle</button>
+    <button id="demoBtn" type="button" data-mode="demo" aria-pressed="false">Demonstration</button>
+    <button id="stationaryBtn" type="button" data-mode="stationary" aria-pressed="false">Stationary</button>
+    <button id="movingBtn" type="button" data-mode="moving" aria-pressed="false">Moving</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The page calls this Proof #38: two different <a class="wiki-term" data-wiki="Tessellation" href="https://en.wikipedia.org/wiki/Tessellation" target="_blank" rel="noopener">tessellations</a> of the plane are laid over one another. Every hexagon in one pattern lines up with a hexagon in the other, and removing the same two triangles from both leaves the squares on the sides of a right triangle. The live cut-the-knot page still contains the original <code>&lt;applet code="PythHexLattice" width=400 height=400&gt;</code> tag, but browsers no longer run Java, so this port follows the class files; no page text has changed.</p>
+
+      <h2>One lattice, two kinds of hexagon</h2>
+      <p>The applet places one hexagon at every point of the same lattice. With legs <code>a</code> and <code>b</code>, the two steps are</p>
+      <blockquote><code>u = (-a, b)</code> &nbsp; <code>v = (a + b, a)</code></blockquote>
+      <p>A cell at index <code>(i, j)</code> is centred at <code>i·u + j·v</code>, and cells with an even <code>i + j</code> are filled. The straight cell is a <a class="wiki-term" data-wiki="Hexagon" href="https://en.wikipedia.org/wiki/Hexagon" target="_blank" rel="noopener">hexagon</a> whose opposite sides are equal and parallel — a <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parahexagon</a> — with side lengths <code>a, c, b, a, c, b</code>. The skewed cell is an L-shaped hexagon with sides <code>a, a, b, b, a+b, a+b</code>. The page says one tessellation is by parahexagons; that is true of the straight one only. Both patterns share the identical lattice, which is why one can be slid across the other and matched cell for cell.</p>
+
+      <h2>Why the areas are the same</h2>
+      <p>Each of the two lattice steps spans a parallelogram of area <code>|det(u, v)| = a² + ab + b²</code>. Both hexagons have exactly that <a class="wiki-term" data-wiki="Area" href="https://en.wikipedia.org/wiki/Area" target="_blank" rel="noopener">area</a>: the logic test checks it for every whole-number pair <code>1 ≤ a, b ≤ 100</code>, and samples the fundamental cell to confirm that each tessellation covers it once with no gaps or overlaps.</p>
+      <p>The straight hexagon cuts into a square of side <code>c</code> and two right triangles of area <code>ab/2</code>. The skewed hexagon cuts into an <code>a</code>-square, a <code>b</code>-square and two copies of that same triangle. Taking the two triangles away from equal hexagons therefore leaves</p>
+      <blockquote><code>a² + b² = c²</code></blockquote>
+      <p>which is the <a class="wiki-term" data-wiki="Pythagorean_theorem" href="https://en.wikipedia.org/wiki/Pythagorean_theorem" target="_blank" rel="noopener">Pythagorean theorem</a>. The page's claims — equal hexagon areas, parahexagons in one pattern, matching lattices, and the proof after removing two triangles — all checked out; none needed correcting.</p>
+
+      <h2>Small faithful quirks</h2>
+      <p>The applet draws the skewed overlay over three times the span of the straight pattern, keeps the two legs as whole rounded pixel distances, and paints the superposition with XOR so the lines invert where the patterns cross. This port keeps the first two exactly; for the third it uses translucent tints that read in both themes. Dragging the overlay is done with one focusable handle rather than by pressing anywhere on the canvas, and Reset is a new button — the applet only had the four checkboxes. A leg of zero makes the original divide by zero; here the lattices simply disappear until the leg grows again.</p>
+
+      <p class="tip">Try Demonstration, slide the overlay with the arrow keys until a pair of hexagons lines up, then switch between Stationary and Moving to see which squares each one hides.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/pythagoras/PythHexLattice.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pyth-hex-lattice-core.js"></script>
+<script src="pyth-hex-lattice.js"></script>
+</body>
+</html>
