@@ -1416,6 +1416,16 @@ const GAMES = {
   "morley-cardi": (page) => dragFirstHandle(page),
   "morley-circles": (page) => dragFirstHandle(page),
   "morley-final": (page) => dragFirstHandle(page),
+  "morley-zsolt": (page) => dragFirstHandle(page),
+  "multifacet-cork": (page) => dragFirstHandle(page),
+  "nagel-line": (page) => dragFirstHandle(page),
+  "nagel-point": (page) => dragFirstHandle(page),
+  "napoleon": (page) => dragFirstHandle(page),
+  "napoleon-bollobas": (page) => dragFirstHandle(page),
+  "napoleon-by-transformation": (page) => dragFirstHandle(page),
+  "napoleon-properties": (page) => dragFirstHandle(page),
+  "napoleon-relative": (page) => dragFirstHandle(page),
+  "napoleon-smyth": (page) => dragFirstHandle(page),
   "binomial-option-tree": async (page) => {
     await page.selectOption("#nIn", "6");
   },

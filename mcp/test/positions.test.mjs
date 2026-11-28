@@ -2525,6 +2525,16 @@ check("morley: saved trisector triangle is equilateral at n=3", read["morley"]?.
 check("morley-cardi: saved five cardioid centres are concyclic", read["morley-cardi"]?.cardioids === 5 && Object.values(read["morley-cardi"].checks).every(Boolean) === true);
 check("morley-circles: saved 1/3 centre lines concur at Morley's centre", read["morley-circles"]?.savedMorleysMatch === true && read["morley-circles"].reading.equilateral === true && read["morley-circles"].reading.linesConcurrent === true);
 check("morley-final: saved nine axes form 27 equilateral triangles", read["morley-final"]?.reading.axes.threeParallelFamilies === true && read["morley-final"].reading.axes.sixtyDegreesApart === true && read["morley-final"].reading.triangles.total === 27 && read["morley-final"].reading.triangles.allEquilateral === true);
+check("morley-zsolt: saved equal chords match the Morley side", read["morley-zsolt"]?.thirdsSumDegrees === 60 && read["morley-zsolt"].equilateral === true && read["morley-zsolt"].equalChordsToInnerSide === true);
+check("multifacet-cork: saved slice is half its rectangle", read["multifacet-cork"]?.savedMatchesCore === true && read["multifacet-cork"].reading.slice.ratio === 2 && Math.abs(read["multifacet-cork"].reading.volumes.pageUnits.ideal - Math.PI) < 1e-9);
+check("nagel-line: saved centres satisfy all line claims", read["nagel-line"]?.valid === true && read["nagel-line"].drawingPossible === true && read["nagel-line"].allClaimsHold === true);
+check("nagel-point: saved excircle cevians concur with Ceva product 1", read["nagel-point"]?.valid === true && read["nagel-point"].ceviansThroughM === true && read["nagel-point"].cevaProduct === 1);
+check("napoleon: saved tiling centres sit on the fine lattice", read["napoleon"]?.tiles === 12 && read["napoleon"].vectors.v0.y === read["napoleon"].saved.vectors.v0.y && read["napoleon"].page.slug === "napoleon");
+check("napoleon-bollobas: saved complex vectors sum to zero", read["napoleon-bollobas"]?.reading.claims.erectedEquilateral === true && read["napoleon-bollobas"].reading.claims.napoleonEquilateral === true && Math.hypot(read["napoleon-bollobas"].vectors.sum.x, read["napoleon-bollobas"].vectors.sum.y) < 1e-6);
+check("napoleon-by-transformation: saved three-turn identity holds", read["napoleon-by-transformation"]?.savedReadable === true && Object.values(read["napoleon-by-transformation"].claims).every(Boolean) === true);
+check("napoleon-properties: saved Napoleon triangle shares ABC's centroid", read["napoleon-properties"]?.valid === true && read["napoleon-properties"].saved.measures.centroidError === 0 && read["napoleon-properties"].saved.measures.equilateralError < 1e-6);
+check("napoleon-relative: saved signed areas sum to a quarter", read["napoleon-relative"]?.valid === true && read["napoleon-relative"].claims.relativesEquilateral === true && read["napoleon-relative"].reading.areaSentence.signedIdentityHolds === true && read["napoleon-relative"].reading.areaSentence.ordinaryIsQuarter === false);
+check("napoleon-smyth: saved centre triangle is equilateral", read["napoleon-smyth"]?.claims.centreEquilateral === true && read["napoleon-smyth"].claims.ratios === true && read["napoleon-smyth"].claims.kappaLength === true);
 {
   const wg = read.wgraphs;
   check("wgraphs: the cheapest edge is the only legal first mark", wg?.markedCount === 0 && wg.legalMoves.join() === "2" && wg.minimumSpanningTreeWeight === 16);
@@ -3275,6 +3285,30 @@ check("delta-hedging: one day in, 0.52 shares held", read["delta-hedging"]?.day 
   check("morley-circles/six_centres: 1/3 centre lines concur", circles.equilateral === true && circles.linesConcurrent === true && circles.centreOnAllThreeLines === true);
   const axes = runGameLogic("morley-final", "nine_axes", {});
   check("morley-final/nine_axes: three 60-degree families and 27 equilateral triangles", axes.axes.count.lines === 9 && axes.axes.sixtyDegreesApart === true && axes.triangles.total === 27 && axes.triangles.allEquilateral === true);
+}
+
+// The batch-45 tutor actions also run their real cores, not just saved positions.
+{
+  const chords = runGameLogic("morley-zsolt", "equal_chords", {});
+  check("morley-zsolt/equal_chords: thirds sum to 60 and chords equal the side", chords.thirdsSumDegrees === 60 && chords.equilateral === true && chords.equalChordsToInnerSide === true);
+  const cork = runGameLogic("multifacet-cork", "cavalieri_slices", {});
+  check("multifacet-cork/cavalieri_slices: each slice is half its rectangle", cork.ratio === 2 && cork.idealToCylinder === 0.5 && Math.abs(cork.idealVolume - Math.PI) < 1e-9);
+  const line = runGameLogic("nagel-line", "nagel_line", {});
+  check("nagel-line/nagel_line: all nine collinearity and ratio claims hold", line.allClaimsHold === true && line.claimsPassed === 9);
+  const cevians = runGameLogic("nagel-point", "excircle_cevians", {});
+  check("nagel-point/excircle_cevians: 11 claims and Ceva product 1", cevians.allClaimsHold === true && cevians.claimsPassed === 11 && cevians.nagel.allThroughM === true);
+  const lattice = runGameLogic("napoleon", "napoleon_lattice", {});
+  check("napoleon/napoleon_lattice: 60-degree lattice steps and equilateral exact centres", lattice.lattice.stepLengths.v0 === lattice.lattice.stepLengths.v1 && lattice.lattice.angleDegrees === 60 && lattice.napoleon.exactEquilateral === true && lattice.napoleon.fineLatticeQuadraticForm === 3);
+  const vectors = runGameLogic("napoleon-bollobas", "complex_vectors", {});
+  check("napoleon-bollobas/complex_vectors: j^3=-1 and a+b+c=0", vectors.allClaimsHold === true && Object.values(vectors.vecChecks).every(Boolean) === true && vectors.vectors.sum.y === 0);
+  const turns = runGameLogic("napoleon-by-transformation", "turns", {});
+  check("napoleon-by-transformation/turns: three turns return P to itself", turns.isIdentity === true && turns.displacement === 0 && turns.probeIdentityError === 0 && Object.values(turns.claims).every(Boolean) === true);
+  const props = runGameLogic("napoleon-properties", "verify_configuration", {});
+  check("napoleon-properties/verify_configuration: shared centroid and Fermat concurrency", props.sameCentre === true && props.equilateral === true && props.concurrent === true && props.perpendicularBisectors === true);
+  const area = runGameLogic("napoleon-relative", "signed_area_quarter", {});
+  check("napoleon-relative/signed_area_quarter: signed quarter, ordinary areas not", area.signedCheck.holds === true && area.ordinaryCheck.isQuarter === false && area.distinctTriangles === true);
+  const smyth = runGameLogic("napoleon-smyth", "smyth_proof", {});
+  check("napoleon-smyth/smyth_proof: kappa lengths, parallel and full proof at 30 degrees", smyth.fullProof === true && smyth.centreTriangle.equilateral === true && smyth.lengths.kappaLengthHolds === true && smyth.parallelToCC2.holds === true);
 }
 
 // A game with no reader, and a position that makes no sense.

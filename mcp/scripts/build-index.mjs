@@ -919,6 +919,16 @@ const CORE_GLOBALS = {
   "morley-cardi/morley-cardi-core.js": ["MorleyCardiCore"],
   "morley-circles/morley-circles-core.js": ["MorleyCirclesCore"],
   "morley-final/morley-final-core.js": ["MorleyFinalCore"],
+  "morley-zsolt/morley-zsolt-core.js": ["MorleyZsoltCore"],
+  "multifacet-cork/multifacet-cork-core.js": ["MultifacetCorkCore"],
+  "nagel-line/nagel-line-core.js": ["NagelLineCore"],
+  "nagel-point/nagel-point-core.js": ["NagelPointCore"],
+  "napoleon/napoleon-core.js": ["NapoleonCore"],
+  "napoleon-bollobas/napoleon-bollobas-core.js": ["NapoleonBollobasCore"],
+  "napoleon-by-transformation/napoleon-by-transformation-core.js": ["NapoleonByTransformationCore"],
+  "napoleon-properties/napoleon-properties-core.js": ["NapoleonPropertiesCore"],
+  "napoleon-relative/napoleon-relative-core.js": ["NapoleonRelativeCore"],
+  "napoleon-smyth/napoleon-smyth-core.js": ["NapoleonSmythCore"],
 };
 
 const games = [];
