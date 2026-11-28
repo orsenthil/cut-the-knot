@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Poles, Polars and Quadrilaterals &mdash; coolmaths</title>
+<meta name="description" content="Four dots on a circle make a second quadrilateral out of tangents. Where do its diagonals meet, and which lines are the polars of the dots?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/poles-polars/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Poles, Polars and Quadrilaterals">
+<meta property="og:description" content="Four dots on a circle make a second quadrilateral out of tangents. Where do its diagonals meet, and which lines are the polars of the dots?">
+<meta property="og:url" content="https://coolmaths.ai/poles-polars/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 30rem; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board text { pointer-events: none; }
+  #board .base-circle { fill: none; stroke: var(--accent); stroke-width: 2.2; }
+  #board .tangent-spoke { stroke: var(--muted); stroke-width: 1.4; }
+  #board .outer-side { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+  #board .inscribed-side { stroke: var(--good); stroke-width: 2; stroke-opacity: 0.8; }
+  #board .primed-diagonal { stroke: var(--bad); stroke-width: 2.4; stroke-linecap: round; }
+  #board .inner-diagonal { stroke: var(--accent); stroke-width: 2; stroke-opacity: 0.85; }
+  #board .polar-axis { stroke: var(--highlight); stroke-width: 2.5; stroke-dasharray: 6 5; }
+  #board .ortho-circle { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 5; }
+  #board .ortho-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 1; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .radius-handle { fill: var(--stage); stroke: var(--accent); stroke-width: 3; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    fill: var(--text); font-family: var(--font); font-size: 15px; font-weight: 700;
+    paint-order: stroke; stroke: var(--stage); stroke-width: 3px; stroke-linejoin: round;
+  }
+  .hint-line { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+  .controls { align-items: center; gap: 0.5rem 0.85rem; }
+  .controls button { min-height: 2.75rem; min-width: 3rem; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .controls input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
+</style>
+</head>
+<body data-game="poles-polars" data-kind="demo">
+<main id="main">
+  <h1>Poles, Polars and Quadrilaterals</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Four dots sit on a circle and their tangents make a second four-sided shape; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a dot, the centre O or the radius handle R, or focus one and use the arrow keys (Shift for bigger steps). Tick the boxes to show names, sides, extra labels or the axis, and press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 480 360" role="group"
+         aria-label="Four draggable points A, B, C and D on a circle, with the tangents at them forming a second quadrilateral, its diagonals and the polar axis"></svg>
+    <p class="hint-line">The four dots can only slide along the circle. Move O to carry the whole picture, or R to change the circle's size.</p>
+  </div>
+
+  <div class="controls" aria-label="Picture details">
+    <label><input id="showNames" type="checkbox" checked aria-label="Show the point names">Names</label>
+    <label><input id="showInscribed" type="checkbox" checked aria-label="Show the inscribed quadrilateral sides">Inscribed</label>
+    <label><input id="extendLines" type="checkbox" checked aria-label="Show the extended tangent labels L and N">Extended</label>
+    <label><input id="magicAxis" type="checkbox" checked aria-label="Show the polar axis through L and N">Axis</label>
+  </div>
+
+  <div class="controls">
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the four points to their starting positions">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Put four points on a circle and draw a <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangent</a> at each one. The tangents cross in four more points, and the two four-sided shapes turn out to know everything about each other: each side of one is the polar of a corner of the other. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PolesPolars.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the original Java applet twice, once with names hidden and once with names shown; this port follows that applet and the text on the same page. No archived copy was needed.</p>
+
+      <h2>Tangents build a second quadrilateral</h2>
+      <p>The tangents at A and B meet at A′, those at B and C at B′, those at C and D at C′, and those at D and A at D′. So the line A′B′ is just the tangent at B, B′C′ the tangent at C, C′D′ the tangent at D and D′A′ the tangent at A: the outer shape has the circle touching all four of its side lines. The page calls such a polygon <em>inscriptible</em>; its parenthetical description says "equilateral", which is a slip for "quadrilateral". The logic test checked all four tangencies on 320 generated quadrilaterals, with the signed distance from the centre to each side equal to the radius.</p>
+
+      <h2>Each corner swaps with a side line</h2>
+      <p>In a circle of centre O and radius R, the <a class="wiki-term" data-wiki="Polarity_(mathematics)" href="https://en.wikipedia.org/wiki/Polarity_(mathematics)" target="_blank" rel="noopener">polar</a> of a point P is the line <code>(P−O)·(X−O) = R²</code>. For a point on the circle that is simply the tangent there, so A's polar is D′A′, B's is A′B′, C's is B′C′ and D's is C′D′. For a point outside, the polar joins the two tangency points, giving A′↔AB, B′↔BC, C′↔CD and D′↔DA. All eight pairs were checked on the same 320 pictures, as was <a class="wiki-term" data-wiki="La_Hire%27s_theorem" href="https://en.wikipedia.org/wiki/La_Hire%27s_theorem" target="_blank" rel="noopener">La Hire's theorem</a> in the form M↔KP, K↔MP and P↔KM, where P = AC∩BD, M = AB∩CD and K = AD∩BC.</p>
+
+      <h2>One meeting point and one straight line</h2>
+      <p>Because A′C′ is the polar of M and B′D′ the polar of K, those two diagonals of the outer shape meet at P, the meeting point of AC and BD: the test found the same point every time. L and N are the poles of AC and BD; the polar of P is KM, so K, L, M and N all lie on that one line, and the dashed axis in the picture is exactly it (the Java applet drew it in magenta). Read the four tangent lines as a <a class="wiki-term" data-wiki="Complete_quadrilateral" href="https://en.wikipedia.org/wiki/Complete_quadrilateral" target="_blank" rel="noopener">complete quadrilateral</a>: LN, A′C′ and B′D′ are its three diagonals, meeting the other lines at K and M.</p>
+      <p>The page's last claim is that L and N are harmonically separated by K and M, and that K, P and M, P do the same on the two primed diagonals. In signed lengths, <code>KL/KN : ML/MN = −1</code>, <code>KC′/KA′ : PC′/PA′ = −1</code> and <code>MB′/MD′ : PB′/PD′ = −1</code>. Each is a <a class="wiki-term" data-wiki="Cross-ratio" href="https://en.wikipedia.org/wiki/Cross-ratio" target="_blank" rel="noopener">cross ratio</a> of −1. All three held on all 320 quadrilaterals; when AB and CD are parallel the point M is at infinity, which the construction skips rather than pretending is a finite dot.</p>
+
+      <h2>What the old applet did</h2>
+      <p>A, B, C and D start at angles 0, π/2, 4π/3 and 5π/3 on a circle of radius <code>min(width, height)/5</code>, and dragging a dot projects it straight back onto the circle. The four Java checkboxes all took their starting value from the ShowNames parameter; the teaching copy has all four ticked, which is the default here. Names L and N appear only with "Extended", and K and M only with "Inscribed" or "Axis"; those small quirks are kept. The applet also draws a circle through the four <a class="wiki-term" data-wiki="Orthocenter" href="https://en.wikipedia.org/wiki/Orthocenter" target="_blank" rel="noopener">orthocentres</a> of triangles KMA, KMB, KMC and KMD, though the page never mentions it. At the start two of those orthocentres coincide, so the applet's "determinant below one pixel" test makes that circle vanish; after a drag it usually returns. Reset is a modern convenience the applet did not have. Nothing here can be won, so the first change simply marks the picture as explored.</p>
+
+      <p class="tip">Try dragging A close to B: A′ runs far away, the red diagonals swing round, yet P stays the meeting point of the blue ones. Then untick every box and watch the names and axis disappear while the two quadrilaterals remain.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PolesPolars.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="poles-polars-core.js"></script>
+<script src="poles-polars.js"></script>
+</body>
+</html>
