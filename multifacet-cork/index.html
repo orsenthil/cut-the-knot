@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Multifacet Cork &mdash; coolmaths</title>
+<meta name="description" content="A plug slips through a round hole, a square hole and a triangular hole. How much space does it take up, and why is the answer pi?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/multifacet-cork/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Multifacet Cork">
+<meta property="og:description" content="A plug slips through a round hole, a square hole and a triangular hole. How much space does it take up, and why is the answer pi?">
+<meta property="og:url" content="https://coolmaths.ai/multifacet-cork/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 46rem; padding: 0.75rem; overflow-x: auto; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .wire { fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0.55; }
+  #board .face { stroke: var(--ink); stroke-width: 0.5; stroke-opacity: 0.1; }
+  #board .face.edged { stroke: var(--ink); stroke-width: 1; stroke-opacity: 0.55; }
+  #board .face.see-through { fill-opacity: 0.08; }
+  #board .shade0 { fill: var(--accent); fill-opacity: 0.42; }
+  #board .shade1 { fill: var(--accent); fill-opacity: 0.36; }
+  #board .shade2 { fill: var(--accent); fill-opacity: 0.3; }
+  #board .shade3 { fill: var(--accent); fill-opacity: 0.25; }
+  #board .shade4 { fill: var(--accent); fill-opacity: 0.2; }
+  #board .base-rim { fill: none; stroke: var(--muted); stroke-width: 2; }
+  #board .top-edge { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+  #board .vertex { fill: var(--ink); }
+  #board .cyl-slice { fill: var(--muted); fill-opacity: 0.12; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  #board .cork-slice { fill: var(--good); fill-opacity: 0.38; stroke: var(--good); stroke-width: 2.5; }
+  #board .slice-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .inset-rect { fill: var(--muted); fill-opacity: 0.12; stroke: var(--muted); stroke-width: 2; }
+  #board .inset-tri { fill: var(--good); fill-opacity: 0.4; stroke: var(--good); stroke-width: 2.5; }
+  #board .inset-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .inset-base { stroke: var(--ink); stroke-width: 2.5; }
+  #board .rail { stroke: var(--muted); stroke-width: 2; }
+  #board .small-label { fill: var(--muted); font-size: 0.85rem; pointer-events: none; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { align-items: center; gap: 0.5rem 0.9rem; flex-wrap: wrap; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; max-width: 100%; }
+  .controls button { min-height: 2.6rem; min-width: 3rem; }
+  .controls input[type="range"] { width: min(11rem, 55vw); max-width: 100%; accent-color: var(--accent); }
+  .controls output { min-width: 2rem; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body data-game="multifacet-cork" data-kind="demo">
+<main id="main">
+  <h1>Multifacet Cork</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#area">Area</a><a class="tag" href="../index.html#limits">Limits</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a plug that can pass through a round hole, a square hole and a triangular hole; look at its flat slices to see why.<br>
+    <strong>How to play:</strong> Drag the dots or focus them and use the arrow keys to turn the plug, tilt it and move the slice. Use the buttons and the slider to change how it is drawn.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 640 380" role="group"
+         aria-label="A cork plug with a straight top edge above a round base, drawn with flat triangular panels, beside an upright slice showing a triangle inside a rectangle"></svg>
+  </div>
+
+  <div class="controls">
+    <label for="nInput">Panels <input id="nInput" type="range" min="5" max="200" step="5" value="25" aria-label="Number of panels, from five to two hundred"></label>
+    <output id="nOut" for="nInput">25</output>
+  </div>
+
+  <div class="controls" aria-label="Drawing options">
+    <button id="wireBtn" type="button" aria-pressed="true" aria-label="Show only the edges of the panels">Frame only</button>
+    <button id="solidBtn" type="button" aria-pressed="false" aria-label="Show the plug as a solid">Solid</button>
+    <button id="genBtn" type="button" disabled aria-pressed="false" aria-label="Show the panel edges over the solid">Generators</button>
+    <button id="alphaBtn" type="button" disabled aria-pressed="false" aria-label="Make the solid panels see-through">Transparent color</button>
+    <button id="newBtn" type="button" class="primary" aria-label="Reset the plug and the view">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>One solid can slip through three different holes. The secret is not magic but the way its upright slices compare with the slices of the cylinder that wraps around it.</p>
+
+      <h2>The claim on the page</h2>
+      <p>The original page asks for the <a class="wiki-term" data-wiki="Volume" href="https://en.wikipedia.org/wiki/Volume" target="_blank" rel="noopener">volume</a> of a plug with a circular base of radius <code>R = 1</code>, a height <code>H = 2</code>, and a straight top edge of length <code>2</code> directly above and parallel to a base diameter. It says every upright slice perpendicular to that edge is a triangle whose area is half the matching rectangle in the <a class="wiki-term" data-wiki="Cylinder" href="https://en.wikipedia.org/wiki/Cylinder" target="_blank" rel="noopener">cylinder</a>, so by <a class="wiki-term" data-wiki="Cavalieri%27s_principle" href="https://en.wikipedia.org/wiki/Cavalieri%27s_principle" target="_blank" rel="noopener">Cavalieri's principle</a> the plug has half the cylinder's volume: <code>2&pi; / 2 = &pi;</code>. The logic test checked this at 1,001 positions across the base, and integrated the slices numerically to <code>&pi;</code>: the claim is correct.</p>
+
+      <h2>Why three holes fit</h2>
+      <p>Look along the top edge: you see a triangle of base <code>2R</code> and height <code>H</code>, so it passes a triangular hole. Look along the direction across the base: the top edge and the diameter below it give a square <code>2R &times; H</code>, which is <code>2 &times; 2</code> on the page. Look straight down: the outline is the base circle of radius <code>1</code>. The same object presents all three shapes because each view keeps a different pair of directions.</p>
+
+      <h2>Why the slices halve the area</h2>
+      <p>At distance <code>x</code> along the top edge, the circle reaches <code>&radic;(R&sup2; &minus; x&sup2;)</code> on each side. The cylinder's slice is a rectangle of width <code>2&radic;(R&sup2; &minus; x&sup2;)</code> and height <code>H</code>. The plug's slice is the triangle on that same width, with its apex on the top edge: area <code>H&radic;(R&sup2; &minus; x&sup2;)</code>, exactly half. Adding the slices gives <code>&int;<sub>&minus;R</sub><sup>R</sup> H&radic;(R&sup2; &minus; x&sup2;) dx = &pi;R&sup2;H / 2</code>, which is <code>&pi;</code> for the page's sizes. That is the familiar area of a <a class="wiki-term" data-wiki="Pi" href="https://en.wikipedia.org/wiki/Pi" target="_blank" rel="noopener">pi</a>-scaled circle, half a cylinder.</p>
+
+      <h2>What the Java applet drew</h2>
+      <p>The live cut-the-knot page still embeds a Java applet, which modern browsers no longer run; this port follows its bytecode instead. The applet draws at half the page's scale (<code>R = 0.5</code>, <code>H = 1</code>) with 25 flat panels, a spinner from 5 to 200 in steps of 5, and a different diagonal on each half of the <a class="wiki-term" data-wiki="Triangulation_(geometry)" href="https://en.wikipedia.org/wiki/Triangulation_(geometry)" target="_blank" rel="noopener">triangulation</a>. Its two checkboxes work only in Solid mode, as here. The page mentions right-clicking to remove panels, but the applet's mouse handlers are empty, so nothing is removed here either; its continuous spin is replaced by drag handles. Finally, the polygonal plug is not the ideal solid: as the panel count grows its volume approaches <code>H R&sup2;(&pi;/3 + 4/(3&pi;))</code>, about 0.937 of the ideal. The logic test confirms both volumes and this difference.</p>
+
+      <p class="tip">Turn the plug until the top edge points towards you, then move the slice handle to each end: can you see the triangle shrink while the rectangle keeps exactly twice its area?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/MultifacetCork.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="multifacet-cork-core.js"></script>
+<script src="multifacet-cork.js"></script>
+</body>
+</html>
