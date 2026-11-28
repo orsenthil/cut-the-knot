@@ -446,6 +446,12 @@ const CORE_GLOBALS = {
   "product-in-ellipse/product-in-ellipse-core.js": ["ProductInEllipseCore"],
   "product-of-fractions/product-of-fractions-core.js": ["ProductOfFractionsCore"],
   "projective-45/projective-45-core.js": ["Projective45Core"],
+  "projective-maxwell/projective-maxwell-core.js": ["ProjectiveMaxwellCore"],
+  "projective-quadri/projective-quadri-core.js": ["ProjectiveQuadriCore"],
+  "pyht-i47-pww/pyht-i47-pww-core.js": ["PyhtI47PWWCore"],
+  "pyth-30/pyth-30-core.js": ["Pyth30Core"],
+  "pyth-36/pyth-36-core.js": ["Pyth36Core"],
+  "pyth-69-pww/pyth-69-pww-core.js": ["Pyth69PWWCore"],
   "pyth-triple-calculator/pyth-triple-calculator-core.js": ["PythTripleCalculatorCore"],
   "quadratic-polynomial/quadratic-polynomial-core.js": ["QuadraticPolynomialCore"],
   "ratchet/ratchet-core.js": ["RatchetCore"],
@@ -1048,6 +1054,10 @@ const CORE_GLOBALS = {
   "ponzo-ii/ponzo-ii-core.js": ["PonzoIiCore as PonzoIICore"],
   "problem-with-reflections/problem-with-reflections-core.js": ["ProblemWithReflectionsCore"],
   "projected-poly/projected-poly-core.js": ["ProjectedPolyCore"],
+  "projective-problem-with-circles/projective-problem-with-circles-core.js": ["ProjectiveProblemWithCirclesCore"],
+  "ptohi-120/ptohi-120-core.js": ["Ptohi120Core"],
+  "propeller-tiling/propeller-tiling-core.js": ["PropellerTilingCore"],
+  "pyth-301/pyth-301-core.js": ["Pyth301Core"],
 };
 
 const games = [];

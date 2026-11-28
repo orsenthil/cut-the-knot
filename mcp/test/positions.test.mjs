@@ -7307,6 +7307,509 @@ check("a nonsense position throws, for my_position to report", threw);
   })());
 }
 
+
+// Sliding Pythagoras: the tutor actions all run the game's real core.
+{
+  const slide = runGameLogic("pyth-69-pww", "slide_translations", {});
+  check("pyth-69-pww/slide_translations: m = floor(c/4) and three rigid slides of lengths a, b, c",
+    slide.slide.mstep === 52 && slide.slide.coreMstep === 52 && slide.allRigid === true &&
+    slide.translations.map((t) => t.name).join() === "yellow,pink,bluish" &&
+    [105.07894736842105, 182.00207564796122, 210.15789473684208].every((v, i) =>
+      Math.abs(slide.translations[i].length - v) < 1e-5 && slide.translations[i].drift < 1e-5));
+
+  const proof = runGameLogic("pyth-69-pww", "frame_area_proof", {});
+  check("pyth-69-pww/frame_area_proof: the frame holds both fillings and a² + b² = c²",
+    proof.pythagoras === true && proof.frameFilledBothWays === true &&
+    Math.abs(proof.dissection.frameArea - 72853.22051215485) < 1e-6 &&
+    Math.abs(proof.dissection.a2PlusB2 - proof.dissection.c2) < 1e-6 &&
+    Math.abs(proof.dissection.frameAreaGapFromLegs) < 1e-6);
+
+  const cycle = runGameLogic("pyth-69-pww", "move_cycle", {});
+  check("pyth-69-pww/move_cycle: two Move presses restore the opening picture",
+    cycle.restoredStart === true && cycle.cycle.mstep === 52 &&
+    cycle.cycle.ticksPerSlide === 53 && cycle.cycle.movesAdded === 108 &&
+    cycle.cycle.moveInRestored === true && cycle.cycle.animationCleared === true);
+
+  const quirks = runGameLogic("pyth-69-pww", "animation_quirks", { hypotenuse: 3 });
+  check("pyth-69-pww/animation_quirks: m = 0 gives NaN frames and a collapsed angle gives no drawing",
+    quirks.bothQuirksHold === true && quirks.shortHypotenuse.mstep === 0 &&
+    quirks.shortHypotenuse.firstFrameFinite === false &&
+    quirks.collapsedAngle.noDraw === true && quirks.collapsedAngle.frameAreaFinite === false);
+
+  const saved = read["pyth-69-pww"];
+  check("pyth-69-pww: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.result === "done" && saved.moves === 1 &&
+    saved.explored === true && saved.A.x === 121.421053 && saved.C.y === 239.748962 &&
+    saved.reading.slide.mstep === 52 && saved.reading.dissection.pythagoras === true &&
+    saved.reading.dissection.frameFilledBothWays === true);
+
+  check("pyth-69-pww: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("pyth-69-pww", "slide_translations", { angle: Number.NaN }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-69-pww", "slide_translations", { A: [1, "bad"] }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-69-pww", "animation_quirks", { hypotenuse: 6 }); return false; } catch { /* expected */ }
+    try { describePosition("pyth-69-pww", examples["pyth-69-pww"].state, 2); return false; } catch { return true; }
+  })());
+}
+
+
+// Pythagoras by Sheer Shearing: the shears keep area, the rectangles fill the
+// hypotenuse square, and Move rounds through four phases of 21 ticks each.
+{
+  const shear = runGameLogic("pyht-i47-pww", "euclid_i35_areas", {
+    A: [122.421053, 350], B: [331.578947, 350], C: [279.289474, 259.431975],
+    angle: 0.5235987755982988,
+  });
+  check("pyht-i47-pww/euclid_i35_areas: each shear keeps the leg square's area",
+    shear.triangle.rightAngleAtC === true && shear.shears.legs.length === 2 &&
+    shear.shears.allEqualArea === true && shear.shears.fillsHypSquare === true &&
+    Math.abs(shear.areas.hyp - shear.shears.rectanglesTogether) < 1e-6 &&
+    shear.result === null);
+
+  const py = runGameLogic("pyht-i47-pww", "pythagoras_check", {});
+  check("pyht-i47-pww/pythagoras_check: a² + b² = c² at eight angles",
+    py.samples === 8 && py.triangles.length === 8 && py.held === 8 &&
+    py.allHold === true && py.worstRelativeError < 1e-12 &&
+    py.triangles.every((t) => Math.abs(t.a2PlusB2 - t.c2) < 1e-6));
+
+  const cycle = runGameLogic("pyht-i47-pww", "move_cycle", {});
+  check("pyht-i47-pww/move_cycle: four presses, 21 ticks each, one round trip",
+    cycle.cycle.steps === "0,1,2,3" && cycle.cycle.roundTrips === 1 &&
+    cycle.cycle.threadTicks === 21 && cycle.cycle.fullCycle === true &&
+    cycle.cycle.allAreasConserved === true &&
+    cycle.cycle.presses.every((p) => p.busyAfterPress === true && p.ignoredWhileBusy === true &&
+      p.ticksRun === 21 && p.busyAfterTicks === false) &&
+    cycle.status.startsWith("Back to the two leg squares"));
+
+  const drag = runGameLogic("pyht-i47-pww", "drag_points", { C: [300, 260] });
+  check("pyht-i47-pww/drag_points: C stays on its circle and the angle at C stays right",
+    drag.drags.length === 1 && drag.drags[0].onCircumcircle === true &&
+    drag.drags[0].rightAngleStillRight === true && drag.drags[0].rightAngleError < 1e-8 &&
+    drag.drags[0].angleA < drag.drags[0].angleABefore && drag.triangle.rightAngleAtC === true);
+
+  const saved = read["pyht-i47-pww"];
+  check("pyht-i47-pww: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.step === -1 && saved.explored === true &&
+    saved.result === "done" && saved.reading.triangle.rightAngleAtC === true &&
+    saved.reading.pythagoras.holds === true && saved.reading.shapes.length === 2 &&
+    Math.abs(saved.reading.areas.hyp - saved.reading.pythagoras.c2) < 1e-6);
+
+  check("pyht-i47-pww: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("pyht-i47-pww", "pythagoras_check", { samples: 1 }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyht-i47-pww", "euclid_i35_areas", { A: [Number.NaN, 0] }); return false; } catch { /* expected */ }
+    try { describePosition("pyht-i47-pww", examples["pyht-i47-pww"].state, 2); return false; } catch { return true; }
+  })());
+}
+
+
+// The Projective Problem with Circles tutor actions all run the game's real core.
+{
+  const pic = runGameLogic("projective-problem-with-circles", "measure_picture", {
+    dy: 0, angle: 0.5080314816086291,
+  });
+  check("projective-problem-with-circles/measure_picture: a diameter chord gives MPN 90 and MAN 45, and every claim holds",
+    pic.anglesDeg.MPN === 90 && pic.anglesDeg.MAN === 45 &&
+    Math.abs(pic.errors.halfTurnRadians) < 1e-12 &&
+    pic.claims.copiedLegs === true && pic.claims.isosceles === true &&
+    pic.claims.qOnAP === true && pic.claims.apBisectsMPN === true &&
+    pic.allClaimsHold === true);
+  const shifted = runGameLogic("projective-problem-with-circles", "measure_picture", { dy: 40, angleDeg: 30 });
+  check("projective-problem-with-circles/measure_picture: off the diameter MPN changes but twice MAN plus MPN stays 180",
+    shifted.anglesDeg.MPN < 60 && Math.abs(shifted.anglesDeg.MAN + shifted.anglesDeg.MPN / 2 - 90) < 1e-5 &&
+    Math.abs(shifted.errors.halfTurnRadians) < 1e-12 && shifted.allClaimsHold === true);
+  const sweep = runGameLogic("projective-problem-with-circles", "sweep_p", { dy: 0, samples: 12 });
+  check("projective-problem-with-circles/sweep_p: twelve positions round the circle all satisfy the claims",
+    sweep.samples === 12 && sweep.held === 12 && sweep.skipped.length === 0 && sweep.allHold === true &&
+    Math.abs(sweep.worst.halfTurnRadians) < 1e-12);
+  const drag = runGameLogic("projective-problem-with-circles", "drag_p", {
+    dy: 0, angle: Math.PI / 6, dragTo: [312.5, 100],
+  });
+  check("projective-problem-with-circles/drag_p: the glider snaps P to the circle and keeps Q and its circle fixed on one arc",
+    drag.qStayedFixed === true && drag.circleAMNStayedFixed === true &&
+    drag.moves === 1 && drag.explored === true && drag.result === "done" &&
+    drag.after.angleDeg > drag.before.angleDeg);
+  const saved = describePosition("projective-problem-with-circles", examples["projective-problem-with-circles"].state, 1);
+  check("projective-problem-with-circles: the page's saved picture is re-measured, with its copies unchanged",
+    saved.stateVersion === 1 && saved.savedVsCore.agreesWithCore === true &&
+    saved.reading.anglesDeg.MPN === 90 && saved.reading.anglesDeg.MAN === 45 &&
+    saved.savedPoints.A.x === 205.21136 && saved.savedCircles.amn.r === 88.388348);
+  check("projective-problem-with-circles: bad arguments and state versions are rejected", (() => {
+    try { runGameLogic("projective-problem-with-circles", "measure_picture", { dy: "x" }); return false; } catch { /* expected */ }
+    try { runGameLogic("projective-problem-with-circles", "sweep_p", { samples: 2 }); return false; } catch { /* expected */ }
+    try { runGameLogic("projective-problem-with-circles", "drag_p", { dragTo: [1, 2, 3] }); return false; } catch { /* expected */ }
+    try { describePosition("projective-problem-with-circles", examples["projective-problem-with-circles"].state, 2); return false; } catch { return true; }
+  })());
+}
+
+
+// Pyth 301: the tutor actions re-measure the still dissection with the real core.
+{
+  const saved = read["pyth-301"];
+  check("pyth-301: the page's saved position is re-measured by the core",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.explored === true &&
+    saved.A.x === 219 && saved.B.x === 285 && saved.C.y === 115 &&
+    saved.reading.triangle.a === 66 && saved.reading.triangle.b === 150 &&
+    Math.abs(saved.reading.triangle.c - 163.878003) < 1e-6 &&
+    saved.reading.squares.onAB === 4356 && saved.reading.squares.onBC === 22500 &&
+    saved.reading.squares.onAC === 26856 && saved.reading.pythagoras.residual === 0 &&
+    saved.reading.pythagoras.holds === true && saved.reading.construction.finite === true &&
+    saved.reading.coverage.sourceTilesBC === true && saved.reading.coverage.movedTilesAC === true &&
+    saved.result === "done");
+
+  const picture = examples["pyth-301"].state;
+  const squares = runGameLogic("pyth-301", "three_squares", picture);
+  check("pyth-301/three_squares: the core measures a² + b² = c² from the three squares",
+    squares.triangle.rightAngle === true && squares.triangle.a === 66 &&
+    squares.triangle.b === 150 && squares.pythagoras.residual === 0 &&
+    squares.pythagoras.holds === true && squares.pythagoras.a2PlusB2 === 26856 &&
+    squares.construction.finite === true && squares.note.includes("Proof #36"));
+
+  const tiling = runGameLogic("pyth-301", "eight_piece_dissection", picture);
+  check("pyth-301/eight_piece_dissection: eight triangles and a square tile by pure translations",
+    tiling.pieces.sourceTriangles === 8 && tiling.pieces.movedTriangles === 8 &&
+    tiling.pieces.translations.length === 9 && tiling.pieces.allRigid === true &&
+    tiling.pieces.shiftsMatchRecordedDeltas === true &&
+    tiling.coverage.aSquareTiled === true && tiling.coverage.bSquareTiled === true &&
+    tiling.coverage.cSquareTiled === true && tiling.coverage.bSquare.bad === 0 &&
+    tiling.coverage.cSquare.bad === 0 && tiling.result === "done");
+
+  const spill = runGameLogic("pyth-301", "spill_when_a_exceeds_b", {});
+  check("pyth-301/spill_when_a_exceeds_b: the wider horizontal leg spills from the b-square",
+    spill.spill.horizontalLegLonger === true && spill.spill.sampled === 1369 &&
+    spill.spill.badSamples === 366 && spill.spill.sourcePiecesLeaveBSquare === true &&
+    spill.coverage.cSquareTiled === true && spill.pythagoras.holds === true);
+
+  const thin = runGameLogic("pyth-301", "thin_triangle_nan", {});
+  check("pyth-301/thin_triangle_nan: the applet's |det| < 1 test hides a thin picture",
+    thin.quirk.determinantThreshold === 1 && thin.quirk.pictureHidden === true &&
+    thin.quirk.allCutPointsFinite === false && thin.quirk.coverageBC === null &&
+    Object.values(thin.quirk.cutPoints).every((p) => p === null) &&
+    thin.pythagoras.residual === 0 && thin.result === null);
+
+  check("pyth-301: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("pyth-301", "three_squares", { A: { x: Number.NaN, y: 1 } }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-301", "spill_when_a_exceeds_b", { a: 0 }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-301", "thin_triangle_nan", { b: -3 }); return false; } catch { /* expected */ }
+    try { describePosition("pyth-301", examples["pyth-301"].state, 2); return false; } catch { return true; }
+  })());
+}
+
+// Park's Proof Without Words: four congruent triangles, the apex square and
+// the midpoint claim all measured by the game's real core.
+{
+  const four = runGameLogic("pyth-30", "four_congruent_triangles", examples["pyth-30"].state);
+  check("pyth-30/four_congruent_triangles: four b-hypotenuse right triangles of area b²/4",
+    four.triangles.length === 4 && four.checks.fourHypotenusesAreB === true &&
+    four.checks.allLegsAreBOverRootTwo === true && four.checks.allApexAnglesRight === true &&
+    four.checks.allAreasAreQuarterB2 === true && four.triangles.every((t) => t.area === 5625) &&
+    four.triangle.a === 46 && four.triangle.b === 150);
+
+  const square = runGameLogic("pyth-30", "apex_square_and_area", {});
+  check("pyth-30/apex_square_and_area: apex square of side c and area a² + b²",
+    square.square.sidesMatchC === true && square.square.rightAngles === true &&
+    square.square.areaMatchesC2 === true && square.areaBookkeeping.pythagoras === true &&
+    square.areaBookkeeping.greensEqual === true && square.areaBookkeeping.c2 === 25000 &&
+    Math.abs(square.areaBookkeeping.identityResidual) < 1e-9);
+
+  const savedCuts = runGameLogic("pyth-30", "midpoint_cut_check", examples["pyth-30"].state);
+  check("pyth-30/midpoint_cut_check: b ≥ a makes the segments cut at square midpoints",
+    savedCuts.claim.bAtLeastA === true && savedCuts.claim.segmentsAtExpected === true &&
+    savedCuts.claim.segmentsAtMidpoint === true && savedCuts.claim.linesHitMidpoint === true &&
+    savedCuts.crossings.length === 4 &&
+    savedCuts.crossings.every((c) => c.segmentFraction === 0.5));
+
+  const wide = runGameLogic("pyth-30", "midpoint_cut_check", {
+    A: [100, 250], B: [265, 250], C: [265, 100],
+  });
+  check("pyth-30/midpoint_cut_check: a > b stops at b/(2a), its line still hits a midpoint",
+    wide.claim.bAtLeastA === false && wide.claim.linesHitMidpoint === true &&
+    Math.abs(wide.claim.expectedSegmentFraction - 150 / 330) < 1e-6 &&
+    wide.crossings.every((c) => Math.abs(c.segmentFraction - 150 / 330) < 1e-6) &&
+    wide.crossings.every((c) => c.midpointCrossing !== null &&
+      Math.abs(c.midpointCrossing.fraction - 0.5) < 1e-6));
+
+  const drag = runGameLogic("pyth-30", "drag_constrained_corner", {
+    type: "point", name: "A", point: [219, 250],
+  });
+  check("pyth-30/drag_constrained_corner: A keeps B's row and the move count grows",
+    drag.keptRightAngle === true && drag.before.moves === 0 && drag.after.moves === 1 &&
+    drag.after.explored === true && drag.after.triangle.a === 46);
+
+  const read = describePosition("pyth-30", examples["pyth-30"].state, 1);
+  check("pyth-30: the saved position is re-measured by the core",
+    read.result === "done" && read.moves === 1 && read.reading.triangle.a === 46 &&
+    read.reading.square.areaEqualToC2 === true && read.reading.pythagoras === true &&
+    read.reading.crossings.linesHitMidpoint === true &&
+    read.reading.crossings.segmentFractions.join() === "0.5,0.5,0.5,0.5");
+
+  check("pyth-30: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("pyth-30", "midpoint_cut_check", { A: [NaN, 10] }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-30", "drag_constrained_corner", { type: "point", name: "D", point: [1, 1] }); return false; } catch { /* expected */ }
+    try { describePosition("pyth-30", examples["pyth-30"].state, 2); return false; } catch { return true; }
+  })());
+}
+
+// The PTOHI 120 tutor actions all run the game's real core.
+{
+  const hi = runGameLogic("ptohi-120", "angle_case", { case: "120" });
+  check("ptohi-120/angle_case: 120° has PI parallel to OH, T at N and PO = PH = R",
+    hi.angleCase === "120" && Math.abs(hi.angleDeg - 120) < 1e-9 &&
+    hi.claims.ptPerpendicularEuler === true && hi.claims.tIsNinePointCentre === true &&
+    hi.claims.poEqualsR === true && hi.claims.phEqualsR === true &&
+    hi.claims.incenterCase === true && hi.allClaimsHold === true &&
+    hi.residuals.piParallelSine < 1e-6 && hi.residuals.tnError < 1e-6);
+
+  const lo = runGameLogic("ptohi-120", "angle_case", { case: "60" });
+  check("ptohi-120/angle_case: 60° has I on PT and the same right angle and radii",
+    lo.angleCase === "60" && Math.abs(lo.angleDeg - 60) < 1e-9 &&
+    lo.claims.incenterCase === true && lo.claims.ptPerpendicularEuler === true &&
+    lo.claims.tIsNinePointCentre === true && lo.allClaimsHold === true &&
+    lo.residuals.iToPT < 1e-6);
+
+  const sweep = runGameLogic("ptohi-120", "sweep_circle", { samples: 24 });
+  check("ptohi-120/sweep_circle: 8 short-arc and 16 long-arc spots all hold",
+    sweep.samples === 24 && sweep.counts["120"] === 8 && sweep.counts["60"] === 16 &&
+    sweep.held === 24 && sweep.failures === 0 && sweep.skipped.length === 0 &&
+    sweep.allHold === true && sweep.worst.tnError < 1e-6 &&
+    sweep.worst.incenterCaseError < 1e-6);
+
+  const r = runGameLogic("ptohi-120", "degenerate_spot", { at: "R" });
+  check("ptohi-120/degenerate_spot: P on R collapses the circumcenter and 40° works",
+    r.at === "R" && r.moved === true && r.degenerate.atR === true &&
+    r.usable === false && r.centres.O === null && r.nearby.thetaDeg === 40 &&
+    r.nearby.usable === true && r.nearby.allClaimsHold === true);
+
+  const apex = runGameLogic("ptohi-120", "degenerate_spot", { at: "apex" });
+  check("ptohi-120/degenerate_spot: at the apex O and H coincide, T leaves N",
+    apex.degenerate.euler === true && apex.usable === false &&
+    apex.lengths.TN > 50 && apex.nearby.angleCase === "60" && apex.nearby.allClaimsHold === true);
+
+  const centre = runGameLogic("ptohi-120", "degenerate_spot", { at: "centre" });
+  check("ptohi-120/degenerate_spot: the circle's centre is refused as a drag",
+    centre.at === "centre" && centre.moved === false && centre.explored === false);
+
+  const off = runGameLogic("ptohi-120", "degenerate_spot", { at: "offcircle" });
+  check("ptohi-120/degenerate_spot: off the circle PT stays perpendicular but T is 71 from N",
+    off.moved === false && off.residuals.ptPerpendicularError < 1e-6 &&
+    off.lengths.TN > 70 && off.lengths.TN < 71 && off.claims.tIsNinePointCentre === false);
+
+  const saved = read["ptohi-120"];
+  check("ptohi-120: the page's saved picture is re-measured with its 120° claims",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.explored === true &&
+    saved.savedP.onCircle === true && saved.reading.angleCase === "120" &&
+    saved.reading.allClaimsHold === true && Math.abs(saved.reading.angleDeg - 120) < 1e-9);
+
+  check("ptohi-120: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("ptohi-120", "angle_case", { case: "nowhere" }); return false; } catch { /* expected */ }
+    try { runGameLogic("ptohi-120", "angle_case", { thetaDeg: Number.NaN }); return false; } catch { /* expected */ }
+    try { runGameLogic("ptohi-120", "angle_case", { case: "60", thetaDeg: 90 }); return false; } catch { /* expected */ }
+    try { runGameLogic("ptohi-120", "sweep_circle", { samples: 4 }); return false; } catch { /* expected */ }
+    try { describePosition("ptohi-120", examples["ptohi-120"].state, 2); return false; } catch { return true; }
+  })());
+}
+
+
+// The Projective Quadri tutor actions all run the game's real core.
+{
+  const pic = runGameLogic("projective-quadri", "ep_collinearity", {});
+  check("projective-quadri/ep_collinearity: E, P and E' line up and the cevians meet at P",
+    pic.points.P.x === 281.532186 && pic.points.E.x === 213.581459 &&
+    pic.residuals.valid === true && pic.residuals.collinearity < 1e-8 &&
+    pic.claims.EOnLinePEp === true && pic.claims.primePointsOnOppositeSides === true &&
+    pic.claims.ceviansThroughP === true && pic.allClaimsHold === true &&
+    pic.scaledErrors.mirrorAboutP.K > 0);
+
+  const para = runGameLogic("projective-quadri", "parallelogram_half_turn", {});
+  check("projective-quadri/parallelogram_half_turn: P is both midpoints and the half-turn maps E to E'",
+    para.points.P.x === 250 && para.points.P.y === 200 &&
+    para.midpoints.AC.x === 250 && para.midpoints.BD.x === 250 &&
+    para.scaledEMirrorError === 0 && para.claims.PAtBothDiagonalMidpoints === true &&
+    para.claims.halfTurnMatchesPrimePoints === true && para.claims.EIsHalfTurnOfEp === true &&
+    para.allClaimsHold === true);
+
+  const edges = runGameLogic("projective-quadri", "parallel_and_clamped_riders", { point: { x: 1000, y: 1000 } });
+  check("projective-quadri/parallel_and_clamped_riders: NaN for parallels, clamped riders",
+    edges.parallel.appletIntersect === null && edges.parallel.exactIntersect === null &&
+    edges.parallel.nan === true && edges.clamp.parameter === 1 &&
+    edges.clamp.snapped.x === 450 && edges.clamp.movedPoint.x === 450 &&
+    edges.cornerMove.A.x === 499.999999 && edges.allClaimsHold === true);
+
+  const sweep = runGameLogic("projective-quadri", "sweep_quadrilaterals", { samples: 12 });
+  check("projective-quadri/sweep_quadrilaterals: every sampled quadrilateral keeps E on PE'",
+    sweep.samples === 12 && sweep.held === 12 && sweep.skipped.length === 0 &&
+    sweep.worstCollinearity < 1e-8 && sweep.allHold === true);
+
+  const saved = read["projective-quadri"];
+  check("projective-quadri: the saved drag is re-measured and its riders agree with the core",
+    saved?.stateVersion === 1 && saved.corners.A.x === 453 && saved.moves === 1 &&
+    saved.explored === true && saved.savedRiders.K.x === 385.8 &&
+    saved.reading.points.P.x === 281.794928 && saved.reading.allClaimsHold === true &&
+    saved.reading.savedRiders.maxError === 0 && saved.reading.savedRiders.agreesWithCore === true);
+
+  check("projective-quadri: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("projective-quadri", "parallel_and_clamped_riders", { name: "Q" }); return false; } catch { /* expected */ }
+    try { runGameLogic("projective-quadri", "sweep_quadrilaterals", { samples: 1 }); return false; } catch { /* expected */ }
+    try { runGameLogic("projective-quadri", "ep_collinearity", { A: { x: NaN, y: 1 } }); return false; } catch { /* expected */ }
+    try { describePosition("projective-quadri", examples["projective-quadri"].state, 2); return false; } catch { return true; }
+  })());
+}
+
+// Propeller Tiling: the core rebuilds the unit cell, its half-turn partner,
+// the two-translation lattice and the similar black-dot and red-dot triangles.
+{
+  const seed = { randoms: [0.12, 0.41, 0.77, 0.33, 0.58, 0.88] };
+  const cell = runGameLogic("propeller-tiling", "build_unit_cell", seed);
+  check("propeller-tiling/build_unit_cell: the seed's P points are centroid reflections and the three similarities hold",
+    cell.seededP.matches === true && cell.allSimilaritiesHold === true &&
+    cell.similarities.every((s) => s.mapsNextCornerError < 1e-8 && s.midpointError < 1e-8));
+
+  const half = runGameLogic("propeller-tiling", "half_turn_partner", seed);
+  check("propeller-tiling/half_turn_partner: the inverted cell is the half-turn about M1",
+    half.centre.x === cell.M[1].x && half.centre.y === cell.M[1].y &&
+    half.maxError === 0 && half.allPointsMatch === true &&
+    half.pointCount === 12 && half.cells === 9 && half.triangles.length === 4);
+
+  const lattice = runGameLogic("propeller-tiling", "translation_periods", seed);
+  check("propeller-tiling/translation_periods: v3 = v2 - v1, two independent steps, integral blue segments",
+    lattice.independent === true && lattice.v3IsV2MinusV1 === true &&
+    lattice.cells.followsLattice === true && lattice.cells.count === 9 &&
+    lattice.cells.guides === 108 && lattice.blueSegments.count === 8 &&
+    lattice.blueSegments.allIntegral === true);
+
+  const sim = runGameLogic("propeller-tiling", "similar_centres", seed);
+  check("propeller-tiling/similar_centres: the black-dot triangle and its medial triangle are directly similar",
+    sim.similar === true && sim.medial.similar === true &&
+    sim.fitError < 1e-8 && sim.medial.fitError < 1e-8 &&
+    sim.medial.midpointErrors.every((e) => e === 0) &&
+    Math.abs(sim.scale / 2 - sim.medial.scale) < 1e-6);
+
+  const saved = read["propeller-tiling"];
+  check("propeller-tiling: the page's saved moved triangle is re-measured by the core",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.explored === true &&
+    saved.result === "done" && saved.A[0].x === 285.505342 &&
+    saved.reading.unitCell.allSimilaritiesHold === true &&
+    saved.reading.unitCell.seededP.matches === false &&
+    saved.reading.halfTurn.allPointsMatch === true &&
+    saved.reading.translations.independent === true &&
+    saved.reading.translations.blueSegments.allIntegral === true &&
+    saved.reading.similarCentres.similar === true &&
+    saved.reading.similarCentres.medial.similar === true);
+
+  check("propeller-tiling: bad arguments and a bad state version are rejected", (() => {
+    try {
+      runGameLogic("propeller-tiling", "build_unit_cell", { A: [{ x: 0, y: 0 }] });
+      return false;
+    } catch { /* expected */ }
+    try {
+      runGameLogic("propeller-tiling", "translation_periods", { randoms: [0.1] });
+      return false;
+    } catch { /* expected */ }
+    try {
+      describePosition("propeller-tiling", examples["propeller-tiling"].state, 2);
+      return false;
+    } catch { return true; }
+  })());
+}
+
+// The Böttcher's Dissection tutor actions all run the game's real core.
+{
+  const saved = { A: { x: 229, y: 235 }, B: { x: 275, y: 235 }, C: { x: 275, y: 145 }, moves: 1, explored: true, last: "A" };
+  const tiling = runGameLogic("pyth-36", "bottcher_tiling", saved);
+  check("pyth-36/bottcher_tiling: eight congruent pieces fill the CA square at the right angle",
+    tiling.triangle.rightAngleAtB === true &&
+    tiling.dissection.coversLegs === true && tiling.dissection.fillsHyp === true &&
+    tiling.dissection.piecesFromBC.matches === true &&
+    tiling.dissection.piecesFromAB.matches === true &&
+    tiling.dissection.copiesInCA.matches === true &&
+    tiling.pythagoras.holds === true &&
+    Object.values(tiling.colours).every((c) => c.pieces === 4 && c.congruent === true));
+
+  const cut = runGameLogic("pyth-36", "cut_ratio", saved);
+  check("pyth-36/cut_ratio: the cut is a/(a+c) along CA and splits it a:c",
+    cut.cut.fractionIsATarget === true && cut.cut.ratioIsATarget === true &&
+    cut.cut.equalLengths === true && cut.cut.segmentFromC === 66.887358 &&
+    Math.abs(cut.cut.fractionFromA - 90 / 136) < 1e-6 &&
+    Math.abs(cut.cut.ratioASoverSC - 90 / 46) < 1e-6);
+
+  const droodle = runGameLogic("pyth-36", "free_b_droodle", { ...saved, dragB: { x: 275, y: 205 } });
+  check("pyth-36/free_b_droodle: dragging free B off the right angle breaks the tiling",
+    droodle.triangle.rightAngleAtB === true && droodle.before.fillsHyp === true &&
+    droodle.dragged.triangle.rightAngleAtB === false &&
+    droodle.dragged.pieces.fillsHyp === false &&
+    droodle.dragged.cut.gap > 1 && droodle.dragged.cut.ratioMatches === false &&
+    droodle.dragged.moves === 2 && droodle.dragged.result === "done");
+
+  const drags = runGameLogic("pyth-36", "drag_constraints", saved);
+  check("pyth-36/drag_constraints: A keeps its row, C its column, B is free, Reset restores the start",
+    drags.drags.AKeepsRow === true && drags.drags.CKeepsColumn === true &&
+    drags.drags.BIsFree === true && drags.drags.resetReturnsToStart === true &&
+    drags.drags.A.result === "done" && drags.drags.reset.result === "done" &&
+    drags.legalMoves.length === 4);
+
+  const pos = describePosition("pyth-36", examples["pyth-36"].state, 1);
+  check("pyth-36: the page's saved right angle reads as a finished tiling",
+    pos.stateVersion === 1 && pos.result === "done" &&
+    pos.moves === 1 && pos.last === "A" &&
+    pos.reading.triangle.rightAngleAtB === true &&
+    pos.reading.sides.BC === 90 && pos.reading.sides.CA === 101.07423 &&
+    pos.reading.pieces.fillsHyp === true);
+
+  check("pyth-36: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("pyth-36", "cut_ratio", { A: { x: Number.NaN, y: 10 } }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-36", "bottcher_tiling", { moves: -1 }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-36", "free_b_droodle", { dragB: [1] }); return false; } catch { /* expected */ }
+    try { describePosition("pyth-36", examples["pyth-36"].state, 2); return false; } catch { return true; }
+  })());
+}
+
+
+// The Projective Maxwell tutor actions all run the game's real core.
+{
+  const open = runGameLogic("projective-maxwell", "opening_figure", { width: 600, height: 500 });
+  check("projective-maxwell/opening_figure: six valid crossings but no meeting dots",
+    open.board.width === 600 && Object.keys(open.crossings).length === 6 &&
+    open.crossings.A1.x === 401.190476 && open.incidence.allOnSideAndLine === true &&
+    open.meets.ABC === false && open.meets.MNP === false &&
+    open.concurrencyGap.ABC > 0.1 && open.derived.ABC === null && open.derived.MNP === null);
+
+  const arranged = runGameLogic("projective-maxwell", "arrange_concurrence", { t: 0.8 });
+  check("projective-maxwell/arrange_concurrence: forcing one meeting forces the other at Q",
+    arranged.meetingPointIsQ === true && arranged.bothMeet === true &&
+    arranged.derived.ABC.x === 270 && arranged.derived.ABC.y === 160 &&
+    Math.abs(arranged.derived.MNP.x - 209.822816) < 1e-5 &&
+    arranged.concurrencyGap.worst < 1e-8 &&
+    arranged.incidence.allOnSideAndLine === true && arranged.bothCentresDrawn === true);
+
+  const par = runGameLogic("projective-maxwell", "parallel_limit", { t: 0.8 });
+  check("projective-maxwell/parallel_limit: L at infinity gives Maxwell's parallel triples",
+    par.usable === true && par.lineY === 416 && par.meets.ABC === true &&
+    par.meets.MNP === true && par.imagesMatchCore === true &&
+    par.imageError.ABC < 1e-8 && par.imageError.MNP < 1e-8 &&
+    Math.abs(par.meetingPoints.ABC.x - 11.428139) < 1e-5);
+
+  const drag = runGameLogic("projective-maxwell", "drag_a_crossing", { name: "A1", dx: 30 });
+  check("projective-maxwell/drag_a_crossing: moving one crossing breaks both meetings",
+    drag.before.meets.ABC === true && drag.before.meets.MNP === true &&
+    drag.after.meets.ABC === false && drag.after.meets.MNP === false &&
+    drag.after.gaps.MNP > 1 && drag.after.crossing.x === 157.116279 &&
+    drag.after.centres.ABC === null && drag.after.centres.MNP === null);
+
+  const saved = read["projective-maxwell"];
+  check("projective-maxwell: the saved opening figure is re-measured by the core",
+    saved?.stateVersion === 1 && saved.vertices.A.x === 153 &&
+    saved.savedDerivedCheck.agreesWithCore === true &&
+    saved.savedDerivedCheck.maxError === 0 &&
+    saved.reading.meets.ABC === false && saved.reading.meets.MNP === false &&
+    saved.reading.incidence.allOnSideAndLine === true &&
+    saved.derived.ABC === null && saved.derived.MNP === null);
+
+  check("projective-maxwell: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("projective-maxwell", "drag_a_crossing", { name: "X0" }); return false; } catch { /* expected */ }
+    try { runGameLogic("projective-maxwell", "arrange_concurrence", { t: 1 }); return false; } catch { /* expected */ }
+    try { runGameLogic("projective-maxwell", "opening_figure", { width: Number.NaN }); return false; } catch { /* expected */ }
+    try { describePosition("projective-maxwell", examples["projective-maxwell"].state, 2); return false; } catch { return true; }
+  })());
+}
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);
