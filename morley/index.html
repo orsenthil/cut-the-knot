@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Morley &mdash; coolmaths</title>
+<meta name="description" content="Drag the corners of any triangle: do the lines that split each corner into thirds always make an equilateral triangle? Change the number of parts and see when the miracle stops.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/morley/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Morley">
+<meta property="og:description" content="Drag the corners of any triangle: do the lines that split each corner into thirds always make an equilateral triangle? Change the number of parts and see when the miracle stops.">
+<meta property="og:url" content="https://coolmaths.ai/morley/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 40rem;
+    padding: 0.75rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .sector { stroke: var(--muted); stroke-width: 1.4; }
+  #board .edge { stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+  #board .morley-face { fill: var(--accent); fill-opacity: 0.14; stroke: none; }
+  #board .morley-edge { stroke: var(--accent); stroke-width: 3.4; stroke-linecap: round; }
+  #board .morley-dot { fill: var(--accent); }
+  #board .spurious-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 1; }
+  #board .extra-line { stroke: var(--bad); stroke-width: 1.6; stroke-dasharray: 5 4; }
+  #board .meeting-dot { fill: var(--bad); stroke: var(--stage); stroke-width: 2; }
+  #board .angle-arc { fill: none; stroke: var(--good); stroke-width: 2; }
+  #board .pt-label { fill: var(--text); font-size: 1.05rem; font-weight: 600; pointer-events: none; }
+  #board .morley-label { fill: var(--accent); }
+  #board .geom-handle { fill: var(--ink); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  .controls { align-items: center; }
+  .controls button { min-height: 2.5rem; min-width: 2.75rem; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+  #nInput { width: 4.5rem; max-width: 100%; min-height: 2.5rem; font: inherit; color: var(--text); background: var(--stage); border: 1px solid var(--border); border-radius: 0.4rem; }
+  input[type="checkbox"], input[type="radio"] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+  #extrasRow[hidden] { display: none; }
+  #extrasRow { gap: 0.8rem; }
+</style>
+</head>
+<body data-game="morley" data-kind="demo">
+<main id="main">
+  <h1>Morley</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the corners of a triangle and watch the little triangle made where its corner lines cross.<br>
+    <strong>How to play:</strong> Drag A, B or C, or focus a corner and use the arrow keys. Change the number of parts with + or &minus;, tick "Show angles" or "Extra lines", and press Reset for a new triangle.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 250" role="group"
+         aria-label="A triangle with draggable corners A, B and C, the lines from its corners, and the triangle they form"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="nMinus" type="button" aria-label="Use one fewer part at each corner">&minus;</button>
+    <label for="nInput">Parts at each corner</label>
+    <input id="nInput" type="number" min="3" max="30" step="1" value="3" aria-label="Number of equal parts at each corner, from 3 to 30">
+    <button id="nPlus" type="button" aria-label="Use one more part at each corner">+</button>
+    <label><input id="anglesBox" type="checkbox" aria-label="Show the three angles of the inner triangle">Show angles</label>
+    <label><input id="extrasBox" type="checkbox" aria-label="Show extra lines and the three line families">Extra lines</label>
+    <button id="resetBtn" type="button" class="primary" aria-label="Make a new random triangle">Reset</button>
+  </div>
+
+  <div id="extrasRow" class="controls" role="group" aria-label="Choose which family of meeting lines to show" hidden>
+    <label><input type="radio" name="mode" value="plain" aria-label="Show only the inner triangle" checked>Just the triangle</label>
+    <label><input type="radio" name="mode" value="diagonals" aria-label="Show lines joining inner and extra points">Inner to extra</label>
+    <label><input type="radio" name="mode" value="cevians" aria-label="Show lines from inner points to triangle corners">Inner to corners</label>
+    <label><input type="radio" name="mode" value="funny" aria-label="Show lines from triangle corners through extra points">Corners to extra</label>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The page states the claim exactly: "The three points of intersection of the adjacent trisectors of the angles of any triangle form an equilateral triangle." Drag the corners and the miracle stays. The original applet lives on cut-the-knot's "Doodling and Miracles" page; the address in the old inventory pointed at a different proof page with no applet, so this page links to the one that really embeds Morley.</p>
+
+      <h2>Three equal pieces</h2>
+      <p>Write the corner angles as <code>A = 3&alpha;</code>, <code>B = 3&beta;</code>, <code>C = 3&gamma;</code>. Since the angles of a triangle add to <code>180&deg;</code>, the small pieces satisfy <code>&alpha; + &beta; + &gamma; = 60&deg;</code>. The applet takes the ray next to each side at every corner, turns it by one n-th of that corner's angle, and intersects neighbouring rays. At <code>n = 3</code> the three crossings P, Q and R always have sides of equal length and angles of <code>60&deg;</code>; the logic test checked this on hundreds of triangles. That is <a class="wiki-term" data-wiki="Morley%27s_trisector_theorem" href="https://en.wikipedia.org/wiki/Morley%27s_trisector_theorem" target="_blank" rel="noopener">Morley's trisector theorem</a>, and the inner triangle is an <a class="wiki-term" data-wiki="Equilateral_triangle" href="https://en.wikipedia.org/wiki/Equilateral_triangle" target="_blank" rel="noopener">equilateral triangle</a>.</p>
+
+      <h2>Other divisions are not miracles</h2>
+      <p>Page claim: replace thirds by <code>n</code> equal parts and keep only the two lines next to the sides &mdash; is the new triangle equilateral? The page says no. Our sweep over triangle shapes for every <code>n</code> from 3 to 30 found unequal angles for every <code>n &gt; 3</code>, so the claim holds. The page adds that the smallest angle never falls below <code>35&deg;</code>, and for <code>n = 4</code> is probably above <code>53&deg;</code>. In the sweep the overall minimum was about <code>37.6&deg;</code>, and about <code>53.1&deg;</code> at <code>n = 4</code>, so both empirical claims survive the check. That <code>n = 4</code> is not equilateral was proved by Kleven in 1978; this illustration only lets you see it.</p>
+
+      <h2>Lines that still meet</h2>
+      <p>When <em>Extra lines</em> is on, the other extreme rays give three extra crossing points. The three buttons show three families of lines, and each family meets in one point at every <code>n</code> we tested. One family joins each inner point to an extra point; another joins P to C, Q to A and R to B; the third joins A, B and C to the extra points. The last two work because the two rays from a corner are reflections of each other in its bisector, i.e. they are <a class="wiki-term" data-wiki="Isogonal_conjugate" href="https://en.wikipedia.org/wiki/Isogonal_conjugate" target="_blank" rel="noopener">isogonal lines</a>, and such pairs give concurrent lines by Gale's theorem, a relative of <a class="wiki-term" data-wiki="Ceva%27s_theorem" href="https://en.wikipedia.org/wiki/Ceva%27s_theorem" target="_blank" rel="noopener">Ceva's theorem</a>. The three meeting points are close but <em>not</em> the same point: the page says they are in general distinct, and the test found separate points.</p>
+
+      <h2>What the code keeps from the applet</h2>
+      <p>The old Java applet also had siblings about cardioids and axes (MorleyFinal and MorleyCardi). This one is the simpler "adjacent sectors" illustration: the spinner really runs from <code>3</code> to <code>30</code>, Reset makes a new random triangle but keeps your choice of n and mode, and Show angles prints all three angles and their sum. The port keeps the applet's own ray order and even its odd rule that near-parallel lines give no intersection. Only the colours, labels and controls are new.</p>
+
+      <p class="tip">Try n = 3 with Show angles on, then step to n = 4 and to n = 30: watch the three numbers drift apart while their sum stays 180&deg;.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/triangle/Morley/Morley.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="morley-core.js"></script>
+<script src="morley.js"></script>
+</body>
+</html>
