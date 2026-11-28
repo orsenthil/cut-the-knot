@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moebius &mdash; coolmaths</title>
+<meta name="description" content="Join the ends of a paper strip after half turns. Why does one half turn make a band with only one side, and what happens when you cut it?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/moebius/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Moebius">
+<meta property="og:description" content="Join the ends of a paper strip after half turns. Why does one half turn make a band with only one side, and what happens when you cut it?">
+<meta property="og:url" content="https://coolmaths.ai/moebius/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The band's own colours are fixed; everything else uses the site tokens. */
+  :root {
+    --moebius-green: #4b9b6a;
+    --moebius-gold: #b89448;
+  }
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.5rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .face { stroke: none; }
+  #board .face.frame { fill: none; stroke: var(--moebius-green); stroke-width: 1.2; }
+  #board .face.front { fill: var(--moebius-green); }
+  #board .face.back { fill: var(--moebius-gold); }
+  #board .wire .face { stroke: var(--ink); stroke-width: 0.6; stroke-linejoin: round; }
+  #board .center-trace { fill: none; stroke: var(--accent); stroke-width: 2.4; pointer-events: none; }
+  #board .center-trace.second { stroke-dasharray: 6 6; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls label { white-space: normal; }
+  .controls button { min-height: 2.5rem; }
+</style>
+</head>
+<body data-game="moebius" data-kind="demo">
+<main id="main">
+  <h1>Moebius</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#parity">Parity</a><a class="tag" href="../index.html#paradoxes">Paradoxes</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Join the ends of a paper strip after a half turn and see how one side becomes the whole band.<br>
+    <strong>How to play:</strong> Drag the band to turn it, or move the Turn dot with the arrow keys. Change the numbers, hide a patch with a right-click, or press Spin.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 480 320" role="group"
+         aria-label="A paper strip bent into a band, with rectangular patches and a centre line"></svg>
+  </div>
+
+  <div class="controls">
+    <label for="halfInput">Half turns</label>
+    <input id="halfInput" type="number" min="0" max="10" step="1" value="1" aria-label="Number of half turns, from 0 to 10">
+    <label for="nInput">Patches along</label>
+    <input id="nInput" type="number" min="5" max="200" step="5" value="25" aria-label="Patches along the strip, from 5 to 200 in steps of 5">
+    <label for="mInput">Patches across</label>
+    <input id="mInput" type="number" min="1" max="10" step="1" value="1" aria-label="Patches across the strip, from 1 to 10">
+    <label for="lengthInput">Length</label>
+    <input id="lengthInput" type="number" min="0.1" max="3" step="0.01" value="0.50" aria-label="Strip length, from 0.1 to 3">
+    <label><input id="frameRadio" type="radio" name="renderMode" checked>Frame only</label>
+    <label><input id="solidRadio" type="radio" name="renderMode">Solid</label>
+    <label><input id="generatorsBox" type="checkbox" disabled>Generators</label>
+    <label><input id="transparentBox" type="checkbox" disabled>Transparent color</label>
+  </div>
+
+  <div class="controls">
+    <button id="spinBtn" type="button" aria-pressed="false" aria-label="Start or stop the rotation">Spin</button>
+    <button id="zoomInBtn" type="button" aria-label="Zoom in on the band">Zoom in</button>
+    <button id="zoomOutBtn" type="button" aria-label="Zoom out from the band">Zoom out</button>
+    <button id="middleBtn" type="button" aria-label="Remove or restore the middle layer of patches">Remove middle layer</button>
+    <label for="patchI">Patch along</label>
+    <input id="patchI" type="number" min="1" max="200" step="1" value="1" aria-label="Patch number along the strip">
+    <label for="patchJ">Across</label>
+    <input id="patchJ" type="number" min="0" max="10" step="1" value="0" aria-label="Patch number across the strip">
+    <button id="togglePatchBtn" type="button" aria-label="Hide or show the chosen patch">Hide or show patch</button>
+    <button id="newBtn" type="button" class="primary" aria-label="Reset the band to its starting settings">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The surprise is that joining a strip after one half turn brings the ends together with their two faces swapped. There is then only one side to the whole band, and a pen can reach every patch without crossing an edge.</p>
+
+      <h2>Building the band</h2>
+      <p>The old applet puts patch <code>j</code> across the strip at distance <code>v = -L/2 + Lj/M</code> from the middle. Around the circle it uses <code>theta = 2*pi*i/N</code> and twists by <code>phi = pi*H*i/N</code>, so the <a class="wiki-term" data-wiki="M%C3%B6bius_strip" href="https://en.wikipedia.org/wiki/M%C3%B6bius_strip" target="_blank" rel="noopener">M&ouml;bius strip</a> is just the case <code>H = 1</code>. At the seam <code>phi</code> has grown by <code>pi*H</code>: an odd number of half turns sends cross-strip index <code>j</code> to <code>M-j</code>, while an even number sends it to <code>j</code>. That one reversal is the whole trick.</p>
+
+      <h2>Follow the middle with a pen</h2>
+      <p>The page asks you to draw the midline without lifting the pen and to check that the line appears on both sides. This test confirms it: for every odd <code>H</code> from 1 to 9 the band has exactly one edge curve, and the centre line needs <code>2</code> laps to come back to the same side; for every even <code>H</code> it has two edge curves and closes after <code>1</code> lap. So the claim is about the <a class="wiki-term" data-wiki="Parity_(mathematics)" href="https://en.wikipedia.org/wiki/Parity_(mathematics)" target="_blank" rel="noopener">parity</a> of <code>H</code>, not its size. The page also says a left click stops the rotation, but the Java code starts with animation off and an empty click handler; here a left click stops the optional Spin, and dragging always turns the band.</p>
+
+      <h2>Cuts and knots</h2>
+      <p>The page says that cutting gives unexpected results. Cutting along the centre of an odd band makes one longer band with <code>2H</code> half turns; an even band makes two separate bands with <code>H</code> half turns each. With three half turns, the edge winds twice around while twisting three times, a <code>(2,3)</code> torus knot, which is the <a class="wiki-term" data-wiki="Trefoil_knot" href="https://en.wikipedia.org/wiki/Trefoil_knot" target="_blank" rel="noopener">trefoil</a> in the page's last picture. The two sample pictures are <code>H = 1</code> and <code>H = 2</code> with <code>M = 3</code> and the middle layer hidden; the Reset button starts at the applet's own <code>H = 1, N = 25, M = 1</code>.</p>
+
+      <p class="tip">Try <code>H = 1</code> and <code>H = 2</code> with <code>M = 3</code>, remove the middle layer each time, and watch how the two shapes differ.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Moebius.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="moebius-core.js"></script>
+<script src="moebius.js"></script>
+</body>
+</html>
