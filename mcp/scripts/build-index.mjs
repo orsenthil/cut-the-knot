@@ -219,6 +219,7 @@ const CORE_GLOBALS = {
   "pegsolitaire/pegsolitaire-core.js": ["PegsolitaireCore"],
   "pick-label/pick-label-core.js": ["PickLabelCore"],
   "pigeon-checkers/pigeon-checkers-core.js": ["PigeonCheckersCore"],
+  "plain-butterfly/plain-butterfly-core.js": ["PlainButterflyCore"],
   "plainim/plainim-core.js": ["PlainimCore"],
   "pm/pm-core.js": ["PmCore"],
   "proizvolov-game/proizvolov-game-core.js": ["ProizvolovGameCore"],
@@ -417,8 +418,13 @@ const CORE_GLOBALS = {
   "perp-in-diameter/perp-in-diameter-core.js": ["PerpInDiameterCore"],
   "pick/pick-core.js": ["PickCore"],
   "pigeonhole/pigeonhole-core.js": ["PigeonholeCore"],
+  "pizza/pizza-core.js": ["PizzaCore"],
   "plain-monty-hall/plain-monty-hall-core.js": ["PlainMontyHallCore"],
   "play-hex-design/play-hex-design-core.js": ["PlayHexDesignCore"],
+  "poggendorff/poggendorff-core.js": ["PoggendorffCore"],
+  "polar-circle/polar-circle-core.js": ["PolarCircleCore"],
+  "pole-polar/pole-polar-core.js": ["PolePolarCore"],
+  "poles-polars/poles-polars-core.js": ["PolesPolarsCore"],
   "polygonal-numbers/polygonal-numbers-core.js": ["PolygonalNumbersCore"],
   "polynomial-degree-3/polynomial-degree-3-core.js": ["PolynomialDegree3Core"],
   "polynomial-roots/polynomial-roots-core.js": ["PolynomialRootsCore"],
@@ -1018,6 +1024,10 @@ const CORE_GLOBALS = {
   "perp-bisect-poly/perp-bisect-poly-core.js": ["PerpBisectPolyCore"],
   "perspective-2/perspective-2-core.js": ["Perspective2Core"],
   "phantom-circle/phantom-circle-core.js": ["PhantomCircleCore"],
+  "phq-collinearity/phq-collinearity-core.js": ["PhqCollinearityCore"],
+  "pitot/pitot-core.js": ["PitotCore"],
+  "pivot/pivot-core.js": ["PivotCore"],
+  "pole-polar-triangle/pole-polar-triangle-core.js": ["PolePolarTriangleCore"],
 };
 
 const games = [];

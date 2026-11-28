@@ -5552,6 +5552,584 @@ check("a nonsense position throws, for my_position to report", threw);
   })());
 }
 
+// The pole-polar-triangle tutor actions all run the real core, not just saved positions.
+{
+  const saved = read["pole-polar-triangle"];
+  check("pole-polar-triangle: the saved polar is a drawn line through three crossings",
+    saved?.stateVersion === 1 && saved.A.x === 104 && saved.P.x === 182 &&
+    saved.moves === 1 && saved.explored === true &&
+    saved.reading.collinear === true && saved.reading.concurrent === true &&
+    saved.reading.polar.drawn === true && saved.reading.result === "done");
+
+  const line = runGameLogic("pole-polar-triangle", "polar_line", examples["pole-polar-triangle"].state);
+  check("pole-polar-triangle/polar_line: A0, B0, C0 line up on the polar of P",
+    line.collinear === true && line.concurrent === true && line.holds === true &&
+    Math.abs(line.residuals.collinearityError) < 1e-9 &&
+    line.crossings["B0 = CA∩A'C'"].drawn === true &&
+    line.polar.from.x === 91.132075 && line.polar.to.x === 558.297872);
+
+  const harm = runGameLogic("pole-polar-triangle", "harmonic_pairs", examples["pole-polar-triangle"].state);
+  check("pole-polar-triangle/harmonic_pairs: all three cross-ratios are -1, with B0 corrected",
+    harm.holds === true && Object.values(harm.harmonic).every((c) => c.value === -1) &&
+    /B0/.test(harm.note));
+
+  const cp = runGameLogic("pole-polar-triangle", "ceva_menelaus", examples["pole-polar-triangle"].state);
+  check("pole-polar-triangle/ceva_menelaus: Ceva is 1, Menelaus is -1, and they are opposite",
+    cp.holds === true && cp.equivalent === true &&
+    cp.products.ceva.value === 1 && cp.products.menelaus.value === -1);
+
+  const drag = runGameLogic("pole-polar-triangle", "drag_pole", { P: [182, 240], name: "P", to: [230, 270] });
+  check("pole-polar-triangle/drag_pole: moving P swings the polar but keeps the crossings collinear",
+    drag.move.name === "P" && drag.move.to.x === 230 && drag.move.moves === 1 &&
+    drag.collinearBefore === true && drag.collinearAfter === true && drag.holds === true &&
+    drag.polarAfter.from.x !== drag.polarBefore.from.x);
+
+  check("pole-polar-triangle: a non-finite point is rejected", (() => {
+    try {
+      runGameLogic("pole-polar-triangle", "polar_line", { P: [Number.NaN, 240] });
+      return false;
+    } catch {
+      return true;
+    }
+  })());
+}
+
+// Pivot: the three circles share a point, inscribed angles explain why, and an
+// endpoint leaves only two distinct points on one circle.
+{
+  const saved = examples["pivot"].state;
+  const circles = runGameLogic("pivot", "three_circles_and_pivot", saved);
+  check("pivot/three_circles_and_pivot: three circles and one extra shared point",
+    circles.pivot !== null && circles.pivotFound === true && circles.allThreeCirclesFinite === true &&
+    circles.circles.length === 3 && circles.pairs.length === 3 &&
+    circles.pivotError !== null && circles.pivotError < 1e-6 &&
+    circles.pairs.every((pair) => pair.otherIsPivot === true));
+
+  const proof = runGameLogic("pivot", "inscribed_angle_proof", saved);
+  check("pivot/inscribed_angle_proof: the inscribed angles agree across the three chords",
+    proof.triangleAngles.sum === 180 && proof.triangleAngles.addsTo180 === true &&
+    proof.chords.length === 3 && proof.chords.every((c) => c.holds === true) &&
+    proof.converseHolds === true);
+
+  const broken = runGameLogic("pivot", "degenerate_endpoint", { side: "D", endpoint: "first" });
+  check("pivot/degenerate_endpoint: D on B removes the B circle and the pivot",
+    broken.corner === "B" && broken.missingCircles.join() === "B" &&
+    broken.pivot === null && broken.pivotFound === false);
+
+  const dragged = runGameLogic("pivot", "place_side_point", { ...saved, side: "F", point: [260, 70] });
+  check("pivot/place_side_point: the pointer projects onto AB and the pivot survives",
+    dragged.side === "F" && dragged.parameterBefore !== dragged.parameterAfter &&
+    dragged.clampedToVertex === false && dragged.reading.pivot !== null &&
+    dragged.reading.sidePointParameters.F === dragged.parameterAfter);
+
+  check("pivot: an off-board pointer is rejected", (() => {
+    try {
+      runGameLogic("pivot", "place_side_point", { side: "F", point: [500, 70] });
+      return false;
+    } catch {
+      return true;
+    }
+  })());
+}
+
+
+// Pizza: the saved picture and all four tutor actions run the real CheckColors core.
+{
+  const saved = read.pizza;
+  check("pizza: the page's saved triangle is re-measured by the core",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.preset === null &&
+    saved.A.x === 250.372043 && saved.B.y === 293.112225 &&
+    saved.reading.squaredSides.AB === 28491.978005 &&
+    saved.reading.applet.kind === "pair" &&
+    saved.reading.exactLawOfCosines === "pair" &&
+    saved.reading.agreesWithExact === true &&
+    saved.reading.slices.length === 3 && saved.reading.result === "done");
+
+  const right = runGameLogic("pizza", "compare_areas", { preset: "right" });
+  check("pizza/compare_areas: the 180-240-300 triangle ties in area and crust length",
+    right.preset === "right" && right.moves === 1 &&
+    right.squaredSides.AB === 32400 && right.squaredSides.BC === 90000 &&
+    right.squaredSides.CA === 57600 && right.smallerSquaresSum === 90000 &&
+    right.tieBand.width === 2700 && right.applet.kind === "tie" &&
+    right.exactLawOfCosines === "tie" && right.agreesWithExact === true &&
+    Object.values(right.applet.colors).every((c) => c === "same") &&
+    right.slices.find((s) => s.side === "BC").radius === 150 &&
+    right.result === "done");
+  const acute = runGameLogic("pizza", "compare_areas", { preset: "acute" });
+  const obtuse = runGameLogic("pizza", "compare_areas", { preset: "obtuse" });
+  check("pizza/compare_areas: the acute preset favours two pizzas, the obtuse one the large",
+    acute.applet.kind === "pair" && acute.exactLawOfCosines === "pair" &&
+    obtuse.applet.kind === "large" && obtuse.exactLawOfCosines === "large" &&
+    obtuse.applet.colors.BC === "winner");
+
+  const band = runGameLogic("pizza", "tolerance_band", {});
+  check("pizza/tolerance_band: 200 lies in the 3% band up to 206",
+    band.side === 10 && band.smallerSquaresSum === 200 &&
+    band.tieBand.percent === 3 && band.tieBand.from === 200 && band.tieBand.upTo === 206 &&
+    band.rows.map((r) => r.appletKind).join() === "pair,tie,tie,tie,large,large" &&
+    band.rows.map((r) => r.exactKind).join() === "pair,pair,pair,tie,large,large" &&
+    band.ties === 3 && band.disagreements.map((r) => r.largestSquared).join() === "194,199");
+
+  const crust = runGameLogic("pizza", "crust_inequality", { rSmall: 3, rMedium: 4 });
+  check("pizza/crust_inequality: equal 3-4-5 areas, but 4pi less crust on the large",
+    crust.radii.large === 5 && crust.areaEquality.areasTie === true &&
+    crust.areaEquality.decision === "tie" && crust.circumference.large === 31.415927 &&
+    crust.circumference.smallerPair === 43.982297 &&
+    crust.circumference.savedByLarge === 12.566371 &&
+    crust.circumference.largeIsShorter === true &&
+    crust.zeroRadiusCase.circumferencesEqual === true &&
+    crust.gridScan.nonTies === 0 && crust.gridScan.inequalityNeverReverses === true);
+
+  const buck = runGameLogic("pizza", "pizza_per_buck", {});
+  check("pizza/pizza_per_buck: the mixed $20 purchase wins with 130 in^2",
+    buck.sizes.small.perDollar === 6.25 && buck.sizes.large.perDollar === 6.666667 &&
+    buck.affordableWholeLargePizzas === false &&
+    buck.weightedAverageRatio.oneOfEach === 6.5625 &&
+    buck.weightedAverageRatio.strictlyBetween === true &&
+    buck.ways.length === 2 && buck.ways[0].small === 2 && buck.ways[0].large === 1 &&
+    buck.ways[0].area === 130 && buck.ways[0].coreAreaVsBest === "tie" &&
+    buck.ways[1].area === 125 && buck.ways[1].perDollar === 6.25 &&
+    buck.best.perDollar === 6.5);
+
+  check("pizza: a bad corner and an unsupported version are rejected", (() => {
+    try {
+      runGameLogic("pizza", "compare_areas", { A: [Number.NaN, 10] });
+      return false;
+    } catch {
+      try {
+        describePosition("pizza", examples.pizza.state, 2);
+        return false;
+      } catch {
+        return true;
+      }
+    }
+  })());
+}
+
+// The Poggendorff Illusion actions run the real applet-geometry core.
+{
+  const saved = read["poggendorff"];
+  check("poggendorff: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.length === 52 && saved.height === 30 &&
+    saved.gap === 30 && saved.n === 2 && saved.showGuide === false &&
+    saved.len === 130 && saved.hgt === 15 && saved.gp === 15 &&
+    saved.slope === 0.78125 && saved.bars[0][0].x === 10 &&
+    saved.bars[0][2].y === 132 && saved.chosen === 2 &&
+    saved.alignedIndex === 1 && saved.drawnDrift === 1.615385 &&
+    saved.agreement.allMatch === true && saved.reading.sizes.slope === 0.78125 &&
+    JSON.stringify(saved.reading.continuation.errors) === "[-30,0,30,60]" &&
+    saved.reading.continuation.chosenBar === "yellow" &&
+    saved.reading.continuation.alignedBar === "yellow" &&
+    saved.reading.continuation.exact === true &&
+    saved.reading.drawn.drift === 1.615385);
+
+  const which = runGameLogic("poggendorff", "which_bar_continues", {
+    length: 52, height: 30, gap: 30, n: 2, showGuide: true,
+  });
+  check("poggendorff/which_bar_continues: choice 2, yellow, is the exact continuation",
+    which.sizes.len === 130 && which.sizes.hgt === 15 && which.sizes.gp === 15 &&
+    which.sizes.slope === 0.78125 &&
+    JSON.stringify(which.continuation.errors) === "[-30,0,30,60]" &&
+    which.continuation.alignedBar === "yellow" && which.continuation.chosen === 2 &&
+    which.continuation.chosenBar === "yellow" && which.continuation.exact === true &&
+    which.continuation.closestWrongBarAtLeast === 30 &&
+    which.bars.map((b) => b.name).join() === "white,green,yellow,red,blue" &&
+    /dotted guide shows the straight line/.test(which.description));
+
+  const slope = runGameLogic("poggendorff", "slope_and_drift", {
+    length: 50, height: 30, gap: 30, n: 2,
+  });
+  check("poggendorff/slope_and_drift: the slant formula is exact but drawn edges drift",
+    slope.formula.evaluated === "(450 - 2*(15 + 15) - 15) / (500 - 20) = 0.78125" &&
+    slope.drawn.whiteShift === 98 && slope.drawn.drift === 1.32 &&
+    slope.sweep.map((s) => s.bar).join() === "green,yellow,red,blue" &&
+    slope.sweep.every((s) => Math.abs(s.exactError) < 1e-6) &&
+    slope.sweep[1].drawnDrift === 1.32 && slope.sweep[0].drawnDrift === -1.8);
+
+  const controls = runGameLogic("poggendorff", "controls_and_quirks", {
+    length: 10, height: 10, gap: 10, n: 1,
+  });
+  check("poggendorff/controls_and_quirks: clamps, done status and Gap's vertical spacing",
+    controls.ranges.length.min === 10 && controls.ranges.length.max === 100 &&
+    controls.ranges.height.scale === 1000 && controls.ranges.gap.label === "Gap" &&
+    controls.choices.colors.join() === "white,green,yellow,red,blue" &&
+    controls.rawValue.lengthAboveMax === 100 && controls.rawValue.heightBelowMin === 10 &&
+    controls.rawValue.gapNotANumber === null && controls.rawValue.lengthMissing === null &&
+    controls.setOption.lengthAboveMax === 100 && controls.setOption.nBelowMin === 1 &&
+    controls.setOption.guideToggled === true &&
+    controls.setOption.unknownKeyIsIgnored === true &&
+    controls.setOption.resultBefore === null && controls.setOption.resultAfterChange === "done" &&
+    controls.gapSweep.every((c) => c.horizontalSpaceBetweenGroups === 430) &&
+    controls.gapSweep[0].verticalMargin === 5 &&
+    controls.gapSweep[0].spacingBetweenRightBars === 10 &&
+    controls.gapSweep[1].verticalMargin === 50 &&
+    controls.gapSweep[1].spacingBetweenRightBars === 55);
+}
+
+// Poles and polars: the page's saved circle, inversion, the three cases, La Hire
+// and the collinear/concurrent duality are re-measured by the real core.
+{
+  const saved = read["pole-polar"];
+  check("pole-polar: the page's saved circle is re-measured by the core",
+    saved?.stateVersion === 1 && saved.O.x === 116.285714 && saved.A.x === 64.285714 &&
+    saved.circle.r === 52 && saved.reading.circle.radius === 52 &&
+    saved.reading.circleMatchesSaved === true && saved.reading.pairCount === 0 &&
+    saved.items.length === 0 && saved.reading.result === null);
+
+  const picture = examples["pole-polar"].state;
+  const pair = runGameLogic("pole-polar", "polar_from_pole", { ...picture, P: [190, 150] });
+  check("pole-polar/polar_from_pole: OP times OP' is R squared and the polar cuts twice",
+    pair.relation === "outside" && pair.productOPtimesOPprime === 2704 &&
+    Math.abs(pair.productError) < 1e-9 && pair.perpendicularResidual === 0 &&
+    pair.inverse.x === 152.967885 && pair.contactCount === 2 &&
+    Math.abs(pair.contactPoints[0].y - 186.856728) < 1e-5 &&
+    pair.distanceFromOToPolar === 36.682171);
+
+  const cases = runGameLogic("pole-polar", "inside_on_outside", picture);
+  check("pole-polar/inside_on_outside: miss, touch and two tangent points",
+    cases.allThreeAsClaimed === true &&
+    cases.cases.map((c) => c.relation).join() === "inside,on,outside" &&
+    cases.cases.map((c) => c.contactCount).join() === "0,1,2" &&
+    cases.cases.map((c) => c.polarDistanceFromO).join() === "104,52,26" &&
+    cases.cases[1].contactPoints[0].x === 64.285714 && cases.centrePolar === null);
+
+  const hire = runGameLogic("pole-polar", "la_hire", {
+    ...picture, P: [204.28571428571428, 150],
+  });
+  check("pole-polar/la_hire: a point on the polar of P puts P on its polar too",
+    hire.onPolar.Q_on_polar_of_P === true && hire.onPolar.P_on_polar_of_Q === true &&
+    hire.laHireHolds === true && hire.bothTrue === true &&
+    Math.abs(hire.dotMinusRSquared) < 1e-9 &&
+    Math.abs(hire.distances.Q_to_polar_of_P) < 1e-6 &&
+    Math.abs(hire.distances.P_to_polar_of_Q) < 1e-6 &&
+    hire.inverseOfP.x === 147.012987);
+
+  const dual = runGameLogic("pole-polar", "collinear_poles_concurrent_polars", {});
+  check("pole-polar/collinear_poles_concurrent_polars: three polars meet, three poles line up",
+    dual.concurrent === true && dual.commonPointMatchesCorePole === true &&
+    dual.inputCollinearityError === 0 && Math.abs(dual.commonPoint.y - 233.333333) < 1e-5 &&
+    dual.dual.polesCollinear === true &&
+    dual.dual.lines.every((l) => l.distanceFromPoleToPolarOfS === 0 && l.throughO === false) &&
+    dual.exceptions.centreHasNoPolar === true && dual.exceptions.lineThroughCentreHasNoPole === true);
+
+  check("pole-polar: a non-finite pole is rejected", (() => {
+    try {
+      runGameLogic("pole-polar", "polar_from_pole", { P: [Number.NaN, 150] });
+      return false;
+    } catch {
+      return true;
+    }
+  })());
+  check("pole-polar: an unsupported state version is rejected", (() => {
+    try {
+      describePosition("pole-polar", picture, 2);
+      return false;
+    } catch {
+      return true;
+    }
+  })());
+}
+
+// The Plain Butterfly tutor actions run the real core, not just the saved figure.
+{
+  const saved = read["plain-butterfly"];
+  check("plain-butterfly: the page's saved figure is re-measured by the core",
+    saved?.stateVersion === 1 && saved.A.x === 221.601882 && saved.M.x === 320 &&
+    saved.X.x === 251.229604 && saved.reading.wingTips.mx === saved.reading.wingTips.my &&
+    saved.reading.otherPair.mu === saved.reading.otherPair.mv &&
+    saved.reading.bothEqual === true && saved.reading.onAxis === true &&
+    saved.reading.result === null);
+
+  const wings = runGameLogic("plain-butterfly", "mx_equals_my", examples["plain-butterfly"].state);
+  check("plain-butterfly/mx_equals_my: both pairs balance about M on the axis",
+    wings.onAxis === true && wings.mInsideCircle === true &&
+    wings.wingTips.mx === 68.770396 && wings.wingTips.mx === wings.wingTips.my &&
+    wings.otherPair.mu === 296.046547 && wings.otherPair.mu === wings.otherPair.mv &&
+    wings.bothEqual === true && wings.illustrationAsDescribed === true &&
+    wings.bothCrossed === false && wings.result === null);
+
+  const diag = runGameLogic("plain-butterfly", "three_diagonal_points", examples["plain-butterfly"].state);
+  check("plain-butterfly/three_diagonal_points: symmetry at all three diagonal points",
+    diag.diagonals.length === 3 && diag.allHold === true && diag.outsideCount === 2 &&
+    diag.diagonals.every((d) => d.defined === true && d.equal === true) &&
+    diag.diagonals[1].outsideCircle === true &&
+    diag.diagonals[0].pairs[1].d1 === 68.770396 &&
+    diag.diagonals[0].pairs[1].d1 === diag.diagonals[0].pairs[1].d2);
+
+  const pedal = runGameLogic("plain-butterfly", "pedal_bisector", examples["plain-butterfly"].state);
+  check("plain-butterfly/pedal_bisector: PQ and an oblique line both satisfy the hypothesis",
+    pedal.throughM.T.x === 320 && pedal.throughM.hypothesis === true &&
+    pedal.throughM.pairs.every((p) => p.equal === true) &&
+    pedal.oblique.hypothesis === true && pedal.oblique.holds === true &&
+    pedal.oblique.T.x !== 320 && pedal.holds === true && pedal.customLine === false);
+
+  const drag = runGameLogic("plain-butterfly", "drag_and_leftovers", { handle: "C", target: [390, 130] });
+  check("plain-butterfly/drag_and_leftovers: dragging C re-places B; the pixel leftovers survive",
+    drag.drag.handle === "C" && drag.drag.rePlacedCorner === "B" &&
+    drag.drag.placed.x === 391.975989 && drag.drag.movedOtherCorner === true &&
+    drag.drag.symmetry.onAxis === true && drag.drag.symmetry.bothEqual === true &&
+    drag.leftovers.nearParallel.clippedReturnsNaN === true &&
+    drag.leftovers.other.pIsRightOfQ === true &&
+    drag.leftovers.other.nearPicksSecond === true &&
+    drag.leftovers.staleTip.xWasKept === true);
+
+  check("plain-butterfly: a non-finite corner is rejected", (() => {
+    try {
+      runGameLogic("plain-butterfly", "mx_equals_my", { A: [Number.NaN, 165] });
+      return false;
+    } catch {
+      return true;
+    }
+  })());
+}
+
+// Poles, Polars and Quadrilaterals: the saved tangent quadrilateral, the eight
+// pole/polar pairs, the common diagonal point, the harmonic ratios and the
+// orthocentre-circle quirk are all re-measured by the real core.
+{
+  const saved = read["poles-polars"];
+  check("poles-polars: the page's saved circle is re-measured by the core",
+    saved?.stateVersion === 1 && saved.center.x === 243 && saved.center.y === 180 &&
+    saved.radius === 72 && saved.moves === 1 && saved.explored === true &&
+    saved.reading.valid === true && saved.reading.allTangent === true &&
+    saved.reading.allPolePolarPairsHold === true &&
+    saved.reading.diagonalsAgree === true &&
+    saved.reading.polarAxis.collinear === true &&
+    saved.reading.harmonicHolds === true &&
+    saved.reading.orthocentreCircle.drawn === false &&
+    saved.reading.orthocentreCircle.orthocentresABCoincide === true &&
+    saved.reading.result === "done");
+
+  const picture = examples["poles-polars"].state;
+  const tan = runGameLogic("poles-polars", "tangent_pairs", picture);
+  check("poles-polars/tangent_pairs: four tangencies and all eight pole/polar pairs",
+    tan.allTangent === true && tan.allPolePolarPairsHold === true &&
+    tan.circlePoints.A.x === 315 && tan.circlePoints.C.x === 207 &&
+    tan.primedVertices["A′"].x === 315 && tan.primedVertices["B′"].x === -25.707658 &&
+    Object.values(tan.tangencies).every((t) => t.distanceFromCentre === 72 && t.equalsRadius === true) &&
+    Object.keys(tan.polePolarPairs).length === 8 &&
+    Object.values(tan.polePolarPairs).every((pair) => pair.holds === true) &&
+    /equilateral/.test(tan.note));
+
+  const axis = runGameLogic("poles-polars", "concurrent_diagonals_and_axis", picture);
+  check("poles-polars/concurrent_diagonals_and_axis: P, the polar axis and La Hire",
+    axis.samePoint === true && axis.distanceFromP === 0 &&
+    axis.centres.P.x === 269.353829 && axis.centres.K.y === -115.061487 &&
+    axis.polarAxis.collinear === true &&
+    JSON.stringify(Object.values(axis.polarAxis.residualsAt)) === "[0,0,0,0]" &&
+    axis.laHireHolds === true &&
+    Object.values(axis.laHire).every((c) => c.holds === true) &&
+    /La Hire/.test(axis.note));
+
+  const harm = runGameLogic("poles-polars", "harmonic_ratios", picture);
+  check("poles-polars/harmonic_ratios: all three cross ratios are -1",
+    harm.allHold === true && Object.keys(harm.ratios).length === 3 &&
+    Object.values(harm.ratios).every((r) => r.value === -1 && r.holds === true));
+
+  const opening = runGameLogic("poles-polars", "orthocentre_circle", {});
+  check("poles-polars/orthocentre_circle: the opening has two coincident orthocentres and no circle",
+    opening.orthocentres.A.x === opening.orthocentres.B.x &&
+    opening.orthocentreCircle.drawn === false &&
+    opening.orthocentreCircle.orthocentresABCoincide === true &&
+    opening.orthocentreCircle.centre === null && opening.orthocentreCircle.radius === null);
+
+  const dragged = runGameLogic("poles-polars", "orthocentre_circle", {
+    anglesDegrees: { A: 17, B: 69, C: 206, D: 292 },
+  });
+  check("poles-polars/orthocentre_circle: after a drag the circle exists and holds the fourth",
+    dragged.orthocentreCircle.drawn === true &&
+    Math.abs(dragged.orthocentreCircle.radius - 73.784629) < 1e-5 &&
+    dragged.orthocentreCircle.orthocentresABCoincide === false &&
+    dragged.orthocentreCircle.fourthOrthocentreGap === 0);
+
+  check("poles-polars: a negative radius is rejected", (() => {
+    try {
+      runGameLogic("poles-polars", "tangent_pairs", { radius: -72 });
+      return false;
+    } catch {
+      return true;
+    }
+  })());
+}
+
+// The Pitot tutor actions also run the real core, not just the saved position.
+{
+  const saved = read["pitot"];
+  check("pitot: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.result === "done" &&
+    saved.angles.B === 4 && saved.points.A.x === 365 &&
+    saved.reading.which === "inside circle (Pitot)" &&
+    saved.reading.equalities.pitot.holds === true &&
+    Math.abs(saved.reading.equalities.pitot.error) < 1e-9 &&
+    saved.reading.equalities.exscriptible.holds === false &&
+    saved.reading.allTangentPairsEqual === true && saved.reading.crossed === false &&
+    saved.reading.sides.AB === 251.833057 && saved.reading.sides.CD === 164.022257);
+
+  const pairs = runGameLogic("pitot", "equal_tangent_pairs", { angles: { A: 0, B: 4, C: 2.9, D: 1.2 } });
+  check("pitot/equal_tangent_pairs: each corner's two tangent pieces agree",
+    pairs.allTangentPairsEqual === true &&
+    ["a", "b", "c", "d"].every((k) => pairs.halves[k].lengths[0] === pairs.halves[k].lengths[1] &&
+      Math.abs(pairs.halves[k].gap) < 1e-9) &&
+    pairs.sideFromHalves["AB = a + b"] === pairs.sideMeasured.AB &&
+    pairs.sideFromHalves["CD = c + d"] === pairs.sideMeasured.CD);
+
+  const eq = runGameLogic("pitot", "pitot_equality", {});
+  check("pitot/pitot_equality: the opening figure shows AB + CD = BC + DA",
+    eq.which === "inside circle (Pitot)" && eq.equalities.pitot.holds === true &&
+    eq.equalities.exscriptible.holds === false && eq.equalities.alternate.holds === false &&
+    Math.abs(eq.sides.AB + eq.sides.CD - eq.sides.BC - eq.sides.DA) < 1e-5 &&
+    eq.crossed === false && eq.status.startsWith("Inside circle:"));
+
+  const out = runGameLogic("pitot", "outside_circle_case", { steps: 60 });
+  check("pitot/outside_circle_case: the outside equalities own their B ranges",
+    out.steps === 60 && out.current.which === "inside circle (Pitot)" &&
+    out.intervals.exscriptible.some((i) => i.from <= 1.3 && i.to >= 3) &&
+    out.intervals.alternate.some((i) => i.from < 0.2) &&
+    out.intervals.pitot.some((i) => i.to > 5.9));
+
+  const urq = runGameLogic("pitot", "urquhart_overlap", {});
+  check("pitot/urquhart_overlap: both overlay equalities hold on the outside figure",
+    urq.angles.B === 1.8 && urq.overlay.A.x === 365 &&
+    urq.first.holds === true && urq.second.holds === true && urq.bothHold === true &&
+    Math.abs(urq.first.error) < 1e-9 && Math.abs(urq.second.error) < 1e-9 &&
+    urq.first.left === urq.first.right && urq.second.left === urq.second.right &&
+    urq.first.pieces.AB + urq.first.pieces.BD === urq.first.left);
+
+  check("pitot: a bad handle angle is rejected", (() => {
+    try {
+      runGameLogic("pitot", "pitot_equality", { angles: { B: "not an angle" } });
+      return false;
+    } catch {
+      return true;
+    }
+  })());
+}
+
+// The polar-circle tutor actions also run the real core, not just saved positions.
+{
+  const saved = read["polar-circle"];
+  check("polar-circle: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.A.x === 103 && saved.B.x === 300 &&
+    saved.radius === 100 && saved.moves === 1 && saved.explored === true &&
+    saved.reading.products["HA x HHa"] === 1867.414181 &&
+    saved.reading.equal === true && saved.reading.polarRadius === 43.213588 &&
+    saved.reading.circles.ninePoint.r === 49.503466 && saved.reading.result === "done");
+
+  const pow = runGameLogic("polar-circle", "equal_powers", {});
+  check("polar-circle/equal_powers: the three altitude products are one power",
+    pow.equal === true && pow.products["HA x HHa"] === 2079.519811 &&
+    pow.products["HB x HHb"] === pow.products["HA x HHa"] &&
+    pow.products["HC x HHc"] === pow.products["HA x HHa"] &&
+    pow.diameterPowers.every((d) => d.power === pow.products["HA x HHa"]) &&
+    pow.polarRadius === 45.601752 && pow.orthocenterInside === false &&
+    pow.polarCircleVsDiameters.every((d) => Math.abs(d["d² − R² − r²"]) < 1e-8));
+
+  const inv = runGameLogic("polar-circle", "inversion_swaps_circles", {
+    A: [103, 210], B: [300, 210], C: [255, 136.69872981077808], radius: 43,
+  });
+  check("polar-circle/inversion_swaps_circles: at the polar radius the two circles trade places",
+    inv.radius === 43 && inv.atPolarRadius === true && inv.matched === true &&
+    Object.values(inv.crossMatches).every(Boolean) === true &&
+    inv.inverseOfCircumcircle.r === 49.015323 && inv.inverseOfNinePoint.r === 98.030645 &&
+    inv.verticesToFeet.A.error < 1 && inv.verticesToFeet.B.error < 1 && inv.verticesToFeet.C.error < 1);
+
+  const far = runGameLogic("polar-circle", "inversion_swaps_circles", examples["polar-circle"].state);
+  check("polar-circle/inversion_swaps_circles: at radius 100 the circles do not match",
+    far.radius === 100 && far.matched === false && Object.values(far.crossMatches).every(Boolean) === false);
+
+  const radii = runGameLogic("polar-circle", "two_radii", examples["polar-circle"].state);
+  check("polar-circle/two_radii: the swap radius and the orthogonal radius are different",
+    radii.polar.exactRadius === 43.213588 && radii.polar.sliderRadius === 43 && radii.polar.swapsCircles === true &&
+    radii.orthogonal.exactRadius === 61.113242 &&
+    radii.orthogonal.squaredRadius === radii.orthogonal.powerOfHInCircumcircle &&
+    radii.orthogonal.squaredRadius === radii.orthogonal.twicePolarSquared &&
+    radii.orthogonal.squaredRadius === 3734.828363 &&
+    radii.orthogonal.exact.selfInverse === true && radii.orthogonal.slider.selfInverse === true &&
+    radii.orthogonal.exact.crossings.length === 2 &&
+    radii.orthogonal.exact.rightAngleResiduals.every((v) => Math.abs(v) < 1e-8));
+
+  const pol = runGameLogic("polar-circle", "sides_as_polars", examples["polar-circle"].state);
+  check("polar-circle/sides_as_polars: each side is the polar of the opposite corner",
+    pol.polarRadius === 43.213588 && pol.selfConjugate === true && pol.sides.length === 3 &&
+    pol.sides.map((s) => s.polarLine).join(",") === "BC,CA,AB" &&
+    pol.sides.every((s) => s.equalsPolarR2 === true && s.dotWithFoot === 1867.414181 &&
+      Math.abs(s.footOnSide) < 1e-6 && Math.abs(s.altitudePerpendicularToSide) < 1e-6));
+
+  const acute = runGameLogic("polar-circle", "sides_as_polars", {
+    A: [200, 250], B: [300, 250], C: [250, 170],
+  });
+  check("polar-circle/sides_as_polars: an acute triangle has no real polar circle",
+    acute.polarRadius === null && acute.selfConjugate === false &&
+    acute.sides.every((s) => s.equalsPolarR2 === false && s.dotWithFoot === -1523.4375));
+
+  check("polar-circle: a non-finite corner is rejected", (() => {
+    try {
+      runGameLogic("polar-circle", "equal_powers", { A: [Number.NaN, 210] });
+      return false;
+    } catch {
+      return true;
+    }
+  })());
+  check("polar-circle: an unsupported state version is rejected", (() => {
+    try {
+      describePosition("polar-circle", examples["polar-circle"].state, 2);
+      return false;
+    } catch {
+      return true;
+    }
+  })());
+}
+
+
+// The PHQ collinearity tutor actions also run the real core, not just saved positions.
+{
+  const saved = read["phq-collinearity"];
+  check("phq-collinearity: the page's saved picture is re-measured by the core",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.explored === true &&
+    saved.result === "done" && saved.triangle.A.x === 156 && saved.tM === 0.4 &&
+    saved.riders.N.x === 348.5 && saved.reading.collinear === true &&
+    saved.savedVsCore.M === 0 && saved.savedVsCore.N === 0);
+
+  const col = runGameLogic("phq-collinearity", "pqh_collinearity", {});
+  check("phq-collinearity/pqh_collinearity: P, Q and the orthocenter line up",
+    col.board.width === 650 && col.crossings.drawn === true && col.crossings.real === true &&
+    col.crossings.exact.length === 2 && col.orthocenter.x === 151 &&
+    Math.abs(col.orthocenter.y - 354.728155) < 1e-6 &&
+    col.collinear === true && col.residuals.collinearity < col.tolerance);
+
+  const pow = runGameLogic("phq-collinearity", "equal_powers_and_chords", {});
+  check("phq-collinearity/equal_powers_and_chords: equal powers and chord products",
+    pow.powers.equal === true && pow.powers.signedBN === pow.powers.signedCM &&
+    pow.chords.equal === true && pow.chords.BH_times_HHb === pow.chords.CH_times_HHc &&
+    pow.chords.matchesPowerSize === true && pow.powers.thirdEqual === true &&
+    pow.radicalAxis === true && pow.collinearity < pow.tolerance);
+
+  const obt = runGameLogic("phq-collinearity", "obtuse_and_crossings",
+    { A: [325, 300], B: [108, 409], C: [541, 409], tM: 0.4, tN: 0.5 });
+  check("phq-collinearity/obtuse_and_crossings: an obtuse triangle still has P, Q, H collinear",
+    obt.shape.acute === false && obt.shape.obtuseAt.join(",") === "A" &&
+    obt.crossings.real === true && obt.collinear === true &&
+    obt.acuteConditionNeeded === false && obt.collinearity < obt.tolerance);
+
+  const drag = runGameLogic("phq-collinearity", "drag_rider", { handle: "M", to: [50, 420] });
+  check("phq-collinearity/drag_rider: dragging M past B keeps the invariant",
+    drag.handle === "M" && drag.after.riders.tM < 0 && drag.after.moves === 1 &&
+    drag.after.explored === true && drag.after.result === "done" &&
+    drag.after.collinear === true && drag.after.powersEqual === true &&
+    drag.after.chordsEqual === true);
+
+  check("phq-collinearity: a bad handle and a bad rider fraction are rejected", (() => {
+    try {
+      runGameLogic("phq-collinearity", "drag_rider", { handle: "Z" });
+      return false;
+    } catch { /* expected */ }
+    try {
+      runGameLogic("phq-collinearity", "pqh_collinearity", { tM: Number.NaN });
+      return false;
+    } catch { return true; }
+  })());
+}
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);
