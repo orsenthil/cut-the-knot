@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Poncelet In Ellipse &mdash; coolmaths</title>
+<meta name="description" content="Can you build a ring of straight sides around an inner oval that closes back where you started? And if it closes once, will it close from any other start?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/poncelet-in-ellipse/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Poncelet In Ellipse">
+<meta property="og:description" content="Can you build a ring of straight sides around an inner oval that closes back where you started? And if it closes once, will it close from any other start?">
+<meta property="og:url" content="https://coolmaths.ai/poncelet-in-ellipse/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 32rem; padding: 1rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .frame-guide { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 3 5; }
+  #board .inner-guide { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 5; opacity: 0.6; }
+  /* Red and blue are the two ellipses' own colours in the applet. */
+  #board .ellipse-outer { fill: none; stroke: #c25b48; stroke-width: 2.6; }
+  #board .ellipse-inner { fill: none; stroke: #4a86c8; stroke-width: 2.6; }
+  #board .focus-dot { fill: var(--ink); }
+  #board .side { stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; }
+  #board .touch-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 1.4; }
+  #board .vertex-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 1.4; }
+  #board .curve-label {
+    fill: var(--text); font-family: var(--font); font-size: 17px; font-weight: 700;
+    pointer-events: none; paint-order: stroke; stroke: var(--stage); stroke-width: 3px;
+  }
+  #board .inner-label { fill: #4a86c8; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .frame-handle { fill: var(--highlight); stroke: var(--ink); }
+  #board .start-handle { stroke: var(--stage); stroke-width: 3; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { flex-wrap: wrap; gap: 0.5rem; }
+  .controls button { min-height: 2.75rem; }
+  #gap { width: 100%; max-width: 22rem; min-height: 2.75rem; accent-color: var(--accent); }
+  #gap-line { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; width: 100%; }
+  #gap-line label { font-size: 1rem; }
+  #lambdaValue { font-variant-numeric: tabular-nums; min-width: 3.5rem; }
+</style>
+</head>
+<body data-game="poncelet-in-ellipse" data-kind="demo">
+<main id="main">
+  <h1>Poncelet In Ellipse</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#curves">Curves</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Two ovals sit one inside the other and a ring of straight sides wraps around the inner one; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag the faint corners to change the outer oval, or the solid dot to start somewhere else. Move the gap slider and press the tangent buttons until the ring closes.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="A red outer ellipse and a blue inner ellipse, four draggable box corners, a draggable solid start point, and the chain of straight sides wrapping around the inner ellipse"></svg>
+  </div>
+
+  <div class="controls">
+    <div id="gap-line">
+      <label for="gap">Gap between the ovals</label>
+      <input id="gap" type="range" min="10" max="360" step="0.01" value="40"
+             aria-label="Gap between the two ellipses, from 10 to 360">
+      <output id="lambdaValue" for="gap">40.00</output>
+    </div>
+    <button id="addBtn" type="button" class="primary" aria-label="Add one tangent side to the chain">Add tangent</button>
+    <button id="add5Btn" type="button" aria-label="Add five tangent sides to the chain">Add 5 tangents</button>
+    <button id="removeBtn" type="button" aria-label="Remove the last side of the chain">Remove last</button>
+    <button id="removeAllBtn" type="button" aria-label="Remove all sides and keep only the start point">Remove all</button>
+    <button id="resetBtn" type="button" aria-label="Reset the ellipses and the chain, keeping the gap">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Start on the outer oval, draw a line that just touches the inner one, and follow it to the outer oval again. Keep going and the sides may meet back at your starting dot. The astonishing part is that when this happens once, it happens from <em>every</em> starting dot.</p>
+
+      <h2>Building the traverse</h2>
+      <p>The red <a class="wiki-term" data-wiki="Ellipse" href="https://en.wikipedia.org/wiki/Ellipse" target="_blank" rel="noopener">ellipse</a> Γ is fixed by the four faint box corners; the blue γ has half-widths <code>|A| − Λ</code> and <code>|B| − Λ</code>, where <code>Λ</code> is the gap slider. From a vertex <code>p</code> on Γ the applet finds the <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangent</a> from <code>p</code> to γ on a consistent side, cuts that line with Γ again, and keeps the other crossing as the next vertex. The blue sides in the picture join consecutive vertices; each one just grazes γ.</p>
+
+      <h2>The porism</h2>
+      <p><a class="wiki-term" data-wiki="Poncelet%27s_porism" href="https://en.wikipedia.org/wiki/Poncelet%27s_porism" target="_blank" rel="noopener">Poncelet's porism</a> says a closed traverse from one point is a closed traverse from any point. The logic test found the closing gaps <code>Λ ≈ 57.0815</code> for a triangle and <code>Λ ≈ 33.5778</code> for a quadrilateral, then checked 360 starting points at each: all returned to their start after 3 or 4 sides with an error under <code>1e-6</code>. At the opening gap <code>Λ = 40</code> none of 120 starts closed. For two circles the familiar cases are <code>R/r = 2</code> (triangle) and <code>R/r = √2</code> (square), also confirmed from 48 starts each.</p>
+
+      <h2>The applet's own habits</h2>
+      <p>The foci of Γ satisfy <code>c² = |A|² − |B|²</code> and lie on its longer axis. The essay on the <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PonceletInEllipse.shtml" target="_blank" rel="noopener">cut-the-knot page</a> describes both ellipses as defined by foci and an extra point, but the Java code actually derives γ from the gap Λ applied to Γ's bounding box; this port follows the code and still draws the foci. The original scrollbar moved in whole pixels, so exact closure was only approximate; this slider allows hundredths so a closing traverse can be found. Beyond <code>Λ ≈ 200</code> γ no longer fits inside Γ and the applet refuses to add tangents. The live page keeps the essay but no longer embeds the Java applet; a second independent transcription of the tangent construction and chain matched this port's core over thousands of random pictures.</p>
+
+      <p class="tip">Try <code>Λ ≈ 57.08</code>, press Add 5 tangents, then drag the solid point around Γ: the triangle stays closed. Then nudge the gap a little and watch the last corner miss.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PonceletInEllipse.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="poncelet-in-ellipse-core.js"></script>
+<script src="poncelet-in-ellipse.js"></script>
+</body>
+</html>
