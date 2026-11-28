@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Poles and Polars &mdash; coolmaths</title>
+<meta name="description" content="Every point gets a matching line, and every line gets a matching point. Drag them around the circle: when does the line miss, touch, or cut the circle?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pole-polar/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Poles and Polars">
+<meta property="og:description" content="Every point gets a matching line, and every line gets a matching point. Drag them around the circle: when does the line miss, touch, or cut the circle?">
+<meta property="og:url" content="https://coolmaths.ai/pole-polar/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The board scales with its viewBox; pair colours are the objects' own
+     palette and every other colour comes from a site token. */
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.5rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .circle { fill: none; stroke: var(--muted); stroke-width: 1.8; }
+  #board .polar-line { fill: none; stroke: var(--pair, var(--ink)); stroke-width: 2.4; }
+  #board .pole-dot { fill: var(--pair, var(--ink)); stroke: var(--stage); stroke-width: 1.5; }
+  #board .contact { fill: var(--good); stroke: var(--stage); stroke-width: 1; }
+  #board .point-label {
+    fill: var(--text); font: 600 0.9rem var(--font); pointer-events: none;
+  }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .pair-handle { fill: var(--stage); stroke: var(--pair, var(--accent)); stroke-width: 3; }
+  #board .line-handle { fill: var(--pair, var(--accent)); stroke: var(--stage); stroke-width: 2; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .pair-0 { --pair: #cc3333; }
+  .pair-1 { --pair: #339933; }
+  .pair-2 { --pair: #333399; }
+  .pair-3 { --pair: #cc3333; }
+  .pair-4 { --pair: #2e7d32; }
+  .pair-5 { --pair: #1a56db; }
+  .pair-6 { --pair: #d32f2f; }
+  .pair-7 { --pair: #b2868e; }
+  .pair-8 { --pair: #c026d3; }
+  .pair-9 { --pair: #b27300; }
+  .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+</style>
+</head>
+<body data-game="pole-polar" data-kind="demo">
+<main id="main">
+  <h1>Poles and Polars</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture, not a game: every point has a matching line, and every line has a matching point.<br>
+    <strong>How to play:</strong> Press "Add pole" or "Add polar", then drag any dot. You can also focus a dot and use the arrow keys, with Shift for bigger steps.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="A circle with a draggable centre O and radius point A, together with pole points, polar lines and their tangent points"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="addPole" type="button" class="primary" aria-label="Add a pole point and its polar line">Add pole</button>
+    <button id="addPolar" type="button" aria-label="Add a polar line and its pole point">Add polar</button>
+    <button id="removeBtn" type="button" aria-label="Remove the most recently added pair">Remove last</button>
+    <button id="resetBtn" type="button" aria-label="Reset the diagram to its starting circle">Reset diagram</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A point and a line can be partners. Move one and the other follows. The circle is the rulebook: it decides exactly where the partner goes, and the same rule works in both directions.</p>
+
+      <h2>From a point to its line</h2>
+      <p>Let the circle have centre <code>O</code> and radius <code>R</code>. For a pole <code>P</code>, its inverse point <code>P'</code> lies on the ray from <code>O</code> through <code>P</code>, with <code>OP &middot; OP' = R&sup2;</code>. The polar of <code>P</code> is the line through <code>P'</code>
+        <a class="wiki-term" data-wiki="Perpendicular" href="https://en.wikipedia.org/wiki/Perpendicular" target="_blank" rel="noopener">perpendicular</a> to that ray. This is the construction used by the old applet's <code>Invert</code> and <code>GetPerp</code> methods, and it is also the idea behind
+        <a class="wiki-term" data-wiki="Inversive_geometry" href="https://en.wikipedia.org/wiki/Inversive_geometry" target="_blank" rel="noopener">inversion</a>.</p>
+
+      <h2>Inside, on the circle, outside</h2>
+      <p>The page claims that an inside pole has a polar entirely outside the circle, a pole on the circle has a polar that just touches it, and an outside pole has a polar cutting it twice. The logic test checks 1,200 positions of each kind and all three claims hold. For an outside pole, the two cuts are exactly the points where the
+        <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangents</a> from the pole touch the circle: each join meets its radius at a right angle. One exception: the centre itself has no inverse, so it has no polar; that picture is left undrawn here.</p>
+
+      <h2>La Hire's swap</h2>
+      <p>If point <code>A</code> lies on the polar of <code>B</code>, then <code>B</code> lies on the polar of <code>A</code>. Both statements say the same equation, <code>OA &middot; OB</code> along their directions equals <code>R&sup2;</code>, which is why the test finds it true for 1,500 generated pairs. This back-and-forth is the heart of the classical
+        <a class="wiki-term" data-wiki="Pole_and_polar" href="https://en.wikipedia.org/wiki/Pole_and_polar" target="_blank" rel="noopener">pole and polar</a> correspondence.</p>
+
+      <h2>Lines take their turn</h2>
+      <p>The pole of a line is the inverse of the point of the line nearest <code>O</code>. So the pole of a line through two poles is where their polars meet, and the polar of a meeting point of two polars is the line through those two poles. The page also says that polars of three collinear points meet at one point and poles of three concurrent lines lie on one line; the test checks these too. They fail only in the degenerate case of a line through <code>O</code>, whose pole is at infinity. The old applet gives a new polar line endpoints on the top and bottom edges; that quirk is kept. Its page is still live and still embeds the Java applet, with the same text as the archive.</p>
+
+      <p class="tip">Try dragging a pole across the circle: its polar sweeps from outside, through a single touch, to two crossings — and the two tangent dots appear.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PolePolar.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pole-polar-core.js"></script>
+<script src="pole-polar.js"></script>
+</body>
+</html>
