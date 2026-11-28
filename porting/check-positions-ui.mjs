@@ -1452,6 +1452,16 @@ const GAMES = {
   "occluder-importance": (page) => dragFirstHandle(page),
   "octagon-by-overlap": (page) => dragFirstHandle(page),
   "octagon-in-parallelogram": (page) => dragFirstHandle(page),
+  "one-third-napoleon": (page) => dragFirstHandle(page),
+  "orthic-axis": (page) => dragFirstHandle(page),
+  "orthic-mirror-in-circle": (page) => dragFirstHandle(page),
+  "ortho-and-radical-center": (page) => dragFirstHandle(page),
+  "ortho-bisector": (page) => dragFirstHandle(page),
+  "orthocenters-in-two-triangles": (page) => dragFirstHandle(page),
+  "ortho-circle-triad": (page) => dragFirstHandle(page),
+  "ortho-circum": (page) => dragFirstHandle(page),
+  "ortho-circum-ortho": (page) => dragFirstHandle(page),
+  "orthodiagonal-2": (page) => dragFirstHandle(page),
   "binomial-option-tree": async (page) => {
     await page.selectOption("#nIn", "6");
   },

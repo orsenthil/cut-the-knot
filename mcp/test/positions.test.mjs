@@ -2555,6 +2555,16 @@ check("occluded-wheel: saved Palisade wheel and fence geometry", read["occluded-
 check("occluder-importance: saved occluders are invisible and the object translates", read["occluder-importance"]?.pureTranslation === true && read["occluder-importance"].occludersInvisible === true && read["occluder-importance"].occluderColour.hex === "#ffffff");
 check("octagon-by-overlap: saved coverage identity gives one sixth", read["octagon-by-overlap"]?.reading.coverage.holds === true && read["octagon-by-overlap"].reading.coverage.isOneSixth === true && Math.abs(read["octagon-by-overlap"].ratio - 1 / 6) < 1e-6);
 check("octagon-in-parallelogram: saved triangle decomposition gives one sixth", read["octagon-in-parallelogram"]?.valid === true && Object.values(read["octagon-in-parallelogram"].claims).every(Boolean) === true && Math.abs(read["octagon-in-parallelogram"].ratio - 1 / 6) < 1e-6);
+check("one-third-napoleon: middle-third tips are equilateral with area difference", Object.values(read["one-third-napoleon"]?.savedFields ?? {}).every(Boolean) === true && read["one-third-napoleon"].core.tips.spread === 0 && read["one-third-napoleon"].core.areaDifference === read["one-third-napoleon"].core.area);
+check("orthic-axis: saved orthic square centre and axis are valid", read["orthic-axis"]?.valid.orthicValid === true && read["orthic-axis"].valid.axisValid === true && read["orthic-axis"].valid.squareLValid === true);
+check("orthic-mirror-in-circle: saved PV, CT and the chord line concur", read["orthic-mirror-in-circle"]?.concurrent === true && read["orthic-mirror-in-circle"].worstConcurrencyResidual < 1e-8 && read["orthic-mirror-in-circle"].rightAnglesDeg.CVP === 90);
+check("ortho-and-radical-center: saved KO perpendicular KM via radical centre", read["ortho-and-radical-center"]?.core.usable === true && read["ortho-and-radical-center"].core.perpendicular.holds === true && Object.values(read["ortho-and-radical-center"].core.savedDerivedPointsMatch).every(Boolean) === true);
+check("ortho-bisector: saved KL equals BL in the isosceles right triangle", read["ortho-bisector"]?.reading.allClaimsHold === true && read["ortho-bisector"].reading.lengths.KL === read["ortho-bisector"].reading.lengths.BL);
+check("orthocenters-in-two-triangles: saved HK is equal and parallel to CD", Object.values(read["orthocenters-in-two-triangles"]?.checks ?? {}).every(Boolean) === true);
+check("ortho-circle-triad: saved congruent circles all have radius HO", read["ortho-circle-triad"]?.congruent === true && read["ortho-circle-triad"].radiusIsHO === true && Math.abs(read["ortho-circle-triad"].commonCircleRadius - read["ortho-circle-triad"].HO) < 1e-6);
+check("ortho-circum: saved circumcevian and pedal triangles are similar", read["ortho-circum"]?.reading.similar === true && read["ortho-circum"].reading.maxAngleDifferenceDeg < 1e-8);
+check("ortho-circum-ortho: saved orthic side DE is perpendicular to CO", read["ortho-circum-ortho"]?.allClaimsHold === true && read["ortho-circum-ortho"].nagelPerpendicular === true && read["ortho-circum-ortho"].degenerate === false);
+check("orthodiagonal-2: saved red and blue square totals equal", read["orthodiagonal-2"]?.diagonalsPerpendicular === true && read["orthodiagonal-2"].squares.redEqualsBlue === true && read["orthodiagonal-2"].squares.redIsTwiceOriginal === true);
 {
   const wg = read.wgraphs;
   check("wgraphs: the cheapest edge is the only legal first mark", wg?.markedCount === 0 && wg.legalMoves.join() === "2" && wg.minimumSpanningTreeWeight === 16);
@@ -3377,6 +3387,30 @@ check("delta-hedging: one day in, 0.52 shares held", read["delta-hedging"]?.day 
   check("octagon-by-overlap/octagon_and_overlap_areas: coverage sum gives 1/6", cov.octagon.isOneSixth === true && cov.allFractionsHold === true);
   const tri = runGameLogic("octagon-in-parallelogram", "area_from_eight_triangles", {});
   check("octagon-in-parallelogram/area_from_eight_triangles: eight triangles leave 1/6", Math.abs(tri.octagonFraction - 1 / 6) < 1e-6 && Object.values(tri.checks).every(Boolean) === true);
+}
+
+// The batch-48 tutor actions also run their real cores, not just saved positions.
+{
+  const tips = runGameLogic("one-third-napoleon", "middle_third_tips", {});
+  check("one-third-napoleon/middle_third_tips: tips are equilateral at side centroids", tips.tips.equilateral === true && tips.tips.spread === 0 && tips.fullSideCentroids.length === 3);
+  const axis = runGameLogic("orthic-axis", "orthic_axis", {});
+  check("orthic-axis/orthic_axis: square centre equidistant and centres collinear", axis.valid.orthicValid === true && axis.valid.axisValid === true && axis.valid.squareLValid === true);
+  const concur = runGameLogic("orthic-mirror-in-circle", "concurrency", {});
+  check("orthic-mirror-in-circle/concurrency: PV, CT, KN meet with Thales angles", concur.concurrent === true && concur.worstConcurrencyResidual < 1e-8 && concur.rightAnglesDeg.CVP === 90 && concur.rightAnglesDeg.CTP === 90);
+  const rad = runGameLogic("ortho-and-radical-center", "perpendicular_and_radical", { angles: [316.15, 350.777, 155.259, 224.323], fixedAB: false });
+  check("ortho-and-radical-center/perpendicular_and_radical: KO perpendicular KM with equal powers", rad.usable === true && rad.perpendicular.holds === true && rad.collinear.holds === true && rad.distances.BMlessThanAM === false && rad.radicalCentre !== undefined);
+  const diag = runGameLogic("ortho-bisector", "diagram", {});
+  check("ortho-bisector/diagram: KL = BL with all proof steps", diag.allClaimsHold === true && diag.lengths.KL_over_BL === 1);
+  const seg = runGameLogic("orthocenters-in-two-triangles", "orthocenter_segment", {});
+  check("orthocenters-in-two-triangles/orthocenter_segment: HK equals and parallels CD", Object.values(seg.checks).every(Boolean) === true && seg.lengths.HK === seg.lengths.CD);
+  const triad = runGameLogic("ortho-circle-triad", "congruent_circles", {});
+  check("ortho-circle-triad/congruent_circles: three radii equal HO", triad.congruent === true && triad.radiusIsHO === true && Math.abs(triad.commonRadius - triad.HO) < 1e-8);
+  const sim = runGameLogic("ortho-circum", "similar_triangles", {});
+  check("ortho-circum/similar_triangles: pedal and circumcevian triangles similar", sim.similar === true && sim.maxAngleDifferenceDeg < 1e-8 && sim.sideRatioSpread < 1e-8);
+  const nagel = runGameLogic("ortho-circum-ortho", "nagel_perpendicular", {});
+  check("ortho-circum-ortho/nagel_perpendicular: DE, EF, FD perpendicular to CO, AO, BO", nagel.orthicPerpendicular.DE_perp_CO.residual < 1e-8 && nagel.intersectionK.rightAngleAtK < 1e-8 && nagel.degenerate === false);
+  const quarter = runGameLogic("orthodiagonal-2", "quarter_turn", {});
+  check("orthodiagonal-2/quarter_turn: perpendicular diagonals of equal squared length", quarter.diagonalsPerpendicular === true && quarter.dotProduct === 0 && quarter.equalLengths === true);
 }
 
 // A game with no reader, and a position that makes no sense.

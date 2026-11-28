@@ -949,6 +949,16 @@ const CORE_GLOBALS = {
   "occluder-importance/occluder-importance-core.js": ["OccluderImportanceCore"],
   "octagon-by-overlap/octagon-by-overlap-core.js": ["OctagonByOverlapCore"],
   "octagon-in-parallelogram/octagon-in-parallelogram-core.js": ["OctagonInParallelogramCore"],
+  "one-third-napoleon/one-third-napoleon-core.js": ["OneThirdNapoleonCore"],
+  "orthic-axis/orthic-axis-core.js": ["OrthicAxisCore"],
+  "orthic-mirror-in-circle/orthic-mirror-in-circle-core.js": ["OrthicMirrorInCircleCore"],
+  "ortho-and-radical-center/ortho-and-radical-center-core.js": ["OrthoAndRadicalCenterCore"],
+  "ortho-bisector/ortho-bisector-core.js": ["OrthoBisectorCore"],
+  "orthocenters-in-two-triangles/orthocenters-in-two-triangles-core.js": ["OrthocentersInTwoTrianglesCore"],
+  "ortho-circle-triad/ortho-circle-triad-core.js": ["OrthoCircleTriadCore"],
+  "ortho-circum/ortho-circum-core.js": ["OrthoCircumCore"],
+  "ortho-circum-ortho/ortho-circum-ortho-core.js": ["OrthoCircumOrthoCore"],
+  "orthodiagonal-2/orthodiagonal-2-core.js": ["Orthodiagonal2Core"],
 };
 
 const games = [];
