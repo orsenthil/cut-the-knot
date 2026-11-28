@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pascal Conics &mdash; coolmaths</title>
+<meta name="description" content="Five points on an ellipse and a free point X build a sixth point F on the same curve. Can you make F travel around the whole ellipse just by moving X?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pascal-conics/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Pascal Conics">
+<meta property="og:description" content="Five points on an ellipse and a free point X build a sixth point F on the same curve. Can you make F travel around the whole ellipse just by moving X?">
+<meta property="og:url" content="https://coolmaths.ai/pascal-conics/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .frame-line { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 6; }
+  #board .fixed-line { stroke: var(--ink); stroke-width: 1.6; opacity: 0.7; }
+  #board .ellipse-shape { fill: none; stroke: var(--ink); stroke-width: 2.4; }
+  #board .new-line { stroke: var(--bad); stroke-width: 2.3; }
+  #board .px-line { stroke: var(--accent); stroke-width: 2.6; }
+  #board .derived-dot { stroke: var(--stage); stroke-width: 1.6; }
+  #board .derived-p { fill: var(--accent); }
+  #board .derived-q, #board .derived-r { fill: var(--highlight); }
+  #board .derived-f { fill: var(--good); }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .on-ellipse-handle { fill: var(--good); }
+  #board .x-handle { fill: var(--bad); }
+  #board .corner-handle { fill: var(--muted); }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="pascal-conics" data-kind="demo">
+<main id="main">
+  <h1>Pascal Conics</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#constructions">Constructions</a><a class="tag" href="../index.html#curves">Curves</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Five points sit on an oval and a free point X builds a sixth point F on the same curve; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag X or any named point, or drag a corner of the dashed frame to change the oval. Focus a point and use the arrow keys (Shift for bigger steps); Show names adds labels and Reset starts again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 450" role="group"
+         aria-label="An ellipse with five draggable points A, B, C, D, E and a free point X. The line through X and the fixed point P meets CD at Q and BC at R, and the lines AQ and ER meet at F on the ellipse."></svg>
+    <p class="hint-line">Green points stay on the ellipse, the red X is free, and the grey corner dots resize the frame. The blue line runs through X and P; the red lines meet at the green F.</p>
+  </div>
+
+  <div class="controls">
+    <button id="namesBtn" type="button" aria-pressed="false">Show names</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Six points on a <a class="wiki-term" data-wiki="Conic_section" href="https://en.wikipedia.org/wiki/Conic_section" target="_blank" rel="noopener">conic</a> hide a straight line. Here five of them stay put, one free point moves, and a sixth point keeps landing back on the same curve. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/PascalConics.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows; its page and code agree on the construction.</p>
+
+      <h2>Three crossings on one line</h2>
+      <p>For a hexagon <code>A B C D E F</code> on a conic, <a class="wiki-term" data-wiki="Pascal%27s_theorem" href="https://en.wikipedia.org/wiki/Pascal%27s_theorem" target="_blank" rel="noopener">Pascal's theorem</a> says that the three crossings of opposite sides are collinear:</p>
+      <blockquote><code>P = AB ∩ DE</code><br><code>Q = CD ∩ AF</code><br><code>R = BC ∩ EF</code></blockquote>
+      <p>The logic test drew 3,000 random hexagons on random ellipses and a random sixth point, and measured how far <code>Q</code> sat from the line <code>PR</code>. The worst offset was below <code>1e-10</code> board units, so the page's claim holds. The test also checked the converse: when those three crossings line up, all six vertices lie on a conic.</p>
+
+      <h2>Building the sixth point</h2>
+      <p>The applet hides <code>F</code> and uses the free point <code>X</code> instead. With <code>P = AB ∩ DE</code> fixed, draw the line <code>PX</code> and set</p>
+      <blockquote><code>Q = PX ∩ CD</code><br><code>R = PX ∩ BC</code><br><code>F = AQ ∩ ER</code></blockquote>
+      <p>Because <code>P</code>, <code>Q</code> and <code>R</code> are collinear by construction, the converse puts <code>F</code> on the conic through <code>A B C D E</code>. The test confirmed this for 3,000 random <code>X</code> against a conic fitted independently through the five fixed points, plus a full 180-position sweep around the ellipse: every residual stayed below <code>1e-9</code>. It also ran the construction backwards for 360 targets on the ellipse. Every target was reached except <code>A</code> and <code>E</code>, where the line <code>AF</code> or <code>EF</code> collapses — so the page's "any other point" is true for points beyond the five given ones.</p>
+      <p>While <code>X</code> moves, <code>P</code> never moves, <code>Q</code> stays on <code>CD</code> and <code>R</code> stays on <code>BC</code>; 1,000 sampled positions confirmed that. When two required lines are parallel the applet's intersection routine returns <code>NaN</code> rather than a point at infinity, and the status line says the picture has run off.</p>
+
+      <h2>MacLaurin's moving triangle</h2>
+      <p>The page calls this the method of <a class="wiki-term" data-wiki="Braikenridge%E2%80%93Maclaurin_theorem" href="https://en.wikipedia.org/wiki/Braikenridge%E2%80%93Maclaurin_theorem" target="_blank" rel="noopener">Braikenridge and MacLaurin</a>. The triangle <code>Q R F</code> has its sides through three fixed points — <code>QR</code> through <code>P</code>, <code>FQ</code> through <code>A</code>, <code>FR</code> through <code>E</code> — while <code>Q</code> and <code>R</code> slide along the two given lines. Those lines meet at <code>C</code>, and <code>B = AP ∩ BC</code>, <code>D = EP ∩ CD</code> are fixed too (checked over 1,000 figures). The conic is the one through <code>A</code>, <code>E</code> and <code>C</code>.</p>
+      <p>The converse allows a conic that splits into two lines, and that is not just a caveat: put <code>A, C, E</code> on one line and <code>B, D, F</code> on another and the three Pascal crossings are still collinear. The test checks this exact example, and the fitted equation is the pair of lines <code>(y − 100)(y − 350) = 0</code>.</p>
+
+      <h2>What stayed faithful</h2>
+      <p>The ellipse starts inside a rectangle of <code>trunc(width/3)</code> by <code>trunc(height/3)</code>, not the whole canvas; dragging a corner moves the other three corners and keeps the centre fixed. A corner drag is refused within ten pixels of the centre in <em>either</em> coordinate, and names start hidden, exactly as in the applet. The applet has no reset button; the Reset here restores the same opening picture and keeps the names choice. A second transcription of <code>Compute</code>, <code>KeepOnEllipse</code> and <code>MaintainRect</code> was compared with the core over 4,000 random pictures and 4,000 drags, with differences below <code>1e-6</code>.</p>
+
+      <p class="tip">Try sliding X along a line through P: Q, R and F all stay still. Then swing X slightly to the other side of that line and watch F run around the ellipse.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/PascalConics.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pascal-conics-core.js"></script>
+<script src="pascal-conics.js"></script>
+</body>
+</html>
