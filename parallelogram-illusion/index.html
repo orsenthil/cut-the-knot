@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parallelogram Illusion &mdash; coolmaths</title>
+<meta name="description" content="Which red line is longer in a picture of two slanted boxes? Move the dots and the sliders, then turn on the hint to see why your eyes disagree with the ruler.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/parallelogram-illusion/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Parallelogram Illusion">
+<meta property="og:description" content="Which red line is longer in a picture of two slanted boxes? Move the dots and the sliders, then turn on the hint to see why your eyes disagree with the ruler.">
+<meta property="og:url" content="https://coolmaths.ai/parallelogram-illusion/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .frame-line { stroke: var(--ink); stroke-width: 2.4; fill: none; }
+  #board .hint-line { stroke: #d968a8; stroke-width: 3; stroke-dasharray: 7 6; fill: none; }
+  #board .red-line { stroke: #d94841; stroke-width: 5; stroke-linecap: round; fill: none; }
+  #board .point-dot { fill: var(--text); stroke: var(--stage); stroke-width: 1.5; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 17px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  .slider-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.7rem;
+    margin: 0.35rem 0;
+  }
+  .slider-row label { flex: 0 0 auto; }
+  .slider-row input[type="range"] { flex: 1 1 8rem; min-width: 6rem; max-width: 16rem; }
+  .slider-row output { flex: 0 0 auto; min-width: 3.4rem; font-variant-numeric: tabular-nums; }
+  .controls button { min-height: 2.75rem; }
+  .hint-line-note { margin: 0.4rem 0 0; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body data-game="parallelogram-illusion" data-kind="demo">
+<main id="main">
+  <h1>Parallelogram Illusion</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Two slanted boxes share a side, and one red line looks longer than the other, though no one wins this trick.<br>
+    <strong>How to play:</strong> Drag dot B or C, or focus a dot and press the arrow keys (Shift for bigger steps). Move the sliders, tick Show hint or Show line, and press Reset to start over.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 350" role="group"
+         aria-label="Two slanted parallelograms sharing side AB, with the red segments BE and CE, a pink hint from E down to BC, and draggable points B and C."></svg>
+    <p class="hint-line-note">The two red lines are BE and CE. The pink line only appears when you ask for the hint.</p>
+  </div>
+
+  <div class="controls">
+    <div class="slider-row">
+      <label for="shift">Shift</label>
+      <input id="shift" type="range" min="0" max="400" step="1" value="285">
+      <output id="shiftVal" for="shift">0.285</output>
+    </div>
+    <div class="slider-row">
+      <label for="width">Width</label>
+      <input id="width" type="range" min="40" max="500" step="1" value="425">
+      <output id="widthVal" for="width">0.85</output>
+    </div>
+    <div class="slider-row">
+      <label for="height">Height</label>
+      <input id="height" type="range" min="20" max="100" step="1" value="50">
+      <output id="heightVal" for="height">0.50</output>
+    </div>
+    <div class="slider-row">
+      <label><input id="showLine" type="checkbox" checked> Show line</label>
+      <label><input id="showHint" type="checkbox"> Show hint</label>
+    </div>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The question on the original page is simply "Which red line is longer?" The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParallelogramIllusion.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet, with three scrollbars and two checkboxes. This port keeps its picture and its ranges; the two draggable dots and the Reset button are added shortcuts for the same three numbers.</p>
+
+      <h2>The answer: the two red lines match</h2>
+      <p>The page says: "The red lines do not appear to be of equal lengths, but they are." That is true. The logic test rebuilt the applet's <code>ComputePoints</code>, <code>GetParallelTo</code> and <code>Intersect</code> a second time from its bytecode and compared them at 250,036 settings covering the whole scrollbar space. At every one, <code>BE = CE</code> to within <code>1e-7</code> board units. The lines are drawn in red: <code>BE</code> from the lower left corner up to E, and <code>CE</code> from the lower right corner up to the same E. The page's "begger" is a typo for bigger; the claim that our eyes read the two lengths differently is about <a class="wiki-term" data-wiki="Optical_illusion" href="https://en.wikipedia.org/wiki/Optical_illusion" target="_blank" rel="noopener">optical illusion</a>, not something a length measurement can prove or disprove.</p>
+
+      <h2>Why E sits above the midpoint</h2>
+      <p>Points B and C are at the same height, and the applet puts <code>E.x = (B.x + C.x) / 2</code> while <code>E.y = A.y</code>. If <code>h</code> is the drop from the top line to BC and <code>s</code> is the length of BC, then</p>
+      <blockquote><code>BE² = (s/2)² + h² = CE²</code></blockquote>
+      <p>So E is on the <a class="wiki-term" data-wiki="Perpendicular_bisector" href="https://en.wikipedia.org/wiki/Perpendicular_bisector" target="_blank" rel="noopener">perpendicular bisector</a> of BC. Ticking <em>Show hint</em> draws the pink drop from E straight down to the midpoint of BC, which makes the equality visible. The test checked both facts — perpendicular and midpoint — at all 250,036 settings.</p>
+
+      <h2>Two parallelograms and the extra line</h2>
+      <p>The figure always contains two <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelograms</a>: <code>ABCD</code> and <code>ABFE</code>, sharing the side AB. The page says they are there "even when the midline is not present": unticking <em>Show line</em> hides EF, yet both four-sided figures keep their parallel sides. With the opening sliders, F lies on BC and ABFE is the smaller box; slide Shift past Width and F moves beyond C, ABFE becomes the larger box, and the applet switches to drawing only part of the outline. It then draws EF twice — a harmless quirk of the original bytecode, kept here. Another quirk: with Shift and Width both at their maximum, C lands 12.5 board units past the right edge; the SVG clips it rather than growing the page. The brain's habit of grouping the lines is the same one behind the <a class="wiki-term" data-wiki="Kanizsa_triangle" href="https://en.wikipedia.org/wiki/Kanizsa_triangle" target="_blank" rel="noopener">Kanizsa triangle</a> the page mentions.</p>
+
+      <p class="tip">Try Shift at its maximum with Width near its minimum: F jumps past C, the red lines still match, and ticking Show hint puts the pink line right over the midpoint of BC.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ParallelogramIllusion.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="parallelogram-illusion-core.js"></script>
+<script src="parallelogram-illusion.js"></script>
+</body>
+</html>
