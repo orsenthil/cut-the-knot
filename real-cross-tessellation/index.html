@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Real Cross Tessellation &mdash; coolmaths</title>
+<meta name="description" content="Drag two hinges and watch a Greek cross grow into a whole tessellation. Can you see how turning one hinge moves every cross at once?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/real-cross-tessellation/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Real Cross Tessellation">
+<meta property="og:description" content="Drag two hinges and watch a Greek cross grow into a whole tessellation. Can you see how turning one hinge moves every cross at once?">
+<meta property="og:url" content="https://coolmaths.ai/real-cross-tessellation/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+    margin: 0 auto;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  /* The cross palette is the game's own art: mid tones that read on both
+     stage backgrounds, with an outline from the site's ink token. */
+  #board .tile { stroke: var(--ink); stroke-width: 0.9; stroke-opacity: 0.6; }
+  #board .cross-0 { fill: #4aa9b8; }
+  #board .cross-1 { fill: #5b7fd0; }
+  #board .cross-2 { fill: #49a276; }
+  #board .cross-3 { fill: #d95656; }
+  #board .cross-4 { fill: #d9b73b; }
+  #board .cross-5 { fill: #b163c7; }
+  #board .cross-6 { fill: #7f8794; }
+  #board .cross-7 { fill: #a7afbb; }
+  #board .cross-8 { fill: #df8a3c; }
+  #board .cross-9 { fill: #d081a5; }
+  #board .hinge-edge { stroke: var(--accent); stroke-width: 1.8; stroke-dasharray: 7 5; }
+  #board .hinge-dot { fill: var(--ink); }
+  #board .geom-handle { fill: var(--good); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--text); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .controls button { min-height: 2.75rem; }
+  .slider-row { gap: 8px; }
+  .slider-row input[type="range"] { width: 8rem; max-width: 45vw; }
+  .slider-row output { min-width: 2.5em; font-variant-numeric: tabular-nums; }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    text-align: center;
+  }
+</style>
+</head>
+<body data-game="real-cross-tessellation" data-kind="demo">
+<main id="main">
+  <h1>Real Cross Tessellation</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the two hinge points and watch a Greek cross spread into a pattern that could cover a whole floor; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a round point, or focus it and press the arrow keys (Shift for bigger steps). Slide the bars to turn the hinge or add more rows of crosses, then try the colour buttons or Reset.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 640 412" role="group"
+         aria-label="A patch of Greek crosses on hinges. Two round points A and B are draggable; the dotted quadrilateral joins A, B, C and D."></svg>
+    <p class="hint-line">A and B are the two hinges. The dotted shape joins them to C and D; turning the hinge swings the second cross while the first stays put.</p>
+  </div>
+
+  <div class="controls">
+    <label class="slider-row" for="layersRange">Layers
+      <input id="layersRange" type="range" min="0" max="25" step="1" value="4" aria-label="Number of layers of crosses">
+      <output id="layersValue" for="layersRange">4</output>
+    </label>
+    <label class="slider-row" for="rotationRange">Turn
+      <input id="rotationRange" type="range" min="0" max="180" step="1" value="0" aria-label="Hinge turn in degrees">
+      <output id="rotationValue" for="rotationRange">0&deg;</output>
+    </label>
+    <button id="oneBtn" type="button" aria-pressed="true">One colour</button>
+    <button id="layersBtn" type="button" aria-pressed="false">Colour layers</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>One small cross can be hinged to a copy of itself so that sliding a bar moves the whole floor of shapes at once. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/RealCrossTessellation.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows; its short text has no formula or minimum to check, and it credits John Sharp only with finding the video the idea came from. Everything below is measured from the bytecode and verified in the logic test.</p>
+
+      <h2>Building one cross</h2>
+      <p>Start with the two hinge points <code>A</code> and <code>B</code>. Take a step of length <code>|AB| &middot; cos(atan(1/3)) / 3</code> from <code>A</code>, tilted by <code>atan(1/3)</code> from the segment <code>AB</code>. Then repeatedly turn the next step by a quarter turn, alternating left and right. After twelve equal steps you are back at the start: the outline is a <a class="wiki-term" data-wiki="Tessellation" href="https://en.wikipedia.org/wiki/Tessellation" target="_blank" rel="noopener">tessellation</a> tile shaped like a Greek cross. Since <code>cos(atan(1/3)) = 3/sqrt(10)</code>, the step is exactly <code>|AB| / sqrt(10)</code>; with the page's opening points it comes to <code>50/3</code>. The test checks all twelve edges in 600 random positions: they are always equal and always perpendicular in turn, three in each of the four directions.</p>
+
+      <h2>The hinge is a square that opens</h2>
+      <p>The applet puts <code>C</code> at the image of <code>A</code> under a <a class="wiki-term" data-wiki="Rotation_(mathematics)" href="https://en.wikipedia.org/wiki/Rotation_(mathematics)" target="_blank" rel="noopener">rotation</a> about <code>B</code> through the bar's angle plus 90 degrees, and <code>D = C + A - B</code>. So <code>A B C D</code> is always a <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a>, a square when the bar reads 0. The two crosses sit on the equal sides <code>AB</code> and <code>BC</code>, so they always stay the same size while the hinge opens. The test checks all 181 bar settings: the angle between the sides changes by exactly the bar's angle, and the second cross stays congruent to the first.</p>
+
+      <h2>Layers of translated copies</h2>
+      <p>Two steps between corresponding corners of the first two crosses, <code>d1 = X[9] - Y[3]</code> and <code>d2 = Y[9] - X[3]</code>, plus <code>d3 = X[0] - layer0[1][0]</code>, are the tiling's <a class="wiki-term" data-wiki="Translation_(geometry)" href="https://en.wikipedia.org/wiki/Translation_(geometry)" target="_blank" rel="noopener">translation</a> steps. Each new layer copies the previous two rings and grows by two crosses: the counts run 5, 7, 9, 11, ... up to 23 rings. A second transcription built with complex-number edges agrees with the core on every visible cross in more than 2,000 positions, including the whole bar sweep and every layer count.</p>
+
+      <h2>Claims and quirks</h2>
+      <p>The page says two draggable points set the crosses' size and orientation: scaling <code>AB</code> by a factor scales the cross by that factor, and turning <code>AB</code> turns the cross by the same angle, as the test confirms. The applet has several leftovers worth naming. Its <code>getAppletInfo</code> still says "Pythagorean Theorem, Proof #36" from a sibling applet, contradicting the page's title; the port follows the page. It computes a midpoint inside <code>Cross.Form</code> but never uses it. Its spinner reaches 25 although only 23 layers were built, so settings 24 and 25 would throw; here they simply draw the last full ring. And the original hides its drag handles whenever the bar leaves zero; this port keeps them visible so the hinge stays usable. The one-colour and rainbow fills are a modern palette for the applet's cyan and translucent primary colours, not a change to the geometry.</p>
+
+      <p class="tip">Try dragging B close to A, then open the hinge: the crosses shrink together, and turning B around A steers all of them at once.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/RealCrossTessellation.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="real-cross-tessellation-core.js"></script>
+<script src="real-cross-tessellation.js"></script>
+</body>
+</html>
