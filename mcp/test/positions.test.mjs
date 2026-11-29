@@ -8360,6 +8360,375 @@ check("a nonsense position throws, for my_position to report", threw);
 }
 
 
+// Shearing and Translation in Pythagorean Pants: the unfolded leg squares
+// shear through parallelograms into the hypotenuse square, in four phases.
+{
+  const saved = examples["pyth-i47-pww-unfolded"].state;
+
+  const areas = runGameLogic("pyth-i47-pww-unfolded", "euclid_i35_areas", saved);
+  check("pyth-i47-pww-unfolded/euclid_i35_areas: same-area shears fill the hypotenuse square",
+    areas.shears.allEqualArea === true && areas.shears.fillsHypSquare === true &&
+    areas.triangle.rightAngleAtC === true && areas.unfolded.asMeetsAp === true &&
+    areas.unfolded.bsMeetsBp === true &&
+    Math.abs(areas.shears.legs[0].square - 1849) < 1e-6 &&
+    Math.abs(areas.shears.legs[0].square + areas.shears.legs[1].square - 7396) < 1e-6);
+
+  const theorem = runGameLogic("pyth-i47-pww-unfolded", "pythagoras_check", { samples: 8 });
+  check("pyth-i47-pww-unfolded/pythagoras_check: a²+b²=c² on eight unfolded triangles",
+    theorem.allHold === true && theorem.held === 8 &&
+    theorem.triangles.every((t) => t.rightAngleAtC === true && t.rectanglesFillHyp === true));
+
+  const cycle = runGameLogic("pyth-i47-pww-unfolded", "move_cycle", saved);
+  check("pyth-i47-pww-unfolded/move_cycle: 21, 41, 41, 21 ticks and one area-preserving round trip",
+    cycle.cycle.steps === "0,1,2,3" && cycle.cycle.ticks === "21,41,41,21" &&
+    cycle.cycle.fullCycle === true && cycle.cycle.allAreasConserved === true &&
+    cycle.cycle.backAtLegSquares === true && cycle.cycle.roundTrips === 1 &&
+    cycle.cycle.presses.every((p) => p.ignoredWhileBusy === true));
+
+  const pos = read["pyth-i47-pww-unfolded"];
+  check("pyth-i47-pww-unfolded: the page's saved drag re-measures as a right triangle",
+    pos.stateVersion === 1 && pos.result === "done" && pos.lastDrag === "A" &&
+    pos.explored === true && pos.reading.triangle.rightAngleAtC === true &&
+    pos.reading.pythagoras.holds === true &&
+    pos.reading.pythagoras.rectanglesFillHypSquare === true &&
+    Math.abs(pos.reading.areas.hyp - 7396) < 1e-6);
+
+  check("pyth-i47-pww-unfolded: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("pyth-i47-pww-unfolded", "pythagoras_check", { samples: 1 }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-i47-pww-unfolded", "euclid_i35_areas", { C: { x: Number.NaN, y: 100 } }); return false; } catch { /* expected */ }
+    try { describePosition("pyth-i47-pww-unfolded", saved, 2); return false; } catch { return true; }
+  })());
+}
+
+// Pyth Lattice: one shared lattice for a- and b-squares and c-squares.
+{
+  const saved = read["pyth-lattice"];
+  check("pyth-lattice: the saved 48-90 picture re-measures both grids",
+    saved?.stateVersion === 1 && saved.a === 48 && saved.b === 90 &&
+    saved.mode === "triangle" && saved.moves === 1 && saved.explored === true &&
+    saved.reading.savedLegsMatchTriangle === true && saved.reading.cellArea === 10404 &&
+    saved.reading.areas.straight === 10404 && saved.reading.areas.skewedCell === 10404 &&
+    saved.reading.areas.highlightedSquare === 10404 && saved.reading.areas.equal === true &&
+    saved.reading.squares.a2PlusB2 === 10404 && saved.reading.squares.c2 === 10404 &&
+    saved.reading.integerSteps.hypotenuse === 216 && saved.reading.integerSteps.perpendicular === 115 &&
+    saved.reading.integerSteps.truncated === true && saved.reading.result === "done");
+
+  const areas = runGameLogic("pyth-lattice", "equal_cell_areas", { a: 3, b: 4 });
+  check("pyth-lattice/equal_cell_areas: 3-4-5 has four equal cell areas of 25",
+    areas.basis.u.x === 3 && areas.basis.u.y === -4 && areas.basis.v.x === 4 &&
+    areas.basis.v.y === 3 && areas.lengths.uDotV === 0 &&
+    areas.cells.determinant === 25 && areas.cells.straight === 25 &&
+    areas.cells.skewedCell === 25 && areas.cells.highlightedSquare === 25 &&
+    areas.cells.equal === true && areas.squares.a2PlusB2 === 25 &&
+    areas.squares.c2 === 25 && areas.tiltedSquare.sides.join(",") === "5,5,5,5" &&
+    areas.pythagorasHolds === true);
+
+  const patch = runGameLogic("pyth-lattice", "lattice_patch", { a: 48, b: 90 });
+  check("pyth-lattice/lattice_patch: the visible tiles translate by u and v",
+    patch.lattice.straightSpan === 10 && patch.lattice.overlaySpan === 5 &&
+    patch.lattice.visibleStraightTiles === 182 && patch.lattice.gridLines === 62 &&
+    patch.lattice.cellArea === 10404 && patch.sample.length === 9 &&
+    patch.translation.straightPairsChecked > 0 &&
+    patch.translation.straightPairsChecked === patch.translation.straightPairsTranslated &&
+    patch.translation.skewedByV === true && patch.translation.skewedByMinusU === true &&
+    JSON.stringify(patch.sample[4].origin) === "{\"x\":0,\"y\":0}");
+
+  const gap = runGameLogic("pyth-lattice", "grid_spacing", { a: 50, b: 90 });
+  const exact = runGameLogic("pyth-lattice", "grid_spacing", { a: 4, b: 8 });
+  check("pyth-lattice/grid_spacing: truncating a*a/b makes the 50-90 lines 0.68 short of c",
+    gap.steps.hypotenuse === 212 && gap.steps.perpendicular === 117 &&
+    gap.steps.exactHypotenuse === 212 && gap.steps.exactPerpendicular === 117.777778 &&
+    gap.steps.truncated === true && gap.spacings.betweenPerpendicularLines === 102.276401 &&
+    gap.spacings.perpendicularGapFromC === 0.6799 &&
+    gap.directions.parallelToV === true && gap.directions.parallelToMinusU === true &&
+    exact.steps.truncated === false && exact.spacings.perpendicularGapFromC === 0 &&
+    exact.spacings.hypotenuseGapFromC === 0);
+
+  const drag = runGameLogic("pyth-lattice", "drag_triangle",
+    { a: 50, b: 90, index: 2, target: { x: 275, y: 105 } });
+  check("pyth-lattice/drag_triangle: rounding the top corner to pixels raises b to 140",
+    drag.nearestCorner === 2 && drag.integerDelta.dx === 0 && drag.integerDelta.dy === -50 &&
+    drag.before.a === 50 && drag.before.b === 90 && drag.after.a === 50 &&
+    drag.after.b === 140 && drag.after.updateTriangleMatches === true &&
+    drag.after.moves === 1 && drag.after.adjustments === 1 &&
+    drag.after.explored === true && drag.after.result === "done");
+
+  check("pyth-lattice: bad legs, widths, corners and state versions are rejected", (() => {
+    try { runGameLogic("pyth-lattice", "equal_cell_areas", { a: 0, b: 90 }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-lattice", "lattice_patch", { a: 48, b: 90, width: 5000 }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-lattice", "grid_spacing", { a: 50.5, b: 90 }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-lattice", "drag_triangle", { index: 3, target: { x: 275, y: 105 } }); return false; } catch { /* expected */ }
+    try { describePosition("pyth-lattice", examples["pyth-lattice"].state, 2); return false; } catch { return true; }
+  })());
+}
+
+
+
+// Versluys' dissection: five translated pieces, the empty CollectEqual branch,
+// the NaN hint line and the applet's A/B swap all come from the real core.
+{
+  const saved = examples["pyth-loomis-25g"].state;
+  const tiling = runGameLogic("pyth-loomis-25g", "five_piece_dissection", saved);
+  check("pyth-loomis-25g/five_piece_dissection: five pure translations tile the AB square",
+    tiling.pieces.count === 5 && tiling.dissection.pieces.length === 5 &&
+    tiling.dissection.allCopiesAreTranslations === true &&
+    tiling.dissection.squares.legA === 19040.333333 &&
+    tiling.dissection.squares.legB === 6346.777778 &&
+    tiling.dissection.squares.hyp === tiling.pythagoras.hypSquare &&
+    tiling.dissection.coversLegSquares === true && tiling.dissection.fillsHypSquare === true &&
+    tiling.pythagoras.holds === true);
+
+  const equal = runGameLogic("pyth-loomis-25g", "equal_legs_gap", { angleDegrees: 44.9 });
+  check("pyth-loomis-25g/equal_legs_gap: CollectEqual is empty for nearly equal legs",
+    equal.target.branch === "CollectEqual" && equal.target.legsAreEqual === true &&
+    equal.target.shorterThanHalf === true && equal.target.pieces === 0 &&
+    equal.target.finiteGeometry === false && equal.control.pieces === 5 &&
+    equal.control.branch === "CollectBIsGreater" && equal.control.pythagorasHolds === true);
+
+  const thin = runGameLogic("pyth-loomis-25g", "hint_and_nan_lines", { angleDegrees: 1, hint: false });
+  check("pyth-loomis-25g/hint_and_nan_lines: Hint draws five lines, one NaN at a thin angle",
+    thin.before.hintLines === 0 && thin.after.hint === true &&
+    thin.after.hintLines === 5 && thin.after.finiteLines === 4 &&
+    thin.after.nanLines === 1 && JSON.stringify(thin.after.nanIndices) === "[2]" &&
+    thin.pieces.count === 5 && thin.pythagoras.holds === true);
+
+  const moves = runGameLogic("pyth-loomis-25g", "drag_moves_and_swap", saved);
+  check("pyth-loomis-25g/drag_moves_and_swap: A's angle holds, C's drag swaps A and B, Reset returns",
+    moves.checks.dragAKeepsAngle === true && moves.checks.dragARebuildsRightTriangle === true &&
+    moves.checks.dragCSwapsAandB === true && moves.checks.dragCKeepsRightAngle === true &&
+    moves.checks.shapeTranslatesAll === true && moves.checks.shapeKeepsAngle === true &&
+    moves.checks.hintAddsLines === true && moves.checks.resetReturnsToStart === true &&
+    moves.moves.dragC.moves === saved.moves + 1 && moves.legalMoves.length === 6);
+
+  const pos = read["pyth-loomis-25g"];
+  check("pyth-loomis-25g: the page's one-move position is re-measured by the core",
+    pos?.stateVersion === 1 && pos.moves === 1 && pos.explored === true &&
+    pos.result === "done" && pos.angle === 0.523599 &&
+    pos.reading.triangle.a === 79.666667 && pos.reading.triangle.b === 137.986714 &&
+    pos.reading.pieces.count === 5 && pos.reading.pieces.branch === "CollectBIsGreater" &&
+    pos.reading.areas.pieceSum === pos.reading.areas.legSquares &&
+    pos.reading.areas.copySum === pos.reading.areas.hypSquare &&
+    pos.reading.pythagoras.holds === true);
+
+  check("pyth-loomis-25g: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("pyth-loomis-25g", "five_piece_dissection", { A: { x: Number.NaN, y: 100 } }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-loomis-25g", "equal_legs_gap", { angleDegrees: 90 }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-loomis-25g", "hint_and_nan_lines", { moves: -1 }); return false; } catch { /* expected */ }
+    try { describePosition("pyth-loomis-25g", saved, 2); return false; } catch { return true; }
+  })());
+}
+
+
+// Quadrilaterals: the applet's own label and tolerances, the 360-degree
+// interior-angle sum and the corrected midpoint in Bowler's construction.
+{
+  const saved = examples["quadrilaterals"].state;
+  const cls = runGameLogic("quadrilaterals", "classify", saved);
+  check("quadrilaterals/classify: the saved drag is convex, its interior angles add to 360",
+    cls.printedName === "convex" && cls.angles.smallerSumDeg === 360 &&
+    cls.angles.interiorSumDeg === 360 && cls.angles.addsTo360 === true &&
+    cls.tolerances.equalSidesAndBisectorMeetingUnits === 1 &&
+    cls.tolerances.rightAngleRadians === 0.01);
+
+  const tree = runGameLogic("quadrilaterals", "family_tree", {});
+  check("quadrilaterals/family_tree: a square is also a rectangle, rhombus and trapezoid",
+    tree.claims.squareIsAlsoRectangleRhombusParallelogramTrapezoid === true &&
+    tree.claims.squareDrawsBothCircles === true &&
+    tree.claims.parallelogramIsAlsoTrapezoid === true &&
+    tree.claims.kiteAndDartAreInscriptible === true && tree.allClaimsHold === true);
+
+  const angle = runGameLogic("quadrilaterals", "angle_sum", {});
+  check("quadrilaterals/angle_sum: the dart needs a reflex corner to reach 360",
+    angle.angles.simple === false && angle.angles.corners.some((a) => a.reflex === true) &&
+    angle.angles.smallerSumDeg < 360 && Math.abs(angle.angles.interiorSumDeg - 360) < 1e-5 &&
+    angle.angles.addsTo360 === true);
+
+  const bowler = runGameLogic("quadrilaterals", "bowler_midpoint", {});
+  check("quadrilaterals/bowler_midpoint: equal sides and angles, a parallelogram at the midpoint of BC",
+    bowler.equalOppositeSides.holds === true && bowler.equalOppositeAngles.holds === true &&
+    bowler.parallelogram === true && bowler.atMidpointOfBC === true &&
+    bowler.midpointClaimHolds === true);
+  const off = runGameLogic("quadrilaterals", "bowler_midpoint", { f: 0.25 });
+  check("quadrilaterals/bowler_midpoint: off that midpoint the equalities survive, parallelism does not",
+    off.equalOppositeSides.holds === true && off.equalOppositeAngles.holds === true &&
+    off.parallelogram === false && off.midpointClaimHolds === true);
+
+  const pos = read["quadrilaterals"];
+  check("quadrilaterals: the page's saved position re-measures with the same toggles and move count",
+    pos.stateVersion === 1 && pos.moves === 1 && pos.explored === true &&
+    pos.result === "done" && pos.savedCornersMatchCore === true &&
+    pos.reading.printedName === "convex" && pos.reading.angles.interiorSumDeg === 360 &&
+    pos.show.diagonals === false && pos.show.angleBisectors === false && pos.show.perpBisectors === false);
+
+  check("quadrilaterals: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("quadrilaterals", "bowler_midpoint", { f: 1 }); return false; } catch { /* expected */ }
+    try { runGameLogic("quadrilaterals", "classify", { A: { x: NaN, y: 50 } }); return false; } catch { /* expected */ }
+    try { describePosition("quadrilaterals", saved, 2); return false; } catch { return true; }
+  })());
+}
+
+
+// Adams' Dissection Proof (Loomis #27): the 28 axis-aligned cuts, the honest
+// packing claim, the applet's wrong ComputeC sign and the core's moves.
+{
+  const saved = examples["pyth-loomis-27g"].state;
+
+  const cuts = runGameLogic("pyth-loomis-27g", "line_directions", {
+    A: saved.A, B: saved.B, angle: saved.angle,
+    moves: saved.moves, explored: saved.explored,
+  });
+  check("pyth-loomis-27g/line_directions: all 28 cuts are parallel or perpendicular to a side",
+    cuts.lines.drawn === 28 && cuts.lines.aligned === 28 && cuts.lines.offenders.length === 0 &&
+    cuts.lines.everyLineAligned === true && cuts.siblingProof72.lines === 13 &&
+    cuts.siblingProof72.thisCoreLines === 28 && cuts.triangle.rightAngleAtC === true &&
+    cuts.result === "done");
+
+  const isoArgs = { A: { x: 0, y: 0 }, B: { x: 100, y: 0 }, angle: Math.PI / 4 };
+  const iso = runGameLogic("pyth-loomis-27g", "packing_areas", isoArgs);
+  check("pyth-loomis-27g/packing_areas: the isosceles case fills the hypotenuse square exactly",
+    iso.packing.hypotenuse.tilesExactly === true && iso.packing.hypotenuse.relativeExcess === 0 &&
+    iso.packing.legs.tilesExactly === true && iso.isosceles.hypotenuse.tilesExactly === true);
+  const thirty = runGameLogic("pyth-loomis-27g", "packing_areas", { ...isoArgs, angle: Math.PI / 6 });
+  check("pyth-loomis-27g/packing_areas: 30 degrees overshoots the hypotenuse square by about six per cent",
+    thirty.packing.hypotenuse.tilesExactly === false &&
+    Math.abs(thirty.packing.hypotenuse.relativeExcess - 0.058013) < 1e-5 &&
+    thirty.thirtySixtyNinety.hypotenuse.tilesExactly === false &&
+    thirty.packing.legs.tilesExactly === true);
+
+  const signs = runGameLogic("pyth-loomis-27g", "compute_c_sign", { ...isoArgs, angle: Math.PI / 6 });
+  check("pyth-loomis-27g/compute_c_sign: the raw corner is 30 degrees, the port's is 90",
+    signs.applet.equalsAngleAtA === true && signs.applet.angleAtCDeg === 30 &&
+    signs.applet.onDiameterCircle === false && signs.port.rightAngle === true &&
+    signs.port.angleAtCDeg === 90 && signs.port.onDiameterCircle === true);
+
+  const moved = runGameLogic("pyth-loomis-27g", "moves_and_toggles", {
+    ...saved, drag: { name: "C", point: { x: 280, y: 190 } },
+  });
+  check("pyth-loomis-27g/moves_and_toggles: a drag keeps the right angle, toggles and Reset behave",
+    moved.drag.sameRightAngleAtC === true && moved.drag.moves === 2 &&
+    moved.toggles.colors.colors === true && moved.toggles.hint.hint === true &&
+    moved.reset.keepsCheckboxes === true && moved.reset.backAtStart === true &&
+    moved.refused.unknownMove === true && moved.refused.unknownCheckbox === true);
+
+  const pos = read["pyth-loomis-27g"];
+  check("pyth-loomis-27g: the page's one-move position is re-measured by the core",
+    pos.stateVersion === 1 && pos.moves === 1 && pos.explored === true &&
+    pos.result === "done" && pos.angle === 0.523599 &&
+    pos.reading.triangle.rightAngleAtC === true && pos.reading.triangle.pythagorasHolds === true &&
+    pos.reading.lines.everyLineAligned === true && pos.reading.packing.legs.tilesExactly === true &&
+    pos.reading.packing.hypotenuse.tilesExactly === false &&
+    pos.reading.hintBisectsRightAngle === true);
+
+  check("pyth-loomis-27g: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("pyth-loomis-27g", "line_directions", { angle: Number.NaN }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-loomis-27g", "packing_areas", { A: [0, "many"] }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-loomis-27g", "compute_c_sign", { angle: Math.PI }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-loomis-27g", "moves_and_toggles", { drag: { name: "Z" } }); return false; } catch { /* expected */ }
+    try { describePosition("pyth-loomis-27g", saved, 2); return false; } catch { return true; }
+  })());
+}
+
+
+// Quadri: the saved figure is re-measured by the real core in every action.
+{
+  const saved = examples.quadri.state;
+  const ng = runGameLogic("quadri", "newton_gauss_line", saved);
+  check("quadri/newton_gauss_line: the three diagonal midpoints lie on one line",
+    ng.claims.collinear === true && ng.claims.midpointsMatchDiagonals === true &&
+    ng.claims.crossingsFinite === true && ng.allClaimsHold === true &&
+    Math.abs(ng.scaledLineDistances.M) < 1e-8 && ng.result === "done");
+
+  const h1 = runGameLogic("quadri", "hint1_parallelograms", saved);
+  check("quadri/hint1_parallelograms: both parallelograms and the parallel midline",
+    h1.claims.VBCDDiagonalsBisect === true && h1.claims.FHECDiagonalsBisect === true &&
+    h1.claims.oppositeSidesParallel === true && h1.claims.midpointLineParallelToAV === true &&
+    h1.scaledMidpointErrors.VBCD === 0 && h1.scaledMidpointErrors.FHEC === 0 &&
+    h1.allClaimsHold === true);
+
+  const h2 = runGameLogic("quadri", "hint2_menelaus", {});
+  check("quadri/hint2_menelaus: the three ratios and both products",
+    h2.claims.threeRatioIdentities === true && h2.claims.directedProductIsMinusOne === true &&
+    h2.claims.unsignedProductIsOne === true && h2.directedProduct === -1 &&
+    h2.unsignedProduct === 1 && h2.claims.pointsOnTriangleSides === true &&
+    h2.ratios.RM_over_MQ === h2.transversalRatios.EA_over_AD && h2.allClaimsHold === true);
+
+  const circles = runGameLogic("quadri", "diameter_circles", saved);
+  check("quadri/diameter_circles: centres are midpoints and the radical axes coincide",
+    circles.claims.centresAreTheMidpoints === true && circles.claims.radicalAxesCoincide === true &&
+    circles.claims.powersEqualOnAxis === true && circles.claims.axisPerpendicularToCentres === true &&
+    circles.circles[0].centre.x === circles.midpoints.M.x && circles.allClaimsHold === true);
+
+  const pos = read.quadri;
+  check("quadri: the page's saved drag re-measures as a finished picture",
+    pos.stateVersion === 1 && pos.moves === 1 && pos.result === "done" &&
+    pos.corners.A.x === 217 && pos.hints.hint1 === false && pos.hints.hint2 === false &&
+    pos.names === false && pos.reading.claims.collinear === true &&
+    pos.reading.crossings.E.x === ng.crossings.E.x && pos.reading.hintPoints.V.x === 168);
+
+  check("quadri: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("quadri", "newton_gauss_line", { A: { x: Number.NaN, y: 100 } }); return false; } catch { /* expected */ }
+    try { runGameLogic("quadri", "hint2_menelaus", { moves: -1 }); return false; } catch { /* expected */ }
+    try { runGameLogic("quadri", "diameter_circles", { hint1: "yes" }); return false; } catch { /* expected */ }
+    try { describePosition("quadri", saved, 2); return false; } catch { return true; }
+  })());
+}
+
+
+
+// Equal Areas in a Parallelogram: Hazard's identity, the four Euclid slides,
+// the Pythagoras square case and the applet's rider quirk.
+{
+  const saved = examples["pyth-in-para"].state;
+
+  const area = runGameLogic("pyth-in-para", "equal_areas", saved);
+  check("pyth-in-para/equal_areas: ABCD splits into QAYK and BNSY",
+    area.areas.holds === true && area.areas.ABCD === 19116 &&
+    area.areas.QAYK === 4248 && area.areas.BNSY === 14868 &&
+    Math.abs(area.areas.residual) < 1e-8 && area.steps.allEqualitiesHold === true &&
+    area.result === "done");
+  check("pyth-in-para/equal_areas: riders are rebuilt from the coefficients",
+    area.riders.A.x === 147 && area.riders.B.x === 146.1 && area.riders.B.y === 300 &&
+    area.split.Y.x === 200.1);
+
+  const proof = runGameLogic("pyth-in-para", "proof_steps", saved);
+  check("pyth-in-para/proof_steps: the four slides are equal-area",
+    proof.allSlidesEqual === true && proof.allSmallParallelogramsEqual === true &&
+    proof.movesMade === 5 &&
+    proof.stepsPlayed.map((s) => String(s.slide)).join(" | ") ===
+      "null | ABCD → ABFX | ABFX → YBFW | SNFW → DTSP | DTSP → QAYK");
+
+  const square = runGameLogic("pyth-in-para", "square_case", { side: 300, coefA: 0.6 });
+  check("pyth-in-para/square_case: two squares give the Pythagoras diagram",
+    square.square.ABCDIsSquare === true && square.square.fractionsAddToOne === true &&
+    square.pieces.QAYK.area === 14400 && square.pieces.BNSY.area === 32400 &&
+    square.pythagoras.ABCDArea === 46800 && square.pythagoras.holds === true &&
+    Math.abs(square.pythagoras.a2PlusB2 - square.pythagoras.c2) < 1e-6);
+
+  const drag = runGameLogic("pyth-in-para", "drag_handles", {
+    ...saved, drag: { name: "Mm", point: { x: 100, y: 300 } },
+  });
+  check("pyth-in-para/drag_handles: a corner drag keeps the sides parallel and resets the proof",
+    drag.riders.savedMatchComputed.A === true && drag.riders.savedMatchComputed.B === false &&
+    drag.riders.saved.B.y === 390 && drag.riders.computedAfter.B.y === 300 &&
+    drag.proof.stepBefore === 0 && drag.proof.stepAfter === 0 && drag.proof.moves === 2 &&
+    drag.areas.holds === true);
+
+  const pos = read["pyth-in-para"];
+  check("pyth-in-para: the page's saved drag re-measures with the coefficient quirk",
+    pos.stateVersion === 1 && pos.moves === 1 && pos.explored === true &&
+    pos.result === "done" && pos.points.B.x === 227.1 &&
+    pos.savedRidersMatchCore.A === true && pos.savedRidersMatchCore.B === false &&
+    pos.reading.areas.holds === true && pos.reading.steps.allEqualitiesHold === true &&
+    pos.reading.riders.B.x === 146.1);
+
+  check("pyth-in-para: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("pyth-in-para", "equal_areas", { coefA: Number.NaN }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-in-para", "square_case", { side: 400, coefA: 0.6 }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-in-para", "drag_handles", { drag: { name: "Q", point: [1, 2] } }); return false; } catch { /* expected */ }
+    try { describePosition("pyth-in-para", saved, 2); return false; } catch { return true; }
+  })());
+}
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);
