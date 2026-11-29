@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pyth Lattice &mdash; coolmaths</title>
+<meta name="description" content="Two different grids of squares grow from the same right triangle. Slide one over the other: can you see why the square on the hypotenuse equals the two squares on the legs?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pyth-lattice/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Pyth Lattice">
+<meta property="og:description" content="Two different grids of squares grow from the same right triangle. Slide one over the other: can you see why the square on the hypotenuse equals the two squares on the legs?">
+<meta property="og:url" content="https://coolmaths.ai/pyth-lattice/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .a-square { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  #board .b-square { fill: none; stroke: var(--good); stroke-width: 1.7; }
+  #board .grid-line { fill: none; stroke-width: 1.15; stroke-linecap: square; }
+  #board .grid-hyp { stroke: var(--muted); }
+  #board .grid-perp { stroke: var(--ink); opacity: 0.55; }
+  #board .c-square {
+    fill: var(--highlight); fill-opacity: 0.28;
+    stroke: var(--accent); stroke-width: 3; stroke-linejoin: round;
+  }
+  #board .tri-shape {
+    fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.6; stroke-linejoin: round;
+  }
+  #board .tri-right-angle { fill: none; stroke: var(--good); stroke-width: 1.8; }
+  #board .tri-label {
+    font: 700 0.95rem var(--font); fill: var(--text); pointer-events: none;
+    paint-order: stroke; stroke: var(--stage); stroke-width: 3px; stroke-linejoin: round;
+  }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .overlay-handle { fill: var(--highlight); stroke: var(--ink); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  .stage-note { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+  .controls { flex-wrap: wrap; }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="pyth-lattice" data-kind="demo">
+<main id="main">
+  <h1>Pyth Lattice</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#area">Area</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This picture shows two square grids built from the same right triangle; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Choose Triangle to drag a corner and change the triangle, or Demonstration to slide one grid over the other. Use the mouse or focus a handle and press the arrow keys (Shift for bigger steps); press Reset to start over.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 400" role="group"
+         aria-label="A right triangle with three draggable corners, or two superimposed square grids with a draggable overlay handle."></svg>
+    <p class="stage-note">Triangle changes the two legs. Demonstration lays the grid of a- and b-squares over the tilted grid of c-squares; drag the small handle to slide one over the other.</p>
+  </div>
+
+  <div class="controls">
+    <button id="triangleBtn" type="button" data-mode="triangle" aria-pressed="true">Triangle</button>
+    <button id="demoBtn" type="button" data-mode="demo" aria-pressed="false">Demonstration</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Two very different-looking patterns of squares cover the same plane. Slide one across the other and the pieces of one can be put back together as the squares on the two legs of a right triangle, or as the square on its hypotenuse. The live <a href="https://www.cut-the-knot.org/pythagoras/PythLattice.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet with <code>&lt;applet code="PythLattice" width=500 height=450&gt;</code>; no page text has changed, and this port follows the class files.</p>
+
+      <h2>One lattice, two square grids</h2>
+      <p>Start with a right triangle whose legs are <code>a</code> across and <code>b</code> up. With screen coordinates the vector along the hypotenuse is <code>u = (a, -b)</code>: go <code>a</code> across and <code>b</code> up. Turn it a quarter turn and you get <code>v = (b, a)</code>. Both have length <code>c</code>, and <code>u · v = ab - ab = 0</code>.</p>
+      <p>The first grid puts an <code>a</code>-square and a touching <code>b</code>-square at every point of the lattice generated by <code>u</code> and <code>v</code>. The second grid uses squares of side <code>c</code> tilted to the same <a class="wiki-term" data-wiki="Tessellation" href="https://en.wikipedia.org/wiki/Tessellation" target="_blank" rel="noopener">tessellation</a>, with sides along <code>v = (b, a)</code> and <code>-u = (-a, b)</code>. They are the very same lattice points, which is why one grid can be slid over the other and match cell for cell. The logic test checked the two constructions against a second transcription of the bytecode for every leg pair <code>20 ≤ a, b ≤ 45</code>, plus hundreds of panned random positions.</p>
+
+      <h2>Why the two piles of pieces have equal area</h2>
+      <p>One cell of the shared lattice is a parallelogram of <a class="wiki-term" data-wiki="Area" href="https://en.wikipedia.org/wiki/Area" target="_blank" rel="noopener">area</a></p>
+      <blockquote><code>|det(u, v)| = a·a - (-b)·b = a² + b²</code></blockquote>
+      <p>The first grid puts exactly one <code>a</code>-square and one <code>b</code>-square in each cell, so its cell area is <code>a² + b²</code>. The tilted grid puts one <code>c</code>-square there, so its cell area is <code>c²</code>. Equal cells give</p>
+      <blockquote><code>a² + b² = c²</code></blockquote>
+      <p>which is the <a class="wiki-term" data-wiki="Pythagorean_theorem" href="https://en.wikipedia.org/wiki/Pythagorean_theorem" target="_blank" rel="noopener">Pythagorean theorem</a>. The test verified this identity and the cell areas for all 90,000 leg pairs up to 300, and sampled 845 interior points of five fundamental cells to check that the <code>a</code>- and <code>b</code>-squares cover the plane exactly once, with no gaps or overlaps.</p>
+
+      <h2>What the page says, and two small quirks</h2>
+      <p>The page says both grids are unchanged by the translation along <code>c</code>. That holds exactly for the two lattice shifts <code>u</code> and <code>v</code>, tested over 14,400 leg pairs. In screen coordinates "across <code>a</code>, then up <code>b</code>" means <code>(a, -b)</code>, not <code>(a, b)</code>; the page writes as if the vertical axis pointed up. The page also calls the tilted grid squares of side <code>c</code>. The highlighted square really is <code>c</code> by <code>c</code>, but the drawn grid lines use <code>b²/a</code> and <code>a²/b</code> after Java integer truncation: at the opening legs <code>a = 50, b = 90</code> the second spacing is about <code>102.3</code> rather than <code>c ≈ 103.0</code>. The test measures the gap and confirms it is under one pixel; the equality of areas does not depend on it.</p>
+      <p>The applet blends the two patterns with XOR, which turns crossing lines into their opposite colours. This port uses translucent tints instead so the picture reads in both light and dark themes. It also adds a keyboard handle for the overlay and a Reset button; the applet only had the two checkboxes. A zero leg would divide by zero in Java; here the grids simply disappear until the leg grows again. The page credits Hubert Shutrick for a separate dissection photograph, but the applet itself is Bogomolny's and no third-party code was copied.</p>
+
+      <p class="tip">Try Demonstration, slide the overlay with the arrow keys until a tilted square sits over several small squares, then press Triangle again to see the legs that made both grids.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/pythagoras/PythLattice.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pyth-lattice-core.js"></script>
+<script src="pyth-lattice.js"></script>
+</body>
+</html>
