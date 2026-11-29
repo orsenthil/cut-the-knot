@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quadri &mdash; coolmaths</title>
+<meta name="description" content="Drag the corners of four lines: will the midpoints of the three diagonals ever leave one straight line? Turn on the two hints to see both proofs.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/quadri/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Quadri">
+<meta property="og:description" content="Drag the corners of four lines: will the midpoints of the three diagonals ever leave one straight line? Turn on the two hints to see both proofs.">
+<meta property="og:url" content="https://coolmaths.ai/quadri/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 40rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .ql { stroke: var(--muted); stroke-width: 1.3; opacity: 0.75; }
+  #board .side { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+  #board .diag { stroke: var(--bad); stroke-width: 2.1; opacity: 0.9; }
+  #board .mid-line { stroke: var(--accent); stroke-width: 3.5; }
+  #board .hint-line { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 7 5; }
+  #board .hint-join { stroke: var(--highlight); stroke-width: 1.7; }
+  #board .medial { stroke: var(--accent); stroke-width: 2; opacity: 0.8; }
+  #board .cross-dot { fill: var(--muted); stroke: var(--stage); stroke-width: 1.5; }
+  #board .mid-dot { fill: var(--bad); stroke: var(--stage); stroke-width: 2; }
+  #board .aux-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 1.5; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 18px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="quadri" data-kind="demo">
+<main id="main">
+  <h1>Quadri</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#constructions">Constructions</a><a class="tag" href="../index.html#area">Area</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the four corners and watch three middle dots stay on one straight line; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag A, B, C or D, or focus one and use the arrow keys (hold Shift for bigger steps). Press Hint #1, Hint #2 or Show names to reveal more, and Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 640 460" role="group"
+         aria-label="Four draggable corners A, B, C and D. Grey lines run to the crossings E and F, red lines join opposite crossings, and three red midpoint dots lie on a blue line. The two hints add parallelogram and triangle helper lines."></svg>
+  </div>
+
+  <div class="controls">
+    <button id="hint1Btn" type="button" aria-pressed="false">Hint #1</button>
+    <button id="hint2Btn" type="button" aria-pressed="false">Hint #2</button>
+    <button id="namesBtn" type="button" aria-pressed="false">Show names</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Drag a corner and the whole picture changes, yet three dots never leave one straight line. This is the theorem of the <a class="wiki-term" data-wiki="Complete_quadrilateral" href="https://en.wikipedia.org/wiki/Complete_quadrilateral" target="_blank" rel="noopener">complete quadrilateral</a>. The live cut-the-knot page now shows a GeoGebra model instead of the Java applet; the archived page embedded Quadri twice, once plain and once with the Hint #1 and Hint #2 boxes, and this port follows that applet and its page text.</p>
+
+      <h2>Four lines, six crossings</h2>
+      <p>Move the handles A, B, C and D. The line <code>AB</code> meets <code>CD</code> at <code>F</code>, and <code>AD</code> meets <code>BC</code> at <code>E</code>. Those four lines have six crossings: A, B, C, D, E and F. The three segments joining opposite crossings — <code>AC</code>, <code>BD</code> and <code>EF</code> — are the diagonals.</p>
+      <p>The page claims that their midpoints <code>M = mid(CA)</code>, <code>K = mid(BD)</code> and <code>L = mid(FE)</code> lie on one line, called the <a class="wiki-term" data-wiki="Newton%E2%80%93Gauss_line" href="https://en.wikipedia.org/wiki/Newton%E2%80%93Gauss_line" target="_blank" rel="noopener">Newton-Gauss line</a>. The logic test checked this on 258 valid lattice pictures and more than 3,500 random ones: the worst distance of a midpoint from the line through the other two was below <code>1e-9</code> of the board's width. When two opposite sides are parallel, a crossing runs off the picture and the status line says so; the finite midpoints still line up.</p>
+
+      <h2>Hint #1: two parallelograms</h2>
+      <p>Hint #1 draws the lines through B parallel to <code>CD</code> and through D parallel to <code>BC</code>; they meet at V, so <code>VBCD</code> is a parallelogram. Likewise the lines through F parallel to <code>BC</code> and through E parallel to <code>CD</code> meet at H, making <code>FHEC</code> a parallelogram. The midpoints of <code>CV</code>, <code>CH</code> and <code>CA</code> lie on a line parallel to <code>AV</code>; in the first parallelogram the middle of <code>CV</code> is K, and in the second the middle of <code>CH</code> is L.</p>
+      <p>The page's lemma behind this is the area fact from Euclid I.43: in a parallelogram, two lines parallel to the sides cut off equal areas exactly when they meet on the diagonal. The test tried all 121 pairs of tenth-steps and found the converse true too: unequal areas always mean the lines miss the diagonal.</p>
+
+      <h2>Hint #2: three ratios</h2>
+      <p>Hint #2 draws <code>MR || AE</code>, <code>KQ || BC</code> and <code>LR || CD</code> to make the triangle <code>PQR</code>, with M on <code>QR</code>, K on <code>QP</code> and L on <code>PR</code>. The parallel lines give <code>RM/MQ = EA/AD</code>, <code>QK/KP = CB/BE</code> and <code>PL/LR = DF/FC</code>. In triangle <code>EDC</code> the line <code>AFB</code> is a transversal, so <a class="wiki-term" data-wiki="Menelaus%27_theorem" href="https://en.wikipedia.org/wiki/Menelaus%27_theorem" target="_blank" rel="noopener">Menelaus' theorem</a> fixes the product of the right-hand ratios, and the converse puts K, L and M on one line.</p>
+      <p>One correction to the page's wording: it says the product "equals 1". With ordinary lengths it does; with directed segments, the usual Menelaus convention, the product is <code>-1</code>. The test confirmed both statements on more than 2,000 pictures and also checked each of the three ratio equations separately.</p>
+
+      <h2>The circles as well</h2>
+      <p>The page ends with a stronger claim: draw the three circles whose diameters are <code>AC</code>, <code>BD</code> and <code>FE</code>. Their centres are exactly M, K and L, and the circles are coaxal: they share one <a class="wiki-term" data-wiki="Radical_axis" href="https://en.wikipedia.org/wiki/Radical_axis" target="_blank" rel="noopener">radical axis</a>. Over 1,200 random pictures the centres were collinear and the radical axes from the first circle to each of the other two agreed, so the stronger claim holds too.</p>
+      <p>Two small changes from the applet: it had no Reset button and no point labels, and it let a handle be dragged to any spot. This port adds Reset, an optional Show names toggle and keeps handles on the board; the construction, the starting positions and both hints are unchanged.</p>
+
+      <p class="tip">Try switching both hints on, then drag D until two opposite lines look almost parallel: watch V and H race off the screen while the three red midpoints still share the blue line.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Quadri.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="quadri-core.js"></script>
+<script src="quadri.js"></script>
+</body>
+</html>
