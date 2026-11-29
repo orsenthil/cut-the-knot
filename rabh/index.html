@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RABH &mdash; coolmaths</title>
+<meta name="description" content="Peel a circle's rings into straight lines and watch them pile up as a triangle. Why does that make the area half the circumference times the radius?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/rabh/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="RABH">
+<meta property="og:description" content="Peel a circle's rings into straight lines and watch them pile up as a triangle. Why does that make the area half the circumference times the radius?">
+<meta property="og:url" content="https://coolmaths.ai/rabh/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 42rem;
+    padding: 0.5rem;
+    overflow: hidden;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .rabh-shape {
+    fill: none;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* The applet's own paint palette: translucent blue/green/red, then the
+     solid colours it cycles through. Fixed colours belong to the rings. */
+  #board .rainbow-0 { stroke: rgba(0, 0, 255, 0.75); }
+  #board .rainbow-1 { stroke: rgba(0, 255, 0, 0.75); }
+  #board .rainbow-2 { stroke: rgba(255, 0, 0, 0.75); }
+  #board .rainbow-3 { stroke: #ff0000; }
+  #board .rainbow-4 { stroke: #0000ff; }
+  #board .rainbow-5 { stroke: #ff00ff; }
+  #board .rainbow-6 { stroke: #808080; }
+  #board .rainbow-7 { stroke: #ffa500; }
+  #board .rainbow-8 { stroke: #a0522d; }
+  #board .gray-0 { stroke: #707070; }
+  #board .gray-1 { stroke: #7e7e7e; }
+  #board .gray-2 { stroke: #8c8c8c; }
+  #board .gray-3 { stroke: #9a9a9a; }
+  #board .gray-4 { stroke: #a8a8a8; }
+  #board .gray-5 { stroke: #b6b6b6; }
+  #board .gray-6 { stroke: #c4c4c4; }
+  #board .gray-7 { stroke: #d2d2d2; }
+  #board .gray-8 { stroke: #e0e0e0; }
+  #board .gray-9 { stroke: #eeeeee; }
+  #board .rabh-center { fill: var(--ink); }
+  #board .rabh-track { stroke: var(--muted); stroke-width: 2; }
+  #board .rabh-peel { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  .control-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.7rem;
+    margin: 0.35rem 0;
+  }
+  .control-label {
+    flex: 0 0 auto;
+    min-width: 5rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .control-row button { min-width: 2.6rem; min-height: 2.6rem; }
+  .control-row input[type="range"] {
+    flex: 1 1 8rem;
+    min-width: 6rem;
+    max-width: 18rem;
+    accent-color: var(--accent);
+  }
+  .control-row output {
+    min-width: 2rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+  button:focus-visible, input:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .hint-line {
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body data-game="rabh" data-kind="demo">
+<main id="main">
+  <h1>RABH</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#area">Area</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#limits">Limits</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> A circle is built from thin rings, and peeling them flat turns the circle into a triangle; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Move the peel slider or drag the blue handle along the bottom track (arrow keys work too). Change the ring count, thickness, gap and colours to see how the picture changes.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 650 380" role="group"
+         aria-label="Concentric rings that unroll into straight lines, with a draggable peel handle on a track below them"></svg>
+    <p class="hint-line">The blue handle and the Peel slider do the same thing: they roll the rings out one at a time.</p>
+  </div>
+
+  <div class="controls">
+    <div class="control-row">
+      <label class="control-label" for="layersInput">Rings</label>
+      <button id="layersLess" type="button" aria-label="Fewer rings">&minus;</button>
+      <input id="layersInput" type="range" min="10" max="30" step="1" value="25" aria-label="Number of rings">
+      <button id="layersMore" type="button" aria-label="More rings">+</button>
+      <output id="layersOut" for="layersInput">25</output>
+    </div>
+    <div class="control-row">
+      <label class="control-label" for="thicknessInput">Thickness</label>
+      <button id="thicknessLess" type="button" aria-label="Less thickness">&minus;</button>
+      <input id="thicknessInput" type="range" min="1" max="5" step="1" value="2" aria-label="Ring thickness">
+      <button id="thicknessMore" type="button" aria-label="More thickness">+</button>
+      <output id="thicknessOut" for="thicknessInput">2</output>
+    </div>
+    <div class="control-row">
+      <label class="control-label" for="gapInput">Gap</label>
+      <button id="gapLess" type="button" aria-label="Smaller gap">&minus;</button>
+      <input id="gapInput" type="range" min="0" max="3" step="1" value="2" aria-label="Gap between rings">
+      <button id="gapMore" type="button" aria-label="Bigger gap">+</button>
+      <output id="gapOut" for="gapInput">2</output>
+    </div>
+    <div class="control-row">
+      <label class="control-label" for="stepInput">Peel</label>
+      <button id="stepLess" type="button" aria-label="Peel less">&minus;</button>
+      <input id="stepInput" type="range" min="0" max="155" step="1" value="0" aria-label="How far the rings are peeled">
+      <button id="stepMore" type="button" aria-label="Peel more">+</button>
+      <output id="stepOut" for="stepInput">0 / 155</output>
+    </div>
+    <div class="control-row">
+      <button id="grayBtn" type="button" aria-pressed="true">Gray scale</button>
+      <button id="colorsBtn" type="button" aria-pressed="false">Colors</button>
+      <button id="unrollBtn" type="button">Unroll all</button>
+      <button id="resetBtn" type="button" class="primary">Reset</button>
+    </div>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/RABH.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows, with the same 25 rings, thickness 2 and gap 2. Rabbi Abraham bar Hiyya's idea is to stop thinking of a disk as filled and think of it as many thin rings, like layers of an onion. Peel them, straighten them, and they stack into a shape whose size is easy to measure. The applet used a scrollbar; here the same scrollbar value is set by a slider and by the drag handle on the track, and the added Reset button restores the page's starting values.</p>
+
+      <h2>Rings become a triangle</h2>
+      <p>Each ring has circumference <code>2πr</code>. When it lies flat it is a horizontal line of just that length. The applet spaces the rings evenly, so the flat lines sit one above another: the shortest at the top, the longest at the bottom. Their tips trace a triangle with base <code>L = 2πR</code> and height <code>R</code>, giving <code>A = ½LR = πR²</code>. The logic test checked this identity for every radius from 1 to 2000 and found no error beyond rounding. It also checked the finite drawing honestly: with <code>N</code> rings whose centres are spaced by <code>T+Gap</code>, the drawn lines add up to <code>(N+1)/N</code> times the triangle's <a class="wiki-term" data-wiki="Area" href="https://en.wikipedia.org/wiki/Area" target="_blank" rel="noopener">area</a>, not exactly that area. The page's formula is the ideal <a class="wiki-term" data-wiki="Limit_(mathematics)" href="https://en.wikipedia.org/wiki/Limit_(mathematics)" target="_blank" rel="noopener">limit</a> as the rings get thinner, and this port keeps the applet's finite stripes.</p>
+
+      <h2>A curl that keeps its length</h2>
+      <p>In between "circle" and "straight line", the applet draws a straight middle piece of length <code>C · coef</code>, where <code>coef</code> runs through <code>0.1, 0.25, 0.4, 0.6, 0.8</code>, and two curled ends turning through <code>120°, 90°, 80°, 70°, 25°</code>. The two arcs share what is left of the ring's <a class="wiki-term" data-wiki="Circumference" href="https://en.wikipedia.org/wiki/Circumference" target="_blank" rel="noopener">circumference</a>, so the total length never changes: straight part plus two arcs is always <code>C</code>. The logic test checked this for every circumference from 20 to 3000 at all five stages, and compared every drawn circle, line and arc with a second reading of the applet's bytecode across the whole option space (10–30 rings, thickness 1–5, gap 0–3, every peel position and both colour modes).</p>
+
+      <p>One faithful quirk: with many rings the applet's grey swatches climb past Java's 0–255 colour limit, where Java would have thrown an error. This port clamps them to white instead, so the inner rings keep their original pale look. Its Java info string also still calls the applet "Pythagorean Theorem, Proof #36", a leftover from a sibling applet; the page's circle-area puzzle is the one followed here. All the geometry — the tables, the layer radii and the scrollbar's <code>6·N+5</code> maximum — is unchanged.</p>
+
+      <h2>A map that preserves area</h2>
+      <p>The page also proves the formula by mapping the triangle onto the disk with <code>u = y·sin(x/y)</code>, <code>v = y·cos(x/y)</code>. Its <a class="wiki-term" data-wiki="Jacobian_matrix_and_determinant" href="https://en.wikipedia.org/wiki/Jacobian_matrix_and_determinant" target="_blank" rel="noopener">Jacobian</a> is <code>cos²(x/y) + sin²(x/y) = 1</code>, so the map keeps area: the triangle and the disk have the same size. Two small slips in the printed working are worth naming. The partial with respect to <code>y</code> is printed as <code>sin(x/y) − y·cos(x/y)</code>, but the derivative is <code>sin(x/y) − (x/y)·cos(x/y)</code>; happily the same symbol appears in the other partial, so the printed determinant still works out to 1. And with the page's stated convention <code>r = −y</code> and <code>φ = x/r</code>, the second coordinate should be <code>−y·cos(x/y)</code>; the sign reverses the orientation but leaves the area unchanged. The logic test checks all three versions.</p>
+
+      <p class="tip">Try 10 rings, unroll them all, and then change Gap from 0 to 3. Why does the triangle keep its height even as the stripes spread apart?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/RABH.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="rabh-core.js"></script>
+<script src="rabh.js"></script>
+</body>
+</html>
