@@ -7810,6 +7810,556 @@ check("a nonsense position throws, for my_position to report", threw);
   })());
 }
 
+// Pythagorean Segment Division: two circles cut AB into N equal parts, with
+// the applet's collapse and A-past-B cases measured by the real core.
+{
+  const div = runGameLogic("pythagorean-segment-division", "division_ratio", {
+    A: [103, 115], B: [150, 115], n: 3,
+  });
+  check("pythagorean-segment-division/division_ratio: AP = AB/3 with three ratios of 1/3",
+    div.n === 3 && div.lengths.AB === 47 && div.lengths.AC === 141 &&
+    div.lengths.AP === 15.666667 && div.lengths.expectedAP === 15.666667 &&
+    div.ratioChain.allEqualOneOverN === true &&
+    div.rightAngles.bothRight === true && div.commonProjection === true &&
+    div.apEqualsABoverN === true && div.marks.lastDotIsC === true &&
+    JSON.stringify(div.marks.stepLengths) === "[47,47,47]");
+
+  const bisect = runGameLogic("pythagorean-segment-division", "bisect_n2", {
+    A: [100, 115], B: [200, 115],
+  });
+  check("pythagorean-segment-division/bisect_n2: N=2 puts P at the midpoint of AB",
+    bisect.n === 2 && bisect.circleOnACCentredAtB === true &&
+    bisect.PIsMidpointOfAB === true && bisect.midpointOfAB === 0 &&
+    bisect.lengths.AB === 100 && bisect.lengths.AP === 50 &&
+    bisect.ratioChain.allEqualOneOverN === true && bisect.apEqualsABoverN === true);
+
+  const tiny = runGameLogic("pythagorean-segment-division", "one_pixel_collapse", {
+    A: [100, 115], B: [100.4, 115], n: 3,
+  });
+  check("pythagorean-segment-division/one_pixel_collapse: centres within a pixel give AP = 0, not AB/3",
+    tiny.centreCoincidence === true && tiny.centreGap === 0.6 &&
+    tiny.collapsed === true && tiny.points.E.x === 100 && tiny.points.D.x === 100 &&
+    tiny.points.P.x === 100 && tiny.measuredAP === 0 &&
+    tiny.formulaWouldBe === 0.133333 && tiny.apEqualsABoverN === false &&
+    tiny.ratioChain.allEqualOneOverN === false);
+
+  const past = runGameLogic("pythagorean-segment-division", "a_past_b", {
+    A: [250, 115], B: [100, 115], n: 3,
+  });
+  check("pythagorean-segment-division/a_past_b: AP = AB/N still holds after A passes B",
+    past.bLeftOfA === true && past.bOnStepChain === false &&
+    past.lengths.AB === 150 && past.lengths.AP === 50 &&
+    past.points.C.x === 700 && past.points.P.x === 300 &&
+    past.ratioChain.allEqualOneOverN === true && past.apEqualsABoverN === true &&
+    past.marks.lastDotIsC === true);
+
+  const pos = describePosition("pythagorean-segment-division",
+    examples["pythagorean-segment-division"].state, 1);
+  check("pythagorean-segment-division: the page's saved division is re-measured by the core",
+    pos?.stateVersion === 1 && pos.A.x === 103 && pos.n === 3 &&
+    pos.C.x === 244 && pos.AB === 47 && pos.AP === 15.666667 &&
+    pos.savedDerivedCheck.agrees === true && pos.savedDerivedCheck.maxError === 0 &&
+    pos.reading.lengths.AP === 15.666667 && pos.reading.apEqualsABoverN === true &&
+    pos.reading.ratioChain.allEqualOneOverN === true);
+
+  check("pythagorean-segment-division: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("pythagorean-segment-division", "division_ratio", { A: { x: Number.NaN, y: 10 } }); return false; } catch { /* expected */ }
+    try { runGameLogic("pythagorean-segment-division", "division_ratio", { n: 21 }); return false; } catch { /* expected */ }
+    try { runGameLogic("pythagorean-segment-division", "bisect_n2", { A: [1] }); return false; } catch { /* expected */ }
+    try { describePosition("pythagorean-segment-division", examples["pythagorean-segment-division"].state, 2); return false; } catch { return true; }
+  })());
+}
+
+
+// Pyth Hex Lattice: Proof #38 measured by the core, on the page's saved legs.
+{
+  const saved = read["pyth-hex-lattice"];
+  check("pyth-hex-lattice: the saved 48-90 picture re-measures its equal hexagons",
+    saved?.stateVersion === 1 && saved.a === 48 && saved.b === 90 &&
+    saved.reading.savedLegsMatchTriangle === true &&
+    saved.reading.areas.cell === 14724 &&
+    saved.reading.areas.straightHexagon === 14724 &&
+    saved.reading.areas.skewedHexagon === 14724 &&
+    saved.reading.squares.onHypotenuse === 10404 &&
+    JSON.stringify(saved.reading.squares.onLegs) === "[2304,8100]" &&
+    saved.reading.pythagorasHolds === true && saved.reading.result === "done");
+
+  const proof = runGameLogic("pyth-hex-lattice", "proof_38_areas", { a: 3, b: 4 });
+  check("pyth-hex-lattice/proof_38_areas: 3-4-5 leaves c^2 = a^2 + b^2",
+    proof.determinant === 37 && proof.areas.equal === true &&
+    proof.squares.c2 === 25 && proof.squares.legTotal === 25 &&
+    proof.triangles.areaOfEach === 6 && proof.pythagorasHolds === true &&
+    proof.parahexagons.straight === true && proof.parahexagons.skewed === false);
+
+  const straight = runGameLogic("pyth-hex-lattice", "hexagon_dissection", { a: 3, b: 4, kind: "straight" });
+  const skewed = runGameLogic("pyth-hex-lattice", "hexagon_dissection", { a: 3, b: 4, kind: "skewed" });
+  check("pyth-hex-lattice/hexagon_dissection: both cells cover 37 with the same two triangles",
+    straight.hexagonArea === 37 && straight.piecesFillHexagon === true &&
+    straight.squares[0].area === 25 &&
+    JSON.stringify(straight.triangles.map((t) => t.area)) === "[6,6]" &&
+    skewed.piecesFillHexagon === true && skewed.hexagonFillsCell === true &&
+    JSON.stringify(skewed.squares.map((s) => s.area)) === "[9,16]" &&
+    JSON.stringify(skewed.triangles.map((t) => t.area)) === "[6,6]");
+
+  const lattice = runGameLogic("pyth-hex-lattice", "shared_lattice", { a: 48, b: 90, kind: "straight" });
+  check("pyth-hex-lattice/shared_lattice: 2N by 2N cells translate by the shared basis",
+    lattice.straightSpan === 2 && lattice.latticeN === 2 &&
+    lattice.cellCount === 16 && lattice.cellArea === 14724 &&
+    lattice.sample.length === 9 && lattice.translation.byU === true &&
+    lattice.translation.byV === true &&
+    JSON.stringify(lattice.basis.u) === "{\"x\":-48,\"y\":90}" &&
+    JSON.stringify(lattice.basis.v) === "{\"x\":138,\"y\":48}");
+
+  const drag = runGameLogic("pyth-hex-lattice", "drag_triangle", { a: 50, b: 90, index: 2, target: { x: 225, y: 115 } });
+  check("pyth-hex-lattice/drag_triangle: the top corner raises b from 90 to 100",
+    drag.before.a === 50 && drag.before.b === 90 &&
+    drag.integerDelta.dx === 0 && drag.integerDelta.dy === -10 &&
+    drag.after.a === 50 && drag.after.b === 100 &&
+    drag.after.legsMatchSavedState === true && drag.after.moves === 1 &&
+    drag.after.explored === true && drag.after.result === "done");
+
+  check("pyth-hex-lattice: bad legs, corners and state versions are rejected", (() => {
+    try { runGameLogic("pyth-hex-lattice", "proof_38_areas", { a: 0, b: 90 }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-hex-lattice", "drag_triangle", { index: 3, target: { x: 225, y: 115 } }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-hex-lattice", "shared_lattice", { a: 1, b: 200 }); return false; } catch { /* expected */ }
+    try { describePosition("pyth-hex-lattice", examples["pyth-hex-lattice"].state, 2); return false; } catch { return true; }
+  })());
+}
+
+
+// Pythagorean Lune: the two lunes fill the right triangle, and the half-discs
+// on its legs add to the half-disc on the hypotenuse.
+{
+  const lunes = runGameLogic("pythagorean-lune", "lune_vs_triangle", { angleDegrees: 55 });
+  check("pythagorean-lune/lune_vs_triangle: two lunes fill the triangle",
+    lunes.equalsTriangle === true && lunes.rightAngleAtC === true &&
+    lunes.scaledGap < lunes.tolerance && Math.abs(lunes.luneSum - lunes.triangle) < 1e-4 &&
+    lunes.lunes.BC > 0 && lunes.lunes.CA > 0 && lunes.segments.BC > 0);
+
+  const semi = runGameLogic("pythagorean-lune", "semicircle_pythagoras", { angleDegrees: 55 });
+  check("pythagorean-lune/semicircle_pythagoras: leg half-discs add to the hypotenuse one",
+    semi.holds === true && semi.relativeDifference < semi.tolerance &&
+    Math.abs(semi.legSemicircleSum - semi.hypotenuseSemicircle) < 1e-4 &&
+    Math.abs(semi.squaredSides.legsSum - semi.squaredSides.AB) < 1e-4);
+
+  const iso = runGameLogic("pythagorean-lune", "isosceles_lunes", {});
+  check("pythagorean-lune/isosceles_lunes: equal legs and equal lunes, each half the triangle",
+    iso.legsEqual === true && iso.lunesEqual === true && iso.stillFillsTriangle === true &&
+    Math.abs(iso.legs.BC - iso.legs.CA) < 1e-4 &&
+    Math.abs(iso.eachLuneOverTriangle - 0.5) < 1e-6 &&
+    iso.opening.lunesEqual === false && iso.result === "done");
+
+  const fauvel = runGameLogic("pythagorean-lune", "fauvel_construction", {});
+  check("pythagorean-lune/fauvel_construction: the page's closed forms match the core",
+    fauvel.baseIsLegTimesSqrt2 === true && Math.abs(fauvel.baseOverLeg - Math.SQRT2) < 1e-6 &&
+    fauvel.smallSegment.matches === true && fauvel.thirdSegment.matches === true &&
+    fauvel.thirdSegment.twiceSmall === true && fauvel.lune.matches === true &&
+    fauvel.triangle.matches === true);
+
+  const saved = read["pythagorean-lune"];
+  check("pythagorean-lune: the page's saved dragged C re-measures with equal lune and triangle areas",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.explored === true &&
+    saved.geometryMatchesCore === true && saved.reading.equalsTriangle === true &&
+    saved.reading.rightAngleAtC === true && saved.reading.showRadius === false &&
+    saved.C.x === 317.983127 && saved.C.y === 185.687733);
+
+  check("pythagorean-lune: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("pythagorean-lune", "lune_vs_triangle", { C: [Number.NaN, 10] }); return false; } catch { /* expected */ }
+    try { runGameLogic("pythagorean-lune", "isosceles_lunes", { width: 0 }); return false; } catch { /* expected */ }
+    try { runGameLogic("pythagorean-lune", "semicircle_pythagoras", { angleDegrees: "x" }); return false; } catch { /* expected */ }
+    try { describePosition("pythagorean-lune", examples["pythagorean-lune"].state, 2); return false; } catch { return true; }
+  })());
+}
+
+// The Pythagorean Droodle tutor actions all run the game's own core.
+{
+  const identity = runGameLogic("pyth-droodle", "pythagorean_identity", {
+    A: { x: 255, y: 295 }, B: { x: 300, y: 295 }, C: { x: 300, y: 205 },
+  });
+  check("pyth-droodle/pythagorean_identity: the three squares give 2025 + 8100 = 10125",
+    identity.triangle.a === 45 && identity.triangle.b === 90 &&
+    Math.abs(identity.triangle.c - 100.623059) < 1e-5 &&
+    identity.triangle.rightAngleAtB === true && identity.triangle.rightDot === 0 &&
+    [identity.squares.AB.area, identity.squares.BC.area, identity.squares.CA.area].join(",") === "2025,8100,10125" &&
+    identity.identity.a2PlusB2 === 10125 && identity.identity.c2 === 10125 &&
+    identity.identity.holds === true && identity.identity.coreIdentity === 0 &&
+    Object.values(identity.identity.squaresMatchSides).every(Boolean));
+
+  const offRight = runGameLogic("pyth-droodle", "pythagorean_identity", {
+    A: { x: 255, y: 295 }, B: { x: 300, y: 280 }, C: { x: 300, y: 205 },
+  });
+  check("pyth-droodle/pythagorean_identity: dragging B off the right angle breaks the identity",
+    offRight.triangle.rightAngleAtB === false && offRight.identity.holds === false &&
+    Math.abs(offRight.identity.coreIdentity) > 1);
+
+  const rotated = runGameLogic("pyth-droodle", "rigid_rotation", {
+    A: { x: 255, y: 295 }, B: { x: 300, y: 295 }, C: { x: 300, y: 205 }, mode: "go", turns: 20,
+  });
+  check("pyth-droodle/rigid_rotation: twenty steps keep the pivot, radii and square areas",
+    rotated.rotation.addedStep === 20 && rotated.rotation.moves === 1 &&
+    Math.abs(rotated.rotation.angleDegrees - 34.951456) < 1e-5 &&
+    rotated.rotation.pivotFixed === true && rotated.rotation.centerBefore.x === 277 &&
+    rotated.rotation.centerBefore.y === 250 && rotated.rotation.radiiPreserved === true &&
+    rotated.rotation.areasPreserved === true && rotated.rotation.rightDotAfter === 0 &&
+    JSON.stringify(rotated.rotation.rotatedCorners[0]) !== JSON.stringify(rotated.triangle.A));
+
+  const water = runGameLogic("pyth-droodle", "water_hint", {
+    A: { x: 255, y: 295 }, B: { x: 300, y: 295 }, C: { x: 300, y: 205 }, mode: "go", turns: 20,
+  });
+  check("pyth-droodle/water_hint: the water total changes while the squares do not",
+    water.water.openingTotal === 8606.25 && Math.abs(water.water.turnedTotal - 8403.185121) < 1e-5 &&
+    water.water.conserved === false && Math.abs(water.water.change + 203.064879) < 1e-5 &&
+    [water.water.opening.AB.branch, water.water.opening.BC.branch, water.water.opening.CA.branch].join(",") === "full,bottom5,bottom3" &&
+    JSON.stringify(water.water.squareAreasBefore) === JSON.stringify(water.water.squareAreasAfter));
+
+  const controls = runGameLogic("pyth-droodle", "drag_and_modes", {
+    A: { x: 255, y: 295 }, B: { x: 300, y: 295 }, C: { x: 300, y: 205 },
+  });
+  check("pyth-droodle/drag_and_modes: row, column, Stop, Hint and Reset behave as the applet's",
+    controls.controls.AKeepsBsRow === true && controls.controls.BTranslatesTheTriangle === true &&
+    controls.controls.CKeepsBsColumn === true && controls.controls.stopKeepsTriangle === true &&
+    controls.controls.hintTogglesWater === true && controls.controls.turnIgnoredInTriangle === true &&
+    controls.controls.resetReturnsToStart === true && controls.legalMoves.length === 9);
+
+  const saved = read["pyth-droodle"];
+  check("pyth-droodle: the saved opening is re-measured by the core",
+    saved?.stateVersion === 1 && saved.A.x === 255 && saved.mode === "triangle" &&
+    saved.demo === false && saved.water === false && saved.step === 0 && saved.result === null &&
+    saved.reading.triangle.a === 45 && saved.reading.triangle.b === 90 &&
+    [saved.reading.squares.AB.area, saved.reading.squares.BC.area, saved.reading.squares.CA.area].join(",") === "2025,8100,10125" &&
+    saved.reading.identity.holds === true && saved.reading.pivot.center.x === 277);
+
+  check("pyth-droodle: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("pyth-droodle", "pythagorean_identity", { mode: "spin" }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-droodle", "rigid_rotation", { turns: 1.5 }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-droodle", "water_hint", { A: [Number.NaN, 0] }); return false; } catch { /* expected */ }
+    try { describePosition("pyth-droodle", examples["pyth-droodle"].state, 2); return false; } catch { return true; }
+  })());
+}
+
+
+// Pythagoras by Similarity: the tutor actions all run the game's real core.
+{
+  const args = {
+    A: { x: 213, y: 166 }, B: { x: 140, y: 83 }, C: { x: 140, y: 166 },
+    hint: false, moves: 1, explored: true,
+  };
+  const factor = runGameLogic("pythagoras-by-similarity", "common_area_factor", args);
+  check("pythagoras-by-similarity/common_area_factor: three attics share m = sin(2alpha)/4",
+    factor.triangle.a === 83 && factor.triangle.b === 73 && factor.houses.length === 3 &&
+    factor.checks.allMAreSin2AlphaOverFour === true &&
+    factor.checks.allRatiosAreReciprocal === true &&
+    Math.abs(factor.mFromFormula - 0.247954) < 1e-6 &&
+    factor.houses.every((h) => h.livingIsSideSquared === true && h.ratioIsReciprocal === true));
+
+  const identity = runGameLogic("pythagoras-by-similarity", "three_house_identity", args);
+  check("pythagoras-by-similarity/three_house_identity: a² + b² = c² and the two attics fill the big one",
+    identity.livingRooms.pythagoras === true && identity.livingRooms.sumMatchesBlue === true &&
+    identity.attics.sumMatchesBlue === true && identity.attics.eachIsMSideSquared === true &&
+    identity.altitudeSplit.partsMatchArea === true &&
+    identity.livingRooms.sum === 12218 && identity.livingRooms.blueTarget === 12218 &&
+    Math.abs(identity.livingRooms.pythagorasResidual) < 1e-8);
+
+  const fit = runGameLogic("pythagoras-by-similarity", "attic_fit", args);
+  check("pythagoras-by-similarity/attic_fit: the altitude and roof pieces fill their wholes",
+    fit.triangleSplit.fillWhole === true && fit.roofPieces.fillBlue === true &&
+    fit.roofPieces.leftMatchesYellow === true && fit.roofPieces.rightMatchesRed === true &&
+    fit.triangleSplit.ACDMatchesYellow === true && fit.triangleSplit.BCDMatchesRed === true &&
+    Math.abs(fit.footOfAltitude.x - 181.160337) < 1e-5 &&
+    Math.abs(fit.roofPieces.blueAttic - 3029.5) < 1e-5);
+
+  const guard = runGameLogic("pythagoras-by-similarity", "two_pixel_guard", {
+    leg: "b", sides: [0.5, 1.9, 2, 5],
+  });
+  check("pythagoras-by-similarity/two_pixel_guard: drawing begins at a two-pixel leg",
+    guard.minLeg === 2 && guard.guardMatchesTwoPixels === true &&
+    guard.lastRefused === 1.9 && guard.drawnFrom === 2 &&
+    guard.samples.slice(0, 2).every((s) => s.noDraw === true && s.apexesFinite === false) &&
+    guard.samples.slice(2).every((s) => s.noDraw === false && s.apexesFinite === true));
+
+  const saved = read["pythagoras-by-similarity"];
+  check("pythagoras-by-similarity: the saved position is re-measured by the core",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.hint === false &&
+    saved.result === "done" && saved.reading.drawable === true &&
+    saved.reading.triangle.a === 83 && Math.abs(saved.reading.triangle.c - 110.535062) < 1e-5 &&
+    saved.reading.commonFactor.allMAreFormula === true &&
+    saved.reading.areaIdentity.pythagoras === true &&
+    saved.reading.areaIdentity.atticsSumToBlue === true &&
+    saved.reading.atticFit.roofPiecesSumToBlue === true);
+
+  check("pythagoras-by-similarity: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("pythagoras-by-similarity", "two_pixel_guard", { leg: "c" }); return false; } catch { /* expected */ }
+    try { runGameLogic("pythagoras-by-similarity", "common_area_factor", { A: [1, Number.NaN] }); return false; } catch { /* expected */ }
+    try { describePosition("pythagoras-by-similarity", examples["pythagoras-by-similarity"].state, 2); return false; } catch { return true; }
+  })());
+}
+
+
+// Colburn's Proof: the split, its reduction, the circle and the squares all
+// run the game's real core on the page's saved right triangle.
+{
+  const savedState = examples["pyth-ag"].state;
+
+  const split = runGameLogic("pyth-ag", "split_hypotenuse", savedState);
+  check("pyth-ag/split_hypotenuse: x = c-a, y = a+b-c, z = c-b and the three sums hold",
+    split.board.width === 500 && split.board.height === 450 &&
+    split.triangle.rightAngleAt === "C" && split.split.x === 68.113883 &&
+    split.split.y === 61.886117 && split.split.z === 28.113883 &&
+    split.uniqueSplit.matchesUniqueSolution === true && split.uniqueSplit.determinant === -1 &&
+    Object.values(split.sums).every((one) => one.holds === true) &&
+    split.marks.Aq.x === 248.886117 && split.result === "done");
+
+  const eq = runGameLogic("pyth-ag", "reduce_to_y_squared", savedState);
+  check("pyth-ag/reduce_to_y_squared: all three page equations vanish and are equivalent",
+    eq.equations.splitPythagoras.holds === true &&
+    eq.equations.ySquaredIs2xz.holds === true &&
+    eq.equations.secantProduct.holds === true &&
+    eq.equations.pythagoreanGap.holds === true && eq.allEquivalent === true &&
+    Math.abs(eq.equations.ySquaredIs2xz.left - eq.equations.ySquaredIs2xz.right) < 1e-5 &&
+    Math.abs(eq.equations.splitPythagoras.residual - eq.equations.ySquaredIs2xz.residual) < 1e-9);
+
+  const pw = runGameLogic("pyth-ag", "power_of_a_point", savedState);
+  check("pyth-ag/power_of_a_point: five hint circles, c^2-a^2 = b^2 and the secant product",
+    pw.circles.length === 5 && pw.circles.every((c) => c.matchesTarget === true) &&
+    pw.circles.map((c) => c.name).join() === "CAs,CBs,CAb,CBb,CC" &&
+    pw.circleAtB.radius === 90 && pw.power.equalsB2 === true &&
+    pw.power.powerOfA === 16900 && pw.power.secant.product === 16900 &&
+    pw.power.productEqualsPower === true);
+
+  const drag = runGameLogic("pyth-ag", "drag_and_squares",
+    { ...savedState, type: "point", name: "A", point: [340, 270] });
+  check("pyth-ag/drag_and_squares: a drag keeps the right angle and the three squares",
+    drag.move.type === "point" && drag.move.name === "A" &&
+    drag.after.triangle.A.x === 340 && drag.after.triangle.b === 153 &&
+    drag.rightAngleKept === true && drag.after.result === "done" &&
+    Object.values(drag.before.squares).every((sq) => sq.equalSides && sq.areaMatches) &&
+    Object.values(drag.after.squares).every((sq) => sq.equalSides && sq.areaMatches) &&
+    drag.after.squares.hyp.area === 31509 && drag.after.squares.legB.area === 23409);
+
+  const pos = read["pyth-ag"];
+  check("pyth-ag: the page's saved position is re-measured by the core",
+    pos?.stateVersion === 1 && pos.result === "done" && pos.moves === 1 &&
+    pos.explored === true && pos.names === false && pos.hint === false &&
+    pos.reading.triangle.a === 90 && pos.reading.triangle.b === 130 &&
+    pos.reading.split.z === 28.113883 &&
+    Object.values(pos.reading.squares).every((sq) => sq.equalSides && sq.areaMatches) &&
+    pos.reading.equations.ySquaredIs2xz.holds === true &&
+    pos.reading.power.equalsB2 === true && pos.reading.circles.length === 5);
+
+  check("pyth-ag: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("pyth-ag", "split_hypotenuse", { A: { x: Number.NaN, y: 10 } }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-ag", "power_of_a_point", { moves: -1 }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-ag", "drag_and_squares", { type: "point", name: "D" }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-ag", "drag_and_squares", { type: "shape", dx: Number.NaN }); return false; } catch { /* expected */ }
+    try { describePosition("pyth-ag", examples["pyth-ag"].state, 2); return false; } catch { return true; }
+  })());
+}
+
+
+// The Pyth By Swivel tutor actions all run the game's real core.
+{
+  const args = examples["pyth-by-swivel"].state;
+  const stages = runGameLogic("pyth-by-swivel", "four_stages", args);
+  check("pyth-by-swivel/four_stages: four Steps cycle 0 -> 1 -> 2 -> 3 -> 0",
+    stages.startingStage === 0 && stages.stages.length === 4 &&
+    stages.stages.map((s) => s.finishedStage).join() === "1,2,3,0" &&
+    stages.stages.every((s) => s.animationFrames === 105 && s.result === "done") &&
+    stages.stages[2].names.length === 0 && stages.cycleReturnsToStart === true &&
+    stages.movesAfterFourSteps === 5);
+
+  const swivel = runGameLogic("pyth-by-swivel", "swivel_transforms", args);
+  check("pyth-by-swivel/swivel_transforms: axis half-turn swaps five pairs and a quarter turn lands on C', M', G', L'",
+    swivel.axis.throughMidpointOfEF === true && swivel.halfTurnPairs.length === 5 &&
+    swivel.everyPairSwapped === true && swivel.halfTurnPairs[0].to.x === 422.579985 &&
+    swivel.quarterTurn.degrees === 90 && swivel.quarterTurn.landings.length === 6 &&
+    swivel.quarterTurn.allLandOnTarget === true && swivel.eightPieces === 8);
+
+  const area = runGameLogic("pyth-by-swivel", "area_tiling", args);
+  check("pyth-by-swivel/area_tiling: a^2+b^2=c^2 and the six pieces tile the square on AB",
+    area.pythagoras.holds === true && area.pythagoras.error === 0 &&
+    area.triangle.a === 105.078947 && area.triangle.b === 182.002076 &&
+    area.triangle.c === 210.157895 && area.pieces.fillsSquare === true &&
+    area.blueMatchesAB === true && area.redMatchesRest === true &&
+    area.eightPieces === 8 && Math.abs(area.pieces.totalPiecesArea - area.square.area) < 1e-6);
+
+  const mirror = runGameLogic("pyth-by-swivel", "mirrored_side", args);
+  check("pyth-by-swivel/mirrored_side: C across AB keeps the right angle but the pieces overlap",
+    mirror.crossedAB === true && mirror.before.fillsSquare === true &&
+    mirror.after.fillsSquare === false && mirror.after.pythagorasHolds === true &&
+    Math.abs(mirror.after.rightAngleCos) < 1e-12 &&
+    mirror.after.piecesArea > 2 * mirror.after.squareArea &&
+    mirror.after.moves === 2 && mirror.after.result === "done");
+
+  const saved = read["pyth-by-swivel"];
+  check("pyth-by-swivel: the page's saved position is re-measured by the core",
+    saved?.stateVersion === 1 && saved.saved.moves === 1 && saved.saved.stage === 0 &&
+    saved.result === "done" && saved.reading.triangle.a === 105.078947 &&
+    saved.reading.pythagoras.holds === true && saved.reading.pieces.fillsSquare === true);
+
+  check("pyth-by-swivel: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("pyth-by-swivel", "swivel_transforms", { degrees: 361 }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-by-swivel", "area_tiling", { angle: Number.NaN }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-by-swivel", "mirrored_side", { stage: 4 }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-by-swivel", "four_stages", { running: true }); return false; } catch { /* expected */ }
+    try { describePosition("pyth-by-swivel", examples["pyth-by-swivel"].state, 2); return false; } catch { return true; }
+  })());
+}
+
+
+// The Pyth From Ring tutor actions all run the game's real core.
+{
+  const savedState = { A: 50, B: 100, S: 180 };
+  const ring = runGameLogic("pyth-from-ring", "ring_and_sector", savedState);
+  check("pyth-from-ring/ring_and_sector: c^2 = a^2 + b^2, the ring is pi b^2 and the turn is half a ring",
+    ring.a === 50 && ring.b === 100 && ring.degrees === 180 &&
+    ring.triangle.perpendicular === true && ring.triangle.innerRadius === 50 &&
+    ring.triangle.tangentLeg === 100 && ring.triangle.hypotenuseExact === 111.803399 &&
+    ring.triangle.hypotenuseDrawn === 112 && ring.triangle.pythagorasHolds === true &&
+    ring.triangle.cSquared === 12500 && ring.triangle.aSquaredPlusBSquared === 12500 &&
+    ring.areas.ringArea === 31415.926536 && ring.areas.ringAreaIsPiBSquared === true &&
+    ring.areas.ringAreaIsPiCSquaredMinusASquared === true &&
+    ring.areas.sectorArea === 15707.963268 && ring.areas.sectorIsHalfBSquaredTheta === true &&
+    ring.areas.turnFractionOfRing === 0.5 && ring.areas.fullTurnIsRing === true &&
+    ring.areas.drawnRadiusRoundingChangesArea === true && ring.degenerate === false);
+
+  const sweep = runGameLogic("pyth-from-ring", "swept_areas", savedState);
+  check("pyth-from-ring/swept_areas: the core's own polygons measure the swept sector",
+    sweep.analytic.exactSector === 15707.963268 &&
+    sweep.measured.diskSectorPolygon === 15705.619739 &&
+    sweep.measured.sweptRingPolygon === 15775.214522 &&
+    sweep.relativeErrors.diskSectorVsExact === 0.000149 &&
+    sweep.relativeErrors.sweptRingVsDrawnCircle === 0.000118 &&
+    sweep.withinTwoTenThousandths === true &&
+    sweep.fullTurn.exactWholeRing === 31415.926536 &&
+    sweep.fullTurn.diskSectorPolygon === 31411.239478);
+
+  const turn = runGameLogic("pyth-from-ring", "triangle_under_rotation", { A: 50, B: 100 });
+  check("pyth-from-ring/triangle_under_rotation: one rigid right triangle at every turn to 370 degrees",
+    turn.a === 50 && turn.b === 100 && turn.rows.length === 7 &&
+    turn.rows[0].degrees === 0 && turn.rows.at(-1).degrees === 370 &&
+    turn.invariantUnderTurn === true &&
+    turn.rows.every((row) => row.perpendicular === true && row.lengthsHold === true &&
+      Math.abs(row.hypotenuse - 111.803399) < 1e-6));
+
+  const zero = runGameLogic("pyth-from-ring", "zero_bar_and_reset", savedState);
+  check("pyth-from-ring/zero_bar_and_reset: b = 0 has no ring, Reset restores 50/100/0",
+    zero.zeroBar.B === 0 && zero.zeroBar.barCollapses === true &&
+    zero.zeroBar.ringArea === 0 && zero.zeroBar.sectorArea === 0 &&
+    zero.zeroBar.hypotenuseExact === 50 && zero.zeroBar.rightTriangleConditionFails === true &&
+    zero.zeroBar.result === "done" &&
+    zero.reset.to.A === 50 && zero.reset.to.B === 100 && zero.reset.to.S === 0 &&
+    zero.reset.to.moves === 1 && zero.reset.matchesFreshStart === true &&
+    zero.reset.result === null && zero.clampedBar.saved === 185 &&
+    zero.legalMoves.length === 4);
+
+  const pos = read["pyth-from-ring"];
+  check("pyth-from-ring: the page's one-move position is re-measured by the core",
+    pos?.stateVersion === 1 && pos.A === 50 && pos.B === 100 && pos.S === 0 &&
+    pos.moves === 1 && pos.explored === true && pos.result === "done" &&
+    pos.reading.areas.sectorArea === 0 && pos.reading.areas.ringArea === 31415.926536 &&
+    pos.reading.triangle.pythagorasHolds === true && pos.reading.degenerate === false);
+
+  check("pyth-from-ring: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("pyth-from-ring", "ring_and_sector", { A: Number.NaN }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-from-ring", "swept_areas", { B: "many" }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-from-ring", "triangle_under_rotation", { explored: "yes" }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-from-ring", "zero_bar_and_reset", { moves: -1 }); return false; } catch { /* expected */ }
+    try { describePosition("pyth-from-ring", examples["pyth-from-ring"].state, 2); return false; } catch { return true; }
+  })());
+}
+
+// Pythagoras With Vecten In Japan: the level area identity, the midpoint of XY,
+// the cut-and-paste pieces and the archived IKV typo all come from the real core.
+{
+  const levelArgs = { P: { x: 100, y: 200 }, Q: { x: 180, y: 200 }, R: { x: 240, y: 200 } };
+  const identity = runGameLogic("pythagoras-with-vecten-in-japan", "area_identity", levelArgs);
+  check("pythagoras-with-vecten-in-japan/area_identity: five areas are p^2 + q^2 = 10000",
+    identity.gaps.p === 80 && identity.gaps.q === 60 && identity.p2PlusQ2 === 10000 &&
+    identity.level === true && identity.allFiveEqualP2Q2 === true &&
+    identity.areas.every((r) => r.area === 10000 && r.equalsP2Q2 === true));
+
+  const mid = runGameLogic("pythagoras-with-vecten-in-japan", "midpoint_and_square", levelArgs);
+  check("pythagoras-with-vecten-in-japan/midpoint_and_square: B is the midpoint of XY and BEKH has side 100",
+    mid.bIsMidpointOfXY === true && mid.BX === 140 && mid.BY === 140 &&
+    mid.sideBE === 100 && mid.sideBH === 100 && mid.dotBEBH === 0 &&
+    mid.areaBEKH === 10000 && mid.rightAngle === true);
+
+  const cut = runGameLogic("pythagoras-with-vecten-in-japan", "cut_and_paste", levelArgs);
+  check("pythagoras-with-vecten-in-japan/cut_and_paste: each flank is pq/2 = 2400 and O centres both diagonals",
+    cut.pqOver2 === 2400 && cut.triangles.every((t) => t.area === 2400 && t.holds === true) &&
+    cut.parallelogram.centreMatches === true && cut.halves.DOU === 700 &&
+    cut.halves.IOV === 700 && cut.pentagonDUVIK === 10000);
+
+  const traps = runGameLogic("pythagoras-with-vecten-in-japan", "wording_and_level", {
+    P: { x: 100, y: 200 }, Q: { x: 180, y: 230 }, R: { x: 240, y: 200 },
+  });
+  check("pythagoras-with-vecten-in-japan/wording_and_level: IKV is the archived typo and a core drag levels the picture",
+    traps.saved.level === false && traps.saved.bigAreasAgree === true &&
+    traps.saved.equalsP2Q2 === false && traps.saved.typo.IKH === 3600 &&
+    traps.saved.typo.IKV === 6300 && traps.saved.typo.ikvFormula === 4200 &&
+    traps.saved.typo.ikhEqualsBCHBHV === false &&
+    traps.afterCoreDrag.level === true && traps.afterCoreDrag.equalsP2Q2 === true &&
+    traps.afterCoreDrag.result === "done" && traps.afterCoreDrag.typo.IKV === 4200 &&
+    traps.afterCoreDrag.typo.pqOver2 === 2400 &&
+    traps.afterCoreDrag.typo.ikhEqualsBCHBHV === true &&
+    traps.afterCoreDrag.typo.ikvMatchesFormula === true);
+
+  const saved = read["pythagoras-with-vecten-in-japan"];
+  check("pythagoras-with-vecten-in-japan: the page's one-drag position is re-measured by the core",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.explored === true &&
+    saved.result === "done" && saved.reading.level === true &&
+    saved.reading.bIsMidpointOfXY === true &&
+    saved.reading.bigAreas.KMN === saved.reading.p2PlusQ2 &&
+    saved.reading.flankAreas.ABE === saved.reading.typo.pqOver2);
+
+  check("pythagoras-with-vecten-in-japan: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("pythagoras-with-vecten-in-japan", "area_identity", { P: [0, Number.NaN] }); return false; } catch { /* expected */ }
+    try { runGameLogic("pythagoras-with-vecten-in-japan", "area_identity", { moves: -1 }); return false; } catch { /* expected */ }
+    try { runGameLogic("pythagoras-with-vecten-in-japan", "area_identity", { order: ["P", "P", "R"] }); return false; } catch { /* expected */ }
+    try { describePosition("pythagoras-with-vecten-in-japan", examples["pythagoras-with-vecten-in-japan"].state, 2); return false; } catch { return true; }
+  })());
+}
+
+// Pythagoras from Bottema: the quarter turns, fixed apex and area lemma.
+{
+  const saved = examples["pyth-from-bottema"].state;
+  const turns = runGameLogic("pyth-from-bottema", "quarter_turns", saved);
+  check("pyth-from-bottema/quarter_turns: the quarter turns keep the legs and put C on A'B'",
+    turns.quarterTurns.equalAtA === true && turns.quarterTurns.equalAtB === true &&
+    turns.quarterTurns.rightAtA === true && turns.quarterTurns.rightAtB === true &&
+    turns.line.COnAprimeBprime === true && turns.line.AprimeAParallelBC === true &&
+    turns.line.BprimeBParallelAC === true && turns.triangle.rightAtC === true);
+
+  const apex = runGameLogic("pyth-from-bottema", "fixed_apex", { angles: [90, 135, 180, 225, 270, 315] });
+  check("pyth-from-bottema/fixed_apex: one apex per semicircle, a diameter apart",
+    apex.fixedApex.upper.count === 3 && apex.fixedApex.upper.allAtTheSameM === true &&
+    apex.fixedApex.lower.count === 3 && apex.fixedApex.lower.allAtTheSameM === true &&
+    apex.fixedApex.jumpAcrossSemicircles === 150 && apex.fixedApex.jumpIsDiameter === true &&
+    apex.positions.every((p) => p.rightAtM === true && p.OMIsHalfAB === true && p.collinearC === true));
+
+  const areas = runGameLogic("pyth-from-bottema", "area_identity", saved);
+  check("pyth-from-bottema/area_identity: flank areas add to twice AMB and a²+b²=c²",
+    areas.areas.flanksAreHalfSquares === true && areas.areas.areaLemmaHolds === true &&
+    areas.areas.flankSum === 11250 && areas.areas.twiceAMB === 11250 &&
+    areas.pythagoras.holds === true && Math.abs(areas.pythagoras.a2PlusB2 - areas.pythagoras.c2) < 1e-6);
+
+  const pos = read["pyth-from-bottema"];
+  check("pyth-from-bottema: the page's saved drag re-measures as a finished picture",
+    pos.stateVersion === 1 && pos.result === "done" && pos.moves === 1 &&
+    pos.last === "point" && pos.explored === true &&
+    pos.savedCentreMatchesCore === true && pos.savedRadiusMatchesCore === true &&
+    pos.reading.triangle.rightAtC === true && pos.reading.checks.collinearC === true &&
+    pos.reading.lengths.AprimeCOverAC === 1.414214 && pos.reading.areas.flankSum === 11250);
+
+  check("pyth-from-bottema: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("pyth-from-bottema", "fixed_apex", { angles: [400] }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-from-bottema", "quarter_turns", { A: { x: 200, y: 184 }, B: { x: 200, y: 184 } }); return false; } catch { /* expected */ }
+    try { runGameLogic("pyth-from-bottema", "area_identity", { C: { x: Number.NaN, y: 100 } }); return false; } catch { /* expected */ }
+    try { describePosition("pyth-from-bottema", saved, 2); return false; } catch { return true; }
+  })());
+}
+
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);

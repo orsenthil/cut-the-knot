@@ -452,7 +452,15 @@ const CORE_GLOBALS = {
   "pyth-30/pyth-30-core.js": ["Pyth30Core"],
   "pyth-36/pyth-36-core.js": ["Pyth36Core"],
   "pyth-69-pww/pyth-69-pww-core.js": ["Pyth69PWWCore"],
+  "pyth-from-bottema/pyth-from-bottema-core.js": ["PythFromBottemaCore"],
+  "pyth-ag/pyth-ag-core.js": ["PythAGCore"],
+  "pyth-by-swivel/pyth-by-swivel-core.js": ["PythBySwivelCore"],
+  "pyth-droodle/pyth-droodle-core.js": ["PythDroodleCore"],
+  "pyth-from-ring/pyth-from-ring-core.js": ["PythFromRingCore"],
+  "pyth-hex-lattice/pyth-hex-lattice-core.js": ["PythHexLatticeCore"],
   "pyth-triple-calculator/pyth-triple-calculator-core.js": ["PythTripleCalculatorCore"],
+  "pythagoras-by-similarity/pythagoras-by-similarity-core.js": ["PythagorasBySimilarityCore"],
+  "pythagoras-with-vecten-in-japan/pythagoras-with-vecten-in-japan-core.js": ["PythagorasWithVectenInJapanCore"],
   "quadratic-polynomial/quadratic-polynomial-core.js": ["QuadraticPolynomialCore"],
   "ratchet/ratchet-core.js": ["RatchetCore"],
   "more-less-equal/more-less-equal-core.js": ["MoreLessEqualCore"],
@@ -1058,6 +1066,8 @@ const CORE_GLOBALS = {
   "ptohi-120/ptohi-120-core.js": ["Ptohi120Core"],
   "propeller-tiling/propeller-tiling-core.js": ["PropellerTilingCore"],
   "pyth-301/pyth-301-core.js": ["Pyth301Core"],
+  "pythagorean-lune/pythagorean-lune-core.js": ["PythagoreanLuneCore"],
+  "pythagorean-segment-division/pythagorean-segment-division-core.js": ["PythagoreanSegmentDivisionCore"],
 };
 
 const games = [];
