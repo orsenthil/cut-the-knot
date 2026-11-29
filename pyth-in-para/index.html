@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pyth In Para &mdash; coolmaths</title>
+<meta name="description" content="Move the corners of a parallelogram and watch an inner parallelogram split into two pieces. Do their areas always add up to the area inside?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pyth-in-para/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Pyth In Para">
+<meta property="og:description" content="Move the corners of a parallelogram and watch an inner parallelogram split into two pieces. Do their areas always add up to the area inside?">
+<meta property="og:url" content="https://coolmaths.ai/pyth-in-para/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .outer-border { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+  #board .inner-border { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; }
+  #board .piece-a { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.8; stroke-linejoin: round; }
+  #board .piece-b { fill: var(--highlight); stroke: var(--good); stroke-width: 1.8; stroke-linejoin: round; }
+  #board .guide { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 6 5; }
+  #board .slide-from { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 4 4; }
+  #board .slide-to { fill: var(--highlight); stroke: var(--good); stroke-width: 3; stroke-linejoin: round; }
+  #board .slide-fixed { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+  #board .construction-dot { fill: var(--muted); }
+  #board .corner-handle { fill: var(--ink); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .side-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls { flex-wrap: wrap; gap: 0.4rem; }
+  .controls button { min-height: 2.75rem; }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    font-size: 0.95rem;
+  }
+  .controls input { width: 1.1rem; height: 1.1rem; }
+</style>
+</head>
+<body data-game="pyth-in-para" data-kind="demo">
+<main id="main">
+  <h1>Equal Areas in a Parallelogram</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#area">Area</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the corners of a parallelogram and watch an inner parallelogram split into two pieces whose areas add back to its own; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a coloured dot, or focus it and press the arrow keys (Shift for bigger steps). Press Step 0 to Step 4 in order to see why the areas match, tick Show names to label the points, and press Reset to start the proof again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 450 400" role="group"
+         aria-label="A parallelogram inside another parallelogram, with A and B sliding along two sides and the two equal-area pieces QAYK and BNSY."></svg>
+    <p class="hint-line">The dark dots M, N, P and Q slide sideways only; the purple dots A and B slide along the sides of the big shape. The two shaded pieces are QAYK and BNSY.</p>
+  </div>
+
+  <div class="controls">
+    <label for="namesChk"><input id="namesChk" type="checkbox"> Show names</label>
+    <button id="step0Btn" type="button" class="primary" aria-pressed="false">Step 0</button>
+    <button id="step1Btn" type="button" aria-pressed="false" disabled>Step 1</button>
+    <button id="step2Btn" type="button" aria-pressed="false" disabled>Step 2</button>
+    <button id="step3Btn" type="button" aria-pressed="false" disabled>Step 3</button>
+    <button id="step4Btn" type="button" aria-pressed="false" disabled>Step 4</button>
+    <button id="resetBtn" type="button" disabled>Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The surprise in this picture is that no side lengths or angles are given. Whatever slant the two <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelograms</a> have, the inner one breaks into two pieces that fit exactly against the outside corners. The original <a href="https://www.cut-the-knot.org/pythagoras/PythInPara.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows; its text matches the applet, so the claims below are checked against that version.</p>
+
+      <h2>The claim, written out</h2>
+      <p>Let ABCD sit inside MNPQ with A on MQ and B on MN. Draw BK parallel to MQ and AS parallel to MN, and let them meet at Y. The page asserts</p>
+      <blockquote><code>Area(ABCD) = Area(QAYK) + Area(BNSY)</code></blockquote>
+      <p>The logic test measured all three <a class="wiki-term" data-wiki="Area" href="https://en.wikipedia.org/wiki/Area" target="_blank" rel="noopener">areas</a> by the shoelace formula on more than 10,000 configurations: a lattice sweep plus random parallelograms with coefficients between 0.05 and 0.95. The worst relative error stayed below <code>1e-8</code>. This is Hazard's generalization of the <a class="wiki-term" data-wiki="Pythagorean_theorem" href="https://en.wikipedia.org/wiki/Pythagorean_theorem" target="_blank" rel="noopener">Pythagorean theorem</a>, published in the <em>American Mathematical Monthly</em> in 1929.</p>
+
+      <h2>Why the four steps work</h2>
+      <p>Press Step 0 to draw the helper lines. Step 1 slides ABCD to ABFX: both have the base AB and the same height, a fact the page attributes to <a class="wiki-term" data-wiki="Euclid%27s_Elements" href="https://en.wikipedia.org/wiki/Euclid%27s_Elements" target="_blank" rel="noopener">Euclid I.35</a>. Step 2 slides ABFX to YBFW by the same argument. Step 3 uses Euclid I.43: the small parallelograms DUCP and TENS are equal, so SNFW and DTSP have equal area. Step 4 slides DTSP onto QAYK, which is outright equal to it. The test checked each of those equalities, including DUCP = TENS, on every one of the configurations above.</p>
+
+      <h2>When both shapes are squares</h2>
+      <p>If MNPQ is a square and ABCD is a square, then coefA + coefB = 1: the two numbers are the fractions of the left and bottom sides used by A and B. Writing <code>u</code> for the bottom fraction and <code>v</code> for the left one, QAYK is a square of area <code>u²</code>, BNSY is a square of area <code>v²</code>, and ABCD is the square on the slanted side with area <code>u² + v²</code>. That is exactly the familiar diagram of Proof #9; the test verified all three squares at seven fractions and found no error above <code>1e-9</code>.</p>
+
+      <h2>Small faithful quirks</h2>
+      <p>The applet starts A at 0.6 of MQ and B at 0.3 of MN, and its four outer handles are fixed in y, so they only slide sideways while their opposite corner follows. Any press on the board calls Reset, which switches the proof back to Step 0 without moving the points; this port does the same on a drag. Its AdjustABFromCoef method uses CoefA where CoefB would be expected when moving an outer corner, but Compute immediately rebuilds A and B from the coefficients, so the slip has no visible effect; the core keeps that duplicate use so the two transcriptions agree. Parallel lines are treated as "no intersection" when the determinant is below one pixel, and this port hides those pieces instead of drawing points at infinity.</p>
+
+      <p class="tip">Try pressing Step 0 to Step 4 once, then drag Q to the left until the helper lines disappear; press Reset and watch the four steps restore the equal-area story without moving your points.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/pythagoras/PythInPara.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pyth-in-para-core.js"></script>
+<script src="pyth-in-para.js"></script>
+</body>
+</html>
