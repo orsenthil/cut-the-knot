@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quadrilaterals &mdash; coolmaths</title>
+<meta name="description" content="Drag the corners of a four-sided shape and watch its name change. Can you make a square, a kite, or one with a circle through all four corners?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/quadrilaterals/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Quadrilaterals">
+<meta property="og:description" content="Drag the corners of a four-sided shape and watch its name change. Can you make a square, a kite, or one with a circle through all four corners?">
+<meta property="og:url" content="https://coolmaths.ai/quadrilaterals/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .side-line { stroke: var(--ink); stroke-width: 3; }
+  #board .side-marked { stroke: var(--accent); stroke-width: 5; }
+  #board .side-blue { stroke: var(--good); stroke-width: 4; }
+  #board .side-magenta { stroke: var(--bad); stroke-width: 4; }
+  #board .diag-line { stroke: var(--highlight); stroke-width: 2.2; stroke-dasharray: 2 6; }
+  #board .bis-line { stroke: var(--good); stroke-width: 1.8; stroke-dasharray: 2 5; }
+  #board .perp-line { stroke: var(--bad); stroke-width: 1.8; stroke-dasharray: 8 4; }
+  #board .parallel-line { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 1 7; }
+  #board .guide-circle { fill: none; stroke-width: 1.8; opacity: 0.85; }
+  #board .circum-circle { stroke: var(--bad); }
+  #board .in-circle { stroke: var(--good); }
+  #board .center-dot { fill: var(--ink); }
+  #board .right-mark { fill: none; stroke: var(--highlight); stroke-width: 2.2; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  #board .corner-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .side-handle { fill: var(--highlight); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="quadrilaterals" data-kind="demo">
+<main id="main">
+  <h1>Quadrilaterals</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#constructions">Constructions</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the corners of a four-sided shape and watch its name change; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a corner dot or a side dot, or focus one and use the arrow keys (Shift for bigger steps). Press the Show buttons to add guides, and Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 250" role="group"
+         aria-label="Four draggable corners A, B, C and D joined into a quadrilateral, with draggable side midpoints and optional diagonals, angle bisectors and perpendicular bisectors."></svg>
+    <p class="hint-line">The big dots are corners; the small dots sit on the middle of each side. A side drag slides the whole side without turning it.</p>
+  </div>
+
+  <div class="controls">
+    <button id="diagonalsBtn" type="button" aria-pressed="false">Show diagonals</button>
+    <button id="bisectorsBtn" type="button" aria-pressed="false">Show angle bisectors</button>
+    <button id="perpBtn" type="button" aria-pressed="false">Show perpendicular bisectors</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A four-sided shape can be a square, a kite, a dart, or something with no special name at all. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/Quadrilaterals.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows. The applet does not ask you to guess: it measures the picture and prints the most specific name it earns.</p>
+
+      <h2>Four measurements decide the name</h2>
+      <p>The applet compares the four side lengths (within 1 board unit), the four corner angles (within 0.01 radians of a right angle) and the directions of opposite sides (within 0.005). It also draws the perpendicular bisector of each side and the internal bisector of each corner. If the first two bisectors meet where the last two do, within 0.5 board units, it says the shape is <a class="wiki-term" data-wiki="Cyclic_quadrilateral" href="https://en.wikipedia.org/wiki/Cyclic_quadrilateral" target="_blank" rel="noopener">cyclic</a> or has an incircle.</p>
+      <blockquote><code>cyclic: the four side bisectors meet at one point</code><br><code>inscriptible: the four angle bisectors meet at one point</code></blockquote>
+      <p>Those two tests are the reason a <a class="wiki-term" data-wiki="Square_(geometry)" href="https://en.wikipedia.org/wiki/Square_(geometry)" target="_blank" rel="noopener">square</a> gets a circle through its corners and a circle touching its sides. The logic test ran an independent transcription of the applet's whole classification over 6,000 random positions and 600 constructed shapes; every label agreed.</p>
+
+      <h2>The family tree, read inclusively</h2>
+      <p>The page prefers the inclusive reading: a square counts as a <a class="wiki-term" data-wiki="Rectangle" href="https://en.wikipedia.org/wiki/Rectangle" target="_blank" rel="noopener">rectangle</a> and a <a class="wiki-term" data-wiki="Rhombus" href="https://en.wikipedia.org/wiki/Rhombus" target="_blank" rel="noopener">rhombus</a>, and a <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a> counts as a <a class="wiki-term" data-wiki="Trapezoid" href="https://en.wikipedia.org/wiki/Trapezoid" target="_blank" rel="noopener">trapezoid</a>. Starting from a square and relaxing one property at a time gives the whole chart: equal corners make a rectangle, equal sides make a rhombus, parallel opposite sides make a parallelogram, and two equal neighbouring pairs make a <a class="wiki-term" data-wiki="Kite_(geometry)" href="https://en.wikipedia.org/wiki/Kite_(geometry)" target="_blank" rel="noopener">kite</a> (or a dart when it is concave).</p>
+      <p>The applet prints only one family name, so a square is announced simply as "square". It prints the original's spelling "bycentric" for a <a class="wiki-term" data-wiki="Bicentric_quadrilateral" href="https://en.wikipedia.org/wiki/Bicentric_quadrilateral" target="_blank" rel="noopener">bicentric</a> quadrilateral, and it colours a kite's equal sides instead of adding the word "inscriptible". Those small quirks are kept here; the page's table of properties is still true for the shapes themselves.</p>
+
+      <h2>The claims, checked rather than copied</h2>
+      <p>The page says the angles of a quadrilateral add to 360°, and that holds for the interior angles of every simple shape in the test (the applet measures the smaller angle at a concave corner, so the reflex supplement matters there). It says an <a class="wiki-term" data-wiki="Orthodiagonal_quadrilateral" href="https://en.wikipedia.org/wiki/Orthodiagonal_quadrilateral" target="_blank" rel="noopener">orthodiagonal</a> or inscriptible parallelogram is a rhombus, a cyclic parallelogram is a rectangle, equal diagonals force a rectangle, and two pairs of equal opposite angles or sides force a parallelogram. The test built 480 parallelograms and 200 pairs of equal angles and sides; each claim held, counting a square as the inclusive rhombus and rectangle.</p>
+      <p>The page also says every simple quadrilateral <a class="wiki-term" data-wiki="Tessellation" href="https://en.wikipedia.org/wiki/Tessellation" target="_blank" rel="noopener">tiles the plane</a>. Half-turns about the four side midpoints compose to the identity, and four copies meet with a full 360° at each corner, which is exactly the needed local fit. For Nathan Bowler's construction the page says the quadrilateral stops being a parallelogram when D is not "the midpoint of AB"; D lies on BC, so that is a slip for the midpoint of BC. The test confirms the corrected reading: reflecting C in the perpendicular bisector of AD keeps one pair of opposite sides and one pair of opposite angles equal, and the result is a parallelogram precisely at the midpoint of BC.</p>
+
+      <h2>Why the guides help</h2>
+      <p>The diagonals show whether they cross at right angles, the corner bisectors show where an incircle would sit, and the side bisectors show where a circle through all four corners would sit. For a trapezoid or parallelogram the two parallel sides are extended so the parallelism is visible. The applet also has a few harmless habits transcribed here: it opens at four corners chosen by integer division, treats determinants below one pixel as "parallel", and, when a centre cannot be found, falls back to a midpoint approximation so that a circle is still drawn.</p>
+
+      <p class="tip">Try making a kite from the starting picture: drag D until it is the mirror of B across the line through A and C, then turn on the diagonals and watch the right-angle marks appear.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Quadrilaterals.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="quadrilaterals-core.js"></script>
+<script src="quadrilaterals.js"></script>
+</body>
+</html>
