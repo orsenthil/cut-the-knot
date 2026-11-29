@@ -224,6 +224,8 @@ const CORE_GLOBALS = {
   "pm/pm-core.js": ["PmCore"],
   "proizvolov-brainteaser/proizvolov-brainteaser-core.js": ["ProizvolovBrainteaserCore"],
   "proizvolov-game/proizvolov-game-core.js": ["ProizvolovGameCore"],
+  "rabh/rabh-core.js": ["RABHCore"],
+  "radius-by-paper-folding/radius-by-paper-folding-core.js": ["RadiusByPaperFoldingCore"],
   "raisin-game/raisin-game-core.js": ["RaisinGameCore"],
   "reverse-desert/reverse-desert-core.js": ["ReverseDesertCore"],
   "row-column-swap/row-column-swap-core.js": ["RowColumnSwapCore"],
@@ -467,6 +469,10 @@ const CORE_GLOBALS = {
   "pythagoras-with-vecten-in-japan/pythagoras-with-vecten-in-japan-core.js": ["PythagorasWithVectenInJapanCore"],
   "quadratic-polynomial/quadratic-polynomial-core.js": ["QuadraticPolynomialCore"],
   "quadri/quadri-core.js": ["QuadriCore"],
+  "quadri-three-eq-sides/quadri-three-eq-sides-core.js": ["QuadriThreeEqSidesCore"],
+  "radical-axis/radical-axis-core.js": ["RadicalAxisCore"],
+  "radical-in-butterfly/radical-in-butterfly-core.js": ["RadicalInButterflyCore"],
+  "radical-tangent/radical-tangent-core.js": ["RadicalTangentCore"],
   "ratchet/ratchet-core.js": ["RatchetCore"],
   "more-less-equal/more-less-equal-core.js": ["MoreLessEqualCore"],
   "sam-loyd-son/sam-loyd-son-core.js": ["SamLoydSonCore"],
@@ -1075,6 +1081,10 @@ const CORE_GLOBALS = {
   "pyth-i47-pww-unfolded/pyth-i47-pww-unfolded-core.js": ["PythI47PWWUnfoldedCore"],
   "pythagorean-lune/pythagorean-lune-core.js": ["PythagoreanLuneCore"],
   "pythagorean-segment-division/pythagorean-segment-division-core.js": ["PythagoreanSegmentDivisionCore"],
+  "radical-axes-in-triangle/radical-axes-in-triangle-core.js": ["RadicalAxesInTriangleCore"],
+  "radical-center/radical-center-core.js": ["RadicalCenterCore"],
+  "quad-tessellation/quad-tessellation-core.js": ["QuadTessellationCore"],
+  "real-cross-tessellation/real-cross-tessellation-core.js": ["RealCrossTessellationCore"],
 };
 
 const games = [];

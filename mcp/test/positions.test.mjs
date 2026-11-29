@@ -8729,6 +8729,569 @@ check("a nonsense position throws, for my_position to report", threw);
   })());
 }
 
+
+// RABH: the four grounded tutor actions, plus the position saved by the page.
+{
+  const tri = runGameLogic("rabh", "circle_to_triangle", { NLayers: 25, T: 2, Gap: 2, Step: 155 });
+  check("rabh/circle_to_triangle: unrolling the rings gives the triangle pi R^2",
+    tri.geometry.radius === 100 && tri.geometry.counts.circles === 0 &&
+    tri.geometry.counts.lines === 25 && tri.areas.triangleHalfLR === tri.areas.circlePiR2 &&
+    tri.areas.residual === 0 && tri.areas.equal === true &&
+    tri.areas.halfLRAgreesWithCore === true);
+
+  const finite = runGameLogic("rabh", "finite_stack_correction", { T: 2, Gap: 2 });
+  check("rabh/finite_stack_correction: N stripes add (N+1)/N of the ideal area",
+    finite.finiteStack.NLayers === 25 && finite.finiteStack.measuredRatio === 1.04 &&
+    finite.finiteStack.matchesFormula === true &&
+    finite.sweep.length === 21 && finite.sweep.every((row) => row.ratio === row.expectedRatio && row.matches) &&
+    finite.convergesToIdeal === true);
+
+  const jac = runGameLogic("rabh", "jacobian_area_map", { x: 3, y: 2 });
+  check("rabh/jacobian_area_map: honest and printed are 1, polar is -1 but preserves area",
+    jac.determinants.honest === 1 && jac.determinants.printed === 1 &&
+    jac.determinants.polar === -1 && jac.allPreserveArea === true &&
+    jac.polarReversesOrientation === true);
+
+  const peel = runGameLogic("rabh", "peel_stages", { NLayers: 25, T: 2, Gap: 2 });
+  check("rabh/peel_stages: six stages keep each ring's length, handle on the track",
+    peel.stages.length === 6 && peel.allStagesConserveLength === true &&
+    peel.stages[0].counts.circles === 25 && peel.stages[5].counts.curls === 1 &&
+    peel.stages[1].coef === 0.1 && peel.stages[1].angleDeg === 120 &&
+    peel.track.maxStep === 155 && peel.track.lastStepX === 626);
+
+  const pos = read["rabh"];
+  check("rabh: the saved Step=1 position echoes its fields and re-measures",
+    pos.stateVersion === 1 && pos.NLayers === 25 && pos.T === 2 && pos.Gap === 2 &&
+    pos.Step === 1 && pos.rainbow === false && pos.moves === 1 && pos.explored === true &&
+    pos.result === "done" && pos.reading.geometry.radius === 100 &&
+    pos.reading.geometry.counts.circles === 24 && pos.reading.geometry.counts.curls === 1 &&
+    pos.reading.peel.q === 0 && pos.reading.peel.rem === 1);
+
+  check("rabh: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("rabh", "jacobian_area_map", { x: 1, y: 0 }); return false; } catch { /* expected */ }
+    try { runGameLogic("rabh", "circle_to_triangle", { NLayers: 40 }); return false; } catch { /* expected */ }
+    try { runGameLogic("rabh", "circle_to_triangle", { T: "two" }); return false; } catch { /* expected */ }
+    try { describePosition("rabh", examples["rabh"].state, 2); return false; } catch { return true; }
+  })());
+}
+
+
+// Quad Tessellation: the saved quadrilateral, its half-turn partner, the
+// Varignon grid and Rogers' four-copy tile, all measured by the real core.
+{
+  const saved = examples["quad-tessellation"].state;
+  const v = saved.quads[0].v;
+
+  const angles = runGameLogic("quad-tessellation", "corner_angles", saved);
+  check("quad-tessellation/corner_angles: four corners make one full turn",
+    angles.corners.length === 4 && angles.angleSumDegrees === 360 &&
+    angles.isFullTurn === true && angles.reflexCorners.length === 0 &&
+    angles.opening.angleSumDegrees === 360 && angles.opening.isFullTurn === true &&
+    angles.area > 0 && angles.result === "done");
+
+  const hexagon = runGameLogic("quad-tessellation", "half_turn_hexagon", saved);
+  check("quad-tessellation/half_turn_hexagon: the half-turn gives a strip hexagon",
+    hexagon.pivot.x === 301.5 && hexagon.halfTurn.vertexAgoesToB === true &&
+    hexagon.halfTurn.vertexBgoesToA === true && hexagon.halfTurn.rotateButtonMatches === true &&
+    hexagon.hexagon.length === 6 && hexagon.allOppositeSidesParallelAndEqual === true &&
+    hexagon.area.twice === true && Math.abs(hexagon.area.hexagon - 2 * hexagon.area.quadrilateral) < 1e-3 &&
+    hexagon.lattice.steps.length === 2 && hexagon.lattice.independent === true &&
+    hexagon.lattice.stripsClose === true);
+
+  const varignon = runGameLogic("quad-tessellation", "varignon_grid", saved);
+  check("quad-tessellation/varignon_grid: bimedians bisect and Varignon halves the area",
+    varignon.centre.x === 297.625 && varignon.bimedians.length === 3 &&
+    varignon.allBimediansBisected === true && varignon.varignon.length === 4 &&
+    varignon.area.half === true &&
+    Math.abs(varignon.area.parallelogram - varignon.area.quadrilateral / 2) < 1e-3 &&
+    varignon.sides.length === 2 && varignon.sides.every((s) => s.parallels === true));
+
+  const four = runGameLogic("quad-tessellation", "four_copy_tile", saved);
+  check("quad-tessellation/four_copy_tile: four copies fill a four-area cell",
+    four.copyCount === 4 && four.copiesSameArea === true &&
+    four.allShareCornerA === true && four.areaRatio === 4 &&
+    four.cellIsFourCopies === true && four.cellArea > 0 && four.independent === true);
+
+  const pos = read["quad-tessellation"];
+  check("quad-tessellation: the page's saved picture re-measures with the core",
+    pos.stateVersion === 1 && pos.width === 600 && pos.height === 550 &&
+    pos.quads.length === 1 && pos.quads[0].id === 0 && pos.quads[0].v[0].x === 228 &&
+    pos.nextId === 1 && pos.selected === 0 && pos.showAngles === false &&
+    pos.showMedians === false && pos.showFour === false && pos.showDrags === true &&
+    pos.moves === 1 && pos.explored === true && pos.result === "done" &&
+    pos.reading.cornerAngles.angleSumDegrees === 360 &&
+    pos.reading.halfTurnHexagon.allOppositeSidesParallelAndEqual === true &&
+    pos.reading.varignonGrid.allBimediansBisected === true &&
+    pos.reading.fourCopies.areaRatio === 4 &&
+    pos.reading.computeAgrees.angleSum === true && pos.reading.computeAgrees.area === true &&
+    pos.reading.computeAgrees.quadCount === true);
+
+  check("quad-tessellation: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("quad-tessellation", "corner_angles", { v: [[0, 0], [1, 1]] }); return false; } catch { /* expected */ }
+    try { runGameLogic("quad-tessellation", "half_turn_hexagon", { v: v.map((p) => ({ x: Number.NaN, y: p.y })) }); return false; } catch { /* expected */ }
+    try { runGameLogic("quad-tessellation", "four_copy_tile", { quads: [] }); return false; } catch { /* expected */ }
+    try { runGameLogic("quad-tessellation", "varignon_grid", { moves: -1 }); return false; } catch { /* expected */ }
+    try { describePosition("quad-tessellation", saved, 2); return false; } catch { return true; }
+  })());
+}
+
+
+// Quadri Three Eq Sides: three equal sides survive a drag, AE = BE with
+// CE != DE forces 60 degrees, the equilic 120-degree angle sum holds across
+// the family, and the isosceles trapezoids have a free angle at E.
+{
+  const saved = examples["quadri-three-eq-sides"].state;
+  const drag = runGameLogic("quadri-three-eq-sides", "equal_sides_drag", { corner: "C", to: [220, 100] });
+  check("quadri-three-eq-sides/equal_sides_drag: a drag keeps BC = CD = AD",
+    drag.fixedCorner === "D" && drag.after.corners.C.x === 220 &&
+    drag.after.claims.equalSides === true && drag.before.explored === false &&
+    drag.after.explored === true && drag.after.stopDraw === false &&
+    Math.abs(drag.after.sides.BC - drag.after.sides.CD) < 1e-5 &&
+    Math.abs(drag.after.sides.CD - drag.after.sides.AD) < 1e-5);
+
+  const sixty = runGameLogic("quadri-three-eq-sides", "sixty_degree_case", { a: 90, d: 30 });
+  check("quadri-three-eq-sides/sixty_degree_case: AE = BE and CE != DE give 60 degrees",
+    sixty.family.c === 60 && sixty.claims.equalSides === true &&
+    sixty.claims.aeEqualsBe === true && sixty.claims.ceNeDe === true &&
+    sixty.claims.angleAED60 === true && sixty.claims.equilic === true &&
+    sixty.allPageClaimsHold === true &&
+    Math.abs(sixty.angleDeg - 60) < 1e-4 && Math.abs(sixty.meetDeg - 60) < 1e-4 &&
+    Math.abs(sixty.sumAnglesDeg - 120) < 1e-4);
+
+  const equi = runGameLogic("quadri-three-eq-sides", "equilic_angles", { a: 90, members: 3 });
+  check("quadri-three-eq-sides/equilic_angles: angle ABC + angle BAD is 120 across the family",
+    equi.members === 3 && equi.rows.length === 3 && equi.allHold === true &&
+    equi.rows.every((r) => r.ceNeDe === true && r.equilic === true &&
+      Math.abs(r.sumDeg - 120) < 1e-3 && Math.abs(r.coreSumDeg - 120) < 1e-3 &&
+      Math.abs(r.meetDeg - 60) < 1e-3 &&
+      Math.abs(r.sumDeg - (r.angleABC + r.angleBAD)) < 1e-5));
+
+  const trap = runGameLogic("quadri-three-eq-sides", "trapezoid_family", { anglesDeg: [30, 45, 75] });
+  check("quadri-three-eq-sides/trapezoid_family: AE = BE, CE = DE, angle at E free",
+    trap.samples === 3 && trap.allHaveAEequalsBEandCEequalsDE === true &&
+    trap.allParallel === true && trap.noneSixty === true &&
+    trap.rows.every((r) => r.finished === true && r.ceEqualsDe === true &&
+      Math.abs(r.angleMeasuredDeg - r.angleTargetDeg) < 1e-4) &&
+    Math.abs(trap.rows[1].angleMeasuredDeg - 45) < 1e-4);
+
+  const pos = read["quadri-three-eq-sides"];
+  check("quadri-three-eq-sides: the page's saved picture re-measures with the same claims",
+    pos.stateVersion === 1 && pos.savedMatchesCore === true &&
+    pos.finished === false && pos.claims.equalSides === true &&
+    pos.claims.ceNeDe === true && pos.claims.angleAED60 === false &&
+    pos.reading.claims.equalSides === true &&
+    Math.abs(pos.angleDeg - 87.848515) < 1e-5 &&
+    Math.abs(pos.angleDeg - pos.reading.angleDeg) < 1e-6 &&
+    pos.reading.lengths.BC === pos.lengths.BC);
+
+  check("quadri-three-eq-sides: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("quadri-three-eq-sides", "equal_sides_drag", { corner: "E", to: [1, 2] }); return false; } catch { /* expected */ }
+    try { runGameLogic("quadri-three-eq-sides", "equal_sides_drag", { corner: "C", to: [Number.NaN, 2] }); return false; } catch { /* expected */ }
+    try { runGameLogic("quadri-three-eq-sides", "sixty_degree_case", { a: 40, d: 20 }); return false; } catch { /* expected */ }
+    try { runGameLogic("quadri-three-eq-sides", "trapezoid_family", { anglesDeg: [95] }); return false; } catch { /* expected */ }
+    try { describePosition("quadri-three-eq-sides", saved, 2); return false; } catch { return true; }
+  })());
+}
+
+
+// Radius of a Circle by Paper Folding: the flap is the incircle radius when
+// the folded edge touches the circle, and the largest radius it can measure is
+// 3 - 2 sqrt(2) of a side.
+{
+  const saved = examples["radius-by-paper-folding"].state;
+
+  const fold = runGameLogic("radius-by-paper-folding", "fold_geometry", { k: 0.5, r: 0.125 });
+  check("radius-by-paper-folding/fold_geometry: CP, XP and NP follow the formulas and XCP has perimeter 2",
+    fold.measure.cp === 0.666667 && fold.measure.xp === 0.833333 && fold.measure.np === 0.166667 &&
+    fold.measure.perimeter === 2 && fold.measure.xN === 1 &&
+    fold.formulas.cpMatchesMeasured === true && fold.formulas.xpMatchesMeasured === true &&
+    fold.formulas.npMatchesMeasured === true && fold.identities.rightAngleAtN === true &&
+    fold.identities.nmEqualsDm === true);
+
+  const tan = runGameLogic("radius-by-paper-folding", "tangency", { k: 0.5, r: 0.125 });
+  check("radius-by-paper-folding/tangency: r = NP makes the fold touch, and both folds recover r",
+    tan.current.emphasized === false && tan.current.gap === 0.1 &&
+    tan.atTangency.emphasized === true && tan.atTangency.gap === 0 &&
+    tan.atTangency.flapEqualsRadius === true && tan.atTangency.perimeter === 2 &&
+    Math.abs(tan.atTangency.r - 1 / 6) < 1e-5 && tan.foldsForThisRadius.length === 2 &&
+    tan.measuredAtThoseFolds.every((f) => f.emphasized === true && Math.abs(f.np - 0.125) < 1e-5));
+
+  const max = runGameLogic("radius-by-paper-folding", "max_radius", {});
+  check("radius-by-paper-folding/max_radius: 3 - 2 sqrt(2) at k = sqrt(2) - 1, none larger",
+    max.closedForm.agrees === true &&
+    Math.abs(max.closedForm.radius - (3 - 2 * Math.SQRT2)) < 1e-5 &&
+    Math.abs(max.closedForm.k - (Math.SQRT2 - 1)) < 1e-5 &&
+    max.sweep.withinOneStepOfClosedForm === true && max.atTheBestFold.flapEqualsRadius === true &&
+    max.tooBigRadius.cannotBeMeasured === true && max.tooBigRadius.foldParameters.length === 0);
+
+  const drag = runGameLogic("radius-by-paper-folding", "drag_handles", {
+    ...saved, drag: { name: "X", point: { x: 280, y: 105 } },
+  });
+  check("radius-by-paper-folding/drag_handles: saved pixels rebuild k = 0.5, r = 0.125 and a drag changes k",
+    drag.savedParametersMatchHandles === true && drag.before.k === 0.5 && drag.before.r === 0.125 &&
+    drag.before.X.x === 280 && drag.before.X.y === 145 && drag.before.O.x === 255 && drag.before.O.y === 70 &&
+    drag.after.k === 0.7 && drag.after.r === 0.125 && drag.after.X.y === 105 &&
+    drag.reading.measure.perimeter === 2 && drag.reading.identities.foldedEdgeKeepsSideLength === true);
+
+  const pos = read["radius-by-paper-folding"];
+  check("radius-by-paper-folding: the page's saved fold re-measures as CP = 2/3 and NP = 1/6",
+    pos.stateVersion === 1 && pos.X.x === 280 && pos.O.y === 70 &&
+    pos.k === 0.5 && pos.r === 0.125 && pos.showNames === false && pos.showHint === false &&
+    pos.rebuiltFromHandles.matchesSavedParameters === true &&
+    Math.abs(pos.reading.measure.cp - 2 / 3) < 1e-5 && Math.abs(pos.reading.measure.np - 1 / 6) < 1e-5 &&
+    pos.reading.measure.perimeter === 2 && pos.reading.tangency.emphasized === false &&
+    pos.reading.result === null);
+
+  check("radius-by-paper-folding: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("radius-by-paper-folding", "fold_geometry", { k: Number.NaN }); return false; } catch { /* expected */ }
+    try { runGameLogic("radius-by-paper-folding", "drag_handles", { ...saved, drag: { name: "Z", point: { x: 1, y: 2 } } }); return false; } catch { /* expected */ }
+    try { runGameLogic("radius-by-paper-folding", "max_radius", { steps: 2 }); return false; } catch { /* expected */ }
+    try { describePosition("radius-by-paper-folding", saved, 2); return false; } catch { return true; }
+  })());
+}
+
+
+// Radical In Butterfly: power and concyclicity hold in every figure, but the
+// Butterfly equalities need M on the vertical diameter (the applet correction).
+{
+  const saved = examples["radical-in-butterfly"].state;
+  const claims = runGameLogic("radical-in-butterfly", "butterfly_claims", saved);
+  check("radical-in-butterfly/butterfly_claims: power and cyclic hold on the saved figure",
+    claims.claims.power === true && claims.claims.powerReflected === true &&
+    claims.claims.cyclic === true && claims.residuals.powerGap < 1e-6 &&
+    claims.residuals.cyclic === true && claims.result === null);
+  check("radical-in-butterfly/butterfly_claims: off-axis M leaves the butterfly gaps",
+    claims.claims.midpointPQ === false && claims.claims.midpointXY === false &&
+    claims.claims.reflectedCircle === false && claims.claims.concurrent === false &&
+    claims.distances.offVerticalDiameter < -1 && claims.residuals.midpointPQ > 1 &&
+    claims.residuals.midpointXY > 1 && Math.abs(claims.distances.MX - claims.distances.MY) > 1);
+
+  const bis = runGameLogic("radical-in-butterfly", "true_bisector", {
+    offset: -30, angleAB: 0.6, angleCD: -0.5,
+    flags: { names: true, reflections: true, radicals: true },
+  });
+  check("radical-in-butterfly/true_bisector: M on the diameter makes all page claims true",
+    bis.bisectsPQ === true && bis.butterflyHolds === true && bis.allPageClaimsHold === true &&
+    bis.finished === true && bis.result === "done" &&
+    Math.abs(bis.residuals.midpointPQ) < 1e-6 && Math.abs(bis.residuals.midpointXY) < 1e-6 &&
+    Math.abs(bis.residuals.concurrence) < 1e-6 && bis.residuals.cyclic === true);
+
+  const drag = runGameLogic("radical-in-butterfly", "drag_to_bisector", {});
+  check("radical-in-butterfly/drag_to_bisector: the solved A drag turns the claims on",
+    drag.handle === "A" && drag.partner === "B" && drag.crossedDiagonal === "C and D" &&
+    drag.before.claims.midpointPQ === false && drag.after.claims.midpointPQ === true &&
+    drag.reachedAxis === true && drag.snappedToCircle === true &&
+    Math.abs(drag.after.residuals.midpointXY) < 1e-6);
+
+  const fix = runGameLogic("radical-in-butterfly", "horizontal_chord_correction", {});
+  check("radical-in-butterfly/horizontal_chord_correction: fake ends when the horizontal misses",
+    fix.powerStillHolds === true && fix.fallback.chord === false &&
+    fix.fallback.points.P.x === 0 && Number.isFinite(fix.fallback.points.P.y) &&
+    fix.fallback.points.P.y === fix.fallback.points.Q.y && fix.fallback.points.Q.x === 420);
+
+  const pos = read["radical-in-butterfly"];
+  check("radical-in-butterfly: the page's saved figure re-measures with the core",
+    pos.stateVersion === 1 && pos.width === 420 && pos.height === 320 &&
+    pos.radius === 91.428571 && pos.explored === false &&
+    pos.reading.claims.power === true && pos.reading.claims.midpointPQ === false &&
+    Math.abs(pos.reading.residuals.midpointPQ - 10.3282) < 1e-3);
+
+  check("radical-in-butterfly: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("radical-in-butterfly", "butterfly_claims", { A: [Number.NaN, 0] }); return false; } catch { /* expected */ }
+    try { runGameLogic("radical-in-butterfly", "true_bisector", { offset: 200 }); return false; } catch { /* expected */ }
+    try { runGameLogic("radical-in-butterfly", "drag_to_bisector", { handle: "Z" }); return false; } catch { /* expected */ }
+    try { describePosition("radical-in-butterfly", saved, 2); return false; } catch { return true; }
+  })());
+}
+
+// Real Cross Tessellation: the core rebuilds the hinged crosses, the three
+// translation steps, the ring growth and the palette from the saved hinges.
+{
+  const hinge = {
+    A: { x: 298, y: 214.33333333333334 },
+    B: { x: 345, y: 197.66666666666666 },
+    rotation: 0,
+    nLayers: 4,
+    colorMode: "one",
+  };
+  const cross = runGameLogic("real-cross-tessellation", "cross_geometry", hinge);
+  check("real-cross-tessellation/cross_geometry: twelve equal edges, quarter turns, three per direction",
+    cross.X.corners === 12 && cross.Y.corners === 12 &&
+    cross.X.allEdgesEqual === true && cross.X.allTurnsAreQuarterTurns === true &&
+    cross.X.threeInEachDirection === true && cross.X.closes === true &&
+    cross.Y.allEdgesEqual === true && cross.Y.threeInEachDirection === true &&
+    cross.congruent === true &&
+    Math.abs(cross.X.edgeLength - cross.X.expectedEdgeLength) < 1e-9 &&
+    cross.X.edgeLength === 15.769521);
+
+  const opened = runGameLogic("real-cross-tessellation", "hinge_square", { ...hinge, rotation: 30 });
+  check("real-cross-tessellation/hinge_square: the bar turns the second cross by exactly its angle",
+    opened.DIsCPlusAMinusB === true && opened.sideLengthsEqual === true &&
+    opened.parallelogramResidual === 0 && opened.angleMatchesBar === true &&
+    opened.directedAngleAtBDeg === 120 && opened.angleFromBarDeg === 120 &&
+    opened.sweep.length === 7 &&
+    opened.sweep.every((row) => row.angleMatchesBar === true && row.sidesEqual === true) &&
+    opened.sweep[0].angleDeg === 90 && opened.sweep[6].angleDeg === 270);
+
+  const lattice = runGameLogic("real-cross-tessellation", "translation_lattice", hinge);
+  check("real-cross-tessellation/translation_lattice: two equal perpendicular steps, d3 = -d1, 23 rings",
+    lattice.relations.d2IsQuarterTurnOfD1 === true && lattice.relations.d3IsMinusD1 === true &&
+    lattice.relations.perpendicular === true && lattice.relations.equalLengths === true &&
+    lattice.rings.built === 23 && lattice.rings.sizes[0] === 5 &&
+    lattice.rings.sizes[22] === 49 && lattice.rings.growsByTwo === true &&
+    lattice.rings.shown === 3 && lattice.rings.visibleCrosses === 25 &&
+    lattice.quirk.visibleAt24 === lattice.quirk.visibleAt25 &&
+    lattice.quirk.allDrawLastRing === true && lattice.quirk.visibleAt25 === 625);
+
+  const colours = runGameLogic("real-cross-tessellation", "colour_cycle", { ...hinge, colorMode: "layers" });
+  check("real-cross-tessellation/colour_cycle: a ten-colour cycle wraps at ring 6; one mode is all one colour",
+    colours.palette.length === 10 &&
+    colours.layerMode.firstFour.join() === "0,1,2,3" &&
+    colours.layerMode.cycleMatchesModulo === true &&
+    colours.layerMode.fullCycleMatchesModulo === true &&
+    colours.layerMode.fullCycle.length === 23 && colours.layerMode.wrapsAtRing === 6 &&
+    colours.oneMode.allSameColour === true &&
+    colours.move.accepted === true && colours.move.refused === true);
+
+  const saved = read["real-cross-tessellation"];
+  check("real-cross-tessellation: the page's saved hinge is re-measured by the core",
+    saved?.stateVersion === 1 && saved.moves === 1 && saved.explored === true &&
+    saved.result === "done" && saved.A.x === 298 && saved.B.x === 345 &&
+    saved.rotation === 0 && saved.nLayers === 4 && saved.colorMode === "one" &&
+    saved.reading.hinge.sideLengthsEqual === true &&
+    saved.reading.crosses.X.allEdgesEqual === true &&
+    saved.reading.lattice.rings.built === 23 &&
+    saved.reading.palette.oneMode.allSameColour === true);
+
+  check("real-cross-tessellation: bad arguments and a bad state version are rejected", (() => {
+    try {
+      runGameLogic("real-cross-tessellation", "hinge_square", { rotation: 200 });
+      return false;
+    } catch { /* expected */ }
+    try {
+      runGameLogic("real-cross-tessellation", "translation_lattice", { nLayers: 26 });
+      return false;
+    } catch { /* expected */ }
+    try {
+      runGameLogic("real-cross-tessellation", "colour_cycle", { colorMode: "rainbow" });
+      return false;
+    } catch { /* expected */ }
+    try {
+      describePosition("real-cross-tessellation", examples["real-cross-tessellation"].state, 2);
+      return false;
+    } catch { return true; }
+  })());
+}
+
+// Radical Tangent: the locus, the common tangent, the touch criterion and the hint drag.
+{
+  const C = cores["radical-tangent"].RadicalTangentCore;
+
+  const open = runGameLogic("radical-tangent", "opening_picture", {});
+  check("radical-tangent/opening_picture: T starts 20 applet pixels right of centre and is not touching",
+    open.openingOffset.appletPixels === 20 && Math.abs(open.openingOffset.boardUnits - C.T_OFFSET) < 1e-6 &&
+    Math.abs(open.points.T.x - (open.picture.base.center.x + open.openingOffset.boardUnits)) < 1e-4 &&
+    open.points.T.y === open.picture.base.center.y && open.tangency.touches === false &&
+    open.tangency.name === "T" && open.tangency.insideBaseCircle === true &&
+    open.powers.JPtimesJQ > 0 && Math.abs(open.powers.JRJSminusJPJQ) < 1e-6 && open.locus.radius > 0);
+
+  const on = runGameLogic("radical-tangent", "tangent_circle", { angleDeg: 170 });
+  check("radical-tangent/tangent_circle: a point on the locus touches at I with the tangent through J",
+    on.tangency.touches === true && on.tangency.name === "I" && on.tangency.kind === "internal" &&
+    on.tangency.insideBaseCircle === true && on.powers.JT2MinusPower !== null &&
+    Math.abs(on.powers.JT2MinusPower) < 1e-6 && Math.abs(on.powers.JRJSminusJPJQ) < 1e-6 &&
+    on.tangency.tangentThroughJ === true && on.locus.tDistanceMinusRadius !== null &&
+    Math.abs(on.locus.tDistanceMinusRadius) < 1e-6 && on.pageClaim.agreesWithCore === false &&
+    on.sides.criterionMatchesCore === true && on.result === "done");
+
+  const kinds = runGameLogic("radical-tangent", "touch_kind", {});
+  check("radical-tangent/touch_kind: all four inside/outside by kind cases occur, and side of JT decides",
+    kinds.fourCombinationsOccur === true && kinds.sideCriterionExceptions === 0 &&
+    kinds.pageClaimFailures > 0 && kinds.touching > 30 && kinds.sampled === 36 &&
+    kinds.combinations["inside/internal"] >= 1 && kinds.combinations["outside/external"] >= 1 &&
+    kinds.rows.every((r) => r.kind === null || r.criterionMatchesCore === true));
+
+  const drag = runGameLogic("radical-tangent", "hint_drag", { showHint: true, point: [220, 200] });
+  check("radical-tangent/hint_drag: with Hint the core slides T onto the locus and finishes the play",
+    drag.snappedToLocus === true && drag.before.touches === false && drag.after.touches === true &&
+    typeof drag.after.kind === "string" && Math.abs(drag.after.distanceMinusLocusRadius) < 1e-6 &&
+    Math.abs(drag.after.powers.JT2MinusPower) < 1e-6 && drag.after.moves === 1 && drag.after.result === "done");
+
+  const free = runGameLogic("radical-tangent", "hint_drag", { showHint: false, point: [200, 200] });
+  check("radical-tangent/hint_drag: without Hint T takes the requested point and need not touch",
+    free.snappedToLocus === false && Math.abs(free.after.T.x - 200) < 1e-6 &&
+    Math.abs(free.after.T.y - 200) < 1e-6 && free.after.touches === false);
+
+  const pos = read["radical-tangent"];
+  check("radical-tangent: the page's saved drag is re-measured by the core",
+    pos.stateVersion === 1 && pos.moves === 1 && pos.explored === true && pos.reading.result === "done" &&
+    pos.reading.picture.jOK === true && pos.reading.locus.radius > 0 &&
+    pos.reading.tangency.touches === false && pos.reading.tangency.insideBaseCircle === true &&
+    Math.abs(pos.reading.powers.JRJSminusJPJQ) < 1e-6 &&
+    pos.pqCache?.valid === true && pos.rsCache?.valid === true && Math.abs(pos.T.x - 213.52657) < 1e-5);
+
+  check("radical-tangent: bad arguments and a wrong state version are rejected", (() => {
+    try { runGameLogic("radical-tangent", "tangent_circle", { angleDeg: Number.NaN }); return false; } catch { /* expected */ }
+    try { runGameLogic("radical-tangent", "hint_drag", {}); return false; } catch { /* expected */ }
+    try { runGameLogic("radical-tangent", "opening_picture", { P: [1, Number.NaN] }); return false; } catch { /* expected */ }
+    try { describePosition("radical-tangent", examples["radical-tangent"].state, 2); return false; } catch { return true; }
+  })());
+}
+
+// Radical Axis: the applet's parallel claim, its midpoint proof, its radical
+// centres and its tangent construction, all measured by the real core.
+{
+  const saved = examples["radical-axis"].state;
+
+  const mp = runGameLogic("radical-axis", "mn_parallel_cd", saved);
+  check("radical-axis/mn_parallel_cd: the red line follows the chord",
+    mp.claims.mnParallelCD === true && mp.claims.ofPerpendicularCD === true &&
+    mp.allClaimsHold === true && mp.measurements.parallelCD === 0 &&
+    mp.points.E.x === 154.644931 && mp.points.M.y === 99.620466 && mp.radius === 138.043471 &&
+    mp.moves === 1 && mp.result === "done");
+
+  const v = runGameLogic("radical-axis", "midpoints_varignon", saved);
+  check("radical-axis/midpoints_varignon: the Varignon diagonals share O3",
+    v.claims.diagonalsBisect === true && v.claims.radiusPerpendicularToChord === true &&
+    v.claims.midlinesParallel === true && v.claims.perpendicularsRight === true &&
+    v.claims.eAndGOnTheirCircles === true && v.allClaimsHold === true &&
+    v.diagonalMidpoints.OF.x === v.points.O3.x && v.diagonalMidpoints.EG.y === v.points.O3.y &&
+    v.scaledErrors.diagonalOF < 1e-8 && v.result === "done");
+
+  const rc = runGameLogic("radical-axis", "radical_centre", saved);
+  check("radical-axis/radical_centre: M and N have equal powers in their triples",
+    rc.claims.mIsRadicalCentre === true && rc.claims.nIsRadicalCentre === true &&
+    rc.claims.axisPerpendicularToCentres === true && rc.allClaimsHold === true &&
+    rc.powersAtM.c === rc.powersAtM.c1 && rc.powersAtM.c1 === rc.powersAtM.c3 &&
+    rc.powersAtN.c === rc.powersAtN.c2 && rc.powersAtN.c2 === rc.powersAtN.c3 &&
+    rc.circles[0].r === 138.043471 && rc.circles[3].centre.x === 233.182422);
+
+  const tan = runGameLogic("radical-axis", "tangent_construction", {});
+  check("radical-axis/tangent_construction: tangents are radical axes, crossings finite",
+    tan.allClaimsHold === true && tan.appletCutoff === 1 &&
+    tan.crossings.M.drawn.y === tan.crossings.M.exact.y &&
+    tan.crossings.N.drawn.y === tan.crossings.N.exact.y &&
+    tan.lines.tangentA[0].x === 46.666667 && tan.scaledTangentPowerSpreads.atA < 1e-8 &&
+    tan.result === null && tan.moves === 0);
+
+  const pos = read["radical-axis"];
+  check("radical-axis: the page's saved drag re-measures as a finished picture",
+    pos.stateVersion === 1 && pos.moves === 1 && pos.explored === true &&
+    pos.O.x === 190.666667 && pos.C.y === 253.756443 && pos.showNames === false &&
+    pos.reading.result === "done" && pos.reading.claims.mnParallelCD === true &&
+    pos.reading.exactAxis.from.y === mp.exactAxis.from.y &&
+    pos.reading.measurements.scale === 375);
+
+  check("radical-axis: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("radical-axis", "mn_parallel_cd", { C: [Number.NaN, 100] }); return false; } catch { /* expected */ }
+    try { runGameLogic("radical-axis", "midpoints_varignon", { radius: 0 }); return false; } catch { /* expected */ }
+    try { runGameLogic("radical-axis", "radical_centre", { C: saved.C, D: saved.C }); return false; } catch { /* expected */ }
+    try { runGameLogic("radical-axis", "tangent_construction", { showHint: "yes" }); return false; } catch { /* expected */ }
+    try { describePosition("radical-axis", saved, 2); return false; } catch { return true; }
+  })());
+}
+
+// Radical Axes In Triangle: the fixed point, the angle claims and the applet's pixel habits.
+{
+  const saved = examples["radical-axes-in-triangle"].state;
+  const pos = read["radical-axes-in-triangle"];
+  check("radical-axes-in-triangle: the page's saved drag re-measures Q and the fixed X",
+    pos.stateVersion === 1 && pos.moves === 1 && pos.P.x === 132.6 &&
+    pos.reading.drawn === true && pos.reading.cOnCircleABQ.holds === true &&
+    pos.reading.collinearPQX.holds === true && pos.reading.cxParallelAB.holds === true &&
+    Object.values(pos.reading.angleClaims).every(Boolean) === true &&
+    Math.abs(pos.reading.angles.AQP - pos.reading.angles.CAP) < 1e-8);
+
+  const sweep = runGameLogic("radical-axes-in-triangle", "fixed_point_x", {});
+  check("radical-axes-in-triangle/fixed_point_x: every P gives the same X on PQ",
+    sweep.xFixed === true && sweep.distinctXPositions === 1 && sweep.drawnSamples === 5 &&
+    sweep.samples.every((row) => row.cOnCircleABQ.holds && row.collinearPQX.holds) &&
+    sweep.x.x === 318.434447 && sweep.x.y === 48.00353);
+
+  const angles = runGameLogic("radical-axes-in-triangle", "angle_equalities", saved);
+  check("radical-axes-in-triangle/angle_equalities: tangent, cyclic and inscribed claims hold",
+    angles.allHold === true && angles.claims.cyclic === true &&
+    Math.abs(angles.anglesDegrees.AQP - angles.anglesDegrees.CAP) < 1e-8 &&
+    Math.abs(angles.anglesDegrees.AQB + angles.anglesDegrees.ACB - 180) < 1e-8 &&
+    angles.cOnCircleABQ.holds === true);
+
+  const parallel = runGameLogic("radical-axes-in-triangle", "cx_parallel_ab", {});
+  check("radical-axes-in-triangle/cx_parallel_ab: the parallel from C finds the same X",
+    parallel.agree === true && parallel.distanceBetweenThem < 1e-6 &&
+    parallel.cxParallelAB.holds === true &&
+    parallel.fixedXFromPQ.x === parallel.fixedXFromParallel.x &&
+    parallel.fixedXFromPQ.y === parallel.fixedXFromParallel.y);
+
+  const quirks = runGameLogic("radical-axes-in-triangle", "pixel_fallbacks", {});
+  check("radical-axes-in-triangle/pixel_fallbacks: both one-pixel substitutions show",
+    quirks.pq.fallbackPQ === true && quirks.pq.distancePQ < 1 &&
+    quirks.pq.perpendicularToPAResidual < 1e-6 && quirks.pq.jumpFromFixedX > 100 &&
+    quirks.cx.fallbackCX === true && quirks.cx.distanceCX === 0 &&
+    quirks.cx.tangentMatchesCore === true && quirks.cx.drawnCX.to.x === 325);
+
+  check("radical-axes-in-triangle: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("radical-axes-in-triangle", "fixed_point_x", { samples: [1] }); return false; } catch { /* expected */ }
+    try { runGameLogic("radical-axes-in-triangle", "pixel_fallbacks", { example: "nope" }); return false; } catch { /* expected */ }
+    try { describePosition("radical-axes-in-triangle", saved, 2); return false; } catch { return true; }
+  })());
+}
+
+
+// Radical Center: the four crossings on one circle, P's equal powers, the three
+// radical axes through P, and the common tangent as an axis of the two circles.
+{
+  const saved = examples["radical-center"].state;
+  const args = {
+    width: saved.width, height: saved.height, showNames: saved.showNames,
+    points: saved.points,
+  };
+
+  const four = runGameLogic("radical-center", "four_crossings_concyclic", args);
+  check("radical-center/four_crossings_concyclic: B2 lies on the circle through A1, B1, A2",
+    four.drawn === true && four.cyclic === true && four.cyclicError !== null &&
+    four.cyclicError < 1e-6 && four.builtThrough.join() === "A1,B1,A2" &&
+    four.circles.given1.radius === 76 && four.circles.given2.radius === 57 &&
+    Math.abs(four.circles.throughFour.radius - 105.517684) < 1e-5 &&
+    Math.abs(four.crossings.A1.x - 141.810334) < 1e-6 &&
+    Math.abs(four.crossings.B2.y - 213.274124) < 1e-6 && four.tangent.x === 255);
+
+  const powers = runGameLogic("radical-center", "equal_powers_at_p", args);
+  check("radical-center/equal_powers_at_p: P's three powers are all 45796",
+    powers.powers.join() === "45796,45796,45796" && powers.equalPowers === true &&
+    powers.radicalSpread !== null && powers.radicalSpread < 1e-6 && powers.P.x === 255);
+
+  const axes = runGameLogic("radical-center", "radical_axes_concurrent", args);
+  check("radical-center/radical_axes_concurrent: PS1, PS2 and the tangent meet at P",
+    axes.axes.concurrent === true && axes.tangent.x === 255 &&
+    axes.axes.theTwoGivenCircles.gapInX === 0 &&
+    Math.abs(axes.axes.leftCircleAndThird.sine) < 1e-12 &&
+    axes.axes.rightCircleAndThird.sine === 0 &&
+    axes.crossings.A2.x > axes.crossings.B1.x && axes.P.x === axes.T.x);
+
+  const tangent = runGameLogic("radical-center", "tangent_is_radical_axis", args);
+  check("radical-center/tangent_is_radical_axis: powers match on the tangent and differ off it",
+    tangent.equalOnTangent === true && tangent.onTangent.length === 5 &&
+    tangent.onTangent.every((s) => s.powerInCircle1 === s.powerInCircle2) &&
+    tangent.onTangent[0].powerInCircle1 === 72900 &&
+    tangent.offTangent.unequal === true &&
+    tangent.offTangent.powerInCircle1 > tangent.offTangent.powerInCircle2);
+
+  const pos = read["radical-center"];
+  check("radical-center: the saved picture re-measures with the core",
+    pos.stateVersion === 1 && pos.savedMatchesCore.circles === true &&
+    pos.savedMatchesCore.crossings === true && pos.reading.drawn === true &&
+    pos.reading.cyclic === true && pos.reading.points.P.x === 255 &&
+    pos.reading.powers.join() === "45796,45796,45796" &&
+    pos.reading.axes.concurrent === true);
+
+  check("radical-center: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("radical-center", "four_crossings_concyclic", { points: { T: [NaN, 0] } }); return false; } catch { /* expected */ }
+    try { runGameLogic("radical-center", "tangent_is_radical_axis", { width: -1 }); return false; } catch { /* expected */ }
+    try { runGameLogic("radical-center", "equal_powers_at_p", { points: [] }); return false; } catch { /* expected */ }
+    try { describePosition("radical-center", saved, 2); return false; } catch { return true; }
+  })());
+}
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);
