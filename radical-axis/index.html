@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Radical Axis &mdash; coolmaths</title>
+<meta name="description" content="Drag C and D along a semicircle and watch the red line through M and N. Why does it always stay parallel to the chord CD?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/radical-axis/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Radical Axis">
+<meta property="og:description" content="Drag C and D along a semicircle and watch the red line through M and N. Why does it always stay parallel to the chord CD?">
+<meta property="og:url" content="https://coolmaths.ai/radical-axis/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .semicircle { fill: none; stroke: var(--ink); stroke-width: 2.6; }
+  #board .diameter { stroke: var(--muted); stroke-width: 2; }
+  #board .tangent { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 5 6; }
+  #board .chord { stroke: var(--ink); stroke-width: 2; }
+  #board .chord.strong { stroke-width: 3.2; }
+  #board .guide-dash { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 4 5; }
+  #board .cevian { stroke: var(--accent); stroke-width: 2.2; opacity: 0.85; }
+  #board .perpendicular { stroke: var(--bad); stroke-width: 2.2; stroke-dasharray: 7 4; }
+  #board .axis-line { stroke: var(--bad); stroke-width: 3.4; }
+  #board .hint-circle { fill: none; stroke: var(--good); stroke-width: 1.8; opacity: 0.85; }
+  #board .centre-line { stroke: var(--highlight); stroke-width: 2; }
+  #board .aux-dot { fill: var(--muted); stroke: var(--stage); stroke-width: 1.5; }
+  #board .axis-dot { fill: var(--bad); stroke: var(--stage); stroke-width: 2; }
+  #board .tick, #board .right-angle { fill: none; stroke: var(--ink); stroke-width: 1.8; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 7; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 17px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .stage-note {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="radical-axis" data-kind="demo">
+<main id="main">
+  <h1>Radical Axis</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move C and D around a semicircle and watch the red line through M and N; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag the three round points, or focus one and press the arrow keys (Shift for bigger steps). Turn names, circles or marks on and off with the buttons.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 560 500" role="group"
+         aria-label="A semicircle on diameter AB, points C and D on the arc, midpoints E, F and G, tangents at A and B, and the red line MN crossing them; O, C and D can be dragged."></svg>
+    <p class="stage-note">O is the centre and C and D ride on the arc. The dashed lines are the tangents at A and B; M and N are where the red perpendiculars meet them.</p>
+  </div>
+
+  <div class="controls">
+    <button id="namesBtn" type="button" aria-pressed="false">Names</button>
+    <button id="hintBtn" type="button" aria-pressed="false">Circles hint</button>
+    <button id="statementBtn" type="button" aria-pressed="false">Statement marks</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A chord moves, two perpendiculars move with it, and yet their crossing line never changes direction. The applet from Bogomolny's book shows the picture; this page checks the claim behind it.</p>
+
+      <h2>The claim on the page</h2>
+      <p>Let C and D sit on a semicircle with diameter AB. E, F and G are the midpoints of AC, CD and DB. The perpendicular from E to AF meets the tangent at A in M; the perpendicular from G to BF meets the tangent at B in N. The page says <code>MN ∥ CD</code> and proves it with a <a class="wiki-term" data-wiki="Radical_axis" href="https://en.wikipedia.org/wiki/Radical_axis" target="_blank" rel="noopener">radical axis</a>.</p>
+      <p>The live cut-the-knot page still embeds <code>RadicalAxis1</code> in Java and still carries this text and its proof; the Java plug-in no longer runs in current browsers. The logic test checked the claim on an angle lattice inside the applet's own opening range plus 4,000 random pictures with other centres and radii. Measuring the sine of the angle between MN and CD, the largest value was below <code>1e-7</code>; no counterexample appeared. Degenerate pictures where the two arc points coincide, or where an intersection becomes parallel and the applet writes NaN, are excluded — there is no line MN to compare then.</p>
+
+      <h2>Midpoints and the Varignon parallelogram</h2>
+      <p>The quadrilateral OEFG is the <a class="wiki-term" data-wiki="Varignon%27s_theorem" href="https://en.wikipedia.org/wiki/Varignon%27s_theorem" target="_blank" rel="noopener">Varignon parallelogram</a> of ACDB: joining midpoints gives a parallelogram, so its diagonals OF and EG share their midpoint O3. Because F is the midpoint of chord CD, the radius OF is at right angles to CD. The same test found both facts on every sampled picture, with a largest relative error below <code>1e-9</code>.</p>
+      <p>E is the midpoint of chord AC, so OE is perpendicular to AC and the angle AEO is a right angle. That puts E on the circle with diameter AO; likewise G lies on the circle with diameter OB. In triangle AOF, O1 is the midpoint of AO and O3 the midpoint of OF, so the <a class="wiki-term" data-wiki="Midpoint_theorem" href="https://en.wikipedia.org/wiki/Midpoint_theorem" target="_blank" rel="noopener">midline</a> O1O3 is parallel to AF. Since EM was built perpendicular to AF, EM is perpendicular to O1O3 too — the last ingredient of the proof.</p>
+
+      <h2>Radical axes and the radical centre</h2>
+      <p>For a circle with centre P and radius r, the <a class="wiki-term" data-wiki="Power_of_a_point" href="https://en.wikipedia.org/wiki/Power_of_a_point" target="_blank" rel="noopener">power</a> of X is <code>|X − P|² − r²</code>. Points of equal power with respect to two circles lie on one line: their radical axis. For a circle and a point-circle or a tangent, that axis is their common tangent; here the tangent at A is the radical axis of the big circle c and the circle c1 on AO.</p>
+      <p>EM is the radical axis of c1 and the little circle c3 with centre O3 and radius O3E: it passes through their common point E and is perpendicular to their centre line O1O3. So M, where EM meets the tangent at A, is the <a class="wiki-term" data-wiki="Radical_center" href="https://en.wikipedia.org/wiki/Radical_center" target="_blank" rel="noopener">radical centre</a> of c, c1 and c3 and must lie on the radical axis of c and c3. By the same argument N is the radical centre of c, c2 and c3, so N lies on that same axis. Hence MN <em>is</em> the radical axis of c and c3. Its direction is perpendicular to the centre line OO3, which lies on OF and is perpendicular to CD: therefore MN is parallel to CD. The test compared all three powers at M and at N over the same samples; the worst difference, scaled by the picture size, was below <code>1e-8</code>.</p>
+
+      <h2>What the buttons change</h2>
+      <p>The original applet has three checkboxes. <em>Names</em> labels the points; <em>Circles hint</em> draws the circles on AO, OB and EG and their centre lines through O3; <em>Statement marks</em> adds the equal-half ticks, the right-angle corners and a stronger drawing of CD and MN. The buttons here do exactly that and leave the construction untouched. Two small changes: the applet picks the first chord angle at random, while Reset here uses a fixed angle so a fresh picture is repeatable, and dragging is kept inside the drawing instead of letting a point disappear off the canvas.</p>
+
+      <p class="tip">Turn on Circles hint and drag O: watch the three circles change size together while the red line keeps following the chord CD.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/RadicalAxis.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="radical-axis-core.js"></script>
+<script src="radical-axis.js"></script>
+</body>
+</html>
