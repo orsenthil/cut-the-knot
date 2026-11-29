@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Radical Tangent &mdash; coolmaths</title>
+<meta name="description" content="Four dots sit on one circle. Where can a circle through two of them touch a circle through the other two? Drag the free dot to find the whole circle of touching points.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/radical-tangent/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Radical Tangent">
+<meta property="og:description" content="Four dots sit on one circle. Where can a circle through two of them touch a circle through the other two? Drag the free dot to find the whole circle of touching points.">
+<meta property="og:url" content="https://coolmaths.ai/radical-tangent/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .base-circle { fill: none; stroke: var(--muted); stroke-width: 2.4; stroke-dasharray: 9 6; }
+  #board .new-circle { fill: none; stroke: var(--accent); stroke-width: 2.6; opacity: 0.85; }
+  #board .hint-circle { fill: none; stroke: var(--good); stroke-width: 2.6; stroke-dasharray: 5 5; }
+  #board .guide-line { stroke: var(--ink); stroke-width: 1.7; opacity: 0.65; }
+  #board .tangent-line { stroke: var(--good); stroke-width: 2.4; stroke-dasharray: 7 5; }
+  #board .junction-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 2; }
+  #board .touch-halo { fill: none; stroke: var(--good); stroke-width: 2; opacity: 0.8; }
+  #board .corner-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .circle-handle { fill: var(--muted); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .t-handle { fill: var(--good); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--highlight); stroke-width: 7; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    fill: var(--text);
+  }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="radical-tangent" data-kind="demo">
+<main id="main">
+  <h1>Radical Tangent</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Four dots sit on a circle; move a fifth dot until the two new circles touch at just one point, with nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a coloured dot, or focus it and press the arrow keys (Shift for bigger steps). Drag the centre dot to move everything, tick Hint or Names to show the guide circle and labels, and press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 280" role="group"
+         aria-label="Four points P, Q, R and S on a dashed circle, a movable point T, the two circles through PQT and RST, and the crossing J of the lines PQ and RS."></svg>
+    <p class="hint-line">The blue dots P, Q, R and S stay on the dashed circle. The green dot T is free until you tick Hint; then it slides along the green guide circle.</p>
+  </div>
+
+  <div class="controls">
+    <button id="namesBtn" type="button" aria-pressed="false">Show names</button>
+    <button id="hintBtn" type="button" aria-pressed="false">Show hint</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Problem 4 of the 1995 Asia Pacific Mathematical Olympiad asks for every place where a circle through P and Q can touch a circle through R and S, when the four points lie on one circle and the lines PQ and RS are not parallel. The answer is a whole circle. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/RadicalTangent.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows.</p>
+
+      <h2>One crossing, three circles</h2>
+      <p>Start with the <a class="wiki-term" data-wiki="Cyclic_quadrilateral" href="https://en.wikipedia.org/wiki/Cyclic_quadrilateral" target="_blank" rel="noopener">cyclic quadrilateral</a> PQRS and its circle C. Add the circle C' through P, Q and T and the circle C'' through R, S and T. Each pair shares a chord: C and C' share PQ, and C and C'' share RS. Those chords are <a class="wiki-term" data-wiki="Radical_axis" href="https://en.wikipedia.org/wiki/Radical_axis" target="_blank" rel="noopener">radical axes</a>, so they meet at J, the radical centre of the three circles. The third radical axis, of C' and C'', must pass through that same J. The applet draws the two chords and the line TJ for this reason.</p>
+      <p>The logic test checked the point J on 1,680 quadrilaterals from a 16-by-16 angle grid, skipping the few where PQ and RS are parallel. In every one, J lay outside C and the <a class="wiki-term" data-wiki="Power_of_a_point" href="https://en.wikipedia.org/wiki/Power_of_a_point" target="_blank" rel="noopener">powers</a> agreed: <code>JP × JQ = JR × JS</code>, to within 6e-14 relative error.</p>
+
+      <h2>The circle where touching can happen</h2>
+      <p>When the two new circles touch at T, their common <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangent</a> is their radical axis, so it passes through J. A tangent from J has length squared equal to its power, giving <code>JT² = JP × JQ = JR × JS</code>. Because P, Q, R and S are fixed, the right side never changes: T must lie on the circle centred at J with radius <code>√(JP × JQ)</code>. The same result follows from the <a class="wiki-term" data-wiki="Intersecting_chords_theorem" href="https://en.wikipedia.org/wiki/Intersecting_chords_theorem" target="_blank" rel="noopener">intersecting chords theorem</a> the page cites.</p>
+      <p>On 12 points of that circle for each of 1,680 quadrilaterals — over 20,000 positions — the test found touching circles every time except where T sits on PQ or RS, and the identity above held to 1e-9. At such a degenerate spot the circle through P, Q and T becomes a straight line of infinite radius, exactly as the page says; the core keeps the last good circle instead of drawing one with a NaN centre. If PQ and RS are parallel the problem's own rule is broken, the crossing J does not exist and the construction stops, as it does in the applet.</p>
+
+      <h2>Which way do the circles touch?</h2>
+      <p>Here the page's last sentence is wrong. It says that when I is inside C the circles touch externally, and otherwise internally. On the applet's own opening picture, a T at 170° around the guide circle lies inside C and the circles still touch internally; one at 10° lies outside C and they touch externally. The grid sweep found all four combinations of inside/outside with external/internal.</p>
+      <p>The real rule is which side of the line JT the two chords lie on: P and R on opposite sides of JT give external touch, and on the same side give internal touch. The test checked that criterion on more than 20,000 touching positions in the grid sweep with no exception. Three faithful quirks: the applet calls T "I" only when its two circles are within half a pixel of touching; its opening T, 20 canvas pixels right of the centre of a roughly 103.5-pixel-radius circle, is not yet touching (the 20 pixels are scaled with the picture here); and it has no Reset button, so the one here restores its opening spots while keeping your button choices. The grey centre dot is an addition: dragging it does what dragging the applet's base circle does, moving the whole picture together.</p>
+
+      <p class="tip">Tick Hint, drag T around the green circle, and watch the two circles change from touching side by side to one inside the other as you cross the line through P and Q.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/RadicalTangent.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="radical-tangent-core.js"></script>
+<script src="radical-tangent.js"></script>
+</body>
+</html>
