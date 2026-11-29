@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Radical In Butterfly &mdash; coolmaths</title>
+<meta name="description" content="Four points on a circle make a butterfly. Can you move them until the middle point sits halfway along the crossbar and the two wing tips balance?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/radical-in-butterfly/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Radical In Butterfly">
+<meta property="og:description" content="Four points on a circle make a butterfly. Can you move them until the middle point sits halfway along the crossbar and the two wing tips balance?">
+<meta property="og:url" content="https://coolmaths.ai/radical-in-butterfly/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .rib-circle { fill: none; stroke: var(--muted); stroke-width: 2; }
+  #board .rib-chord { stroke: var(--ink); stroke-width: 2; opacity: 0.85; }
+  #board .rib-pq { stroke: var(--accent); stroke-width: 2.6; }
+  #board .rib-guide { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 5; }
+  #board .rib-reflected { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 8 5; opacity: 0.85; }
+  #board .rib-reflect-line { stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 5 4; opacity: 0.75; }
+  #board .rib-radical-circle { fill: none; stroke: var(--good); stroke-width: 2; stroke-dasharray: 3 4; opacity: 0.9; }
+  #board .rib-radical-axis { stroke: var(--good); stroke-width: 2.2; stroke-dasharray: 9 4; }
+  #board .rib-dot { fill: var(--highlight); stroke: var(--ink); stroke-width: 1.2; }
+  #board .rib-dot-reflected { fill: var(--accent); }
+  #board .rib-label {
+    fill: var(--text); font-family: var(--font); font-size: 15px; font-weight: 700;
+    pointer-events: none; paint-order: stroke; stroke: var(--stage);
+    stroke-width: 3px; stroke-linejoin: round;
+  }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  .controls { flex-wrap: wrap; gap: 0.5rem; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.4rem; min-width: 0; }
+  .controls input[type="checkbox"] { accent-color: var(--accent); }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="radical-in-butterfly" data-kind="demo">
+<main id="main">
+  <h1>Radical In Butterfly</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Four points on a circle make a shape like a butterfly, and the middle point can end up exactly halfway between the two wing tips.<br>
+    <strong>How to play:</strong> Drag a blue point around the circle, or focus it and use the arrow keys (Shift for bigger steps). Tick names, reflections and radical axes to see the proof, or press Reset to put the points back.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 420 320" role="group"
+         aria-label="A circle with four draggable points A, B, C and D, two crossing chords, the chord PQ through their crossing M, and the wing tips X and Y"></svg>
+  </div>
+
+  <div class="controls">
+    <label><input id="namesBox" type="checkbox" aria-label="Show the names of the points"> names</label>
+    <label><input id="reflectionsBox" type="checkbox" aria-label="Reflect B, C and the circle in M"> reflections</label>
+    <label><input id="radicalsBox" type="checkbox" disabled aria-label="Show the radical axes and the second circle"> radical axes</label>
+    <button id="resetBtn" type="button" class="primary" aria-label="Put the four points back where they started">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This is Ivan Guo's proof of the <a class="wiki-term" data-wiki="Butterfly_theorem" href="https://en.wikipedia.org/wiki/Butterfly_theorem" target="_blank" rel="noopener">Butterfly theorem</a>, sent to the site by Giles Gardam. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/RadicalInButterfly.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet, so this port follows that page and its bytecode directly. The surprise is that reflecting one half of the figure in the crossing point explains where the two wing tips land.</p>
+
+      <h2>The statement on the page</h2>
+      <p>Inside a circle, chords <code>AB</code> and <code>CD</code> pass through the midpoint <code>M</code> of a third chord <code>PQ</code>. Line <code>AD</code> meets <code>PQ</code> at <code>X</code>; line <code>BC</code> meets it at <code>Y</code>. The page asks us to show that <code>M</code> is also the midpoint of <code>XY</code>, so <code>MX = MY</code>.</p>
+      <blockquote><code>M = AB ∩ CD = midpoint(PQ)</code><br><code>X = AD ∩ PQ, &nbsp; Y = BC ∩ PQ</code><br><code>MX = MY</code></blockquote>
+
+      <h2>Reflection and power of a point</h2>
+      <p>Reflect <code>B</code>, <code>C</code> and the circle in <code>M</code>, giving <code>B'</code>, <code>C'</code> and a second circle <code>T'</code>. Because a reflection keeps distance from <code>M</code>, <code>B'M = BM</code> and <code>C'M = CM</code>. The <a class="wiki-term" data-wiki="Power_of_a_point" href="https://en.wikipedia.org/wiki/Power_of_a_point" target="_blank" rel="noopener">power of a point</a> gives <code>AM × BM = CM × DM</code>; substituting gives <code>AM × B'M = C'M × DM</code>, the converse of which makes <code>A</code>, <code>B'</code>, <code>C'</code>, <code>D</code> a <a class="wiki-term" data-wiki="Cyclic_quadrilateral" href="https://en.wikipedia.org/wiki/Cyclic_quadrilateral" target="_blank" rel="noopener">cyclic quadrilateral</a>. The logic test checks both products and the concyclic condition on 1,878 regular pictures: the largest product gap stayed below <code>1e-6</code>.</p>
+
+      <h2>The three radical axes</h2>
+      <p>The circle <code>T</code>, its reflection <code>T'</code>, and the new circle through <code>A, B', C', D</code> share pairs of points: <code>P, Q</code> for the first pair, <code>A, D</code> for the second, and <code>B', C'</code> for the third. Those three pairs of points lie on the three <a class="wiki-term" data-wiki="Radical_axis" href="https://en.wikipedia.org/wiki/Radical_axis" target="_blank" rel="noopener">radical axes</a>, which meet in one point. That point is <code>X = AD ∩ PQ</code>, so <code>X</code> also lies on <code>B'C'</code>. Reflecting line <code>BC</code> gives line <code>B'C'</code>, so <code>X</code> is the reflection of <code>Y</code> and <code>M</code> is the midpoint of <code>XY</code>. On 96 pictures where <code>M</code> really bisects <code>PQ</code>, the test found the concurrence gap and the midpoint gap below <code>1e-6</code>.</p>
+
+      <h2>What the applet actually draws</h2>
+      <p>Here is the correction the tests found. The page states that <code>PQ</code> is bisected by <code>M</code>, but the applet draws the <em>horizontal</em> chord through <code>M</code>. Its midpoint is the foot of the perpendicular from the circle's centre, so <code>M</code> bisects <code>PQ</code> only when <code>M</code> lies on the vertical diameter. The four fixed starting angles do not put it there: the starting picture has <code>M</code> about 11 board units off the chord's midpoint, the reflected circle misses <code>P</code> and <code>Q</code>, and <code>MX ≠ MY</code>. The test confirms this on most of 3,257 sampled pictures; drag the points until <code>M</code> reaches the vertical diameter and all the page's claims become true. Two smaller quirks stay faithful: the "radical axes" checkbox starts disabled until reflections are ticked but stays ticked if reflections are unticked, and if the horizontal line misses the circle the applet uses fake ends at the canvas edges instead of a chord.</p>
+
+      <p class="tip">Try this: move the four points until the yellow dot M sits on the vertical line through the circle's middle. Check the status line, then tick reflections and radical axes and watch the dashed circles and the third axis meet at X.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/RadicalInButterfly.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="radical-in-butterfly-core.js"></script>
+<script src="radical-in-butterfly.js"></script>
+</body>
+</html>
