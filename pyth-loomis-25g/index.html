@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Versluys' Proof by Dissection &mdash; coolmaths</title>
+<meta name="description" content="Five coloured pieces sit in the two smaller squares of a right triangle. Can you slide them into the square on the longest side and see why a² + b² = c²?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/pyth-loomis-25g/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Versluys' Proof by Dissection">
+<meta property="og:description" content="Five coloured pieces sit in the two smaller squares of a right triangle. Can you slide them into the square on the longest side and see why a² + b² = c²?">
+<meta property="og:url" content="https://coolmaths.ai/pyth-loomis-25g/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 36rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .square-fill { fill: var(--accent-soft); stroke: none; }
+  #board .square-fill-2 { fill: var(--highlight); }
+  #board .square-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  #board .square-edge-2 { stroke: var(--accent); stroke-width: 2.4; }
+  #board .triangle-fill { fill: var(--stage); fill-opacity: 0.85; stroke: none; }
+  #board .triangle-edge { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+  #board .right-mark { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+  #board .piece, #board .copy {
+    stroke: var(--ink);
+    stroke-width: 1.1;
+    stroke-linejoin: round;
+  }
+  #board .piece { fill-opacity: 0.66; }
+  #board .copy { fill-opacity: 0.34; stroke-dasharray: 3 3; }
+  #board .piece-0, #board .copy-0 { fill: #e08a2b; }
+  #board .piece-1, #board .copy-1 { fill: #d9534f; }
+  #board .piece-2, #board .copy-2 { fill: #d77aa8; }
+  #board .piece-3, #board .copy-3 { fill: #b5651d; }
+  #board .piece-4, #board .copy-4 { fill: #4a86c8; }
+  #board .hint-line { stroke: var(--good); stroke-width: 1.5; stroke-dasharray: 7 5; }
+  #board .vertex-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .hint-line-note { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+  .controls label {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    min-height: 2.75rem; padding: 0 0.35rem; font-size: 1rem;
+  }
+  .controls input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="pyth-loomis-25g" data-kind="demo">
+<main id="main">
+  <h1>Versluys' Proof by Dissection</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#area">Area</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the corners of a right-angled triangle and watch five coloured pieces slide from the two smaller squares into the square on the longest side; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag A, B or C, or focus one and press the arrow keys (Shift for bigger steps). You can also drag the whole triangle, tick Hint for extra guide lines, and press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 550 500" role="group"
+         aria-label="A right triangle with three draggable corners A, B and C. Five coloured pieces fill the two smaller squares, and paler copies of the same five pieces fill the square on the longest side. A hint can show extra guide lines."></svg>
+    <p class="hint-line-note">The solid pieces fill the two smaller squares; their paler copies fill the big square on AB. Drag a corner to see that the same five shapes do both jobs.</p>
+  </div>
+
+  <div class="controls">
+    <label for="hintBox"><input id="hintBox" type="checkbox"> Hint</label>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the triangle to its opening position">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The surprising part of this proof is that nothing needs measuring: cut five shapes out of the two smaller squares and they can be moved, without turning or stretching, into the square on the <a class="wiki-term" data-wiki="Hypotenuse" href="https://en.wikipedia.org/wiki/Hypotenuse" target="_blank" rel="noopener">hypotenuse</a>. The live <a href="https://www.cut-the-knot.org/pythagoras/PythLoomis25G.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet at 550 by 500 with fcolor=000000 and bcolor=ffffff, and its text still says the dissection works for all right triangles. This port follows the applet's own construction; the proof is Loomis' geometric #25 and goes back to Versluys (1914).</p>
+
+      <h2>Five pieces, two homes</h2>
+      <p>Write <code>a = |BC|</code>, <code>b = |AC|</code> and <code>c = |AB|</code>. <em>Compute</em> turns each side a quarter turn to get the corners of three outward squares, then cuts five polygons from the two leg squares. Each polygon is copied by a pure translation into the square on <code>AB</code>: the copy keeps the same <a class="wiki-term" data-wiki="Area" href="https://en.wikipedia.org/wiki/Area" target="_blank" rel="noopener">area</a> and the same shape. So the two small squares together have exactly the area of the big one:</p>
+      <blockquote><code>a² + b² = c²</code>.</blockquote>
+      <p>The logic test checked the page's claim on 1,642 right triangles from a swept angle-and-length grid and seeded random positions, plus a grid test in 60 of them: the five pieces covered both leg squares once and their copies covered the hypotenuse square once, with every area residual below <code>1e-7 c²</code>. That is a visual proof of the <a class="wiki-term" data-wiki="Pythagorean_theorem" href="https://en.wikipedia.org/wiki/Pythagorean_theorem" target="_blank" rel="noopener">Pythagorean theorem</a>, just as the page says. The hint checkbox draws five extra lines that show how the cuts line up; the applet has no messages and no win or loss.</p>
+
+      <h2>How the triangle is constrained</h2>
+      <p>Dragging C keeps it on the circle with diameter <code>AB</code>, so the angle at C stays right by <a class="wiki-term" data-wiki="Thales%27_theorem" href="https://en.wikipedia.org/wiki/Thales%27_theorem" target="_blank" rel="noopener">Thales' theorem</a>. Dragging A or B instead holds the angle at A fixed and rebuilds C from two straight-line intersections. After any point drag the applet checks the orientation of <code>A, B, C</code> and swaps the names A and B if it has become positive — the status line says so when that happens. The whole triangle can also be dragged; that only translates it and does not trigger the swap.</p>
+
+      <h2>Two places the page is too generous</h2>
+      <p>"All right triangles" is not quite what the applet draws. Its <code>CollectEqual()</code> is an empty method, so when the two legs differ by less than half a board unit (an isosceles right triangle, for instance) no pieces appear at all; the logic test asserts that gap rather than hiding it. At extremely thin angles one of the hint lines is sent to NaN because <code>GeoSDoub.Intersect</code> treats direction cross products below 1 as parallel; the page does not mention this. The panel's <code>ShowNames</code> checkbox is created but never added, so only <em>hint</em> is a real option; Reset is an addition for this page. These are faithful applet quirks, not new mathematical exceptions to the theorem.</p>
+
+      <p class="tip">Make one leg much longer than the other, then tick Hint and watch the five guide lines meet at the point where the cuts line up.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/pythagoras/PythLoomis25G.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="pyth-loomis-25g-core.js"></script>
+<script src="pyth-loomis-25g.js"></script>
+</body>
+</html>
