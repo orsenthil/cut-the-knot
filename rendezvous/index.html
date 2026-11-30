@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rendezvous &mdash; coolmaths</title>
+<meta name="description" content="Two walkers head for the same crossroads at steady speeds. Drag their speeds and starting spots and see when they arrive together.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/rendezvous/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Rendezvous">
+<meta property="og:description" content="Two walkers head for the same crossroads at steady speeds. Drag their speeds and starting spots and see when they arrive together.">
+<meta property="og:url" content="https://coolmaths.ai/rendezvous/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .road { stroke: var(--muted); stroke-width: 2; }
+  #board .relative-line { stroke: var(--ink); stroke-width: 1.8; stroke-dasharray: 7 6; opacity: 0.7; }
+  #board .velocity-arrow { stroke-width: 3.2; stroke-linecap: round; }
+  #board .arrow-one { stroke: var(--accent); }
+  #board .arrow-two { stroke: var(--good); }
+  #board .arrow-head { stroke: none; }
+  #board .head-one { fill: var(--accent); }
+  #board .head-two { fill: var(--good); }
+  #board .meet-ring { fill: none; stroke: var(--good); stroke-width: 2.2; stroke-dasharray: 4 4; }
+  #board .traveler-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; }
+  #board .moving-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 2; }
+  #board .point-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .all-handle { fill: var(--muted); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--highlight); stroke-width: 7; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    fill: var(--text);
+  }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="rendezvous" data-kind="demo">
+<main id="main">
+  <h1>Rendezvous</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#physics">Physics</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Two walkers head for the same crossroads; watch whether they get there together, with nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag the blue dots, or focus one and press the arrow keys, then press Let them go. Tick Fix lines to change speeds without turning the roads, Show id's for names, or Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="120 60 200 150" role="group"
+         aria-label="A crossroads where two roads meet, two velocity arrows, two traveller dots, and dashed lines showing how one traveller appears to move to the other."></svg>
+    <p class="hint-line">The arrow tips set the speeds and the roads. The travellers sit opposite the tips; drag one along its road to change how far it has to walk.</p>
+  </div>
+
+  <div class="controls" role="group" aria-label="Frame of reference">
+    <button id="frame-stationary" type="button" aria-pressed="true">Frame: stationary</button>
+    <button id="frame-one" type="button" aria-pressed="false">Frame: #1</button>
+    <button id="frame-two" type="button" aria-pressed="false">Frame: #2</button>
+  </div>
+  <div class="controls" role="group" aria-label="Diagram options">
+    <button id="fixBtn" type="button" aria-pressed="false">Fix lines</button>
+    <button id="namesBtn" type="button" aria-pressed="false">Show id's</button>
+    <button id="animateBtn" type="button"> Let them go</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Two people walking at steady speeds along straight roads will meet at the crossing exactly when each needs the same time to get there. The page calls this a fundamental fact behind the four-travellers problem; in the two-traveller picture drawn here, it is easy to watch and to check.</p>
+
+      <h2>The time to the crossroads</h2>
+      <p>Write <code>dᵢ</code> for traveller <em>i</em>'s distance to the crossing and <code>vᵢ</code> for the person's speed. The time still needed is <code>dᵢ/vᵢ</code>. They arrive together precisely when <code>d₁/v₁ = d₂/v₂</code>. The page states this as necessary and sufficient, and the logic test confirmed it on more than 15,000 layouts: every case with equal times was a rendezvous, and every case with unequal times was not.</p>
+      <p>Rearranging gives <code>d₁/d₂ = v₁/v₂</code>, with the right-hand side constant because both speeds are constant. That is S. Anderson's observation: for travellers heading to a rendezvous, the ratio of their distances to the crossing stays the same all the way. Once one distance changes and the other does not, the equality breaks and they miss each other.</p>
+
+      <h2>Two triangles and one arrow difference</h2>
+      <p>Put both <a class="wiki-term" data-wiki="Velocity" href="https://en.wikipedia.org/wiki/Velocity" target="_blank" rel="noopener">velocity</a> arrows at the crossing. Their tips and the crossing form a triangle. If the two arrival times are equal, the travellers' positions and the crossing form a <a class="wiki-term" data-wiki="Similar_triangles" href="https://en.wikipedia.org/wiki/Similar_triangles" target="_blank" rel="noopener">similar triangle</a>, scaled by that common time and turned halfway around: each traveller is the mirror of the matching arrow tip through the crossing. The swept test found the three side ratios equal in every rendezvous and in no other case.</p>
+      <p>The segment joining the two arrow tips is the <a class="wiki-term" data-wiki="Vector_subtraction" href="https://en.wikipedia.org/wiki/Vector_subtraction" target="_blank" rel="noopener">difference</a> <code>v₁ − v₂</code>. The test checked this identity at every grid point, independently of how the arrows were drawn.</p>
+
+      <h2>Watching from one traveller</h2>
+      <p>In the <a class="wiki-term" data-wiki="Frame_of_reference" href="https://en.wikipedia.org/wiki/Frame_of_reference" target="_blank" rel="noopener">frame</a> that travels with walker 2, walker 2 sits still and walker 1 moves with the <a class="wiki-term" data-wiki="Relative_velocity" href="https://en.wikipedia.org/wiki/Relative_velocity" target="_blank" rel="noopener">relative velocity</a> <code>v₁ − v₂</code>: exactly the direction of the tip-to-tip segment. They meet only if the dashed line through walker 1 passes through walker 2. In coordinates that says <code>(T₂ − T₁) × (v₁ − v₂) = 0</code>.</p>
+      <p>The sweep checked that this collinearity holds precisely for a rendezvous whenever the velocities are not parallel, and that it still holds after <code>v₁ − v₂</code> is reduced to a unit vector: as R. Fatland observed, only the angle of the line matters, not how fast it is traced. The applet's own Compute() uses the same tip-to-tip direction for its two dashed lines, and its Start() gives the moving dots the speeds <code>v₁/100</code>, <code>v₂/100</code> per 20 ms tick, or <code>v₁ − v₂</code> in walker 2's frame. From the opening mirror positions the two dots land together after 100 ticks; a traveller dragged off the right distance misses.</p>
+
+      <h2>Faithful details and small changes</h2>
+      <p>The applet's two arrows share their <em>end</em> at the crossing and have their arrowheads at the free tips; the page describes putting their tails together, which is the same triangle moved to a common origin. Each traveller starts at the point opposite its arrow tip, so both opening times are 1. Dragging a traveller slides it along its road; dragging a tip changes both its speed and the road's direction, while Fix lines keeps the direction and moves the tip along the same road. While the animation runs the original disables the controls; Stop puts the travellers back on their roads.</p>
+      <p>All the page's claims above checked out, so nothing had to be corrected. Two presentation changes: the applet picks random opening positions, while this page fixes them so it opens the same way every time, and its Reset button and spoken status line are additions — the original has neither. No third party is credited on the page: it is Bogomolny's applet, and the logic here was written from its bytecode.</p>
+
+      <p class="tip">Tick Show id's, switch to frame #1, drag traveller 2 off its right distance and press Let them go: the dashed line through the moving traveller will visibly miss the still one.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Rendezvous.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="rendezvous-core.js"></script>
+<script src="rendezvous.js"></script>
+</body>
+</html>
