@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rectangle To Square &mdash; coolmaths</title>
+<meta name="description" content="Drag three points to build a rectangle and a square from the same line. Can the semicircle find the side of a square with the same area?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/rectangle-to-square/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Rectangle To Square">
+<meta property="og:description" content="Drag three points to build a rectangle and a square from the same line. Can the semicircle find the side of a square with the same area?">
+<meta property="og:url" content="https://coolmaths.ai/rectangle-to-square/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .rect-fill { fill: var(--accent); opacity: 0.28; }
+  #board .square-fill { fill: var(--good); opacity: 0.3; }
+  #board .semicircle { fill: none; stroke: var(--ink); stroke-width: 2.2; }
+  #board .guide-arc { fill: none; stroke: var(--highlight); stroke-width: 2.4; stroke-dasharray: 6 5; }
+  #board .base-line { stroke: var(--muted); stroke-width: 1.8; }
+  #board .shape-line { stroke: var(--ink); stroke-width: 2.2; }
+  #board .construct-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 1.6; }
+  #board .point-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--highlight); stroke-width: 7; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    fill: var(--text);
+  }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="rectangle-to-square" data-kind="demo">
+<main id="main">
+  <h1>Rectangle To Square</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#area">Area</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move three blue dots to build a rectangle and a square from the same line; there is no win or lose.<br>
+    <strong>How to play:</strong> Drag a blue dot, or focus it and press the arrow keys (Shift for bigger steps). Press Show names to see the point labels, and Reset to start over.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 420 300" role="group"
+         aria-label="A rectangle ABDE below a horizontal line, a semicircle on AC above it, and a square BF G H whose side is the height of the semicircle above B. Three blue dots can be dragged."></svg>
+    <p class="hint-line">The blue dots all move on one line. The middle dot is B, the left one is A and the right one is C. The green square is BF G H; the pink arc copies the length BC down to the rectangle.</p>
+  </div>
+
+  <div class="controls">
+    <button id="namesBtn" type="button" aria-pressed="false">Show names</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/RectangleToSquare.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds Bogomolny's Java applet. It draws a rectangle, a semicircle and a square at once, and the square's side is the <a class="wiki-term" data-wiki="Geometric_mean" href="https://en.wikipedia.org/wiki/Geometric_mean" target="_blank" rel="noopener">geometric mean</a> of two lengths on the line. This port follows the applet's own construction, including one small quirk described below.</p>
+
+      <h2>Building the picture</h2>
+      <p>The three blue dots stay on one horizontal line because the applet moves all three to the same height whenever one is dragged. The left dot is A, the middle one is B and the right one is C. The rectangle ABDE hangs below the line. The semicircle has AC as its diameter, so its centre O is the midpoint of AC. F sits directly above B on that semicircle, and the square BF G H grows to the right of B. The pink quarter-circle at B has radius BC: it is the compass sweep that would carry C down to D if the rectangle were built exactly.</p>
+
+      <h2>Why the square's side is a geometric mean</h2>
+      <p>In the <a class="wiki-term" data-wiki="Right_triangle" href="https://en.wikipedia.org/wiki/Right_triangle" target="_blank" rel="noopener">right triangle</a> AFC, the angle at F is right because AC is a diameter of the semicircle. BF is the altitude from that right angle to the hypotenuse AC, so the altitude rule gives</p>
+      <blockquote><code>BF² = AB · BC</code></blockquote>
+      <p>That is the <a class="wiki-term" data-wiki="Euclid%27s_Elements" href="https://en.wikipedia.org/wiki/Euclid%27s_Elements" target="_blank" rel="noopener">Euclid VI.13</a> construction the page mentions. The logic test verified the identity at every one of tens of thousands of grid positions where both lengths are at least one unit: F always lands on the semicircle, BF is always perpendicular to AC, and the square's area is always AB × BC. It is a different recipe from Euclid II.14, which builds the mean proportional first and then the rectangle, but both reach the same square in ideal geometry.</p>
+
+      <h2>Where the page is one unit off</h2>
+      <p>The page says BC = BD and BF² = AB · BD, so the square should match the rectangle's <a class="wiki-term" data-wiki="Area" href="https://en.wikipedia.org/wiki/Area" target="_blank" rel="noopener">area</a>. The bytecode instead sets <code>BD = BC + 1</code> — one extra pixel in the original, one board unit here, presumably to keep the rectangle visible when BC is tiny. The test checked this at every position: BD − BC is always exactly 1, and AB × BD − BF² is always exactly AB. So the drawn rectangle is larger than the square by AB, and the page's two equalities hold only for the ideal picture with the +1 removed. The page also calls F the intersection of BD and the semicircle; F is on the line through BD extended above B, not on the segment BD itself. These are the applet's quirks, kept here deliberately.</p>
+
+      <h2>What is still true</h2>
+      <p>The page's other claim is a theorem, not a measurement: any two polygons with equal area can be cut into matching pieces, the <a class="wiki-term" data-wiki="Wallace%E2%80%93Bolyai%E2%80%93Gerwien_theorem" href="https://en.wikipedia.org/wiki/Wallace%E2%80%93Bolyai%E2%80%93Gerwien_theorem" target="_blank" rel="noopener">Wallace–Bolyai–Gerwien theorem</a>. So a square of area AB × BC can always be dissected into the ideal rectangle of the same area; the semicircle just gives a neat way to find its side with a compass and straightedge. When either AB or BC is shorter than one unit the applet draws a square of side zero instead, and this port does the same. The applet has no Reset button: the one here restores the opening picture and keeps the checkbox. Its silent canvas also becomes a spoken status line, and labels that would land on top of each other are hidden to keep the small screen readable.</p>
+
+      <p class="tip">Drag B close to A, then close to C, and watch the square shrink at both ends. Press Show names to see where F and O land on the semicircle.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/RectangleToSquare.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="rectangle-to-square-core.js"></script>
+<script src="rectangle-to-square.js"></script>
+</body>
+</html>
