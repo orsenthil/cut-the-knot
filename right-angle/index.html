@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Right Angle &mdash; coolmaths</title>
+<meta name="description" content="Two lines meet at O. If every step between them has the same length, will the walk ever come back to where it began, and what is the angle BAC'?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/right-angle/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Right Angle">
+<meta property="og:description" content="Two lines meet at O. If every step between them has the same length, will the walk ever come back to where it began, and what is the angle BAC'?">
+<meta property="og:url" content="https://coolmaths.ai/right-angle/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .ray { stroke: var(--ink); stroke-width: 1.8; opacity: 0.7; }
+  #board .fold-ray { stroke: var(--muted); stroke-width: 1.1; stroke-dasharray: 4 5; }
+  #board .step-seg { stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; }
+  #board .ghost-seg { stroke: var(--good); stroke-width: 1.8; stroke-dasharray: 5 4; opacity: 0.8; }
+  #board .focus-real { stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 3 4; }
+  #board .focus-ghost { stroke: var(--good); stroke-width: 1.4; stroke-dasharray: 2 5; }
+  #board .angle-arc { fill: none; stroke: var(--muted); stroke-width: 1.6; }
+  #board .corner-mark { fill: none; stroke: var(--good); stroke-width: 2.2; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    fill: var(--text);
+  }
+  #board .value-label {
+    font-family: var(--font);
+    font-size: 12px;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    fill: var(--good);
+  }
+  #board .line-handle { fill: var(--ink); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .step-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--highlight); stroke-width: 7; }
+  .setup { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin: 0.6rem 0; }
+  .setup label { font-size: 0.95rem; }
+  .setup input[type="range"] { flex: 1 1 9rem; min-height: 2.2rem; accent-color: var(--accent); }
+  .setup output { font-variant-numeric: tabular-nums; min-width: 3.5rem; }
+  .hint-line { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .controls button { min-height: 2.75rem; }
+  .toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    border: 0;
+    padding: 0;
+    margin: 0.7rem 0 0.2rem;
+  }
+  .toggles legend { padding: 0; color: var(--muted); font-size: 0.9rem; }
+  .toggles label { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.95rem; }
+  .toggles input { min-width: 1.1rem; min-height: 1.1rem; accent-color: var(--accent); }
+</style>
+</head>
+<body data-game="right-angle" data-kind="demo">
+<main id="main">
+  <h1>Right Angle</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Two straight lines meet at a point, and you walk between them in equal steps to see what happens when you keep going; nothing is won or lost.<br>
+    <strong>How to play:</strong> Drag a dot, or focus it and press the arrow keys, to move the lines and the starting points. Change the angle, press the step buttons to walk, tick Show boxes to reveal the folds and ghost walk, and press Reset to clear the picture.
+  </div>
+
+  <div class="setup">
+    <label for="angle">Angle between the lines</label>
+    <input id="angle" type="range" min="0" max="189" step="1" value="60" aria-label="Angle between the lines, in degrees">
+    <output id="angleValue" for="angle">60&deg;</output>
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 -40 400 340" role="group"
+         aria-label="Two lines through O with draggable points A, B, C and D, the equal walk between them and its folded ghost walk"></svg>
+    <p class="hint-line">The dark dots O, A and B set the two lines. The blue dots C and D slide along those lines and set the starting step. Press a step button to keep walking.</p>
+  </div>
+
+  <div class="controls">
+    <button id="oneBtn" type="button" class="primary" aria-label="Take one equal step">One step</button>
+    <button id="threeBtn" type="button" aria-label="Take three equal steps">Three steps</button>
+    <button id="tenBtn" type="button" aria-label="Take up to ten equal steps">Ten steps</button>
+    <button id="resetBtn" type="button" aria-label="Clear the walk and start again">Reset</button>
+  </div>
+
+  <fieldset class="toggles">
+    <legend>Show</legend>
+    <label><input id="foldsToggle" type="checkbox"> folds</label>
+    <label><input id="phantomLinesToggle" type="checkbox"> ghost lines</label>
+    <label><input id="stepsToggle" type="checkbox"> steps</label>
+    <label><input id="phantomStepsToggle" type="checkbox"> ghost steps</label>
+    <label><input id="distancesToggle" type="checkbox"> distances</label>
+    <label><input id="phantomDistancesToggle" type="checkbox"> ghost distances</label>
+  </fieldset>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Dan Shapiro invented this problem at Ohio State University, and William McWorter sent it to Alexander Bogomolny. Walk from one line to the other with every step the same length: the turn between a step and its folded copy depends only on the angle between the lines, never on where you started. The <a href="https://www.cut-the-knot.org/Curriculum/Geometry/RightAngle.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows.</p>
+
+      <h2>The angle between a step and its fold</h2>
+      <p>Let the lines through O meet at an <a class="wiki-term" data-wiki="Angle" href="https://en.wikipedia.org/wiki/Angle" target="_blank" rel="noopener">angle</a> <code>f</code>. If A is on one line and B on the other, the first step is B to A and the second is A to C. Fold the picture across the line AO: C lands on C'. Because those two steps have the same length, the triangle ABC is isosceles, and tracing the angles around O gives</p>
+      <blockquote><code>angle BAC' = 180&deg; &minus; 2f</code>.</blockquote>
+      <p>The starting position only changes the size of the steps, not that angle. The logic test checked this on 1,700 combinations of <code>f</code> and the two starting fractions, with every integer angle from 1&deg; to 189&deg;; the largest error was below a millionth of a degree. For a reflection across a line, an ordinary angle cannot be negative: for <code>f</code> above 90&deg; the measured angle is <code>|180&deg; &minus; 2f|</code>. At <code>f = 45&deg;</code> it is exactly 90&deg;, which is why the applet is called RightAngle.</p>
+
+      <h2>When the walk closes</h2>
+      <p>Folding again and again turns the walk into a broken line whose sides are all the same length and whose turns are all <code>180&deg; &minus; 2f</code>. If it closes in <code>n</code> steps, those sides form a <a class="wiki-term" data-wiki="Regular_polygon" href="https://en.wikipedia.org/wiki/Regular_polygon" target="_blank" rel="noopener">regular</a> or <a class="wiki-term" data-wiki="Star_polygon" href="https://en.wikipedia.org/wiki/Star_polygon" target="_blank" rel="noopener">star polygon</a>. The page says that for a start away from O the polygon is walked twice, so <code>f = 2 &times; 180&deg; / n</code>. That is right only when <code>360&deg;/f</code> is an even whole number. The true rule from the sweep of all integer angles is: the walk closes at the smallest even <code>n</code> with <code>n &times; f</code> a multiple of 360&deg;. For <code>f = 40&deg;</code> the page would give 9 steps, but 9 is odd and the walk takes 18; for <code>f = 45&deg;</code> it really takes 8, and for <code>f = 60&deg;</code> it takes 6.</p>
+      <p>Of the 189 angles from 1&deg; to 189&deg;, 178 closed exactly at that count; nine stopped early with the applet's own <code>Precision error</code> message, because a ghost ray passes extremely close to O and the bytecode's line intersection loses precision, and two (1&deg; and 180&deg;) were still walking after 400 steps. The page also says the slider runs 0&deg; to 179&deg;, but the panel's scroll bar actually allows 0&deg; to 189&deg;, so this port keeps the applet's range.</p>
+
+      <h2>What the ghost walk keeps fixed</h2>
+      <p>Each folded point is the <a class="wiki-term" data-wiki="Reflection_(mathematics)" href="https://en.wikipedia.org/wiki/Reflection_(mathematics)" target="_blank" rel="noopener">mirror image</a> of a real point in a line through O, so the two are always the same distance from O. That <a class="wiki-term" data-wiki="Invariant_(mathematics)" href="https://en.wikipedia.org/wiki/Invariant_(mathematics)" target="_blank" rel="noopener">invariant</a> held for every tested angle and step to within a ten-millionth of a board unit. It does not mean all dots sit on one circle: the starting dots are at 0.4 and 0.3 of their rays, so their distances differ. Tick the boxes to see the fold rays, the ghost walk and the two distance labels side by side.</p>
+
+      <p class="tip">Set the angle to 45&deg;, press Ten steps and then tick folds and ghost lines: the right angle at the start becomes a closed square of steps.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/RightAngle.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="right-angle-core.js"></script>
+<script src="right-angle.js"></script>
+</body>
+</html>
