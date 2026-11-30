@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Necklace Multiplication &mdash; coolmaths</title>
+<meta name="description" content="In this ring, multiplying by x turns a necklace of numbers one step, and the bead that wraps around flips its sign. Find the small secret necklace that turns the first one into the target.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/ring-necklace/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Necklace Multiplication">
+<meta property="og:description" content="In this ring, multiplying by x turns a necklace of numbers one step, and the bead that wraps around flips its sign. Find the small secret necklace that turns the first one into the target.">
+<meta property="og:url" content="https://coolmaths.ai/ring-necklace/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 40rem; padding: 0.8rem; }
+  .necklaces { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: center; }
+  .necklace-box { text-align: center; }
+  .necklace-box h2 { font-size: 1rem; margin: 0 0 0.4rem; }
+  .necklace { position: relative; width: 11rem; height: 11rem; margin: 1.2rem auto 0; }
+  .necklace::before { content: ""; position: absolute; inset: 1.3rem; border: 2px dashed var(--border-strong); border-radius: 50%; }
+  .bead { position: absolute; width: 2.6rem; height: 2.6rem; margin: -1.3rem 0 0 -1.3rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-weight: 800; font-size: 1rem; background: var(--surface); border: 2px solid var(--border-strong); color: var(--text); padding: 0; }
+  button.bead { cursor: pointer; border-color: var(--ink); }
+  button.bead.on { background: var(--accent); color: var(--accent-text); }
+  .bead small { position: absolute; top: -1.05rem; font-size: 0.7rem; font-weight: 600; color: var(--muted); }
+  .compare { margin: 1rem auto 0; border-collapse: collapse; font-family: var(--mono); }
+  .compare th { text-align: right; padding: 0.2rem 0.5rem; font-family: var(--font); font-weight: 600; font-size: 0.9rem; }
+  .compare td { width: 2.4rem; text-align: center; padding: 0.25rem 0; border-radius: 0.4rem; }
+  .compare td.match { color: var(--good); font-weight: 800; }
+  .compare td.miss { color: var(--bad); }
+  .scroll { overflow-x: auto; max-width: 100%; }
+  #rows { margin: 0.8rem auto 0; border-collapse: collapse; font-family: var(--mono); font-size: 0.9rem; }
+  #rows th { text-align: right; padding: 0.15rem 0.5rem; font-weight: 600; white-space: nowrap; }
+  #rows td { width: 2.2rem; text-align: center; }
+  #rows td.wrapped { color: var(--bad); font-weight: 800; }
+  #rows tr.sum td, #rows tr.sum th { border-top: 2px solid var(--border-strong); font-weight: 800; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; }
+  select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+</style>
+</head>
+<body data-game="ring-necklace" data-kind="game">
+<main id="main">
+  <h1>Necklace Multiplication</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#lattice-crypto">Lattice Cryptography</a><a class="tag" href="../index.html#algebra">Algebra</a><a class="tag" href="../index.html#complex-analysis">Complex Analysis</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Find the secret necklace: set its beads to 1, &minus;1 or 0 so that multiplying gives exactly the target numbers.<br>
+    <strong>How to play:</strong> Click a bead of the secret to change it. Each bead you switch on adds a turned copy of the top necklace, shown in the table.
+  </div>
+
+  <div id="stage" class="stage">
+    <div class="necklaces">
+      <div class="necklace-box"><h2>Necklace a</h2><div id="neckA" class="necklace" role="img"></div></div>
+      <div class="necklace-box"><h2>Your secret s</h2><div id="neckS" class="necklace" role="group" aria-label="The secret's beads; click one to change it"></div></div>
+    </div>
+    <div class="scroll">
+      <table class="compare" aria-label="Your product compared with the target">
+        <tbody><tr><th scope="row">a &times; s</th></tr><tr><th scope="row">target</th></tr></tbody>
+      </table>
+    </div>
+    <div class="scroll"><table id="rows" aria-label="The turned copies of a that add up to a times s"></table></div>
+  </div>
+
+  <div class="controls">
+    <label>Puzzle <select id="puzzle"></select></label>
+    <button id="resetBtn" type="button" class="primary">Clear the secret</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The lattices used by ML-KEM and ML-DSA are not just any lattices. Their points are necklaces like these, with 256 beads, and that extra structure is what makes them fast. It is also what a title like "quantum algorithms for module lattices over power-of-two cyclotomic rings" is about.</p>
+
+      <h2>A ring where x<sup>n</sup> = &minus;1</h2>
+      <p>A necklace with <code>n</code> beads is a polynomial <code>a₀ + a₁x + … + aₙ₋₁xⁿ⁻¹</code>. Here we multiply them with one extra rule, <code>xⁿ = &minus;1</code>. That makes the <a class="wiki-term" data-wiki="Quotient_ring" href="https://en.wikipedia.org/wiki/Quotient_ring" target="_blank" rel="noopener">quotient ring</a> <code>ℤ[x]/(xⁿ + 1)</code>. Multiplying by <code>x</code> turns the necklace one step, and the bead that wraps past the top changes sign (red in the table). Turn <code>n</code> times and every bead has changed sign; turn <code>2n</code> times and you are back where you started.</p>
+
+      <h2>Roots of unity</h2>
+      <p>When <code>n</code> is a power of two, <code>xⁿ + 1</code> is a <a class="wiki-term" data-wiki="Cyclotomic_polynomial" href="https://en.wikipedia.org/wiki/Cyclotomic_polynomial" target="_blank" rel="noopener">cyclotomic polynomial</a>: its roots are the complex numbers <code>ζ</code> with <code>ζ²ⁿ = 1</code> but <code>ζⁿ = &minus;1</code>, the odd powers of a <a class="wiki-term" data-wiki="Root_of_unity" href="https://en.wikipedia.org/wiki/Root_of_unity" target="_blank" rel="noopener">2n-th root of unity</a>. This is the "power-of-two cyclotomic ring". Each necklace is also a point of an <code>n</code>-dimensional lattice, and turning it keeps its length (the logic test checks this), so every lattice point comes with <code>2n</code> turned copies of itself. A "module of small rank" is a short list of necklaces, 2 to 4 of them in ML-KEM, rather than one.</p>
+
+      <h2>Why the secret is safe in real life</h2>
+      <p>Every puzzle here has exactly one secret with beads in {&minus;1, 0, 1}, checked by trying all 81 or 6,561 possibilities. But you never really need to guess: <code>a &times; s = t</code> is <code>n</code> ordinary equations in <code>n</code> unknowns, and <a class="wiki-term" data-wiki="Gaussian_elimination" href="https://en.wikipedia.org/wiki/Gaussian_elimination" target="_blank" rel="noopener">elimination</a> solves them at once. Real systems therefore publish <code>t = a &times; s + e</code>, with a small random error <code>e</code> and the numbers taken modulo a prime. That is Ring (or Module) Learning With Errors, and recovering <code>s</code> from it is as hard as finding short vectors in these structured lattices, as far as anyone knows. Faster quantum attacks on such lattices would be big news, because of exactly this structure.</p>
+
+      <p class="tip">In the first puzzle the target is the necklace turned once. Which secret bead does that, and what happens to the 4?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    An original game for coolmaths, on
+    <a href="https://en.wikipedia.org/wiki/Ring_learning_with_errors" target="_blank" rel="noopener">Ring Learning With Errors</a>
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="ring-necklace-core.js"></script>
+<script src="ring-necklace.js"></script>
+</body>
+</html>
