@@ -62,4 +62,5 @@ window.COOLMATHS_CONCEPTS = {
   "black-scholes": { label: "Black\u2013Scholes", prereqs: ["probability", "differential-equations", "limits"] },
   "differential-equations": { label: "Differential Equations", prereqs: ["algebra", "series"] },
   "fluid-dynamics": { label: "Fluid Dynamics", prereqs: ["differential-equations", "physics"] },
+  "lattice-crypto": { label: "Lattice Cryptography", prereqs: ["coordinates", "number-theory", "algorithms"] },
 };

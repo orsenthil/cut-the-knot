@@ -134,6 +134,22 @@ const EXEMPT = {
     checks: ["byline"],
     why: "an original demo for the Unit Distance path, not a port, so there is no cut-the-knot page to cite",
   },
+  "lattice-basis": {
+    checks: ["byline"],
+    why: "an original page for the Lattice Cryptography path, not a port, so there is no cut-the-knot page to cite",
+  },
+  "lattice-secret": {
+    checks: ["byline"],
+    why: "an original page for the Lattice Cryptography path, not a port, so there is no cut-the-knot page to cite",
+  },
+  "ring-necklace": {
+    checks: ["byline"],
+    why: "an original page for the Lattice Cryptography path, not a port, so there is no cut-the-knot page to cite",
+  },
+  "quasi-polynomial": {
+    checks: ["byline"],
+    why: "an original page for the Lattice Cryptography path, not a port, so there is no cut-the-knot page to cite",
+  },
   "roots-of-unity-lattice": {
     checks: ["byline"],
     why: "an original demo for the Unit Distance path, not a port, so there is no cut-the-knot page to cite",
