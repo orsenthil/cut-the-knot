@@ -9292,6 +9292,903 @@ check("a nonsense position throws, for my_position to report", threw);
   })());
 }
 
+// Rectangle To Square: the geometric-mean square, the applet's one-pixel
+// rectangle, the saved drag, the guard and the claim sweep, all measured by
+// the real core.
+{
+  const saved = examples["rectangle-to-square"].state;
+
+  const square = runGameLogic("rectangle-to-square", "square_from_rectangle", {
+    P: { x: 105, y: 200 }, Q: { x: 245, y: 200 }, R: { x: 315, y: 200 },
+  });
+  check("rectangle-to-square/square_from_rectangle: BF is the mean of AB and BC, F is on the semicircle",
+    square.handles.P.x === 105 && square.roles.B.x === 245 &&
+    square.lengths.ab === 140 && square.lengths.bc === 70 &&
+    square.lengths.bf === 98.994949 && square.lengths.bd === 71 &&
+    square.areas.square === 9800 && square.areas.idealRectangle === 9800 &&
+    square.areas.drawnRectangle === 9940 && square.areas.drawnMinusSquare === 140 &&
+    square.claims.geometricMean === true && square.claims.fOnSemicircle === true &&
+    square.claims.bfPerpendicularAc === true && square.claims.fOnSegmentBD === false &&
+    square.residuals.mean === 0 && square.guard.triggered === false && square.result === null);
+
+  const quirk = runGameLogic("rectangle-to-square", "one_pixel_quirk", saved);
+  check("rectangle-to-square/one_pixel_quirk: BD = BC + 1, so both page equalities fail",
+    quirk.lengths.bc === 70 && quirk.lengths.bd === 71 && quirk.bdMinusBC === 1 &&
+    quirk.areas.square === 9520 && quirk.areas.drawnRectangle === 9656 &&
+    quirk.drawnMinusSquareMinusAB === 0 &&
+    quirk.pageClaims.bcEqualsBD === false && quirk.pageClaims.bf2EqualsABtimesBD === false &&
+    quirk.idealEqualityHolds === true && quirk.f.aboveB === true &&
+    quirk.f.onSegmentBD === false && quirk.f.point.y === 102.429513);
+
+  const drag = runGameLogic("rectangle-to-square", "drag_position", {
+    ...saved, move: { name: "Q", point: { x: 280, y: 120 } },
+  });
+  check("rectangle-to-square/drag_position: a core drag levels all three handles and re-measures the square",
+    drag.before.ab === 136 && drag.before.bf === 97.570487 && drag.before.squareArea === 9520 &&
+    drag.before.moves === 1 && drag.after.handles.Q.x === 280 &&
+    drag.after.handles.P.y === 120 && drag.after.handles.R.y === 120 &&
+    drag.after.ab === 171 && drag.after.bc === 35 && drag.after.bf === 77.362782 &&
+    drag.after.squareArea === 5985 && drag.after.moves === 2 && drag.after.result === "done" &&
+    drag.allHandlesOnOneLine === true && drag.reading.claims.geometricMean === true &&
+    drag.reading.lengths.bd === 36 && drag.reading.areas.drawnMinusSquare === 171);
+
+  const guard = runGameLogic("rectangle-to-square", "degenerate_guard", {});
+  check("rectangle-to-square/degenerate_guard: side zero under one unit, genuine at AB = 1",
+    guard.rows.length === 4 &&
+    guard.rows[0].ab === 0.5 && guard.rows[0].side === 0 &&
+    guard.rows[0].guard.triggered === true && guard.rows[0].geometricMean === false &&
+    guard.rows[1].bc === 0 && guard.rows[1].side === 0 && guard.rows[2].ab === 0 &&
+    guard.rows[3].ab === 1 && guard.rows[3].side === 12.206556 &&
+    guard.rows[3].squareArea === 149 && guard.rows[3].guard.triggered === false &&
+    guard.rows[3].geometricMean === true);
+
+  const sweep = runGameLogic("rectangle-to-square", "sweep_claims", { step: 12 });
+  check("rectangle-to-square/sweep_claims: 17 genuine positions pass every claim, two guard endpoints",
+    sweep.step === 12 && sweep.span === 210 && sweep.samples === 19 &&
+    sweep.genuine === 17 && sweep.degenerate === 2 && sweep.zeroSideFailures === 0 &&
+    Object.values(sweep.failures).every((n) => n === 0) &&
+    sweep.endpoints.first.x === 105 && sweep.endpoints.first.side === 0 &&
+    sweep.endpoints.last.x === 315 && sweep.endpoints.last.side === 0);
+
+  const fine = runGameLogic("rectangle-to-square", "sweep_claims", { step: 6 });
+  check("rectangle-to-square/sweep_claims: step 6 gives 34 genuine positions, still no failures",
+    fine.samples === 36 && fine.genuine === 34 && fine.degenerate === 2 &&
+    Object.values(fine.failures).every((n) => n === 0));
+
+  const pos = read["rectangle-to-square"];
+  check("rectangle-to-square: the page's one-move picture re-measures as AB = 136, BC = 70, BF² = 9520",
+    pos.stateVersion === 1 && pos.moves === 1 && pos.explored === true && pos.showNames === false &&
+    pos.P.x === 109 && pos.Q.x === 245 && pos.R.x === 315 &&
+    pos.reading.roles.A.x === 109 && pos.reading.roles.B.x === 245 &&
+    pos.reading.roles.C.x === 315 &&
+    pos.reading.lengths.ab === 136 && pos.reading.lengths.bc === 70 &&
+    pos.reading.lengths.bf === 97.570487 && pos.reading.lengths.bd === 71 &&
+    pos.reading.areas.square === 9520 && pos.reading.areas.drawnRectangle === 9656 &&
+    pos.reading.residuals.bdMinusBC === 1 &&
+    pos.reading.claims.geometricMean === true &&
+    pos.reading.claims.pageBCequalsBD === false &&
+    pos.reading.claims.pageBF2equalsABtimesBD === false &&
+    pos.reading.claims.fOnSegmentBD === false &&
+    pos.reading.points.F.y === 102.429513 && pos.reading.result === "done");
+
+  check("rectangle-to-square: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("rectangle-to-square", "square_from_rectangle", { P: [1, Number.NaN] }); return false; } catch { /* expected */ }
+    try { runGameLogic("rectangle-to-square", "one_pixel_quirk", { showNames: "yes" }); return false; } catch { /* expected */ }
+    try { runGameLogic("rectangle-to-square", "drag_position", { move: { name: "Z", point: { x: 1, y: 2 } } }); return false; } catch { /* expected */ }
+    try { runGameLogic("rectangle-to-square", "sweep_claims", { step: 0 }); return false; } catch { /* expected */ }
+    try { describePosition("rectangle-to-square", saved, 2); return false; } catch { return true; }
+  })());
+}
+
+// Reflection: the saved axis is re-measured; the real core checks the mirror
+// rule, S_L^2, two-mirror compositions and the corrected product condition.
+{
+  const saved = read["reflection"];
+  check("reflection: the page's saved axis is re-measured by the core",
+    saved?.stateVersion === 1 && saved.axisCount === 1 && saved.vertexCount === 5 &&
+    saved.showHandles === true && saved.shapes.length === 0 &&
+    saved.axes.length === 1 && saved.axes[0].a.x === 170.33979 &&
+    saved.axes[0].a.y === 0 && saved.axes[0].b.x === 108.679879 &&
+    saved.axes[0].b.y === 280 &&
+    saved.reading.board.width === 400 && saved.reading.board.height === 280 &&
+    saved.reading.options.axisCount === 1 &&
+    saved.reading.axes[0].angleDeg === 102.419112 &&
+    saved.reading.axes[0].direction.x === -0.215061 &&
+    saved.reading.axes[0].length === 286.708815 &&
+    saved.reading.sampleReflection.images[0].x === 84.615164 &&
+    saved.reading.sampleReflection.images[0].y === 114.590647 &&
+    saved.reading.sampleReflection.distancesMoved[0] === 118.149463 &&
+    saved.reading.stageCount === 1 && saved.reading.legalMoves === 46 &&
+    saved.reading.result === null, JSON.stringify(saved?.reading?.axes));
+
+  const mirror = runGameLogic("reflection", "reflect_point",
+    { point: [203, 47], axis: { a: [51, 9], b: [317, 251] } });
+  check("reflection/reflect_point: P' = 2M - P and reflecting twice returns P",
+    mirror.image.x === 103.160965 && mirror.image.y === 156.740427 &&
+    mirror.foot.x === 153.080483 && mirror.foot.y === 101.870213 &&
+    mirror.residuals.footOffLine === "0" && mirror.residuals.backError === "0" &&
+    mirror.checks.midpointOnAxis === true && mirror.checks.perpendicular === true &&
+    mirror.checks.reflectsBackToP === true && mirror.checks.axisPointFixed === true &&
+    mirror.distanceMoved === 148.360352);
+
+  const parallel = runGameLogic("reflection", "parallel_axes",
+    { angleDeg: 0, gap: 17, point: [231, 97] });
+  check("reflection/parallel_axes: two parallel mirrors translate by twice the gap",
+    parallel.twiceGap === 34 && parallel.afterAB.x === 231 &&
+    parallel.afterAB.y === 131 && parallel.afterBA.x === 231 &&
+    parallel.afterBA.y === 63 && parallel.translationAB.x === 0 &&
+    parallel.translationAB.y === 34 && parallel.translationBA.y === -34 &&
+    parallel.residuals.abError === "0" && parallel.residuals.baError === "0" &&
+    parallel.checks.abIsTwiceGapTranslation === true &&
+    parallel.checks.baIsOppositeTranslation === true &&
+    parallel.checks.perpendicularToTheLines === true);
+
+  const crossing = runGameLogic("reflection", "crossing_axes",
+    { alphaDeg: 0, betaDeg: 60, point: [247, 98] });
+  check("reflection/crossing_axes: two crossing mirrors rotate by twice the angle",
+    crossing.rotationDeg === 120 && crossing.afterLM.x === 212.873067 &&
+    crossing.afterLM.y === 201.703194 && crossing.afterML.x === 140.126933 &&
+    crossing.afterML.y === 120.296806 &&
+    crossing.distancesFromCenter.before === 63.031738 &&
+    crossing.distancesFromCenter.after === 63.031738 &&
+    Number(crossing.residuals.lmError) < 1e-9 &&
+    crossing.checks.isRotationByTwiceAngle === true &&
+    crossing.checks.keepsDistanceFromCenter === true);
+
+  const product = runGameLogic("reflection", "product_condition",
+    { pairsDeg: [[0, 45], [0, 30]] });
+  check("reflection/product_condition: the page's identity fails at 30 degrees, holds at 45",
+    product.sampled === 2 && product.matches === 1 &&
+    product.predictedBy45Mod90 === 1 && product.pageClaimAlwaysTrue === false &&
+    product.correctedConditionPredictsAll === true &&
+    product.firstCounterexample.betaDeg === 30 &&
+    product.firstCounterexample.composition.x === 0.901924 &&
+    product.firstCounterexample.composition.y === 7.562178 &&
+    product.firstCounterexample.cosFourDelta === -0.5 &&
+    product.rows[0].matches === true && product.rows[0].composition.x === -3);
+
+  const sweep = runGameLogic("reflection", "product_condition", {});
+  check("reflection/product_condition: 48 of 576 pairs match, all predicted by 45 mod 90",
+    sweep.sampled === 576 && sweep.matches === 48 &&
+    sweep.predictedBy45Mod90 === 48 && sweep.pageClaimAlwaysTrue === false &&
+    sweep.correctedConditionPredictsAll === true && sweep.rowsOmitted === 576);
+
+  const stages = runGameLogic("reflection", "draw_stages",
+    { axisCount: 2, vertexCount: 5, seed: 77, addShape: true });
+  check("reflection/draw_stages: Add's polygon is mirrored stage by stage, edges preserved",
+    stages.options.axisCount === 2 && stages.options.originSeed === 77 &&
+    stages.polygon.vertexCount === 5 && stages.polygon.firstVertex.x === 296.666667 &&
+    stages.polygon.firstVertex.y === 140 && stages.geometry.stageCount === 2 &&
+    stages.stages[1].index === 2 &&
+    stages.stages[1].shapes[0].vertices[0].x === 283.731766 &&
+    stages.geometry.signedAreaOriginal === 2139.877162 &&
+    stages.geometry.signedAreaFinal === 2139.877162 &&
+    stages.geometry.edgesPreserved === true &&
+    stages.geometry.orientationPreserved === true && stages.result === null);
+
+  check("reflection: bad arguments and an unsupported state version are rejected", (() => {
+    try {
+      runGameLogic("reflection", "reflect_point", { point: [0, 0] });
+      return false;
+    } catch { /* expected */ }
+    try {
+      runGameLogic("reflection", "reflect_point", { point: [0, 0], axis: { a: [1, 1], b: [1, 1] } });
+      return false;
+    } catch { /* expected */ }
+    try {
+      runGameLogic("reflection", "parallel_axes", { gap: 0 });
+      return false;
+    } catch { /* expected */ }
+    try {
+      runGameLogic("reflection", "crossing_axes", { alphaDeg: 30, betaDeg: 30 });
+      return false;
+    } catch { /* expected */ }
+    try {
+      runGameLogic("reflection", "product_condition", { pairsDeg: [[0]] });
+      return false;
+    } catch { /* expected */ }
+    try {
+      describePosition("reflection", examples["reflection"].state, 2);
+      return false;
+    } catch { /* expected */ }
+    try {
+      describePosition("reflection", { ...examples["reflection"].state, showHandles: "yes" }, 1);
+      return false;
+    } catch { return true; }
+  })());
+}
+
+// Reflection In Ellipse: focal sum, tangent angles/touch, reflected foci,
+// major circle, confocal levels and a real corner drag, measured by the core.
+{
+  const saved = examples["reflection-in-ellipse"].state;
+
+  const fs = runGameLogic("reflection-in-ellipse", "focal_sum", { A: 125, B: 53, angleDeg: -135, samples: 12 });
+  check("reflection-in-ellipse/focal_sum: |F1T| + |F2T| = 2a at twelve angles",
+    fs.ellipse.major === 125 && Math.abs(fs.ellipse.c - 113.207774) < 1e-5 &&
+    fs.foci[0].x === 136.792226 && fs.foci[1].x === 363.207774 &&
+    fs.majorCircle.radius === 125 && fs.majorCircle.radiusEqualsA === true &&
+    fs.samples.length === 12 &&
+    fs.samples.every((row) => row.focalSum === 250 && row.constant2a === 250) &&
+    Math.abs(fs.samples[0].F1T - 44.950016) < 1e-5 &&
+    Math.abs(fs.samples[0].F2T - 205.049984) < 1e-5 &&
+    fs.everySumEquals2a === true);
+
+  const ta = runGameLogic("reflection-in-ellipse", "tangent_angles", { A: 125, B: 53, angleDeg: -135 });
+  check("reflection-in-ellipse/tangent_angles: equal focal angles and a touching tangent",
+    ta.tangent.throughT === true && ta.tangent.circleRadius === 1000 && ta.tangent.tolerance === 1 &&
+    Math.abs(ta.tangent.secondPoint.x - 250) < 1e-5 &&
+    Math.abs(ta.tangent.secondPoint.y - 139.046681) < 1e-5 &&
+    ta.anglesDeg.F1 === 33.507998 && ta.anglesDeg.F2 === 33.507998 &&
+    Math.abs(ta.anglesDeg.difference) < 1e-8 && ta.anglesDeg.equal === true &&
+    ta.focalConstant2a === 250 && ta.walk.samples.length === 8 &&
+    ta.walk.samples.every((row) => row.excess > 0) &&
+    ta.walk.minimumExcess === 0.09646 && ta.walk.touchesOnlyAtT === true);
+
+  const rc = runGameLogic("reflection-in-ellipse", "reflection_circles", { A: 125, B: 53, angleDeg: -135 });
+  check("reflection-in-ellipse/reflection_circles: P2 is midpoint and foot; radii are a and 2a",
+    rc.focal.sum === 250 && rc.focal.majorCircle.radius === 125 &&
+    rc.reflections.midpointError === 0 && rc.reflections.footError === 0 &&
+    rc.reflections.F1R2 === 250 && rc.reflections.F1TplusTR2 === 250 &&
+    rc.reflections.rCircleRadius === 250 && rc.reflections.rCircleError === 0 &&
+    Math.abs(rc.reflections.pedalCircleError) < 1e-8 &&
+    rc.reflections.P[1].x === 319.019514 && rc.reflections.P[1].y === 109.782407 &&
+    rc.levelCurves.count === 12);
+
+  const lv = runGameLogic("reflection-in-ellipse", "confocal_levels", { A: 125, B: 53, steps: 12 });
+  check("reflection-in-ellipse/confocal_levels: twelve rounded confocal ellipses share the foci",
+    lv.count === 12 && lv.ks.join() === "-2,-1,1,2,3,4,5,6,7,8,9,10" && lv.step === 6 &&
+    lv.tested === 11 && lv.allTestedAreConfocal === true && lv.semiaxesIncrease === true &&
+    lv.rows[0].checked === false && lv.rows[0].confocal === null &&
+    lv.rows[0].targetMajor === 113 && lv.rows[0].rectangle.height === 0 &&
+    lv.rows[1].targetMajor === 119 && lv.rows[1].confocalError === 0.5605 &&
+    lv.rows.at(-1).targetMajor === 185 && lv.rows.at(-1).confocalError === 1.08);
+
+  const dg = runGameLogic("reflection-in-ellipse", "drag_corner", {
+    ...saved, corner: "V0", point: { x: 140, y: 260 },
+  });
+  check("reflection-in-ellipse/drag_corner: the corner drag changes A and B and re-projects T",
+    dg.handle === "V0" && dg.accepted === true &&
+    dg.before.A === 121 && dg.before.B === 53 && dg.before.moves === 1 &&
+    Math.abs(dg.before.focalSum - 242) < 1e-5 &&
+    dg.after.A === 110 && dg.after.B === 46 && dg.after.T.x === 172.75745 &&
+    dg.after.focalSum === 220 && Math.abs(dg.after.sumMinus2a) < 1e-8 &&
+    dg.after.moves === 2 && dg.after.result === "done" &&
+    dg.after.corners.V0.x === 140 && dg.after.corners.V0.y === 260);
+
+  const rp = read["reflection-in-ellipse"];
+  check("reflection-in-ellipse: the page's saved ellipse re-measures with the core",
+    rp?.stateVersion === 1 && rp.center.x === 250 && rp.center.y === 214 &&
+    rp.A === 121 && rp.B === 53 && Math.abs(rp.T.x - 163.060354) < 1e-5 &&
+    rp.flags.names === true && rp.flags.angles === false && rp.flags.levels === false &&
+    rp.flags.reflections === true && rp.flags.circle === true &&
+    rp.moves === 1 && rp.explored === true &&
+    rp.reading.ellipse.major === 121 && Math.abs(rp.reading.ellipse.c - 108.774997) < 1e-5 &&
+    rp.reading.focal.sum === 242 && rp.reading.focal.majorCircle.radius === 121 &&
+    rp.reading.tangent.acuteAnglesDeg[0] === 35.013151 &&
+    rp.reading.tangent.anglesEqual === true &&
+    rp.reading.tangent.touch.touchesOnlyAtT === true &&
+    rp.reading.reflections.midpointError === 0 && rp.reading.reflections.footError === 0 &&
+    rp.reading.reflections.F1R2 === 242 && rp.reading.levelCurves.count === 12 &&
+    rp.reading.result === "done");
+
+  check("reflection-in-ellipse: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("reflection-in-ellipse", "focal_sum", { A: 0 }); return false; } catch { /* expected */ }
+    try { runGameLogic("reflection-in-ellipse", "tangent_angles", { angleDeg: Number.NaN }); return false; } catch { /* expected */ }
+    try { runGameLogic("reflection-in-ellipse", "confocal_levels", { steps: 2 }); return false; } catch { /* expected */ }
+    try { runGameLogic("reflection-in-ellipse", "drag_corner", { ...saved, corner: "X", point: { x: 1, y: 2 } }); return false; } catch { /* expected */ }
+    try { runGameLogic("reflection-in-ellipse", "drag_corner", { ...saved, corner: "V0", point: { x: Number.NaN, y: 1 } }); return false; } catch { /* expected */ }
+    try { runGameLogic("reflection-in-ellipse", "focal_sum", { flags: { bogus: true } }); return false; } catch { /* expected */ }
+    try { describePosition("reflection-in-ellipse", saved, 2); return false; } catch { return true; }
+  })());
+}
+
+// Reflection In Pedal: three congruent circles of radius OP, the pedal
+// rectangles and the incenter identity, all measured by the real core.
+{
+  const saved = examples["reflection-in-pedal"].state;
+
+  const three = runGameLogic("reflection-in-pedal", "three_circles", {});
+  check("reflection-in-pedal/three_circles: opening radii equal OP and centres mirror O in the vertex-P midpoints",
+    three.OP === 47.868658 && three.radii.A === 47.868658 &&
+    three.radii.B === 47.868658 && three.radii.C === 47.868658 &&
+    three.made.A === true && three.made.B === true && three.made.C === true &&
+    three.claims.radiiEqualOP === true && three.claims.centresAreMirrors === true &&
+    three.mirrorCentres.A.x === 174.444444 && three.mirrorCentres.A.y === 19.52381 &&
+    three.mirrorCentres.B.x === 107.777778 && three.mirrorCentres.B.y === 159.52381 &&
+    three.mirrorCentres.C.x === 274.444444 && three.mirrorCentres.C.y === 159.52381 &&
+    three.circumcircle.center.x === 216.666667 && three.circleThroughP.radius === three.OP &&
+    Math.abs(three.claims.maxRadiusError) < 1e-12 && Math.abs(three.claims.maxCentreError) < 1e-12);
+
+  const rect = runGameLogic("reflection-in-pedal", "pedal_rectangles", {});
+  check("reflection-in-pedal/pedal_rectangles: pedal feet, rectangle corners, midline and mirror all check out",
+    rect.pedal.feet.Pa.x === 191.111111 && rect.pedal.feet.Pb.y === 91.111111 &&
+    rect.rectangles.A.corner.x === 242.222222 && rect.rectangles.A.corner.y === 113.333333 &&
+    rect.rectangles.B.corner.x === 246.666667 && rect.rectangles.C.corner.x === 169.135346 &&
+    rect.claims.pedalFeetPerpendicular === true && rect.claims.rectanglesValid === true &&
+    rect.claims.cornersOnCircleP === true && rect.claims.midlinesThroughO === true &&
+    rect.claims.cornersAreReflections === true &&
+    Math.abs(rect.claims.maxFootResidual) < 1e-12 &&
+    Math.abs(rect.rectangles.A.midlineResidual) < 1e-12 &&
+    Math.abs(rect.rectangles.A.reflectionResidual) < 1e-12);
+
+  const inc = runGameLogic("reflection-in-pedal", "incenter_identity", {});
+  check("reflection-in-pedal/incenter_identity: two bisector mirrors equal one mirror in I-Ic",
+    inc.incenter.x === 208.17477 && inc.incenter.y === 152.745093 &&
+    inc.pedalPointOnAB.x === 165.51018 && inc.afterTwoLineReflections.x === 197.687027 &&
+    inc.afterTwoLineReflections.y === 64.857244 &&
+    inc.afterOneReflectionInIIc.x === inc.afterTwoLineReflections.x &&
+    inc.afterOneReflectionInIIc.y === inc.afterTwoLineReflections.y &&
+    inc.identityHolds === true && Math.abs(inc.scaledResidual) < 1e-12);
+
+  const mv = runGameLogic("reflection-in-pedal", "move_picture", { type: "point", name: "P", point: [150, 90] });
+  check("reflection-in-pedal/move_picture: a drag refreshes all three radii and marks the play done",
+    mv.clamped === false && mv.after.points.P.x === 150 && mv.after.points.P.y === 90 &&
+    mv.before.result === null && mv.after.result === "done" && mv.after.moves === 1 &&
+    mv.after.radiiEqualOP === true && mv.after.circles.A.radius === 92.282717 &&
+    mv.legalMoves.length === 9 && mv.legalMoves.includes("reset"));
+
+  const clamp = runGameLogic("reflection-in-pedal", "move_picture", { type: "point", name: "A", point: [9999, -9999] });
+  check("reflection-in-pedal/move_picture: an out-of-board drag clamps to the 12-pixel frame",
+    clamp.clamped === true && clamp.after.points.A.x === 388 && clamp.after.points.A.y === 12);
+
+  const tog = runGameLogic("reflection-in-pedal", "move_picture", { ...saved, type: "toggle", key: "rectangles" });
+  check("reflection-in-pedal/move_picture: a toggle flips only its display switch",
+    tog.before.switches.showRectangles === false && tog.after.switches.showRectangles === true &&
+    tog.after.switches.showNames === true && tog.after.switches.showMidpoints === false);
+
+  const pos = read["reflection-in-pedal"];
+  check("reflection-in-pedal: the page's saved drag re-measures with all three radii equal to OP",
+    pos.stateVersion === 1 && pos.moves === 1 && pos.explored === true &&
+    pos.A.x === 203 && pos.A.y === 60 && pos.B.x === 133.333333 && pos.C.x === 300 &&
+    pos.P.x === 191.111111 && pos.showNames === true && pos.showMidpoints === false &&
+    pos.showCircumcircles === false && pos.showRectangles === false &&
+    pos.cache.A.center.x === 177.444444 && pos.cache.A.center.y === 19.19881 &&
+    pos.cache.A.radius === 48.14378 && pos.cache.A.valid === true &&
+    pos.cache.B.center.x === 107.777778 && pos.cache.C.center.x === 274.444444 &&
+    pos.reading.result === "done" && pos.reading.OP === 48.14378 &&
+    pos.reading.radii.A === 48.14378 && pos.reading.radii.B === 48.14378 &&
+    pos.reading.radii.C === 48.14378 &&
+    pos.reading.claims.radiiEqualOP === true && pos.reading.claims.centresAreMirrors === true &&
+    pos.reading.claims.rectanglesValid === true && pos.reading.claims.cornersOnCircleP === true &&
+    Math.abs(pos.reading.claims.maxRadiusError) < 1e-12);
+
+  check("reflection-in-pedal: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("reflection-in-pedal", "three_circles", { P: [1, Number.NaN] }); return false; } catch { /* expected */ }
+    try { runGameLogic("reflection-in-pedal", "pedal_rectangles", { showNames: "yes" }); return false; } catch { /* expected */ }
+    try { runGameLogic("reflection-in-pedal", "move_picture", { type: "nonsense" }); return false; } catch { /* expected */ }
+    try { runGameLogic("reflection-in-pedal", "move_picture", { type: "toggle", key: "hint" }); return false; } catch { /* expected */ }
+    try { runGameLogic("reflection-in-pedal", "incenter_identity", { A: [0, 0], B: [1, 1], C: [2, 2] }); return false; } catch { /* expected */ }
+    try { describePosition("reflection-in-pedal", saved, 2); return false; } catch { return true; }
+  })());
+}
+
+// Rendezvous: the time ratio, Anderson's constant distance ratio, similar
+// triangles, Fatland's angle-only test and the animation, all from the core.
+{
+  const saved = examples["rendezvous"].state;
+
+  const t = runGameLogic("rendezvous", "arrival_times", { O: [215, 150] });
+  check("rendezvous/arrival_times: the opening is a rendezvous at t = 1",
+    t.travel.times.join(",") === "1,1" && t.travel.meeting === true &&
+    t.travel.ratio.distance === 1 && t.travel.ratio.speed === 1 &&
+    t.travel.ratio.equal === true && t.criterion.sameTimes === true &&
+    t.criterion.timeGap === 0 && t.velocities.tipSegmentIsRel === true &&
+    /common END/.test(t.note) && /Reset button/.test(t.note));
+
+  const a = runGameLogic("rendezvous", "anderson_ratio", { ticks: [0, 25, 50, 75, 100] });
+  check("rendezvous/anderson_ratio: distances shrink in the same ratio to the crossroads",
+    a.meeting === true && a.speedRatio === 1 && a.ratioStaysConstant === true &&
+    a.ratioSpread === 0 &&
+    a.rows.map((r) => r.distances.join(",")).join(";") ===
+      "37.5,37.5;28.125,28.125;18.75,18.75;9.375,9.375;0,0" &&
+    a.rows.map((r) => r.ratio).join(",") === "1,1,1,1," &&
+    a.rows[4].positions[0].x === 215 && a.rows[4].positions[1].y === 150);
+
+  const tri = runGameLogic("rendezvous", "similar_triangles", {});
+  check("rendezvous/similar_triangles: the mirrored triangles match at scale 1",
+    tri.meeting === true && tri.triangles.similar === true && tri.triangles.scale === 1 &&
+    tri.triangles.sidesA.join(",") === "37.5,37.5,63.110324" &&
+    tri.triangles.sidesT.join(",") === "37.5,37.5,63.110324" &&
+    tri.triangles.sideRatios.join(",") === "1,1,1" &&
+    tri.velocities.tipSegmentIsRel === true);
+
+  const fat = runGameLogic("rendezvous", "fatland_angle", {
+    drag: { index: 1, point: [251.769562, 215.368183] },
+  });
+  check("rendezvous/fatland_angle: a dragged walker misses, so both angle tests fail",
+    fat.meeting === false && fat.collinear === false && fat.angleOnly === false &&
+    fat.crossRel === 1279 && Math.abs(fat.crossUnit - 20.26) < 1e-9 &&
+    fat.collinearityMatchesMeeting === true && fat.angleOnlyMatchesMeeting === true &&
+    fat.tipSegmentIsRelativeVelocity === true);
+
+  const on = runGameLogic("rendezvous", "animate_meeting", {
+    ticks: [0, 50, 100], frame: "stationary",
+  });
+  check("rendezvous/animate_meeting: the opening dots meet at O after 100 ticks",
+    on.meeting === true && on.missed === false && on.finalGap === 0 &&
+    on.rows[0].gap === 63.110324 && on.rows[1].gap === 31.555162 &&
+    on.rows[2].dots[0].pos.x === 215 && on.rows[2].dots[1].pos.y === 150 &&
+    on.afterStop.running === false && on.afterStop.tick === 0 &&
+    on.afterStop.result === "done");
+
+  const miss = runGameLogic("rendezvous", "animate_meeting", {
+    ticks: [0, 50, 100], frame: "stationary", miss: true,
+  });
+  check("rendezvous/animate_meeting: a walker twice as far away ends 37.5 units short",
+    miss.meeting === false && miss.missed === true && miss.finalGap === 37.5 &&
+    miss.rows[0].gap === 96.809483 && miss.rows[1].gap === 66.28299 &&
+    miss.rows[2].dots[0].pos.x === 215 && miss.rows[2].dots[1].pos.y === 182.684091 &&
+    miss.afterStop.T[1].x === 233.384781 && miss.afterStop.result === "done");
+
+  const pos = read["rendezvous"];
+  check("rendezvous: the page's crossed position is re-measured by the core as a miss",
+    pos.stateVersion === 1 && pos.O.x === 218 && pos.T[0].x === 240.63243 &&
+    pos.frame === "stationary" && pos.moves === 1 && pos.explored === true &&
+    pos.reading.travel.meeting === false &&
+    pos.reading.travel.times.join(",") === "0.902813,0.915894" &&
+    pos.reading.travel.ratio.distance === 0.992833 &&
+    pos.reading.travel.ratio.speed === 1.007219 &&
+    pos.reading.triangles.similar === false &&
+    Math.abs(pos.reading.fatland.crossRel - 19.2) < 1e-9 &&
+    pos.reading.result === "done");
+
+  check("rendezvous: bad arguments and a wrong state version are rejected", (() => {
+    try { runGameLogic("rendezvous", "arrival_times", { O: [Number.NaN, 0] }); return false; } catch { /* expected */ }
+    try { runGameLogic("rendezvous", "arrival_times", { frame: "mars" }); return false; } catch { /* expected */ }
+    try { runGameLogic("rendezvous", "similar_triangles", { A: [[0, 0]] }); return false; } catch { /* expected */ }
+    try { runGameLogic("rendezvous", "anderson_ratio", { frame: "one" }); return false; } catch { /* expected */ }
+    try { runGameLogic("rendezvous", "animate_meeting", { ticks: [101] }); return false; } catch { /* expected */ }
+    try { describePosition("rendezvous", saved, 2); return false; } catch { return true; }
+  })());
+}
+
+// Reverse Spokes: the real wheel model, its invariant and its saved frame.
+{
+  const saved = examples["reverse-spokes"].state;
+
+  const pic = runGameLogic("reverse-spokes", "frame_picture", { I: 0, N: 20, W: 1, speed: 100, showDots: true });
+  check("reverse-spokes/frame_picture: sectors turn, spokes and dots stay at their angles",
+    pic.frame.width === 400 && pic.frame.height === 320 && pic.frame.radius === 110 &&
+    pic.frame.spanDeg === 18 && pic.frame.firstStartDeg === 0 &&
+    pic.spokes.count === 20 && pic.spokes.angleStep === 0.314159 &&
+    pic.spokes.endOfSpokeOne.x === 304 && pic.spokes.endOfSpokeOne.y === 193 &&
+    pic.spokes.unchangedNextFrame === true &&
+    pic.dots.count === 20 && pic.dots.radius === 73.333333 &&
+    pic.dots.firstRect.x === 268 && pic.dots.firstRect.y === 155 &&
+    pic.dots.firstRect.width === 10 && pic.dots.firstRect.height === 10 &&
+    pic.greys.palette.join() === "25,45,65,85,105,125,145,165,185,205" &&
+    pic.greys.mirrored === true && pic.greys.endsDark === true &&
+    /Pythagorean Theorem/.test(pic.note) && /perception/.test(pic.note));
+
+  const inv = runGameLogic("reverse-spokes", "spokes_invariant", { N: 20 });
+  check("reverse-spokes/spokes_invariant: a full cycle of 20 frames leaves spokes and dots unchanged",
+    inv.N === 20 && inv.frames === 20 && inv.spanDeg === 18 &&
+    inv.sectorStartsOfFirstSector.join() === "0,18,36,54,72,90,108,126,144,162,180,198,216,234,252,270,288,306,324,342" &&
+    inv.advanceByOneSlot === true && inv.wrapsAfterNFrames === true &&
+    inv.spokesIdenticalEveryFrame === true && inv.dotsIdenticalEveryFrame === true &&
+    inv.example.frame0.startDeg === 0 && inv.example.frame1.startDeg === 18 &&
+    inv.example.frame0.spokeOneEnd.x === 304 && inv.example.frame1.spokeOneEnd.x === 304);
+
+  const sweep = runGameLogic("reverse-spokes", "grey_sweep", { N: 20, spoke: 0 });
+  check("reverse-spokes/grey_sweep: the greys rise to 205 and fall past a fixed spoke",
+    sweep.N === 20 && sweep.spoke === 0 && sweep.palette.length === 10 &&
+    sweep.mirrored === true && sweep.darkest === 25 && sweep.brightest === 205 &&
+    sweep.sweep.join() === "25,25,45,65,85,105,125,145,165,185,205,205,185,165,145,125,105,85,65,45" &&
+    sweep.peakFrame === 10 && sweep.risesThenFalls === true && sweep.coversWholePalette === true);
+
+  const opts = runGameLogic("reverse-spokes", "option_ranges", { W: 99, N: 7, speed: 999 });
+  check("reverse-spokes/option_ranges: 99/7/999 snap to 12/8/200 and the period floor is 1ms",
+    opts.requested.N === 7 && opts.requested.W === 99 && opts.requested.speed === 999 &&
+    opts.snapped.W === 12 && opts.snapped.N === 8 && opts.snapped.speed === 200 &&
+    opts.snapped.changed.N === true && opts.snapped.changed.W === true && opts.snapped.changed.speed === true &&
+    opts.ranges.W.legalCount === 12 && opts.ranges.N.legalCount === 29 && opts.ranges.speed.legalCount === 40 &&
+    opts.period.nowMs === 0 && opts.period.slowestMs === 195 && opts.period.fastestMs === 0 &&
+    opts.period.sleepFloorMs === 1 &&
+    opts.exampleSnaps.W.join() === "1,12" && opts.exampleSnaps.N.join() === "4,60" &&
+    opts.exampleSnaps.speed.join() === "5,200");
+
+  const loop = runGameLogic("reverse-spokes", "run_loop", { N: 20, ticks: 3 });
+  check("reverse-spokes/run_loop: Start, three ticks, dots, a watch and Reset",
+    loop.labels.start === "  Start" && loop.labels.stop === "  Stop" &&
+    loop.opening.result === null && loop.opening.explored === false &&
+    loop.afterStart.running === true && loop.afterStart.result === "done" &&
+    loop.afterTicks.I === 3 && loop.afterTicks.ticks === 3 &&
+    loop.afterDots.showDots === true && loop.afterWatch.watchSpoke === 7 &&
+    loop.afterReset.I === 0 && loop.afterReset.running === false &&
+    loop.afterReset.showDots === true && loop.afterReset.watchSpoke === 0 &&
+    loop.afterReset.explored === true && loop.afterReset.result === "done" &&
+    loop.stoppedTickIsIgnored === true);
+
+  const pos = read["reverse-spokes"];
+  check("reverse-spokes: the page's saved frame is re-measured by the core",
+    pos?.stateVersion === 1 && pos.I === 0 && pos.N === 20 && pos.W === 1 && pos.speed === 100 &&
+    pos.showDots === false && pos.running === false && pos.watchSpoke === 1 && pos.watchDot === 5 &&
+    pos.explored === true && pos.clamped.N === false &&
+    pos.reading.frame.radius === 110 && pos.reading.frame.spanDeg === 18 &&
+    pos.reading.frame.sectorCount === 20 && pos.reading.frame.spokeCount === 20 &&
+    pos.reading.frame.dotCount === 0 && pos.reading.greys.brightest === 205 &&
+    pos.reading.spokes.angleStep === 0.314159 && pos.reading.dots.radius === 73.333333 &&
+    pos.reading.dots.firstRect === null && pos.reading.markers.spokeEnd.x === 304.616217 &&
+    pos.reading.markers.dotCentre.y === 233.333333 &&
+    pos.reading.status.result === "done" &&
+    pos.reading.status.description.startsWith("Wheel stopped: Frame 0 of 20."));
+
+  check("reverse-spokes: bad arguments and a wrong state version are rejected", (() => {
+    try { runGameLogic("reverse-spokes", "frame_picture", { I: Number.NaN }); return false; } catch { /* expected */ }
+    try { runGameLogic("reverse-spokes", "frame_picture", { I: 25, N: 20 }); return false; } catch { /* expected */ }
+    try { runGameLogic("reverse-spokes", "frame_picture", { showDots: "yes" }); return false; } catch { /* expected */ }
+    try { runGameLogic("reverse-spokes", "grey_sweep", { spoke: 20 }); return false; } catch { /* expected */ }
+    try { runGameLogic("reverse-spokes", "run_loop", { ticks: 61 }); return false; } catch { /* expected */ }
+    try { describePosition("reverse-spokes", { ...saved, N: "x" }, 1); return false; } catch { /* expected */ }
+    try { describePosition("reverse-spokes", saved, 2); return false; } catch { return true; }
+  })());
+}
+
+// Revolving Circles: the two concentric rings, the rotated copies, the
+// scrollbar ranges and the integer-division tile quirk, all from the real core.
+{
+  const saved = examples["revolving-circles"].state;
+
+  const ring = runGameLogic("revolving-circles", "ring_geometry", { dr: 20, df: 40, shadeW: 4 });
+  check("revolving-circles/ring_geometry: R = 105, rings at 85 and 125, gap DF",
+    ring.canvas.width === 400 && ring.canvas.height === 300 && ring.measured.R === 105 &&
+    ring.measured.inner === 85 && ring.measured.outer === 125 && ring.measured.gap === 40 &&
+    ring.measured.df === 40 && ring.radii.inner === ring.measured.inner &&
+    ring.tile.smallU === 3 && ring.tile.bigU === 4 &&
+    Math.abs(ring.tile.smallV - 5.196152) < 1e-6 && Math.abs(ring.tile.bigV - 6.928203) < 1e-6 &&
+    ring.centreDot.x === 195 && ring.centreDot.y === 145 && ring.centreDot.size === 10 &&
+    ring.counts.total === 70 && ring.result === null && ring.clamped.df === false);
+
+  const copies = runGameLogic("revolving-circles", "tile_copies", { niShapes: 20, neShapes: 20 });
+  check("revolving-circles/tile_copies: each tile is a rotated copy on its ring, slants opposite",
+    copies.counts.inner === 20 && copies.counts.outer === 20 && copies.counts.total === 40 &&
+    Math.abs(copies.angles.innerStep - 2 * Math.PI / 20) < 1e-6 &&
+    Math.abs(copies.angles.outerStep - 2 * Math.PI / 20) < 1e-6 &&
+    Math.abs(copies.angles.innerLast - 19 * 2 * Math.PI / 20) < 1e-6 &&
+    copies.radii.inner === 85 && copies.radii.outer === 125 &&
+    copies.checks.allTrueRotations === true && copies.checks.maxRotationResidual === 0 &&
+    copies.checks.allCentresOnTheirRing === true && copies.checks.offRingCount === 0 &&
+    copies.checks.oppositeSlants === true && copies.checks.paintOrderInnerFirst === true &&
+    copies.checks.rasterMatchesCore === true &&
+    copies.firstPainted.ring === "inner" && copies.firstPainted.index === 0 &&
+    copies.firstPainted.core[0].x === 191 && copies.firstPainted.core[0].y === 240 &&
+    copies.status === "20 inner rhombi and 20 outer rhombi around the middle dot.");
+
+  const hidden = runGameLogic("revolving-circles", "tile_copies", { showI: false, internal: true });
+  check("revolving-circles/tile_copies: hiding a ring leaves the other alone and disables its light box",
+    hidden.counts.inner === 0 && hidden.counts.outer === 40 && hidden.counts.total === 40 &&
+    hidden.lightBoxesEnabled.internal === false && hidden.lightBoxesEnabled.external === true &&
+    hidden.switches.internal === true && hidden.angles.innerStep === null &&
+    hidden.status.includes("Both rings are hidden") === false);
+
+  const bars = runGameLogic("revolving-circles", "slider_ranges", {});
+  check("revolving-circles/slider_ranges: usable tops are 45/65/11/38/75 and clamping works",
+    bars.bars.length === 5 && bars.allRangesFollowSetValues === true &&
+    bars.bars.map((b) => `${b.range.min}-${b.range.max}`).join(",") === "20-45,20-65,4-11,0-38,30-75" &&
+    bars.bars.every((b) => b.defaultInsideRange === true && b.nonNumericRestoresDefault === true &&
+      b.clampedLow === b.range.min && b.clampedHigh === b.range.max) &&
+    bars.optionMoveClamps.neShapes === 65 && bars.optionMoveClamps.result === "done");
+
+  const verts = runGameLogic("revolving-circles", "tile_vertices", { shadeW: 5, dr: 20, df: 40 });
+  check("revolving-circles/tile_vertices: integer division makes the two-tone tiles parallelograms at ShadeW 5",
+    verts.shadeW === 5 && verts.sizes.bigU === 4 && Math.abs(verts.sizes.bigV - 7.361216) < 1e-6 &&
+    verts.templates.length === 4 &&
+    verts.templates.every((t) => t.midpointRadius === t.ringRadius) &&
+    verts.templates.filter((t) => t.tile === "small")
+      .every((t) => t.isRhombus === true && t.sides.join() === "12,12,12,12") &&
+    verts.templates.filter((t) => t.tile === "two-tone")
+      .every((t) => t.isRhombus === false && t.allSidesEqual === false) &&
+    Math.abs(verts.templates[1].sides[0] - 16.755596) < 1e-6 &&
+    verts.shadeQuirk.bigU.join() === "4,4,4,4,5,5,5,5" &&
+    verts.shadeQuirk.sameBigUFourThroughSeven === true &&
+    verts.shadeQuirk.sideQuirkVisible === true);
+
+  const moves = runGameLogic("revolving-circles", "moves_and_status", {});
+  check("revolving-circles/moves_and_status: options clamp, handles rewrite DR/DF, reset keeps explored",
+    moves.opening.result === null && moves.opening.geometry.innerRadius === 85 &&
+    moves.optionMove.value === 65 && moves.optionMove.explored === true &&
+    moves.toggleMove.showI === false && moves.toggleMove.lightBoxesEnabled.internal === false &&
+    moves.toggleMove.tiles === 40 && moves.centreMove.centre.x === 240 && moves.centreMove.centre.y === 90 &&
+    moves.centreMove.dot.size === 10 &&
+    moves.ringHandleMoves.resultingDf === 30 && moves.ringHandleMoves.innerAfter === 95 &&
+    moves.ringHandleMoves.resultingDr === 38 && moves.ringHandleMoves.outerAfter === 143 &&
+    moves.resetMove.neShapesAfterReset === 40 && moves.resetMove.exploredKept === true &&
+    moves.refusedMoves.allRefused === true);
+
+  const pos = read["revolving-circles"];
+  check("revolving-circles: the page's saved picture re-measures as rings 85 and 125 with centre 204",
+    pos.stateVersion === 1 && pos.niShapes === 30 && pos.neShapes === 40 && pos.shadeW === 4 &&
+    pos.dr === 20 && pos.df === 40 && pos.showI === true && pos.internal === false &&
+    pos.showE === true && pos.external === false && pos.center.x === 204 && pos.center.y === 150 &&
+    pos.explored === true &&
+    pos.reading.radii.R === 105 && pos.reading.radii.inner === 85 &&
+    pos.reading.radii.outer === 125 && pos.reading.radii.gap === 40 &&
+    pos.reading.counts.total === 70 && pos.reading.centreDot.x === 199 &&
+    pos.reading.lightBoxesEnabled.internal === true && pos.reading.lightBoxesEnabled.external === true &&
+    pos.reading.result === "done" && pos.reading.savedCentre.x === 204 &&
+    pos.reading.clampedByCore.center === false &&
+    pos.reading.status.includes("seem to turn") === true);
+
+  const clampedPos = describePosition("revolving-circles",
+    { ...saved, niShapes: 999, center: { x: -50, y: 999 } }, 1);
+  check("revolving-circles: a saved out-of-range slider and centre are clamped by the core",
+    clampedPos.niShapes === 45 && clampedPos.center.x === 80 && clampedPos.center.y === 210 &&
+    clampedPos.reading.clampedByCore.niShapes === true &&
+    clampedPos.reading.clampedByCore.center === true);
+
+  check("revolving-circles: bad arguments and a wrong state version are rejected", (() => {
+    try { runGameLogic("revolving-circles", "ring_geometry", { shadeW: Number.NaN }); return false; } catch { /* expected */ }
+    try { runGameLogic("revolving-circles", "tile_copies", { center: [1, Number.NaN] }); return false; } catch { /* expected */ }
+    try { runGameLogic("revolving-circles", "tile_vertices", { showI: "yes" }); return false; } catch { /* expected */ }
+    try { runGameLogic("revolving-circles", "slider_ranges", []); return false; } catch { /* expected */ }
+    try { describePosition("revolving-circles", saved, 2); return false; } catch { return true; }
+  })());
+}
+
+// Rhombi Rhombi: the peak is equidistant from the base extremes, the reflected
+// ridge makes a rhombus, and both applet quirks are measured by the real core.
+{
+  const saved = examples["rhombi-rhombi"].state;
+
+  const ridge = runGameLogic("rhombi-rhombi", "peak_rhombus", saved);
+  check("rhombi-rhombi/peak_rhombus: the peak is equidistant from the two end dots",
+    ridge.picture.radius === 20 && ridge.picture.retries === 0 &&
+    ridge.ridge.rowCounts.join() === "4,3,2,1" && ridge.ridge.rounds === 3 &&
+    ridge.extremes.top.x === 171.194476 && ridge.extremes.top.y === 49.010681 &&
+    ridge.extremes.midpointX === 171.194476 &&
+    ridge.extremes.sides.join() === "119.45518,119.45518,119.45518,119.45518" &&
+    ridge.extremes.sideSpread === 0 && ridge.extremes.peakDistanceDifference === 0 &&
+    Object.values(ridge.claims).every(Boolean) === true);
+
+  const mirror = runGameLogic("rhombi-rhombi", "reflected_half", {
+    n: 5, points: [100, 140, 180, 220, 260], showHint: true, showStatement: true,
+  });
+  check("rhombi-rhombi/reflected_half: five rows mirror exactly, every leg is 2R",
+    mirror.rows.join() === "5,4,3,2,1" && mirror.radius === 18.181818 &&
+    mirror.legLength === 36.363636 && mirror.maxLegResidual === 0 &&
+    mirror.allLegsEqual === true && mirror.mirror.exactMirror === true &&
+    mirror.top.x === 180 && mirror.top.y === 28.521505 &&
+    mirror.bottom.y === 271.478495 && mirror.peakOverMidpoint === true &&
+    mirror.switches.showHint === true && mirror.switches.showStatement === true);
+
+  const drag = runGameLogic("rhombi-rhombi", "drag_end_point", {
+    n: 4, points: saved.points, index: 3, x: 270,
+  });
+  check("rhombi-rhombi/drag_end_point: a three-unit nudge and one R retry keep the peak centred",
+    drag.drag.xBefore === 234.996493 && drag.drag.xAfter === 267 &&
+    drag.drag.threeUnitNudge === true && drag.drag.gapAfter === 83.121776 &&
+    drag.drag.maxGap === 76 && drag.drag.radiusBefore === 20 &&
+    drag.drag.radiusAfter === 21 && drag.drag.retriesForDraggedPicture === 1 &&
+    drag.afterPeak.x === drag.afterMidpointX && drag.afterPeak.x === 187.196229 &&
+    drag.afterSides.join() === "113.56916,113.56916,113.56916,113.56916" &&
+    drag.peakStillEquidistant === true && drag.moves === 1 && drag.result === "done");
+
+  const quirks = runGameLogic("rhombi-rhombi", "applet_quirks", {
+    points: [150, 150.5, 151, 300], radius: 20,
+    collapsePoints: [100, 100.2, 100.4], probeRadius: 20,
+  });
+  check("rhombi-rhombi/applet_quirks: 18 retries to R=38, and close centres copy the first one",
+    quirks.retry.initialRadius === 20 && quirks.retry.finalRadius === 38 &&
+    quirks.retry.retries === 18 && quirks.retry.added === 18 &&
+    quirks.retry.largestGap === 149 && quirks.retry.radiusNeededForGap === 37.25 &&
+    quirks.retry.growsUntilCirclesMeet === true &&
+    quirks.centreCopy.twoCopiesOfFirstCentre === true &&
+    quirks.centreCopy.topVertex.y === 150 && quirks.centreCopy.bottomVertex.y === 150 &&
+    quirks.collapsedRidge.top.x === 100 && quirks.collapsedRidge.top.y === 150 &&
+    quirks.collapsedRidge.sides.join() === "0,0,0.4,0.4" &&
+    quirks.collapsedRidge.sideSpread === 0.4 &&
+    quirks.collapsedRidge.rhombusOfExtremes === false);
+
+  const opts = runGameLogic("rhombi-rhombi", "option_ranges", {
+    n: 4, percent: 50,
+    points: [100, 140, 180, 220, 260, 300, 340, 380, 400, 420], seed: 42,
+  });
+  check("rhombi-rhombi/option_ranges: N 3..10, size 5..105, size scales by new/old",
+    opts.ranges.n.join() === "3,10" && opts.ranges.percent.join() === "5,50,105" &&
+    opts.clamps.nBelow === 3 && opts.clamps.nAbove === 10 &&
+    opts.clamps.percentBelow === 5 && opts.clamps.percentAbove === 105 &&
+    opts.size.at5.radius === 2 && opts.size.at5.factor === 0.1 &&
+    opts.size.at105.radius === 42 && opts.size.at105.factor === 2.1 &&
+    opts.size.pointsUnchanged === true &&
+    opts.count.from2.n === 3 && opts.count.from2.percent === 50 &&
+    opts.count.from999.n === 10 && opts.count.from999.percent === 50 &&
+    opts.toggles.moves === 2 && opts.toggles.result === "done" &&
+    opts.reset.percent === 50 && opts.reset.switchesKept === true &&
+    opts.legalMoves.join() === "point,point,point,point,percent,n,toggle,toggle,reset");
+
+  const pos = read["rhombi-rhombi"];
+  check("rhombi-rhombi: the page's saved checkbox click re-measures the rhombus",
+    pos.stateVersion === 1 && pos.n === 4 && pos.percent === 50 && pos.radius === 20 &&
+    pos.moves === 1 && pos.explored === true &&
+    pos.showStatement === false && pos.showHint === false &&
+    pos.points.length === 4 && pos.points[0].x === 107.392458 &&
+    pos.reading.result === "done" && pos.reading.radiusFromCore === 20 &&
+    pos.reading.savedRadiusMatchesCore === true && pos.reading.ridge.rounds === 3 &&
+    pos.reading.extremes.top.x === 171.194476 &&
+    pos.reading.extremes.sides.join() === "119.45518,119.45518,119.45518,119.45518" &&
+    Object.values(pos.reading.claims).every(Boolean) === true);
+
+  check("rhombi-rhombi: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("rhombi-rhombi", "peak_rhombus", { n: 2 }); return false; } catch { /* expected */ }
+    try { runGameLogic("rhombi-rhombi", "peak_rhombus", { points: [100, Number.NaN, 200, 300] }); return false; } catch { /* expected */ }
+    try { runGameLogic("rhombi-rhombi", "drag_end_point", { points: saved.points, index: 9, x: 270 }); return false; } catch { /* expected */ }
+    try { runGameLogic("rhombi-rhombi", "applet_quirks", { radius: 0 }); return false; } catch { /* expected */ }
+    try { describePosition("rhombi-rhombi", saved, 2); return false; } catch { return true; }
+  })());
+}
+
+// Rhombus in a Cyclic Quadrilateral: inner bisectors always make a rhombus,
+// but the applet's orientation rule sometimes picks the outer bisector.
+{
+  const saved = examples["rhombus-in-cyclic-quadri"].state;
+  const C = cores["rhombus-in-cyclic-quadri"].RhombusInCyclicQuadriCore;
+
+  const open = runGameLogic("rhombus-in-cyclic-quadri", "opening_picture", {});
+  check("rhombus-in-cyclic-quadri/opening_picture: opening rhombus with radius min(w,h)/6",
+    Math.abs(open.picture.radius - 280 / 6) < 1e-5 && Math.abs(open.picture.radius - C.BASE_RADIUS) < 1e-5 &&
+    open.picture.center.x === 200 && open.picture.center.y === 140 &&
+    Math.abs(open.crossings.P.x - 63.415053) < 1e-5 && Math.abs(open.crossings.Q.y - 34.49994) < 1e-5 &&
+    open.applet.rhombus === true && open.inner.rhombus === true &&
+    Math.abs(open.applet.sides[0] - 43.29101) < 1e-5 && Math.abs(open.applet.sideSpread) < 1e-9 &&
+    open.perpendicular.holds === true && open.midpoints.holds === true &&
+    open.angles.relation === "equal" && open.angles.BAD === 60 && open.angles.DCQ === 60 &&
+    open.cyclic.oppositeAnglesSupplementary === true && open.result === null &&
+    /always a rhombus/.test(open.note));
+
+  const quirk = runGameLogic("rhombus-in-cyclic-quadri", "orientation_quirk", { anglesDeg: [0, 22.5, 45, 90] });
+  check("rhombus-in-cyclic-quadri/orientation_quirk: Q's bisector turns outward, inner bisectors still make a rhombus",
+    quirk.strayedBisector === "Q" && quirk.applet.insideQ === false && quirk.applet.insideP === true &&
+    quirk.applet.rhombus === false && quirk.applet.sideSpread === 1.412 &&
+    quirk.applet.sides.join(",") === "33.939729,76.348241,72.01838,31.655174" &&
+    quirk.inner.rhombus === true && Math.abs(quirk.inner.sideSpread) < 1e-9 &&
+    Math.abs(quirk.inner.sides[0] - 21.149258) < 1e-5 &&
+    quirk.sweep.configurations === 1820 && quirk.sweep.finite === 1405 &&
+    quirk.sweep.appletRhombus === 870 && quirk.sweep.failedWithOuter === 535 &&
+    quirk.sweep.failedWithInner === 0 && quirk.sweep.innerRhombusEverywhere === true &&
+    quirk.sweep.angleEqual === 808 && quirk.sweep.angleSupplementary === 597 &&
+    quirk.sweep.angleOther === 0 && quirk.sweep.pageClaimFalse === true &&
+    quirk.sweep.outerBisectorExamples[0].join(",") === "0,22.5,45,90");
+
+  const equal = runGameLogic("rhombus-in-cyclic-quadri", "angle_claims", {});
+  check("rhombus-in-cyclic-quadri/angle_claims: BAD = DCQ and AEQ = CGQ in the opening picture",
+    equal.angles.relation === "equal" && equal.angles.BAD === 60 && equal.angles.DCQ === 60 &&
+    equal.angles.thirdAnglesMatch === true && Math.abs(equal.angles.AEQ - 103.567605) < 1e-5 &&
+    equal.angles.AEQ === equal.angles.CGQ &&
+    equal.cyclic.onCircle === true &&
+    equal.cyclic.cornerRadii.every((r) => Math.abs(r - 280 / 6) < 1e-5) &&
+    equal.cyclic.oppositeAnglesSupplementary === true &&
+    Math.abs(equal.cyclic.BADPlusBCDMinusPi) < 1e-6 &&
+    Math.abs(equal.cyclic.ABCPlusADCMinusPi) < 1e-6);
+
+  const supp = runGameLogic("rhombus-in-cyclic-quadri", "angle_claims", { anglesDeg: [0, 22.5, 45, 90] });
+  check("rhombus-in-cyclic-quadri/angle_claims: BAD and DCQ are supplementary at the counterexample",
+    supp.angles.relation === "supplementary" && supp.angles.BAD === 33.75 && supp.angles.DCQ === 146.25 &&
+    Math.abs(supp.angles.badPlusDcqMinusPi) < 1e-9 && supp.angles.thirdAnglesMatch === true &&
+    supp.angles.AEQ === supp.angles.CGQ && Math.abs(supp.angles.AEQ - 28.125) < 1e-5 &&
+    supp.cyclic.oppositeAnglesSupplementary === true);
+
+  const perp = runGameLogic("rhombus-in-cyclic-quadri", "perp_bisectors", {});
+  check("rhombus-in-cyclic-quadri/perp_bisectors: EP = GP, FQ = HQ and S bisects EG and FH",
+    perp.isoscelesEG.holds === true && perp.isoscelesFH.holds === true &&
+    perp.isoscelesEG.EP === perp.isoscelesEG.GP && Math.abs(perp.isoscelesEG.EP - 133.708455) < 1e-5 &&
+    perp.isoscelesFH.FQ === perp.isoscelesFH.HQ && Math.abs(perp.isoscelesFH.FQ - 105.472979) < 1e-5 &&
+    perp.perpendicular.holds === true && Math.abs(perp.perpendicular.dotFPwithEG) < 1e-6 &&
+    Math.abs(perp.perpendicular.dotEQwithFH) < 1e-6 &&
+    perp.midpoints.holds === true && Math.abs(perp.midpoints.gapEG) < 1e-6 &&
+    Math.abs(perp.midpoints.gapFH) < 1e-6 &&
+    perp.rhombusFromInnerBisectors === true && perp.inner.rhombus === true &&
+    perp.inner.sides.every((s) => Math.abs(s - 43.29101) < 1e-5));
+
+  const drag = runGameLogic("rhombus-in-cyclic-quadri", "drag_corner", { drag: { name: "A", point: [300, 140] } });
+  check("rhombus-in-cyclic-quadri/drag_corner: the pointer is projected back onto the circle",
+    drag.dragged === "A" && Math.abs(drag.placedAt.x - 246.666667) < 1e-5 && drag.placedAt.y === 140 &&
+    Math.abs(drag.cornerRadiusAfter - 280 / 6) < 1e-5 &&
+    drag.before.moves === 0 && drag.before.result === null &&
+    drag.after.applet.rhombus === true && Math.abs(drag.after.applet.sides[0] - 42.321131) < 1e-5 &&
+    drag.after.moves === 1 && drag.after.explored === true && drag.after.result === "done" &&
+    drag.movesAdded === 1);
+
+  const pos = read["rhombus-in-cyclic-quadri"];
+  check("rhombus-in-cyclic-quadri: the page's saved picture is re-measured by the core",
+    pos.stateVersion === 1 && pos.moves === 1 && pos.explored === true &&
+    pos.showNames === false && pos.showRhombus === false &&
+    pos.center.x === 200 && pos.center.y === 140 &&
+    Math.abs(pos.A.x - 241.105917) < 1e-5 && Math.abs(pos.A.y - 162.092564) < 1e-5 &&
+    Math.abs(pos.D.y - 93.333333) < 1e-5 &&
+    pos.reading.valid === true && pos.reading.result === "done" &&
+    pos.reading.applet.rhombus === true && pos.reading.inner.rhombus === true &&
+    Math.abs(pos.reading.applet.sides[0] - 43.273362) < 1e-5 &&
+    Math.abs(pos.reading.crossings.Q.x - 165.939485) < 1e-5 &&
+    Math.abs(pos.reading.cuts.E.x - 197.462401) < 1e-5 &&
+    pos.reading.angles.relation === "equal" && pos.reading.angles.BAD === 60 &&
+    Math.abs(pos.reading.angles.AEQ - 103.131608) < 1e-5 &&
+    pos.reading.perpendicular.holds === true && pos.reading.midpoints.holds === true &&
+    pos.reading.cyclic.onCircle === true &&
+    pos.reading.cyclic.cornerRadii.every((r) => Math.abs(r - 280 / 6) < 1e-5) &&
+    pos.reading.cyclic.oppositeAnglesSupplementary === true);
+
+  check("rhombus-in-cyclic-quadri: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("rhombus-in-cyclic-quadri", "angle_claims", { anglesDeg: [0, Number.NaN, 45, 90] }); return false; } catch { /* expected */ }
+    try { runGameLogic("rhombus-in-cyclic-quadri", "opening_picture", { A: [1, Number.NaN] }); return false; } catch { /* expected */ }
+    try { runGameLogic("rhombus-in-cyclic-quadri", "angle_claims", { showRhombus: "yes" }); return false; } catch { /* expected */ }
+    try { runGameLogic("rhombus-in-cyclic-quadri", "drag_corner", { drag: { name: "Z", point: [1, 2] } }); return false; } catch { /* expected */ }
+    try { runGameLogic("rhombus-in-cyclic-quadri", "orientation_quirk", { steps: 3 }); return false; } catch { /* expected */ }
+    try { describePosition("rhombus-in-cyclic-quadri", saved, 2); return false; } catch { return true; }
+  })());
+}
+
+// Right Angle: the folded angle, the corrected closure rule, the ghost
+// invariant and the applet's precision endings, plus the page's saved O drag.
+{
+  const saved = examples["right-angle"].state;
+
+  const open = runGameLogic("right-angle", "opening_picture", {});
+  check("right-angle/opening_picture: opens at 60° on a 0°–189° slider",
+    open.picture.angle === 60 && open.scrollBar.min === 0 && open.scrollBar.max === 189 &&
+    open.scrollBar.opening === 60 && open.scrollBar.pageClaimMax === 179 &&
+    open.scrollBar.keepsAppletRange === true && open.scrollBar.epsilon === 0.0001 &&
+    open.scrollBar.foldRays === 3 && open.picture.B.y === -5.884573 &&
+    Object.values(open.shows).every((v) => v === false) && open.walk.result === null);
+
+  const fold = runGameLogic("right-angle", "folded_angle", { angle: 45 });
+  check("right-angle/folded_angle: BAC' is 180° − 2f, a right angle at 45°",
+    fold.measuredDeg === 90 && fold.rayAngleDeg === 45 && fold.raw180Minus2f === 90 &&
+    fold.ordinaryDeg === 90 && fold.expectedFromRayDeg === 90 &&
+    fold.matchesFormula === true && fold.sliderAgreesWithRays === true &&
+    fold.rightAngleAt45 === true && fold.independentOfStart === true &&
+    fold.startingFractions.map((r) => r.measuredDeg).join() === "90,90,90");
+
+  const closures = runGameLogic("right-angle", "closing_walk", { angles: [40, 45, 60, 72, 0] });
+  check("right-angle/closing_walk: closure takes the smallest even n with n·f multiple of 360°",
+    closures.rows.map((r) => r.steps).join() === "18,8,6,10,6" &&
+    closures.rows[0].pageClaim === 9 && closures.rows[0].pageClaimWrong === true &&
+    closures.rows[1].pageClaim === 8 && closures.rows[3].pageClaim === 5 &&
+    closures.rows.every((r) => r.followsEvenRule === (r.angle !== 0)) &&
+    closures.rows[4].message === "Precision error" && closures.rows[4].epsilon === 1 &&
+    closures.closed === 4 && closures.precisionErrors === 1 &&
+    closures.stillWalking === 0 && closures.pageClaimFailures === 2);
+
+  const ghost = runGameLogic("right-angle", "ghost_invariant", { angle: 60, steps: 6 });
+  check("right-angle/ghost_invariant: folded dots keep their distance from O",
+    ghost.steps === 6 && ghost.stepLength === 64.899923 &&
+    ghost.message === "Happily back where started!" && ghost.rows.length === 5 &&
+    ghost.maxDistanceGap === 4.192e-13 && ghost.invariantHolds === true &&
+    ghost.allAngles.angles === 190 && ghost.allAngles.stepsEach === 12 &&
+    ghost.allAngles.worstGap === 4.025e-9 && ghost.allAngles.worstAngle === 166 &&
+    ghost.allAngles.holds === true);
+
+  const prec = runGameLogic("right-angle", "precision_cases", {});
+  check("right-angle/precision_cases: the three endings and the epsilon quirk",
+    prec.zero.steps === 6 && prec.zero.message === "Precision error" &&
+    prec.zero.epsilon === 1 && prec.zero.foldRays === 1 && prec.zero.points.length === 7 &&
+    prec.retrace.steps === 1 && prec.retrace.message === "Attempt to retrace!" &&
+    prec.retrace.stepLength === 0 && prec.closed.steps === 6 &&
+    prec.closed.message === "Happily back where started!" && prec.closed.result === "done" &&
+    prec.epsilonAndFolds.map((e) => e.foldRays).join() === "1,4,3,1,20");
+
+  const pos = read["right-angle"];
+  check("right-angle: the page's saved O drag re-measures on the very same picture",
+    pos.stateVersion === 1 && pos.angle === 60 && pos.O.x === 204 && pos.C.x === 130.4 &&
+    pos.D.y === 103.234628 && pos.tC === 0.4 && pos.tD === 0.3 &&
+    pos.steps === 0 && pos.explored === true && pos.lines.length === 2 &&
+    pos.showFolds === false && pos.reading.walk.result === "done" &&
+    pos.reading.scrollBar.max === 189 && pos.reading.scrollBar.foldRays === 3 &&
+    pos.reading.distancesFromO.C === 73.6 &&
+    pos.reading.foldedAngle.rayAngleDeg === 58.909591 &&
+    pos.reading.foldedAngle.measuredDeg === 62.180818 &&
+    pos.reading.foldedAngle.matchesFormula === true &&
+    pos.reading.foldedAngle.sliderAgreesWithRays === false);
+
+  check("right-angle: bad arguments and a bad state version are rejected", (() => {
+    try { runGameLogic("right-angle", "folded_angle", { angle: 200 }); return false; } catch { /* expected */ }
+    try { runGameLogic("right-angle", "closing_walk", { angles: [190] }); return false; } catch { /* expected */ }
+    try { runGameLogic("right-angle", "ghost_invariant", { steps: 0 }); return false; } catch { /* expected */ }
+    try { runGameLogic("right-angle", "precision_cases", []); return false; } catch { /* expected */ }
+    try { describePosition("right-angle", saved, 2); return false; } catch { return true; }
+  })());
+}
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);

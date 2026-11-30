@@ -1084,6 +1084,16 @@ const CORE_GLOBALS = {
   "radical-axes-in-triangle/radical-axes-in-triangle-core.js": ["RadicalAxesInTriangleCore"],
   "radical-center/radical-center-core.js": ["RadicalCenterCore"],
   "quad-tessellation/quad-tessellation-core.js": ["QuadTessellationCore"],
+  "rectangle-to-square/rectangle-to-square-core.js": ["RectangleToSquareCore"],
+  "reflection/reflection-core.js": ["ReflectionCore"],
+  "reflection-in-ellipse/reflection-in-ellipse-core.js": ["ReflectionInEllipseCore"],
+  "reflection-in-pedal/reflection-in-pedal-core.js": ["ReflectionInPedalCore"],
+  "rendezvous/rendezvous-core.js": ["RendezvousCore"],
+  "reverse-spokes/reverse-spokes-core.js": ["ReverseSpokesCore"],
+  "revolving-circles/revolving-circles-core.js": ["RevolvingCirclesCore"],
+  "rhombi-rhombi/rhombi-rhombi-core.js": ["RhombiRhombiCore"],
+  "rhombus-in-cyclic-quadri/rhombus-in-cyclic-quadri-core.js": ["RhombusInCyclicQuadriCore"],
+  "right-angle/right-angle-core.js": ["RightAngleCore"],
   "real-cross-tessellation/real-cross-tessellation-core.js": ["RealCrossTessellationCore"],
 };
 
