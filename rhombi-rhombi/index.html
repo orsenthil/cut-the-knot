@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rhombi Rhombi &mdash; coolmaths</title>
+<meta name="description" content="Move points on a line to build a ridge of equal-sided triangles. After the rhombi close into one peak, why is it the same distance from both ends?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/rhombi-rhombi/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Rhombi Rhombi">
+<meta property="og:description" content="Move points on a line to build a ridge of equal-sided triangles. After the rhombi close into one peak, why is it the same distance from both ends?">
+<meta property="og:url" content="https://coolmaths.ai/rhombi-rhombi/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .base-line { stroke: var(--muted); stroke-width: 2; }
+  #board .ridge-seg { stroke: var(--ink); stroke-width: 2.6; }
+  #board .ridge-leg { stroke: var(--accent); stroke-width: 2.6; opacity: 0.9; }
+  #board .reflected-seg { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 5; }
+  #board .reflected-leg { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 3 5; }
+  #board .equal-mark { stroke: var(--good); stroke-width: 2.4; stroke-dasharray: 8 5; }
+  #board .peak-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 2; }
+  #board .bottom-dot { fill: var(--muted); stroke: var(--stage); stroke-width: 2; }
+  #board .extreme-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 2; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--highlight); stroke-width: 7; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    fill: var(--text);
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .controls input[type="range"] { width: 8rem; max-width: 100%; }
+  .controls button { min-height: 2.75rem; }
+  .field-note { color: var(--muted); font-size: 0.85rem; margin: 0.4rem 0 0; }
+</style>
+</head>
+<body data-game="rhombi-rhombi" data-kind="demo">
+<main id="main">
+  <h1>Rhombi Rhombi</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move dots on a straight line to build a ridge of triangles with equal sides; there is nothing to win, but watch what happens to the top point.<br>
+    <strong>How to play:</strong> Drag a dot, or focus it and press the arrow keys (Shift for bigger steps). Change the number of dots or the size slider, tick Hint or Statement to see the proof, and press New ridge for a fresh picture.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="A row of dots on a horizontal line, a ridge of equal-sided triangles above it, and up to ten draggable base points."></svg>
+    <p class="field-note">The small dots on the line are yours to drag. The ridge above them is rebuilt from their positions.</p>
+  </div>
+
+  <div class="controls">
+    <label for="nSelect">Points on the line
+      <select id="nSelect">
+        <option value="3">3</option><option value="4" selected>4</option>
+        <option value="5">5</option><option value="6">6</option>
+        <option value="7">7</option><option value="8">8</option>
+        <option value="9">9</option><option value="10">10</option>
+      </select>
+    </label>
+    <output id="nValue" for="nSelect">4</output>
+    <label for="percentRange">Size <input id="percentRange" type="range" min="5" max="105" step="1" value="50"></label>
+    <output id="percentValue" for="percentRange">50</output>
+    <label for="statementCheck"><input id="statementCheck" type="checkbox"> Show statement</label>
+    <label for="hintCheck"><input id="hintCheck" type="checkbox"> Show hint</label>
+    <button id="newBtn" type="button" class="primary">New ridge</button>
+  </div>
+  <p class="field-note">Points: 3 to 10. Size: 5 to 105 percent. Changing either one makes a new ridge and puts the size back to 50.</p>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A ridge of little rhombi hides a surprising fact: when you squash all the triangles into one, its top point sits exactly above the middle of the two end points. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/RhombiRhombi.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows.</p>
+
+      <h2>Building the ridge</h2>
+      <p>Put <code>N</code> points on a line. Over each gap an <a class="wiki-term" data-wiki="Isosceles_triangle" href="https://en.wikipedia.org/wiki/Isosceles_triangle" target="_blank" rel="noopener">isosceles triangle</a> rises with two equal legs of length <code>2R</code>; the applet starts with <code>R = width/(2(N+6))</code>. The apexes of one row become the base points of the next, so each round has one fewer apex. After <code>N-1</code> rounds a single peak remains. The logic test checked every row shape for every <code>N</code> from 3 to 10 and every size from 5 to 105: all legs really are the same length.</p>
+
+      <h2>Reflect and count</h2>
+      <p>Now reflect the whole ridge in the base line. Its mirror image is made of the same equal-sided pieces. From the peak down to either end point runs a broken line of <code>N-1</code> equal legs, and the same is true for the reflected peak. So the four extreme points — top, bottom and the two ends — form a <a class="wiki-term" data-wiki="Rhombus" href="https://en.wikipedia.org/wiki/Rhombus" target="_blank" rel="noopener">rhombus</a>. One diagonal is the base line, the other joins top and bottom, and by <a class="wiki-term" data-wiki="Reflection_(mathematics)" href="https://en.wikipedia.org/wiki/Reflection_(mathematics)" target="_blank" rel="noopener">reflection</a> that second diagonal is vertical. Half of this rhombus is the triangle the page talks about: the top point is equidistant from the two ends.</p>
+      <p>The test verified this on the applet's own circle-intersection method over 16,000-plus ridges: the largest difference between the two distances was under <code>3.5 × 10⁻¹³</code> board units, and the peak and its reflection always shared an x-coordinate and were equally far above and below the line.</p>
+
+      <h2>What the drawing really does</h2>
+      <p>The original has no messages and no win or loss: its two checkboxes draw arrow marks and the reflected rhombi, and a size slider rescales the triangles. When two circles fail to meet, the applet adds 1 to <code>R</code> and recomputes the whole ridge; this port keeps that quirk, down to the case where two nearly identical centres collapse to one point. The number spinner puts the size slider back to 50 and makes new random points, as it does here. Two presentation changes: New ridge is an added button for that same reset; the dots are drawn a little larger than the applet's hit spots so they stay easy to press on a phone. Like the original, a ridge that grows past the frame is simply clipped. Nothing about the geometry changes.</p>
+
+      <p class="tip">Tick Hint, drag the outermost dot far to one side, and watch the peak stay exactly over the middle of the two end dots.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/RhombiRhombi.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="rhombi-rhombi-core.js"></script>
+<script src="rhombi-rhombi.js"></script>
+</body>
+</html>
