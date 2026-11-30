@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rhombus in a Cyclic Quadrilateral &mdash; coolmaths</title>
+<meta name="description" content="Four dots slide around one circle. The bisectors of the angles at the crossings P and Q cut a four-sided shape from the quadrilateral — is it always a rhombus?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/rhombus-in-cyclic-quadri/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Rhombus in a Cyclic Quadrilateral">
+<meta property="og:description" content="Four dots slide around one circle. The bisectors of the angles at the crossings P and Q cut a four-sided shape from the quadrilateral — is it always a rhombus?">
+<meta property="og:url" content="https://coolmaths.ai/rhombus-in-cyclic-quadri/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .base-circle { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 8 6; }
+  #board .side-line { stroke: var(--ink); stroke-width: 1.5; opacity: 0.6; }
+  #board .quad { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
+  #board .bisector-q { stroke: var(--good); stroke-width: 2.4; }
+  #board .bisector-p { stroke: var(--highlight); stroke-width: 2.4; }
+  #board .rhombus-shape { fill: var(--accent); fill-opacity: 0.18; stroke: var(--accent); stroke-width: 2.6; }
+  #board .cross-dot { fill: var(--ink); }
+  #board .cut-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .mid-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 1.5; }
+  #board .corner-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .spin-handle { fill: var(--muted); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--highlight); stroke-width: 7; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    fill: var(--text);
+  }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="rhombus-in-cyclic-quadri" data-kind="demo">
+<main id="main">
+  <h1>Rhombus in a Cyclic Quadrilateral</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Four dots sit on one circle and two lines cross outside it; this is a picture to explore, with nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a coloured dot around the circle, or focus it and press the arrow keys (Shift for bigger steps). Tick the two buttons to show the four-sided shape and the names, spin the middle dot to turn everything, and press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 280" role="group"
+         aria-label="Four draggable corners A, B, C and D on a dashed circle, the crossings P and Q of their extended sides, the two angle-bisector lines, and the four points E, F, G and H where they cut the sides."></svg>
+    <p class="hint-line">The coloured corners stay on the dashed circle. The middle dot turns all four corners together. The green and orange lines are the two angle bisectors.</p>
+  </div>
+
+  <div class="controls">
+    <button id="rhombusBtn" type="button" aria-pressed="false">Show rhombus</button>
+    <button id="namesBtn" type="button" aria-pressed="false">Show names</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This is Problem 86 from R. Honsberger's <em>Mathematical Morsels</em>, illustrated by Alexander Bogomolny's Java applet. The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/RhombusInCyclicQuadri.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds that applet. Drag the four corners and watch the shape the two bisectors cut out; the surprising answer is in the equal lengths, but there is a catch in the applet's own choices.</p>
+
+      <h2>Two crossings, two bisectors</h2>
+      <p>Four points on one circle make a <a class="wiki-term" data-wiki="Cyclic_quadrilateral" href="https://en.wikipedia.org/wiki/Cyclic_quadrilateral" target="_blank" rel="noopener">cyclic quadrilateral</a> ABCD. Stretch opposite sides until they meet: AB meets CD at P, and AD meets BC at Q. The green line is the <a class="wiki-term" data-wiki="Angle_bisector" href="https://en.wikipedia.org/wiki/Angle_bisector" target="_blank" rel="noopener">bisector</a> of the angle at Q between QA and QB; the orange line is the bisector at P between PB and PC. They cut the four sides at E (on AB), F (on BC), G (on CD) and H (on AD), and they cross each other at S.</p>
+
+      <h2>Why the four sides come out equal</h2>
+      <p>Opposite angles of a cyclic quadrilateral add to 180°, so in the usual picture <code>∠BAD = ∠DCQ</code>: QC points away from QB along the same straight line. The two triangles AEQ and CGQ then share the angle at Q and have equal angles at A and C, so their third angles match: <code>∠AEQ = ∠CGQ</code>. Because those are also the angles at G on the straight line CD, triangle EGP is <a class="wiki-term" data-wiki="Isosceles_triangle" href="https://en.wikipedia.org/wiki/Isosceles_triangle" target="_blank" rel="noopener">isosceles</a> with <code>EP = GP</code>. The orange line through P is the <a class="wiki-term" data-wiki="Perpendicular_bisector" href="https://en.wikipedia.org/wiki/Perpendicular_bisector" target="_blank" rel="noopener">perpendicular bisector</a> of EG; by the same argument the green line through Q is the perpendicular bisector of FH. Their crossing S is the midpoint of both EG and FH, so EFGH is a <a class="wiki-term" data-wiki="Rhombus" href="https://en.wikipedia.org/wiki/Rhombus" target="_blank" rel="noopener">rhombus</a>.</p>
+      <p>The logic test swept all 1,820 ordered choices of four corners from a 16-position circle (1,405 give finite P and Q) and built the construction again with the true internal bisectors. Every one had four equal sides: the worst relative difference was 3.4 × 10<sup>−13</sup>. The equal-angles claim above held or became supplementary in every case, never something unrelated.</p>
+
+      <h2>Where the page is too strong</h2>
+      <p>The page says EFGH is <em>always</em> a rhombus. That is true for internal bisectors, but the applet picks a direction by the sign of a shoelace sum and sometimes rotates the wrong way. In 535 of the 1,405 workable positions one of QE or PF leaves its angle, and the four lengths then differ — a concrete counterexample is corners at 0°, 22.5°, 45° and 90° around the circle. This port keeps the applet's behaviour and says which bisector went astray in the status line; tick Show rhombus to see the difference. The applet also calls itself "Cyclic quadrilateral and incircles" in its about text, a leftover from a sibling applet: it draws no incircles. The Reset button and the dot that turns all four corners are additions for touch and keyboard players.</p>
+
+      <p class="tip">Drag one corner slowly past the spot where the status line stops saying "rhombus", and watch the green or orange bisector flip to the other side of its angle.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/RhombusInCyclicQuadri.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="rhombus-in-cyclic-quadri-core.js"></script>
+<script src="rhombus-in-cyclic-quadri.js"></script>
+</body>
+</html>
