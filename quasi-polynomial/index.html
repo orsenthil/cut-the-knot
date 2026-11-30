@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How Fast Is Quasi-Polynomial? &mdash; coolmaths</title>
+<meta name="description" content="Polynomial, quasi-polynomial, exponential: three ways a computer's work can grow. Slide the size up and watch which one blows past the age of the universe first.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/quasi-polynomial/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="How Fast Is Quasi-Polynomial?">
+<meta property="og:description" content="Polynomial, quasi-polynomial, exponential: three ways a computer's work can grow. Slide the size up and watch which one blows past the age of the universe first.">
+<meta property="og:url" content="https://coolmaths.ai/quasi-polynomial/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 40rem; padding: 0.8rem; }
+  #chart { width: 100%; height: auto; display: block; }
+  #chart .grid { stroke: var(--border); stroke-width: 1; }
+  #chart .axis-label { fill: var(--muted); font-size: 12px; }
+  #chart .curve { fill: none; stroke-width: 3; stroke-linejoin: round; }
+  #chart .poly { stroke: var(--good); } #chart .poly-t { fill: var(--good); }
+  #chart .quasi { stroke: var(--accent); } #chart .quasi-t { fill: var(--accent); }
+  #chart .expo { stroke: var(--bad); } #chart .expo-t { fill: var(--bad); }
+  #chart .universe { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 6 4; }
+  #chart .universe-t { fill: var(--ink); font-size: 12px; }
+  #chart .now { stroke: var(--muted); stroke-width: 1.5; }
+  #chart text { font-family: var(--font); }
+  #chart .lbl { font-size: 13px; font-weight: 700; }
+  .table { width: 100%; border-collapse: collapse; margin-top: 0.6rem; font-size: 0.95rem; }
+  .table th, .table td { padding: 0.3rem 0.4rem; text-align: left; border-bottom: 1px solid var(--border); }
+  .table td:last-child { font-family: var(--mono); text-align: right; }
+  .swatch { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 0.2rem; margin-right: 0.35rem; vertical-align: -0.05rem; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; flex-wrap: wrap; }
+  .controls input[type="range"] { width: min(10rem, 45vw); accent-color: var(--accent); }
+  input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+</style>
+</head>
+<body data-game="quasi-polynomial" data-kind="demo">
+<main id="main">
+  <h1>How Fast Is Quasi-Polynomial?</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#lattice-crypto">Lattice Cryptography</a><a class="tag" href="../index.html#algorithms">Algorithms</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Compare three ways a computer's work can grow as a puzzle gets bigger, and find where each one becomes impossible.<br>
+    <strong>How to play:</strong> Slide the size to make the puzzle bigger, and change the power to see the middle curve bend.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="chart" viewBox="0 0 560 340" role="img" aria-label="Number of digits in the step count against the size, for three kinds of growth"></svg>
+    <table class="table" aria-live="polite">
+      <thead><tr><th scope="col">Kind of growth</th><th scope="col">Steps</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <div class="controls">
+    <label>Size n = <output id="nOut">256</output> <input id="logn" type="range" min="1" max="12" step="1" value="8" aria-label="Size, as a power of two"></label>
+    <label>Power c = <output id="cOut">2</output> <input id="c" type="range" min="1" max="3" step="0.5" value="2" aria-label="Power c in the quasi-polynomial"></label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A headline that says "quasi-polynomial quantum algorithm" is a claim about how fast work grows. This page puts the three usual kinds of growth side by side, and measures them by the number of digits in the step count, a <a class="wiki-term" data-wiki="Logarithmic_scale" href="https://en.wikipedia.org/wiki/Logarithmic_scale" target="_blank" rel="noopener">logarithmic scale</a>, because otherwise one curve leaves the page at once.</p>
+
+      <h2>Polynomial and exponential</h2>
+      <p>A <a class="wiki-term" data-wiki="Time_complexity" href="https://en.wikipedia.org/wiki/Time_complexity" target="_blank" rel="noopener">polynomial-time</a> method takes about <code>n³</code> steps (or <code>n</code> to some other fixed power): doubling the size multiplies the work by 8. That is "easy" in complexity theory. An exponential method takes about <code>2ⁿ</code> steps: adding just one to the size doubles the work. The best known attacks on lattice cryptography, classical or quantum, are exponential in the dimension, which is a few hundred for ML-KEM.</p>
+
+      <h2>In between</h2>
+      <p>A quasi-polynomial takes <code>2<sup>(log₂ n)<sup>c</sup></sup></code> steps. With <code>c = 1</code> it is just <code>n</code>, a polynomial. With <code>c = 2</code> it is <code>n<sup>log₂ n</sup></code>: a power of <code>n</code> whose exponent creeps up slowly. It always ends up far below any exponential, but for small sizes it can be larger than a polynomial with a big power. At <code>n = 512</code> and <code>c = 2</code> it is <code>2⁸¹</code> steps, still out of reach, while <code>2⁵¹²</code> is unimaginable.</p>
+
+      <h2>What a quasi-polynomial attack would mean</h2>
+      <p>The dashed line marks about 10<sup>36</sup> steps, a billion billion steps a second for the age of the universe. If an algorithm for the lattices behind ML-KEM really ran in quasi-polynomial time, then as the dimension grows its cost would stay ever further below the exponential curve, so making the keys bigger would buy much less safety. That is why such claims are checked closely: which problem the algorithm solves, for which lattices, how good its answers are, and what the hidden constants are. Results for special lattices (integral ones, or small-rank modules) do not automatically carry over to the ones in use.</p>
+
+      <p class="tip">Set the power to 2 and find the size where the quasi-polynomial overtakes n³. Then find where it crosses the universe line.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    An original demo for coolmaths, on
+    <a href="https://en.wikipedia.org/wiki/Time_complexity#Quasi-polynomial_time" target="_blank" rel="noopener">quasi-polynomial time</a>
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="quasi-polynomial.js"></script>
+</body>
+</html>
