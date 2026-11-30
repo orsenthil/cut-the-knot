@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Revolving Circles &mdash; coolmaths</title>
+<meta name="description" content="Two still rings of diamond tiles sit around a dot. Can you make the circles seem to turn just by moving your head?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/revolving-circles/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Revolving Circles">
+<meta property="og:description" content="Two still rings of diamond tiles sit around a dot. Can you make the circles seem to turn just by moving your head?">
+<meta property="og:url" content="https://coolmaths.ai/revolving-circles/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .tile { stroke: var(--stage); stroke-width: 0.4; }
+  #board .tile-light { fill: var(--card); }
+  #board .tile-dark { fill: var(--ink); }
+  #board .tile-core { fill: var(--card); stroke: var(--border-strong); stroke-width: 0.5; }
+  #board .guide-circle {
+    fill: none; stroke: var(--muted); stroke-width: 1.4;
+    stroke-dasharray: 5 5; opacity: 0.75;
+  }
+  #board .centre-dot { fill: var(--ink); stroke: var(--stage); stroke-width: 1.5; }
+  #board .geom-handle { cursor: grab; stroke: var(--stage); stroke-width: 2.5; }
+  #board .centre-handle { fill: var(--ink); }
+  #board .ring-handle { fill: var(--accent); }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-end; }
+  .controls .field {
+    flex: 1 1 10rem; min-width: 0;
+    display: flex; flex-direction: column; gap: 0.15rem;
+  }
+  .controls .field label {
+    display: flex; justify-content: space-between; gap: 0.5rem;
+    font-size: 0.85rem; color: var(--muted);
+  }
+  .controls input[type="range"] {
+    width: 100%; min-height: 2rem; accent-color: var(--accent);
+  }
+  .controls button { min-height: 2.75rem; }
+  .hint-line {
+    margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem;
+  }
+</style>
+</head>
+<body data-game="revolving-circles" data-kind="demo">
+<main id="main">
+  <h1>Revolving Circles</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#paradoxes">Paradoxes</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Two rings of tiny diamond tiles sit around a dot, and the still picture can look as if it is turning; there is nothing to win.<br>
+    <strong>How to play:</strong> Drag a coloured dot, or focus it and use the arrow keys, to move the centre or change a circle. Slide the bars to change the rings, tick a ring to hide it, and press Reset to start over.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Two rings of two-tone diamond tiles around a centre dot, with draggable centre and ring handles"></svg>
+    <p class="hint-line">Look at the centre dot and gently move your head towards and away from the screen. The circles are still; only your view changes.</p>
+  </div>
+
+  <div class="controls">
+    <div class="field">
+      <label for="ni">Inner tiles <output id="niOut">30</output></label>
+      <input id="ni" type="range" min="20" max="45" step="1" value="30">
+    </div>
+    <div class="field">
+      <label for="ne">Outer tiles <output id="neOut">40</output></label>
+      <input id="ne" type="range" min="20" max="65" step="1" value="40">
+    </div>
+    <div class="field">
+      <label for="shade">Shade width <output id="shadeOut">4</output></label>
+      <input id="shade" type="range" min="4" max="11" step="1" value="4">
+    </div>
+    <div class="field">
+      <label for="dr">Outer offset <output id="drOut">20</output></label>
+      <input id="dr" type="range" min="0" max="38" step="1" value="20">
+    </div>
+    <div class="field">
+      <label for="df">Ring gap <output id="dfOut">40</output></label>
+      <input id="df" type="range" min="30" max="75" step="1" value="40">
+    </div>
+    <button id="innerBtn" type="button" aria-pressed="true">Inner ring: on</button>
+    <button id="innerLightBtn" type="button" aria-pressed="false">Inner shade: dark</button>
+    <button id="outerBtn" type="button" aria-pressed="true">Outer ring: on</button>
+    <button id="outerLightBtn" type="button" aria-pressed="false">Outer shade: dark</button>
+    <button id="guidesBtn" type="button" aria-pressed="false">Show circle guides</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Nothing in this picture moves, yet the two rings can seem to turn when you rock your head while watching the dot. The original <a href="https://www.cut-the-knot.org/Curriculum/Geometry/RevolvingCircles.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds the Java applet this port follows. The logic test rebuilt all of its polygons from the bytecode and compared them with the port across the whole slider space.</p>
+
+      <h2>One tile from four corners</h2>
+      <p><code>Reset()</code> starts with a side of <code>A = 12</code>. Its small tile has horizontal and vertical half-diagonals <code>A/4</code> and <code>A&radic;3/4</code>; the two-tone tile around it uses <code>(A + ShadeW)/4</code> and <code>(A + ShadeW)&radic;3/4</code>. Those make a <a class="wiki-term" data-wiki="Rhombus" href="https://en.wikipedia.org/wiki/Rhombus" target="_blank" rel="noopener">rhombus</a> of side 12 when the division comes out even. The test checked all four sides and both diagonals over every shade, offset and gap.</p>
+      <p>There is a quirk in the applet: <code>(A + ShadeW)/4</code> is whole-number division, while <code>&radic;3</code> is applied afterwards. For ShadeW 5, 6 or 7 the two-tone tile is a parallelogram, not a rhombus, and ShadeW 4 through 7 all draw the same outer corner. The port keeps that behaviour rather than tidying it away.</p>
+
+      <h2>Two circles, many copies</h2>
+      <p>The canvas is 400 by 300, so <code>R = min(width, height) &times; 7 / 20 = 105</code>. One ring of tiles is centred at radius <code>R + DR &minus; DF</code> and the other at <code>R + DR</code>; the gap between them is always the slider value DF. <code>DrawIShape</code> and <code>DrawEShape</code> copy each tile by a <a class="wiki-term" data-wiki="Rotation_(mathematics)" href="https://en.wikipedia.org/wiki/Rotation_(mathematics)" target="_blank" rel="noopener">rotation</a> of <code>2&pi;i/N</code> about the centre, with N from 20 to 45 inside and 20 to 65 outside. A 10-by-10 dark dot marks the middle. The test verified the counts, the angles, the radii and that every copy is a true rotation of the first one.</p>
+      <p>The small tiles in the two rings lean opposite ways about their local centres. That is the important geometry of the <a class="wiki-term" data-wiki="Pinna-Brelstaff_illusion" href="https://en.wikipedia.org/wiki/Optical_illusion" target="_blank" rel="noopener">Pinna&ndash;Brelstaff illusion</a>: with the eyes fixed on the middle, moving towards or away from the picture makes radial growth ambiguous with sideways motion, and each ring seems to turn, in opposite directions.</p>
+
+      <h2>What the page gets right, and what it misspells</h2>
+      <p>The page says the effect was found in 1999 by "B. Pinna and G. Grelstaff". The discovery date is the one given in later accounts, but the collaborator's name is <em>Brelstaff</em> (Gavin J. Brelstaff); the pair published it in <em>Vision Research</em> in 2000. The page also calls it a "recent discovery" &mdash; true when it was written, not now. The page states no formula or minimum to check.</p>
+      <p>Its observation that the illusion survives with only one circular arrangement is supported by the applet's two independent switches: Inner and Outer can be ticked separately, so either ring can stand alone. Whether a viewer still sees the turning with one ring is a question about vision, not something a logic test can settle; the port just lets you try it. The "light" switches swap the two tile shades and are greyed out when their ring is hidden, exactly as in the applet.</p>
+
+      <h2>Modern additions</h2>
+      <p>The sliders keep the applet's usable ranges, 20&ndash;45 and 20&ndash;65 tiles, shade 4&ndash;11, offset 0&ndash;38 and gap 30&ndash;75, obtained from the old scrollbars' <code>value, visible, minimum, maximum</code> settings. The three draggable dots, the optional guide <a class="wiki-term" data-wiki="Circle" href="https://en.wikipedia.org/wiki/Circle" target="_blank" rel="noopener">circles</a> and the Reset button are additions for exploration; the original had only scrollbars and checkboxes and a fixed middle dot.</p>
+
+      <p class="tip">Hide the outer ring, set the inner tile count to 20, then slide it to 45: the pattern changes a lot, but the dot in the middle never moves.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/RevolvingCircles.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="revolving-circles-core.js"></script>
+<script src="revolving-circles.js"></script>
+</body>
+</html>
