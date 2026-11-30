@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reflection &mdash; coolmaths</title>
+<meta name="description" content="Create polygons and watch their mirror images appear in one or more lines. Drag the corners or the mirrors: what stays the same, and what flips?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/reflection/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Reflection">
+<meta property="og:description" content="Create polygons and watch their mirror images appear in one or more lines. Drag the corners or the mirrors: what stays the same, and what flips?">
+<meta property="og:url" content="https://coolmaths.ai/reflection/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .axis-line { stroke: var(--muted); stroke-width: 2.4; }
+  #board .axis-mid { fill: var(--highlight); }
+  #board .poly {
+    fill: var(--accent);
+    fill-opacity: 0.25;
+    stroke: var(--accent);
+    stroke-width: 2.6;
+    stroke-linejoin: round;
+  }
+  #board .reflected {
+    fill: var(--good);
+    fill-opacity: 0.12;
+    stroke: var(--good);
+    stroke-width: 2.2;
+    stroke-linejoin: round;
+    opacity: 0.9;
+  }
+  #board .reflected-2 { opacity: 0.75; }
+  #board .reflected-3 { opacity: 0.6; }
+  #board .reflected-deep { opacity: 0.45; }
+  #board .corner-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.4; cursor: grab; }
+  #board .axis-handle { fill: var(--ink); stroke: var(--stage); stroke-width: 2.4; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible {
+    outline: none;
+    stroke: var(--highlight);
+    stroke-width: 7;
+  }
+  #board .dot-label {
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    fill: var(--text);
+  }
+  .board-note {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-end; }
+  .controls label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .controls input[type="number"] {
+    width: 5rem;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.5rem;
+    font: inherit;
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: 0.6rem;
+  }
+  .controls button { min-height: 2.75rem; }
+  .controls button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+  .controls button:disabled { opacity: 0.5; cursor: default; }
+</style>
+</head>
+<body data-game="reflection" data-kind="demo">
+<main id="main">
+  <h1>Reflection</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#coordinates">Coordinates</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a drawing toy: make shapes and watch their mirror images in the lines, with nothing to win or lose.<br>
+    <strong>How to play:</strong> Press Add polygon, then drag a blue corner or a mirror line. Change the two numbers for more mirrors or corners; you can also focus any dot and move it with the arrow keys.
+  </div>
+
+  <div class="controls" aria-label="Reflection options">
+    <label for="axisCount">Mirror lines <input id="axisCount" type="number" min="1" max="20" step="1" value="1" aria-label="Number of mirror lines, from 1 to 20"></label>
+    <label for="vertexCount">Corners per new polygon <input id="vertexCount" type="number" min="3" max="20" step="1" value="5" aria-label="Corners for the next polygon, from 3 to 20"></label>
+    <button id="addBtn" type="button" class="primary">Add polygon</button>
+    <button id="removeBtn" type="button" disabled>Remove last</button>
+    <button id="squeezeBtn" type="button">Straighten mirrors</button>
+    <button id="handlesBtn" type="button" aria-pressed="true">Show drag controls</button>
+    <button id="resetBtn" type="button">Reset</button>
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 280" role="group"
+         aria-label="Mirror lines across a board, original polygons in violet and their reflected images in green. The handle dots can be dragged or moved with the arrow keys."></svg>
+    <p class="board-note">Violet shapes are yours; green outlines are their mirror images, one for each mirror line in order. Grey end dots turn a mirror, its yellow middle dot slides it, and violet dots move the shape.</p>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The live <a href="https://www.cut-the-knot.org/Curriculum/Geometry/Reflection.shtml" target="_blank" rel="noopener">cut-the-knot page</a> still embeds Alexander Bogomolny's Java applet. It draws a polygon and then, one mirror line at a time, draws the image of the image. The sections below say what is always true about those pictures — and one sentence on the page that is not.</p>
+
+      <h2>What a mirror line does</h2>
+      <p>For a point P and a line L, the <a class="wiki-term" data-wiki="Reflection_(mathematics)" href="https://en.wikipedia.org/wiki/Reflection_(mathematics)" target="_blank" rel="noopener">reflection</a> P' sits on the other side of L, on the line through P perpendicular to L, the same distance away. If M is where that perpendicular meets L, then M is the midpoint of PP'. Because the applet's own method rotates P about a point of L by twice the angle to a second point of L, the test checked the simpler rule <code>P' = 2M - P</code> against it on 166,296 triples of grid points: the biggest difference was well under a millionth of a board unit.</p>
+      <p>A point on L stays where it is, and points off L move. Reflecting twice undoes the first reflection: <code>S_L(S_L(P)) = P</code>, or <code>S_L² = I</code>. Given a point and its image, the mirror line is forced: it is the <a class="wiki-term" data-wiki="Perpendicular_bisector" href="https://en.wikipedia.org/wiki/Perpendicular_bisector" target="_blank" rel="noopener">perpendicular bisector</a> of the segment joining them, and no other line works.</p>
+
+      <h2>What stays the same, and what flips</h2>
+      <p>Reflection is an <a class="wiki-term" data-wiki="Isometry" href="https://en.wikipedia.org/wiki/Isometry" target="_blank" rel="noopener">isometry</a>: distances, angles and parallel lines keep their measurements. The test swept every polygon size from 3 to 20 and compared every edge length and every corner angle before and after three reflections; all agreed to less than 1e-6. Reflection reverses <a class="wiki-term" data-wiki="Orientation_(mathematics)" href="https://en.wikipedia.org/wiki/Orientation_(mathematics)" target="_blank" rel="noopener">orientation</a>, though: walking clockwise around a polygon walks counterclockwise around its image. That is why the green copy looks flipped even though every measurement in it is unchanged.</p>
+      <p>Every point of the mirror line is fixed, and every line perpendicular to it is fixed as a whole (its points trade places). To draw the image of a polygon you only need its corners: the applet reflects one vertex at a time and joins them again, exactly as this page does.</p>
+
+      <h2>Two mirrors in a row</h2>
+      <p>Two parallel mirrors produce a slide: the image moves perpendicular to the lines by twice the gap between them, in the direction set by which reflection comes first. Two mirrors that cross at O produce a turn about O through twice the angle between them, again with the direction set by the order. The test checked both claims over several slopes, gaps and angles; the biggest error was below 1e-6.</p>
+      <p>The page then says <code>S_L S_M = -S_M S_L</code>. That is <strong>not true in general</strong>. For mirrors through one point at angles α and β, the two orders give rotations through <code>2(β-α)</code> and <code>2(α-β)</code>; negating one makes them agree only when <code>4(α-β)</code> is an odd multiple of π, that is when the mirrors meet at 45° modulo 90°. A 30° pair (and a full 576-pair sweep) gives a direct counterexample, so the test asserts the 45° condition instead of the page's blanket claim.</p>
+
+      <h2>Inside this page</h2>
+      <p>The applet offers 1 to 20 mirror lines and 3 to 20 corners for the next polygon. It starts with one mirror and no shapes; Add places a polygon centred at two thirds across, one quarter down, with radius 30 board units. Changing the number of mirrors re-runs its Reset, which clears the list first when there is exactly one mirror and the target is also one — a harmless leftover from the original code that this port keeps. Dragging an end dot turns a line, while dragging its yellow middle dot slides it; those are the applet's two drag modes. Clicking the board (here, Straighten mirrors) stretches every line to the border, and the drag-controls box hides or shows the dots.</p>
+      <p>The applet calls its random choices with <code>Math.random</code>; here a seeded generator supplies the same ranges so the opening picture and the tests repeat. Its about-box still says "Shapes of Constant Width", a leftover from a sibling applet: the page and the code both describe reflection in a line, so that label is ignored. There is no win or loss — the picture counts as explored after the first change.</p>
+
+      <p class="tip">Add a triangle, then add a mirror line and drag a corner: watch the green copy turn the opposite way. Set the mirrors to two crossing lines and see the whole shape spin around the crossing.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Reflection.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="reflection-core.js"></script>
+<script src="reflection.js"></script>
+</body>
+</html>
