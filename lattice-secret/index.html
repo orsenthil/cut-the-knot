@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lattice Secret Message &mdash; coolmaths</title>
+<meta name="description" content="Two pairs of arrows make the very same dots, but only the short pair can tell where a shaken point came from. See why a long, skinny basis makes a public key and a short one a private key.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/lattice-secret/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Lattice Secret Message">
+<meta property="og:description" content="Two pairs of arrows make the very same dots, but only the short pair can tell where a shaken point came from. See why a long, skinny basis makes a public key and a short one a private key.">
+<meta property="og:url" content="https://coolmaths.ai/lattice-secret/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 32rem; padding: 0.8rem; }
+  #board { width: 100%; height: auto; display: block; touch-action: manipulation; }
+  #board .dot { fill: var(--muted); }
+  #board .cell { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 0.08; }
+  #board .arrow { stroke: var(--ink); stroke-width: 0.22; stroke-linecap: round; }
+  #board .sent { fill: var(--ink); }
+  #board .sent.picked { fill: var(--accent); stroke: var(--ink); stroke-width: 0.1; }
+  #board .truth { fill: none; stroke: var(--good); stroke-width: 0.18; }
+  #board .read-ok { fill: var(--good); }
+  #board .read-bad { fill: var(--bad); }
+  #board .link { stroke: var(--ink); stroke-width: 0.08; stroke-dasharray: 0.3 0.2; }
+  #board .safe { fill: none; stroke: var(--border-strong); stroke-width: 0.06; stroke-dasharray: 0.2 0.2; }
+  .points { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; margin-top: 0.7rem; }
+  .points button { min-width: 3.4rem; font-family: var(--mono); }
+  .points button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
+  .readout { font-size: 0.95rem; margin: 0.6rem 0 0; text-align: center; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; }
+  .controls input[type="range"] { width: min(9rem, 40vw); accent-color: var(--accent); }
+  input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+</style>
+</head>
+<body data-game="lattice-secret" data-kind="demo">
+<main id="main">
+  <h1>Lattice Secret Message</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#lattice-crypto">Lattice Cryptography</a><a class="tag" href="../index.html#coordinates">Coordinates</a><a class="tag" href="../index.html#algorithms">Algorithms</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Six secret dots were sent with a little shake; see which pair of arrows can tell where each one really came from.<br>
+    <strong>How to play:</strong> Pick a point, then switch between the short arrows and the long arrows. Turn up the shake to see when even the short arrows get it wrong.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="-15 -15 30 30" role="img" aria-label="The lattice, the six sent points and the rounding cell"></svg>
+    <div id="points" class="points" role="group" aria-label="Sent points"></div>
+    <p id="readout" class="readout" aria-live="polite"></p>
+  </div>
+
+  <div class="controls">
+    <label><input type="radio" name="basis" value="good" checked> Short arrows (private key)</label>
+    <label><input type="radio" name="basis" value="bad"> Long arrows (public key)</label>
+    <label>Shake <input id="noise" type="range" min="0" max="3" step="0.5" value="1.5"> <output id="noiseOut">1.5</output></label>
+    <button id="newBtn" type="button" class="primary">New message</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Here a lattice becomes a lock. Everyone may know the dots, but only the holder of a short basis can undo the shake. This is the idea behind the <a class="wiki-term" data-wiki="GGH_encryption_scheme" href="https://en.wikipedia.org/wiki/GGH_encryption_scheme" target="_blank" rel="noopener">GGH scheme</a>, and in spirit behind <a class="wiki-term" data-wiki="Learning_with_errors" href="https://en.wikipedia.org/wiki/Learning_with_errors" target="_blank" rel="noopener">Learning With Errors</a>, on which today's standard ML-KEM is built.</p>
+
+      <h2>Two keys, one lattice</h2>
+      <p>The private arrows are <code>g₁ = (5, 1)</code> and <code>g₂ = (−1, 4)</code>. The public ones are <code>p₁ = 3g₁ + 4g₂ = (11, 19)</code> and <code>p₂ = 5g₁ + 7g₂ = (18, 33)</code>. The numbers <code>3·7 − 4·5 = 1</code>, so each pair can be rebuilt from the other and both make the same dots, with the same area 21 per dot.</p>
+
+      <h2>Rounding with a basis</h2>
+      <p>To read a shaken point <code>c</code>, write it as <code>c = t₁·b₁ + t₂·b₂</code>, round <code>t₁</code> and <code>t₂</code> to whole numbers, and take that dot. This is <a class="wiki-term" data-wiki="Closest_vector_problem" href="https://en.wikipedia.org/wiki/Closest_vector_problem" target="_blank" rel="noopener">Babai's rounding</a>. Every point in the shaded cell around a dot rounds to that dot. The short arrows give a fat cell: any shake shorter than half its smallest height, about 2.06 here, is always undone (the dashed circle). The long arrows give a thin sliver with a safe radius of only 0.28. The logic test checked both radii, and over 500 messages at shake 1.5 the short arrows read all 3000 points right while the long arrows read only 706.</p>
+
+      <h2>Why not just look?</h2>
+      <p>In the plane your eye finds the nearest dot at once, whatever the arrows. The real systems use lattices of hundreds of dimensions, where there is nothing to look at. Finding the nearest dot without a short basis there is the closest vector problem, and the best known methods, even on a quantum computer, take time that grows exponentially with the dimension. Claims of faster quantum algorithms for special lattices (integral ones, or modules over cyclotomic rings, see the necklace page) are exactly why researchers watch this field so closely.</p>
+
+      <p class="tip">Set the shake to 2 and switch keys: the short arrows still never miss. At 2.5 or 3, find a point they get wrong, and look at where it landed in its cell.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    An original demo for coolmaths, on
+    <a href="https://en.wikipedia.org/wiki/Lattice-based_cryptography" target="_blank" rel="noopener">lattice-based cryptography</a>
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="lattice-secret-core.js"></script>
+<script src="lattice-secret.js"></script>
+</body>
+</html>
