@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Same Grid, Different Arrows &mdash; coolmaths</title>
+<meta name="description" content="Two arrows make a grid of dots, and many other pairs make the very same grid. Add and subtract the arrows to find the shortest pair: easy here, but why does it stump computers in 500 dimensions?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/lattice-basis/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Same Grid, Different Arrows">
+<meta property="og:description" content="Two arrows make a grid of dots, and many other pairs make the very same grid. Add and subtract the arrows to find the shortest pair: easy here, but why does it stump computers in 500 dimensions?">
+<meta property="og:url" content="https://coolmaths.ai/lattice-basis/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 32rem; padding: 0.8rem; }
+  #board { width: 100%; height: auto; display: block; }
+  #board .dot { fill: var(--muted); }
+  #board .axis { stroke: var(--border); stroke-width: 0.04; }
+  #board .cell { fill: var(--accent-soft); stroke: var(--border-strong); stroke-width: 0.04; stroke-dasharray: 0.15 0.1; }
+  #board .arrow-a line { stroke: var(--accent); } #board .arrow-a polygon, #board .arrow-a text { fill: var(--accent); }
+  #board .arrow-b line { stroke: var(--ink); } #board .arrow-b polygon, #board .arrow-b text { fill: var(--ink); }
+  #board .arrow line { stroke-linecap: round; }
+  #board text { font-weight: 800; stroke: none; }
+  .readout { white-space: pre-line; font-family: var(--mono); font-size: 0.9rem; margin: 0.6rem 0 0; text-align: center; }
+  .moves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.7rem; }
+  .moves button { font-family: var(--mono); font-size: 1rem; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; }
+  select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+</style>
+</head>
+<body data-game="lattice-basis" data-kind="game">
+<main id="main">
+  <h1>Same Grid, Different Arrows</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#lattice-crypto">Lattice Cryptography</a><a class="tag" href="../index.html#algorithms">Algorithms</a><a class="tag" href="../index.html#number-theory">Number Theory</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Two arrows make a grid of dots; make both arrows as short as they can be without changing the dots.<br>
+    <strong>How to play:</strong> Press a button to add one arrow to the other, or take one away from the other. Try to finish in the fewest moves.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="-6 -6 12 12" role="img" aria-label="The grid of dots with the two arrows a and b"></svg>
+    <p id="readout" class="readout" aria-live="polite"></p>
+    <div class="moves" role="group" aria-label="Moves">
+      <button type="button" data-move="a+b" aria-label="Replace a by a plus b">a ← a + b</button>
+      <button type="button" data-move="a-b" aria-label="Replace a by a minus b">a ← a − b</button>
+      <button type="button" data-move="b+a" aria-label="Replace b by b plus a">b ← b + a</button>
+      <button type="button" data-move="b-a" aria-label="Replace b by b minus a">b ← b − a</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <label>Puzzle <select id="puzzle"></select></label>
+    <button id="hintBtn" type="button">Hint</button>
+    <button id="undoBtn" type="button">Undo</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This page starts a path towards <a class="wiki-term" data-wiki="Lattice-based_cryptography" href="https://en.wikipedia.org/wiki/Lattice-based_cryptography" target="_blank" rel="noopener">lattice-based cryptography</a>, the kind of encryption chosen to survive quantum computers. Its security rests on one question that is easy on this page and seems hopeless in a few hundred dimensions: given some arrows, find the shortest ones.</p>
+
+      <h2>One lattice, many bases</h2>
+      <p>The dots <code>i·a + j·b</code>, for all whole numbers <code>i</code> and <code>j</code>, form a <a class="wiki-term" data-wiki="Lattice_(group)" href="https://en.wikipedia.org/wiki/Lattice_(group)" target="_blank" rel="noopener">lattice</a>, and <code>a, b</code> is a basis of it. Every move can be undone (<code>a + b</code> then <code>− b</code>), so the old arrows can always be rebuilt from the new ones: the dots never change. The shaded parallelogram changes shape, but never its area <code>|a<sub>x</sub>b<sub>y</sub> − a<sub>y</sub>b<sub>x</sub>|</code>, the <a class="wiki-term" data-wiki="Determinant" href="https://en.wikipedia.org/wiki/Determinant" target="_blank" rel="noopener">determinant</a>. It is the area each dot "owns".</p>
+
+      <h2>Euclid's algorithm with arrows</h2>
+      <p>Lagrange and Gauss showed how to win in two dimensions: keep taking the shorter arrow from the longer one (or adding it, if they point apart) while that makes it shorter. It is <a class="wiki-term" data-wiki="Euclidean_algorithm" href="https://en.wikipedia.org/wiki/Euclidean_algorithm" target="_blank" rel="noopener">Euclid's algorithm</a> for the gcd, done with vectors instead of numbers. The Hint button makes exactly that move. The logic test checked every puzzle by searching all short move sequences, and following the hint always finishes in par, the fewest moves possible.</p>
+
+      <h2>Why it gets hard</h2>
+      <p>The end result is a <a class="wiki-term" data-wiki="Lattice_reduction" href="https://en.wikipedia.org/wiki/Lattice_reduction" target="_blank" rel="noopener">reduced basis</a>: its shorter arrow is the shortest dot that is not the origin. In 2 dimensions the greedy method always works. In <code>n</code> dimensions the best known methods (the LLL algorithm and its successors) only find arrows that are short-ish, and finding the truly shortest one takes time that grows exponentially with <code>n</code>. Encryption such as ML-KEM hides its key in a lattice of about 500 to 1000 dimensions, handing out only long, skinny arrows.</p>
+
+      <p class="tip">Watch the shaded parallelogram as you play: it gets squarer, never bigger or smaller. Can you see why a square-ish cell means short arrows?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    An original game for coolmaths, on
+    <a href="https://en.wikipedia.org/wiki/Lattice-based_cryptography" target="_blank" rel="noopener">lattice-based cryptography</a>
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="lattice-basis-core.js"></script>
+<script src="lattice-basis.js"></script>
+</body>
+</html>
