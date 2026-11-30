@@ -11,14 +11,14 @@ the model's memory of Bogomolny.
 ## Connect
 
 ```sh
-claude mcp add --transport http coolmaths https://coolmaths-tutor.fly.dev/mcp
+claude mcp add --transport http coolmaths https://tutor.coolmaths.ai/mcp
 ```
 
 On claude.ai or Claude Desktop: **Settings → Connectors → add a custom
 connector** with the same URL. `/mcp` is read-only, public and needs no
 sign-in.
 
-`https://coolmaths-tutor.fly.dev/mcp/me` is the same server plus the
+`https://tutor.coolmaths.ai/mcp/me` is the same server plus the
 [personal tools](#personal-tools-mcpme) for one signed-in player. Add it as
 a connector the same way; the client is sent to the coolmaths sign-in page,
 where the player signs in with Google or GitHub and allows the connection

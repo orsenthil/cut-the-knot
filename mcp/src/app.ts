@@ -21,7 +21,7 @@ export interface AppOptions extends Omit<HttpDeps, "oauth"> {
   /** OAuth sign-in for /mcp/me. Leave out to run without it. */
   oauth?: {
     provider: CoolmathsOAuthProvider;
-    /** This server's public address, e.g. https://coolmaths-tutor.fly.dev */
+    /** This server's public address, e.g. https://tutor.coolmaths.ai */
     publicUrl: string;
     signInOrigins: string[];
   };
