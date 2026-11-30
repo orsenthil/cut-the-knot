@@ -10189,6 +10189,32 @@ check("a nonsense position throws, for my_position to report", threw);
   })());
 }
 
+/* ------------------------------------------------ Lattice Cryptography path */
+{
+  const lb = read["lattice-basis"];
+  check("lattice-basis: one move b - a on puzzle 1 leaves b = (2, 1), not yet reduced, hint b - a again",
+    lb?.puzzle === 1 && lb.b.join() === "2,1" && lb.moves === 1 && lb.reduced === false && lb.nextHint === "b-a" && lb.area === 1);
+  const won = at("lattice-basis", { puzzle: 7, a: [-3, 1], b: [-1, 0], moves: 7 });
+  check("lattice-basis: puzzle 8 at (-3, 1), (-1, 0) is not reduced; (1, 0), (0, 1) is", won.reduced === false && at("lattice-basis", { puzzle: 7, a: [0, 1], b: [1, 0], moves: 7 }).won === true);
+  const r = runGameLogic("lattice-basis", "reduce", { a: [8, 3], b: [19, 7] });
+  check("lattice-basis: reduce (8, 3), (19, 7) gives minima 1 and 1, area 1", r.successiveMinimaSquared.join() === "1,1" && r.area === 1);
+  check("lattice-basis: a flat basis is refused", (() => { try { runGameLogic("lattice-basis", "reduce", { a: [1, 2], b: [2, 4] }); return false; } catch { return true; } })());
+}
+{
+  const ls = read["lattice-secret"];
+  check("lattice-secret: the saved view is the public key on point 2, and the private key reads all six",
+    ls?.key === "long arrows (public)" && ls.picked.number === 2 && ls.readRight.private === 6 && ls.safeRadius.private === 2.059 && ls.safeRadius.public === 0.279);
+  const r = runGameLogic("lattice-secret", "round", { point: [4.6, 1.3] });
+  check("lattice-secret: (4.6, 1.3) rounds to g1 = (5, 1) with the private key", r.roundedWithPrivate.join() === "5,1" && r.nearest.join() === "5,1");
+}
+{
+  const rn = read["ring-necklace"];
+  check("ring-necklace: one click on bead 1 solves puzzle 1 (x times a)", rn?.puzzle === 1 && rn.solved === true && rn.product.join() === "-4,1,2,3");
+  const m = runGameLogic("ring-necklace", "multiply", { a: [1, 2, 3, 4], s: [0, 0, 0, 1] });
+  check("ring-necklace: x^3 (1, 2, 3, 4) = (-2, -3, -4, 1)", m.product.join() === "-2,-3,-4,1" && m.turnedCopies.length === 1);
+  check("ring-necklace: s of the wrong length is refused", (() => { try { runGameLogic("ring-necklace", "multiply", { a: [1, 2], s: [1] }); return false; } catch { return true; } })());
+}
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);

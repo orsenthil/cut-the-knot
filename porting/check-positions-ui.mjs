@@ -1489,6 +1489,16 @@ const GAMES = {
   "rhombi-rhombi": (page) => dragFirstHandle(page),
   "rhombus-in-cyclic-quadri": (page) => dragFirstHandle(page),
   "right-angle": (page) => dragFirstHandle(page),
+  "lattice-basis": async (page) => {
+    await page.click('[data-move="b-a"]');
+  },
+  "lattice-secret": async (page) => {
+    await page.check('input[name="basis"][value="bad"]');
+    await page.click("#points button:nth-child(2)");
+  },
+  "ring-necklace": async (page) => {
+    await page.click('#neckS [data-i="1"]');
+  },
   "real-cross-tessellation": (page) => dragFirstHandle(page),
   "pyth-i47-pww-unfolded": (page) => dragFirstHandle(page),
   "pyth-in-para": (page) => dragFirstHandle(page),
