@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reverse Spokes &mdash; coolmaths</title>
+<meta name="description" content="A wheel of grey slices starts to turn, yet its spokes seem to slide the other way. Can you catch a spoke not moving at all?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/reverse-spokes/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Reverse Spokes">
+<meta property="og:description" content="A wheel of grey slices starts to turn, yet its spokes seem to slide the other way. Can you catch a spoke not moving at all?">
+<meta property="og:url" content="https://coolmaths.ai/reverse-spokes/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .wheel-sector { stroke: none; }
+  #board .wheel-spoke { stroke: #007c00; stroke-linecap: round; }
+  #board .wheel-rim { fill: none; stroke: #007c00; }
+  #board .wheel-centre { fill: #007c00; }
+  #board .wheel-dot { fill: #ffffff; stroke: #007c00; stroke-width: 2; }
+  #board .watch-handle {
+    fill: var(--accent);
+    stroke: var(--stage);
+    stroke-width: 12;
+    cursor: grab;
+  }
+  #board .dot-marker { fill: var(--good); }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--highlight); stroke-width: 16; }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .controls button { min-height: 2.75rem; }
+  .field { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.95rem; }
+  .field input {
+    width: 5rem;
+    max-width: 100%;
+    min-height: 2.75rem;
+    font: inherit;
+    color: var(--text);
+    background: var(--stage);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    padding: 0.25rem 0.4rem;
+  }
+  .field input:disabled { opacity: 0.55; }
+  .field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+</style>
+</head>
+<body data-game="reverse-spokes" data-kind="demo">
+<main id="main">
+  <h1>Reverse Spokes</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> A wheel of grey slices turns, but its green spokes really stay still; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Press Start or Stop, tick Show dots, and change Pen width, # Spokes and Speed. Drag the two markers, or focus them and use the arrow keys, to follow one spoke and one dot; Reset returns to the first frame.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 320" role="group"
+         aria-label="A wheel of grey sectors with fixed green spokes and optional dots, and two draggable markers for following a spoke and a dot."></svg>
+    <p class="hint-line">The rim marker follows a spoke; the green marker follows a dot. Neither marker changes the wheel: they are here so you can check that both really stay put.</p>
+  </div>
+
+  <div class="controls">
+    <button id="startBtn" type="button" class="primary" aria-pressed="false">Start</button>
+    <button id="dotsBtn" type="button" aria-pressed="false">Show dots</button>
+    <label class="field" for="widthIn"><span>Pen width</span><input id="widthIn" type="number" min="1" max="12" step="1" value="1" inputmode="numeric"></label>
+    <label class="field" for="spokesIn"><span># Spokes</span><input id="spokesIn" type="number" min="4" max="60" step="2" value="20" inputmode="numeric"></label>
+    <label class="field" for="speedIn"><span>Speed</span><input id="speedIn" type="number" min="5" max="200" step="5" value="100" inputmode="numeric"></label>
+    <button id="resetBtn" type="button">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The original page calls this an <a class="wiki-term" data-wiki="Optical_illusion" href="https://en.wikipedia.org/wiki/Optical_illusion" target="_blank" rel="noopener">optical illusion</a>. The moving thing is a set of grey slices; the spokes you think you see moving never change their angles at all. This port reproduces the applet's drawing formulas exactly and adds two markers you can hold on to while you watch.</p>
+
+      <h2>What actually turns</h2>
+      <p>There are <code>N</code> sectors. On frame <code>I</code>, sector <code>j</code> starts at <code>round(360(I + j)/N)</code> degrees and spans <code>round(360/N)</code> degrees. Each tick adds one to <code>I</code>, wrapping back to 0 after <code>N</code> ticks, so the grey wheel moves about <code>360/N</code> degrees per frame. Spoke <code>k</code> always sits at <code>2&pi;k/N</code>, and its dot (when shown) at <code>2R/3</code> along that same ray, with <code>R = round(min(width, height)/2 &minus; 50)</code>. Neither formula contains <code>I</code>. That is the <a class="wiki-term" data-wiki="Invariant_(mathematics)" href="https://en.wikipedia.org/wiki/Invariant_(mathematics)" target="_blank" rel="noopener">invariant</a> behind the trick: the spokes are fixed, so their apparent backwards <a class="wiki-term" data-wiki="Rotation" href="https://en.wikipedia.org/wiki/Rotation" target="_blank" rel="noopener">rotation</a> is something your eyes supply.</p>
+      <p>The logic test compared the sectors, spokes and dots of this core against a second transcription of the applet's own drawing methods for every legal spoke count (4 to 60 by 2) and every frame: 37,816 sector frames, with the spokes and dots identical in all 928 frames. The page says on close inspection the spokes move only a little and then creep back, and that other spokes seem to move even while you watch one. Both are reports of what people see; the bytecode gives the spokes no motion whatsoever, so those sentences cannot be checked as geometric claims. The white dots are fixed with their spokes too.</p>
+
+      <h2>The greys that pass by</h2>
+      <p>The applet builds only <code>N/2</code> greys, from <code>25 + trunc(400k/N)</code> for <code>k = 0, 1, &hellip;, N/2 &minus; 1</code>. Sector <code>j</code> uses grey <code>j</code> for the first half and grey <code>N &minus; j &minus; 1</code> for the second, so the tones brighten and then darken around the wheel. As the sectors turn, each fixed spoke sees the whole sequence pass over it, rising to the lightest grey and falling again. The test checked that symmetry and that full sweep for all 29 spoke counts.</p>
+      <p>The page suggests that thickening the spokes or using more of them weakens the illusion, and that with many spokes they stop appearing to move and merely brighten as dark bands pass. Those last steps are about <a class="wiki-term" data-wiki="Contrast_(vision)" href="https://en.wikipedia.org/wiki/Contrast_(vision)" target="_blank" rel="noopener">contrast</a> and perception, and no amount of pixel checking can prove them. What geometry can confirm is that the controls reach those settings (width 1 to 12, spokes 4 to 60), that the gap between spokes shrinks as <code>N</code> grows, and that a grey really does sweep past every spoke. The page's closing thought, that contrast explains the effect, agrees with the drawing: only the grey bands move.</p>
+
+      <h2>Speeds and small quirks</h2>
+      <p>The applet's three number spinners run from 1 to 12 (pen width, step 1), 4 to 60 (spokes, step 2) and 5 to 200 (speed, step 5), starting at 1, 20 and 100. Speed is turned into a frame period of <code>200 &minus; speed</code> milliseconds, and the animation thread never sleeps less than 1 ms; the Speed spinner is disabled while the wheel runs, just as in the original. At the largest width and 60 spokes the green strokes fill the whole disk, exactly as the applet's pixel widths do. Start and Stop share one button whose original labels were <code>"  Start"</code> and <code>"  Stop"</code> (the leading spaces are dropped here).</p>
+      <p>One faithful rounding quirk: <code>N &times; round(360/N)</code> is not always 360, but each sector start is rounded separately, so after <code>N</code> frames the picture returns exactly to where it began. The applet's own info string still says "Pythagorean Theorem, Proof #36", a harmless leftover from a sibling applet rather than a claim about this one. The two draggable markers, the Reset button and the spoken status line are additions for players who do not use a mouse; none of them changes the wheel.</p>
+
+      <p class="tip">Set the spokes to 60, tick Show dots, and watch one green dot while the light bands pass: the dot never leaves its spot.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ReverseSpokes.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="reverse-spokes-core.js"></script>
+<script src="reverse-spokes.js"></script>
+</body>
+</html>
