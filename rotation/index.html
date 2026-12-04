@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rotation &mdash; coolmaths</title>
+<meta name="description" content="Turn shapes around points you can drag, one turn after another. When do several turns add up to nothing more than a slide?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/rotation/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Rotation">
+<meta property="og:description" content="Turn shapes around points you can drag, one turn after another. When do several turns add up to nothing more than a slide?">
+<meta property="og:url" content="https://coolmaths.ai/rotation/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The picture, the red-armed dials and the pink spokes are the game's own
+     objects; everything else uses the tokens of assets/site.css. */
+  :root { --spoke: #d9719b; }
+  #stage { width: 100%; max-width: 40rem; padding: 0.6rem; }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+  }
+  #board polygon { stroke: var(--ink); stroke-width: 1.2; fill-opacity: 0.5; stroke-linejoin: round; }
+  #board polygon.original { stroke-width: 2.4; cursor: move; }
+  #board polygon.image { pointer-events: none; }
+  #board .spoke { stroke: var(--spoke); stroke-width: 1; pointer-events: none; }
+  #board .point { fill: transparent; stroke: var(--accent); cursor: grab; }
+  #board .centre { stroke-width: 3.5; }
+  #board .corner { stroke-width: 2; }
+  #board .corner.hidden { display: none; }
+  #board .number {
+    fill: var(--text);
+    font: 700 22px var(--font);
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    pointer-events: none;
+  }
+  #board :focus { outline: none; }
+  #board :focus-visible { outline: none; stroke: var(--highlight); stroke-width: 6; }
+  #dials {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(5.5rem, 100%), 1fr));
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+  }
+  .dial {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    padding: 0.3rem;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .dial:focus-visible { outline: 3px solid var(--highlight); outline-offset: 1px; }
+  .dial svg { width: 100%; max-width: 6rem; height: auto; }
+  .dial .rim { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+  .dial .arm { stroke: var(--bad); stroke-width: 2; }
+  .dial .knob { fill: var(--stage); stroke: var(--accent); stroke-width: 3; }
+  .hint-line { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+  .controls label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; min-height: 2.75rem; }
+  .controls select, .controls button { min-height: 2.75rem; max-width: 100%; }
+  .controls input[type="checkbox"] { width: 1.3rem; height: 1.3rem; }
+</style>
+</head>
+<body data-game="rotation" data-kind="demo">
+<main id="main">
+  <h1>Rotation</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#coordinates">Coordinates</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Turn shapes around points and watch where they go; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Press Add shape, then drag the blue circles, a whole shape, or the point on a dial (or pick one with Tab and press the arrow keys).
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 600 500" role="group"
+         aria-label="The picture: your shapes, their turned copies and the numbered centres of rotation."></svg>
+    <div id="dials" role="group" aria-label="One dial for each rotation"></div>
+    <p class="hint-line">The thick-edged shapes are yours; copy after copy follows rotation 1, 2, 3 and so on. Arrow keys move a focused item (Shift for bigger steps).</p>
+  </div>
+
+  <div class="controls">
+    <label>Sides <select id="sidesSel" aria-label="Number of sides of the next shape, 3 to 20"></select></label>
+    <button id="addBtn" type="button" class="primary">Add shape</button>
+    <button id="removeBtn" type="button">Remove last</button>
+    <label>Rotations <select id="nSel" aria-label="Number of rotations, 1 to 20"></select></label>
+    <label><input id="linesBox" type="checkbox"> Show lines</label>
+    <label><input id="dragsBox" type="checkbox"> Show drag controls</label>
+    <button id="newBtn" type="button">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A <a class="wiki-term" data-wiki="Rotation_(mathematics)" href="https://en.wikipedia.org/wiki/Rotation_(mathematics)" target="_blank" rel="noopener">rotation</a> is fixed by two things: a centre O and an angle α. Here you can chain up to twenty of them and ask what they add up to.</p>
+
+      <h2>One turn</h2>
+      <p>On the screen a point P goes to <code>P′ = O + (x cos α − y sin α, x sin α + y cos α)</code>, where <code>(x, y) = P − O</code>. The y axis points down, so a positive angle turns clockwise. P′ is exactly as far from O as P is, and the clockwise turn from OP to OP′ is α, give or take whole turns. (The ordinary angle POP′, which never exceeds 180°, is therefore 360° − α when α lies between 180° and 360°, and there is no angle at all when P is O.) A turn through 0° or 360° moves nothing.</p>
+      <p>A rotation is an <a class="wiki-term" data-wiki="Isometry" href="https://en.wikipedia.org/wiki/Isometry" target="_blank" rel="noopener">isometry</a>: distances and angles stay the same, parallel lines stay parallel, and a polygon read clockwise is still read clockwise. A turn of 90° is a quarter-turn. A turn of 180° is a half-turn, also called a <a class="wiki-term" data-wiki="Point_reflection" href="https://en.wikipedia.org/wiki/Point_reflection" target="_blank" rel="noopener">reflection in the point</a> O, because <code>P′ = 2O − P</code>.</p>
+
+      <h2>What stays put</h2>
+      <p>Unless the turn is a whole number of full turns, only one point stays where it was: O, a <a class="wiki-term" data-wiki="Fixed_point_(mathematics)" href="https://en.wikipedia.org/wiki/Fixed_point_(mathematics)" target="_blank" rel="noopener">fixed point</a>. Every circle centred at O lands on itself.</p>
+      <p>The original page also says that, apart from the trivial case, rotations have no fixed lines. That is not quite right. A half-turn sends every line through O onto itself: the points swap sides, but the line stays. For every other nontrivial angle the claim is true, because the line's direction changes.</p>
+
+      <h2>One turn after another</h2>
+      <p>Do rotation 1, then 2, and so on. The angles simply add. If the total is not a multiple of 360°, the whole chain equals <em>one</em> rotation by the total, about some new centre. If it is a multiple of 360°, no shape ends up tilted, and the chain is a <a class="wiki-term" data-wiki="Translation_(geometry)" href="https://en.wikipedia.org/wiki/Translation_(geometry)" target="_blank" rel="noopener">translation</a> (a slide, possibly by nothing at all). Two half-turns, for instance, slide everything by twice the step from the first centre to the second. The status line under the picture tells you which case you are in.</p>
+      <p>Order usually matters: rotations are not <a class="wiki-term" data-wiki="Commutative_property" href="https://en.wikipedia.org/wiki/Commutative_property" target="_blank" rel="noopener">commutative</a>. Two nontrivial rotations give the same result in either order only when they share a centre.</p>
+
+      <h2>From the applet to this page</h2>
+      <p>As in Bogomolny's Java applet, each dial's angle is rounded to whole degrees and each centre is cut to whole pixels before the turning is done, a new dial starts at 30°, and the picture starts with no shape. The dials sat in a column on top of the applet's picture, where the higher numbers ran off the top; here they have their own row. Dragged points stop at the edge of the picture, a finger gets a little extra reach, a Reset button was added, and lowering the number of rotations removes every dropped one (the applet left stray points behind if the number fell by more than one at once). The address of the original page now shows a different, newer diagram.</p>
+
+      <p class="tip">Add a shape, choose 2 rotations, and turn the dials to 90° and −90°. The last copy is only slid. Now drag centre 2 onto centre 1: what happens to the slide?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Rotation.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="rotation-core.js"></script>
+<script src="rotation.js"></script>
+</body>
+</html>
