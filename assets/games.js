@@ -7507,5 +7507,13 @@ window.COOLMATHS = {
       kind: "demo",
       level: 2,
     },
+    {
+      slug: "right-angle-2",
+      title: "Right Angle II",
+      blurb: "Take equal steps between two lines from the same point. Can you make the walk come back to where it started, and what does the angle decide?",
+      tags: ["geometry", "triangles", "invariants"],
+      kind: "demo",
+      level: 2,
+    },
   ],
 };
