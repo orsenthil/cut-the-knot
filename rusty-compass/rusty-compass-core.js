@@ -156,7 +156,10 @@ const RustyCompassCore = (() => {
     };
     // Intersect cannot tell two centres apart within a pixel each way.
     if (Math.abs(A.x - B.x) <= 1 && Math.abs(A.y - B.y) <= 1) return Object.assign(out, { stage: "same" });
-    if (!(2 * R > d)) return Object.assign(out, { stage: 2 * R === d ? "touch" : "apart" });
+    // Compare squares: for a slanted AB exactly 2R long, hypot can come out a
+    // hair short, and the circles would then be taken to cross.
+    const over = 4 * R * R - ((A.x - B.x) ** 2 + (A.y - B.y) ** 2);
+    if (!(over > 0)) return Object.assign(out, { stage: over === 0 ? "touch" : "apart" });
 
     const D = copy(intersect(out.c1, out.c2)[0]);
     const c3 = { center: D, r: R };

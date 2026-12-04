@@ -322,6 +322,31 @@ for (const [name, n] of Object.entries(seen)) check(`the sweep reached "${name}"
   check("at exactly half the five-circle steps would still give the apex", all);
 }
 
+/* ------------------------------------------- exactly half, on a slant --- */
+
+{
+  // Every whole-pixel AB on the board that is exactly twice a slider value,
+  // in every direction. A rounded length can fall just short of 2R here.
+  const spanX = K.WIDTH - 2 * K.EDGE, spanY = K.HEIGHT - 2 * K.EDGE;
+  let cases = 0, bad = 0, first = "";
+  for (let R = K.R_MIN; R <= K.R_MAX; R++) {
+    for (let dx = -spanX; dx <= spanX; dx++) {
+      const dy = Math.round(Math.sqrt(Math.max(0, 4 * R * R - dx * dx)));
+      if (dx * dx + dy * dy !== 4 * R * R || dy > spanY) continue;
+      for (const sy of dy ? [1, -1] : [1]) {
+        const A = { x: dx < 0 ? K.WIDTH - K.EDGE : K.EDGE, y: sy < 0 ? K.HEIGHT - K.EDGE : K.EDGE };
+        const s = C.start({ A, B: { x: A.x + dx, y: A.y + sy * dy }, R });
+        cases++;
+        let stage;
+        try { stage = C.compute(s).stage; C.describe(s); } catch (e) { stage = e.message; }
+        if (stage !== "touch") { bad++; first = first || `${JSON.stringify(s)}: ${stage}`; }
+      }
+    }
+  }
+  check(`an opening of exactly half AB reads as touching at every slant (${cases} cases)`,
+    cases > 1000 && bad === 0, `${bad} failed, first ${first}`);
+}
+
 /* -------------------------------------------------- start, controls, words -- */
 
 {
