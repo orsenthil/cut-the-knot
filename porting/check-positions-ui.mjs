@@ -1490,6 +1490,22 @@ const GAMES = {
   "rhombus-in-cyclic-quadri": (page) => dragFirstHandle(page),
   "right-angle": (page) => dragFirstHandle(page),
   "right-angle-2": (page) => dragFirstHandle(page),
+  "sard-construction": (page) => dragFirstHandle(page),
+  "schwarz-lantern": async (page) => {
+    await page.click('[aria-label="N up by one"]');
+  },
+  "scintillating-grid": async (page) => {
+    await page.click('#switchBox');
+  },
+  "secant-and-tangents-2": (page) => dragFirstHandle(page),
+  "secant-angle": (page) => dragFirstHandle(page),
+  "secant-normal-tangent": (page) => dragFirstHandle(page),
+  "segment-trisection": (page) => dragFirstHandle(page),
+  "semicircles": (page) => dragFirstHandle(page),
+  "serendipitous-beauty": async (page) => {
+    await page.click('#biggerBtn');
+  },
+  "seven-circles-theorem": (page) => dragFirstHandle(page),
   "right-in-equilateral": (page) => dragFirstHandle(page),
   "right-in-equilateral-2": (page) => dragFirstHandle(page),
   "right-triangles-same-base": (page) => dragFirstHandle(page),

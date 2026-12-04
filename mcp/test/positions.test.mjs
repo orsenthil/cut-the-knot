@@ -10853,6 +10853,826 @@ check("a nonsense position throws, for my_position to report", threw);
   ].every((f) => { try { f(); return false; } catch { return true; } }));
 }
 
+{
+  const slug = "sard-construction";
+  const C = cores[slug].SardConstructionCore;
+  const saved = examples[slug].state;
+  const opening = describePosition(slug, saved, 1);
+  check("sard-construction: the page's opening picture cuts off a quarter",
+    opening.N === 3 && opening.parts === 4 && opening.fraction === "BM = BC/4" &&
+    opening.M.x === 153.5 && opening.measured.BMoverBC === 0.25 && opening.measured.MCoverBM === 3 &&
+    opening.copiesOffBoard === 0 && opening.hintOnScreen === null);
+
+  // A position as the page saves it, built from the same core.
+  const savedFor = (options) => {
+    const s = C.start(options);
+    const g = C.construct(s);
+    const round = (p) => (p ? { x: Math.round(p.x * 100) / 100, y: Math.round(p.y * 100) / 100 } : null);
+    return JSON.parse(JSON.stringify({
+      A: g.A, B: g.B, C: g.C, n: g.n, parts: g.parts, M: round(g.M), Q: g.Q,
+      copiesOffBoard: g.offBoard, problem: g.problem, names: s.names, hint: s.hint,
+    }));
+  };
+  const twenty = describePosition(slug, savedFor({ n: 20, hint: true }), 1);
+  check("sard-construction: N = 20 with the hint, 16 copies off the board",
+    twenty.parts === 21 && twenty.copiesOffBoard === 16 && twenty.cutsOfBC.length === 22 &&
+    twenty.hintOnScreen.includes("green dots"));
+  const level = describePosition(slug, savedFor({ A: { x: 50, y: 233 } }), 1);
+  const empty = describePosition(slug, savedFor({ B: { x: 200, y: 100 }, C: { x: 200, y: 100 }, hint: true }), 1);
+  check("sard-construction: A level, and B on C, have no point M",
+    level.problem === "level" && level.M === null && level.fraction === null && level.measured === null &&
+    empty.problem === "no-segment" && empty.M === null && empty.parts === null);
+
+  let allRead = true;
+  for (let n = 1; n <= 20; n++) {
+    for (const A of [{ x: 8, y: 8 }, { x: 392, y: 342 }, { x: 123, y: 232 }, { x: 301, y: 77 }]) {
+      const r = describePosition(slug, savedFor({ A, n }), 1);
+      if (Math.abs(r.measured.BMoverBC - 1 / (n + 1)) > 1e-5) allRead = false;
+    }
+  }
+  check("sard-construction: every N reads back with BM = BC/(N+1)", allRead);
+
+  const moved = runGameLogic(slug, "move_apex", { n: 4 });
+  check("sard-construction: M does not depend on A",
+    moved.rows.length === 5 && moved.rows.every((r) => r.BMoverBC === 0.2 && r.M.x === moved.rows[0].M.x));
+  const five = runGameLogic(slug, "divide_into", { parts: 5 });
+  check("sard-construction: five parts need N = 4", five.setN === 4 && five.parts === 5 && five.cutsOfBC.length === 6);
+  const built = runGameLogic(slug, "construct", {});
+  check("sard-construction: construct opens as the page does", built.N === 3 && built.M.x === 153.5 && built.Q.y === 59);
+  const frac = runGameLogic(slug, "other_length", { r: 1.5 });
+  const past = runGameLogic(slug, "other_length", { r: 0.75, side: "same" });
+  const behind = runGameLogic(slug, "other_length", { r: 3, side: "same" });
+  const never = runGameLogic(slug, "other_length", { r: 1, side: "same" });
+  check("sard-construction: other lengths of CQ",
+    frac.position === 0.4 && past.position === 4 && behind.position === -0.5 && never.M === null);
+
+  check("sard-construction: bad arguments, forged states and a bad state version are rejected", [
+    () => runGameLogic(slug, "construct", { n: 0 }),
+    () => runGameLogic(slug, "construct", { n: 21 }),
+    () => runGameLogic(slug, "construct", { n: "3" }),
+    () => runGameLogic(slug, "construct", { A: { x: 7, y: 100 } }),
+    () => runGameLogic(slug, "construct", { A: { x: 50.5, y: 100 } }),
+    () => runGameLogic(slug, "construct", { B: { x: 100, y: 100 }, C: { x: 300, y: 101 } }),
+    () => runGameLogic(slug, "move_apex", { apexes: [] }),
+    () => runGameLogic(slug, "move_apex", { apexes: Array(21).fill({ x: 100, y: 100 }) }),
+    () => runGameLogic(slug, "divide_into", {}),
+    () => runGameLogic(slug, "divide_into", { parts: 22 }),
+    () => runGameLogic(slug, "other_length", { r: 100 }),
+    () => runGameLogic(slug, "other_length", { r: 2, side: "left" }),
+    () => runGameLogic(slug, "other_length", { r: 2, A: { x: 100, y: 233 } }),
+    () => describePosition(slug, { ...saved, n: 4 }, 1),
+    () => describePosition(slug, { ...saved, M: { x: 160, y: 233 } }, 1),
+    () => describePosition(slug, { ...saved, M: null }, 1),
+    () => describePosition(slug, { ...saved, Q: { x: 248, y: 60 } }, 1),
+    () => describePosition(slug, { ...saved, C: { x: 314, y: 200 } }, 1),
+    () => describePosition(slug, { ...saved, problem: "level" }, 1),
+    () => describePosition(slug, { ...saved, copiesOffBoard: 1 }, 1),
+    () => describePosition(slug, { ...saved, hint: "yes" }, 1),
+    () => describePosition(slug, saved, 2),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Schwarz Lantern: the page's opening position, areas against the cylinder,
+// the three ways of refining, removed triangles, and refusals.
+{
+  const saved = examples["schwarz-lantern"].state;
+  const pos = read["schwarz-lantern"];
+  check("schwarz-lantern: the page's saved lantern, one step up in N",
+    pos?.n === 11 && pos.m === 15 && pos.triangles === 330 && Math.abs(pos.areaOverCylinder - 1.031) < 1e-4 &&
+    pos.comparedWithCylinder === "bigger than the cylinder" && pos.display.zoomPercent === 100 &&
+    pos.display.spinning === false && pos.removed.count === 0 && pos.removed.stillInPlace === 330);
+
+  const one = runGameLogic("schwarz-lantern", "measure", { n: 5, m: 1 });
+  check("schwarz-lantern/measure: N=5, M=1 has less area than the cylinder",
+    one.area.toFixed(2) === "2.95" && one.comparedWithCylinder === "smaller than the cylinder" &&
+    one.triangles === 10 && one.canBeBuiltOnThePage === true && one.largeNShortcut === undefined &&
+    Math.abs(one.eachTriangle.base * one.eachTriangle.altitude / 2 * 10 - one.area) < 1e-6);
+
+  const unit = runGameLogic("schwarz-lantern", "measure", { n: 20, m: 400, radius: 1, height: 1 });
+  check("schwarz-lantern/measure: the large-N shortcut is above the exact area",
+    unit.largeNShortcut.value > unit.largeNShortcut.exact && unit.canBeBuiltOnThePage === false);
+
+  const sq = runGameLogic("schwarz-lantern", "grow", { n: [5, 7, 10000] });
+  const lin = runGameLogic("schwarz-lantern", "grow", { power: 1, n: [10, 10000] });
+  const cube = runGameLogic("schwarz-lantern", "grow", { power: 3, n: [10, 100] });
+  check("schwarz-lantern/grow: M = N^2, N and N^3",
+    sq.rows[0].areaOverCylinder.toFixed(2) === "2.42" && sq.rows[1].areaOverCylinder.toFixed(2) === "2.54" &&
+    sq.asNGrows.areaOverCylinderTendsTo.toFixed(2) === "2.66" &&
+    Math.abs(sq.rows[2].areaOverCylinder - sq.asNGrows.areaOverCylinderTendsTo) < 1e-5 &&
+    lin.asNGrows.areaOverCylinderTendsTo === 1 && Math.abs(lin.rows[1].areaOverCylinder - 1) < 1e-6 &&
+    typeof cube.asNGrows.areaTendsTo === "string" && cube.rows[1].area > 9 * cube.rows[0].area);
+
+  const rings = runGameLogic("schwarz-lantern", "rings_for_area", { n: 10, times: 2 });
+  const below = runGameLogic("schwarz-lantern", "rings_for_area", { n: 5, times: 1 });
+  check("schwarz-lantern/rings_for_area: the fewest rings",
+    rings.areaOverCylinderThere >= 2 && rings.areaOverCylinderWithOneRingFewer < 2 &&
+    below.areaOverCylinderThere >= 1 && below.areaOverCylinderWithOneRingFewer < 1);
+
+  const all = runGameLogic("schwarz-lantern", "survey_page_sizes", {});
+  check("schwarz-lantern/survey_page_sizes: 910 of 2300 are smaller than the cylinder",
+    all.lanterns === 2300 && all.smallerThanTheCylinder === 910 && all.smallest.n === 5 && all.smallest.m === 1 &&
+    all.largest.n === 5 && all.largest.m === 50 && all.largest.areaOverCylinder.toFixed(2) === "4.56");
+
+  const holed = describePosition("schwarz-lantern", { ...saved, mode: "frame", generators: true, removedCount: 2, removed: [0, 329] }, 1);
+  check("schwarz-lantern: removed triangles are placed in their rings",
+    holed.removed.count === 2 && holed.removed.stillInPlace === 328 && holed.display.generatorsDrawn === false &&
+    holed.removed.latest[0].ring === 1 && holed.removed.latest[0].pointOn === "rim 1" &&
+    holed.removed.latest[1].ring === 15 && holed.removed.latest[1].levelEdgeOn === "rim 15");
+
+  // Positions made by the real core, saved the way the page saves them.
+  const C = cores["schwarz-lantern"].SchwarzLanternCore;
+  let s = C.move(C.move(C.start(), { type: "setN", n: 50 }), { type: "setM", m: 50 });
+  for (let f = 0; f < 250; f++) s = C.move(s, { type: "toggle", face: f });
+  const area = C.lanternArea(s.n, s.m);
+  const big = describePosition("schwarz-lantern", {
+    n: s.n, m: s.m, mode: s.mode, generators: false, transparent: false, zoom: 0.3, spinning: false,
+    removedCount: 250, removed: s.removed.slice(-200), area: Number(area.toFixed(4)),
+    cylinderArea: Number(C.cylinderArea().toFixed(4)), ratio: Number((area / C.cylinderArea()).toFixed(4)),
+  }, 1);
+  check("schwarz-lantern: more than 200 removed triangles",
+    big.removed.count === 250 && big.removed.numbersSaved === 200 && big.removed.latest.length === 12 &&
+    big.removed.stillInPlace === 4750);
+
+  check("schwarz-lantern: bad arguments, forged states and a bad state version are rejected", [
+    () => runGameLogic("schwarz-lantern", "measure", { n: 2, m: 1 }),
+    () => runGameLogic("schwarz-lantern", "measure", { n: 10 }),
+    () => runGameLogic("schwarz-lantern", "measure", { n: "10", m: 1 }),
+    () => runGameLogic("schwarz-lantern", "measure", { n: 10, m: 1.5 }),
+    () => runGameLogic("schwarz-lantern", "measure", { n: 10, m: 1, radius: 0 }),
+    () => runGameLogic("schwarz-lantern", "grow", { n: [] }),
+    () => runGameLogic("schwarz-lantern", "grow", { power: 4 }),
+    () => runGameLogic("schwarz-lantern", "grow", { c: 0 }),
+    () => runGameLogic("schwarz-lantern", "rings_for_area", { n: 10, times: 0.5 }),
+    () => describePosition("schwarz-lantern", { ...saved, n: 51 }, 1),
+    () => describePosition("schwarz-lantern", { ...saved, mode: "wire" }, 1),
+    () => describePosition("schwarz-lantern", { ...saved, area: 3 }, 1),
+    () => describePosition("schwarz-lantern", { ...saved, removedCount: 1 }, 1),
+    () => describePosition("schwarz-lantern", { ...saved, removedCount: 2, removed: [4, 4] }, 1),
+    () => describePosition("schwarz-lantern", { ...saved, removedCount: 1, removed: [330] }, 1),
+    () => describePosition("schwarz-lantern", saved, 2),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Scintillating Grid: the saved settings, the sizes painted, one crossing, the slider sweep.
+{
+  const saved = examples["scintillating-grid"].state;
+  const pos = read["scintillating-grid"];
+  check("scintillating-grid: the page's example is the opening sizes with colors switched",
+    pos?.squaresInARow === 8 && pos.squareSizePercent === 75 && pos.colorsSwitched === true &&
+    pos.colours.squares === "white" && pos.colours.barsAndMargin === "black" && pos.colours.discs === "light grey" &&
+    pos.counts.squares === 64 && pos.counts.discs === 81 &&
+    pos.counts.discsOnCrossingsBetweenFourSquares === 49 && pos.counts.discsAroundTheBorder === 32 &&
+    pos.pixels.squareSide === 32 && pos.pixels.narrowestBar === 11 && pos.pixels.widestBar === 12 &&
+    pos.pixels.discAcross === 18 && pos.neighbouringDiscs.overlapping === 0 &&
+    pos.neighbouringDiscs.neighbouringPairs === 144 && pos.borderDiscsWhollyInsideTheMargin === 0 &&
+    pos.isTheOpeningPicture === false && pos.changedFromTheOpeningPicture.join() === "colors switched" &&
+    /report from viewers/.test(pos.aboutTheFlashing));
+
+  const at = (state) => describePosition("scintillating-grid", state, 1);
+  const bare = at({ n: 8, part: 0, switched: false });
+  check("scintillating-grid: at Square size 0 there are no squares or bars to see",
+    bare.squaresShow === false && bare.pixels.squareSide === 0 && !("widestBar" in bare.pixels) &&
+    bare.neighbouringDiscs.overlapping === bare.neighbouringDiscs.neighbouringPairs);
+  const full = at({ n: 8, part: 100, switched: false });
+  check("scintillating-grid: at Square size 100 the bars have all but gone",
+    full.pixels.discAcross === 2 && full.pixels.widestBar <= 1 && typeof full.barNote === "string");
+
+  const pic = runGameLogic("scintillating-grid", "picture", {});
+  check("scintillating-grid/picture: the opening picture",
+    pic.squaresInARow === 8 && pic.colorsSwitched === false && pic.colours.squares === "black" &&
+    pic.pageSays.startsWith("64 squares, 81 grey discs."));
+
+  const x = runGameLogic("scintillating-grid", "crossing", { column: 3, row: 3 });
+  check("scintillating-grid/crossing: a full crossing, and a corner one",
+    x.onTheBorder === false && x.disc.radius === 9 && x.facingCorners.length === 4 &&
+    x.facingCorners.every((c) => Math.abs(c.distanceFromDiscCentre - 9) < 3.5) && x.neighbouringDiscs === 4 &&
+    x.squaresTheDiscIsPaintedOver.every((q) => q.column === 2 && q.row === 2) &&
+    x.squaresPaintedLaterThatCoverPartOfTheDisc.every((q) => q.column !== 2 || q.row !== 2));
+  const corner = runGameLogic("scintillating-grid", "crossing", { column: 0, row: 0 });
+  check("scintillating-grid/crossing: the corner disc has one square and two neighbours",
+    corner.onTheBorder === true && corner.disc.touchesOrPassesTheBoardEdge === true &&
+    corner.facingCorners.length === 1 && corner.neighbouringDiscs === 2);
+
+  const sweep = (n) => runGameLogic("scintillating-grid", "sweep_square_size", { n });
+  check("scintillating-grid/sweep_square_size: where neighbouring discs stop overlapping",
+    sweep(2).largestPartWhereSomeNeighbouringDiscsOverlap === 45 &&
+    sweep(8).largestPartWhereSomeNeighbouringDiscsOverlap === 31 &&
+    sweep(10).largestPartWhereAllNeighbouringDiscsOverlap === 31 &&
+    sweep(6).largestPartWhereSomeNeighbouringDiscsOverlap === 36 &&
+    sweep(6).largestPartWhereAllNeighbouringDiscsOverlap === 34 &&
+    sweep(8).rows.length === 7);
+
+  check("scintillating-grid: bad arguments, bad states and a bad version are refused", [
+    () => runGameLogic("scintillating-grid", "picture", { n: 11 }),
+    () => runGameLogic("scintillating-grid", "picture", { part: 7.5 }),
+    () => runGameLogic("scintillating-grid", "picture", { switched: "yes" }),
+    () => runGameLogic("scintillating-grid", "crossing", { column: 9, row: 0 }),
+    () => runGameLogic("scintillating-grid", "crossing", {}),
+    () => runGameLogic("scintillating-grid", "sweep_square_size", { parts: [] }),
+    () => runGameLogic("scintillating-grid", "sweep_square_size", { parts: [101] }),
+    () => at({ ...saved, n: "8" }),
+    () => at({ ...saved, n: 1 }),
+    () => at({ ...saved, part: undefined }),
+    () => at({ ...saved, switched: 1 }),
+    () => at(null),
+    () => describePosition("scintillating-grid", saved, 2),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Secant, Tangents and Orthogonality: the saved picture, the missing
+// points (true and cut-off ones), the polar and sine numbers, bad input.
+{
+  const saved = examples["secant-and-tangents-2"].state;
+  const pos = read["secant-and-tangents-2"];
+  check("secant-and-tangents-2: the page's saved picture, A nudged two units right",
+    pos?.shape === "ok" && pos.A.x === 251.562156 && pos.radius === 91.661064 &&
+    pos.O.x === 167.813792 && pos.O.y === 242.792288 &&
+    Math.abs(pos.angleBetweenAXandOP - 90) < 1e-5 && pos.missing.length === 0 &&
+    pos.linesInThePicture.length === 7 && pos.showNames === false && pos.hintMarksInThePicture === 0);
+
+  const hinted = describePosition("secant-and-tangents-2", { ...saved, showHint: true }, 1);
+  check("secant-and-tangents-2: the hint marks are counted", hinted.hintMarksInThePicture === 4);
+
+  const build = (A, B, C) => runGameLogic("secant-and-tangents-2", "construct",
+    { A: { x: A[0], y: A[1] }, B: { x: B[0], y: B[1] }, C: { x: C[0], y: C[1] } });
+  const both = build([100, 100], [102, 100], [100, 102]);
+  check("secant-and-tangents-2: a right isosceles ABC truly has neither P nor X",
+    both.shape === "neither" && both.missing.length === 2 && both.missing.every((m) => m.exact));
+  const small = build([100, 100], [102, 100], [101, 102]);
+  check("secant-and-tangents-2: a tiny triangle's missing P is the cut-off's doing",
+    small.shape === "no-p" && small.missing.length === 1 && small.missing[0].what === "P" &&
+    small.missing[0].exact === false && /nearly so/.test(small.lineUnderThePicture));
+  const close = build([100, 200], [200, 200], [200, 200.011]);
+  check("secant-and-tangents-2: B very close to C is not called a diameter",
+    close.shape === "neither" && close.missing.every((m) => !m.exact));
+  const diameter = build([150, 150], [100, 200], [200, 200]);
+  check("secant-and-tangents-2: A halfway round over a diameter",
+    diameter.shape === "neither" && diameter.missing.every((m) => m.exact));
+  const rightAngle = build([100, 100], [200, 100], [100, 160]);
+  check("secant-and-tangents-2: a right angle at A leaves X out exactly",
+    rightAngle.shape === "no-x" && rightAngle.missing.length === 1 && rightAngle.missing[0].exact === true &&
+    rightAngle.X === null && rightAngle.P !== null);
+  const same = build([100, 100], [100, 100], [200, 160]);
+  const flat = build([10, 10], [210, 150], [410, 290]);
+  const nearly = build([100, 100], [101, 100], [100.5, 100.8]);
+  check("secant-and-tangents-2: no circle, for three different reasons",
+    same.shape === "line" && same.missing[0].exact && /same place/.test(same.missing[0].why) &&
+    flat.shape === "line" && flat.missing[0].exact && /straight line/.test(flat.missing[0].why) &&
+    nearly.shape === "line" && !nearly.missing[0].exact);
+
+  const random = runGameLogic("secant-and-tangents-2", "try_random_pictures", { trials: 40, seed: 7 }).rows;
+  check("secant-and-tangents-2/try_random_pictures: right angles wherever both lines exist",
+    random.length === 40 && random.filter((r) => r.shape === "ok").length >= 38 &&
+    random.every((r) => r.angleBetweenAXandOP === null || Math.abs(r.angleBetweenAXandOP - 90) < 1e-4));
+
+  const polar = runGameLogic("secant-and-tangents-2", "polar_facts", {});
+  check("secant-and-tangents-2/polar_facts: A and X lie on the polar of P",
+    polar.radiusSquared === 8100 && Math.abs(polar.OAdotOP - 8100) < 1e-4 && Math.abs(polar.OXdotOP - 8100) < 1e-4 &&
+    Math.abs(polar.OPtimesOD - 8100) < 1e-4 && Math.abs(polar.itsDistanceFromO - 90) < 1e-4 &&
+    Math.abs(polar.angleBetweenItsRadiusAndItsLineToP - 90) < 1e-4);
+
+  const sine = runGameLogic("secant-and-tangents-2", "sine_proof", {});
+  const bad = sine.withTheOriginalPagesNames;
+  check("secant-and-tangents-2/sine_proof: holds with APO and CPO, not with AOP and COP",
+    Math.abs(sine.OPsinAPO - sine.OA) < 1e-4 && Math.abs(sine.OPoverSinPCO - sine.OCoverSinCPO) < 1e-3 &&
+    Math.abs(sine.OX - sine.OCoverSinPCO) < 1e-4 && Math.abs(sine.PAfoot - sine.OPcosSquaredAPO) < 1e-4 &&
+    Math.abs(sine.PXfoot - sine.PAfoot) < 1e-4 &&
+    Math.abs(bad.OPsinAOP - bad.shouldEqualOA) > 1 && Math.abs(bad.OCoverSinCOP - bad.shouldEqualOPoverSinPCO) > 1);
+
+  const nearX = runGameLogic("secant-and-tangents-2", "approach_missing", { missing: "X", offsets: [20, 1, 0.01, 0] }).rows;
+  const nearP = runGameLogic("secant-and-tangents-2", "approach_missing", { missing: "P", offsets: [20, 1, 0.01, 0] }).rows;
+  check("secant-and-tangents-2/approach_missing: the missing cases themselves are exact",
+    [["X", nearX[3]], ["P", nearP[3]]].every(([w, r]) => {
+      const m = runGameLogic("secant-and-tangents-2", "construct", { A: r.A, B: r.B, C: r.C }).missing;
+      return w === r.distanceFromOto && m.every((e) => e.what === w);
+    }));
+  check("secant-and-tangents-2/approach_missing: X runs away and AX turns square to BC",
+    nearX[0].distance < nearX[1].distance && nearX[1].distance < nearX[2].distance &&
+    Math.abs(nearX[2].angleBetweenAXandBC - 90) < 0.05 && nearX[3].shape === "no-x" && nearX[3].distance === null);
+  check("secant-and-tangents-2/approach_missing: P runs away and AX goes through O",
+    nearP[0].distance < nearP[1].distance && nearP[1].distance < nearP[2].distance &&
+    nearP[2].distanceFromOtoLineAX < 0.05 && nearP[3].shape === "no-p" && nearP[3].distanceFromOtoLineAX < 1e-6 &&
+    Math.abs(nearP[3].angleBetweenAXandBC - 90) < 1e-4);
+
+  check("secant-and-tangents-2: bad arguments, forged states and a bad state version are rejected", [
+    () => runGameLogic("secant-and-tangents-2", "construct", { A: [1, 2] }),
+    () => runGameLogic("secant-and-tangents-2", "construct", { B: { x: 501, y: 2 } }),
+    () => runGameLogic("secant-and-tangents-2", "construct", { C: { x: "1", y: 2 } }),
+    () => runGameLogic("secant-and-tangents-2", "try_random_pictures", { trials: 41 }),
+    () => runGameLogic("secant-and-tangents-2", "try_random_pictures", { seed: 0 }),
+    () => runGameLogic("secant-and-tangents-2", "sine_proof", { A: { x: 100, y: 100 }, B: { x: 200, y: 100 }, C: { x: 100, y: 160 } }),
+    () => runGameLogic("secant-and-tangents-2", "polar_facts", { A: { x: 10, y: 10 }, B: { x: 10, y: 10 } }),
+    () => runGameLogic("secant-and-tangents-2", "approach_missing", { missing: "D" }),
+    () => runGameLogic("secant-and-tangents-2", "approach_missing", { offsets: [61] }),
+    () => describePosition("secant-and-tangents-2", { ...saved, A: null }, 1),
+    () => describePosition("secant-and-tangents-2", { ...saved, B: { x: -1, y: 0 } }, 1),
+    () => describePosition("secant-and-tangents-2", { ...saved, showHint: "yes" }, 1),
+    () => describePosition("secant-and-tangents-2", saved, 2),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Secant Angle: the saved picture, the three rules, the tangent-and-diameter case.
+{
+  const saved = examples["secant-angle"].state;
+  const pos = read["secant-angle"];
+  check("secant-angle: the page's saved picture is read, A outside and the rule is the difference",
+    pos?.position === "outside" && pos.touching === null && pos.moves === 1 && pos.result === "done" &&
+    pos.rule.includes("(arc BC - arc DE) / 2") && Math.abs(pos.angleA - pos.formula) < 2e-6 &&
+    Math.abs(pos.angleA - (pos.arcBC - pos.arcDE) / 2) < 2e-6 &&
+    Math.abs(pos.angleA - (pos.angleBDC - pos.angleDCA)) < 3e-6 &&
+    pos.showNames === true && pos.showArcs === true && pos.showAngles === true);
+
+  const centre = runGameLogic("secant-angle", "measure", { A: { x: 200, y: 160 }, B: 0, C: 90 });
+  check("secant-angle/measure: at the centre both arcs and angle A are 90",
+    centre.position === "inside" && centre.arcBC === 90 && centre.arcDE === 90 && centre.angleA === 90 &&
+    centre.angleBDC === 45 && centre.angleDCA === 45 && centre.renamed.length === 0);
+  const rim = runGameLogic("secant-angle", "measure", { A: { x: 107, y: 160 }, B: 270, C: 0 });
+  check("secant-angle/measure: on the circle, half of one arc",
+    rim.position === "on" && rim.arcBC === 90 && rim.arcDE === 0 && rim.angleA === 45);
+  const near = runGameLogic("secant-angle", "measure", { A: { x: 20, y: 160 }, B: 180, C: 270 });
+  check("secant-angle/measure: a near point asked for as B is renamed D",
+    near.renamed.length === 1 && near.points.B.x === 293 && near.points.D.x === 107);
+  const on = runGameLogic("secant-angle", "measure", { A: { x: 293, y: 160 }, B: 0, C: 90 });
+  check("secant-angle/measure: A on top of B works nothing out",
+    on.touching === "B" && on.angleA === null && on.rule === null);
+
+  const slide = runGameLogic("secant-angle", "slide_a", {});
+  check("secant-angle/slide_a: from inside to outside, each rule where it belongs",
+    slide.rows.length === 11 && slide.rows[0].position === "inside" && slide.rows[10].position === "outside" &&
+    slide.rows[5].position === "on" && slide.rows[5].arcDE === 0 && slide.rows[5].angleA === 45 &&
+    slide.rows.every((r) => r.arcBC === 90 && r.renamed.length === 0) &&
+    slide.rows[4].arcDE < slide.rows[3].arcDE && slide.rows[6].arcDE > 0 &&
+    slide.rows.every((r) => Math.abs(r.angleA - r.formula) < 2e-6));
+
+  const dia = runGameLogic("secant-angle", "special_picture", { which: "diameter" });
+  const t = dia.tangentAndDiameter;
+  check("secant-angle/special_picture: tangent and diameter, ABE is half of arc BE",
+    t.angleABC === 90 && t.angleBEC === 90 && Math.abs(t.angleABE - t.angleBCE) < 2e-6 &&
+    Math.abs(t.angleABE - t.arcBE / 2) < 2e-6 && t.arcBE > 1);
+  const rimmed = runGameLogic("secant-angle", "special_picture", { which: "onCircle" });
+  const tan = runGameLogic("secant-angle", "special_picture", { which: "tangent" });
+  check("secant-angle/special_picture: on the circle, and AB touching",
+    rimmed.position === "on" && tan.position === "outside" && tan.points.B.x === tan.points.D.x &&
+    tan.notes.some((n) => n.includes("Line AB only touches")) && tan.tangentAndDiameter === undefined);
+
+  const many = runGameLogic("secant-angle", "check_rules", { count: 2000, seed: 7 });
+  check("secant-angle/check_rules: no miss on random pictures",
+    many.tested.inside > 100 && many.tested.outside > 500 && many.tested.on > 300 &&
+    Object.values(many.largestMissDegrees).every((v) => v < 1e-4));
+
+  const C = cores["secant-angle"].SecantAngleCore;
+  const at = (s) => describePosition("secant-angle", JSON.parse(JSON.stringify(s)), 1);
+  const drawn = at(C.move(C.start(), { type: "preset", which: "diameter" }));
+  check("secant-angle: a saved tangent-and-diameter picture is recognised",
+    drawn.tangentAndDiameter?.angleABC === 90 && drawn.moves === 1);
+  let s = C.start({ u: [0.2, 0.7, 0.4] });
+  let readable = true;
+  for (let i = 0; i < 600; i++) {
+    const k = (i * 7919) % 997 / 997, l = (i * 6007) % 991 / 991;
+    const moves = C.legalMoves(s);
+    s = C.move(s, i % 3 === 0 ? moves[i % moves.length]
+      : { type: "point", which: "ABC"[i % 7 % 3], point: { x: k * 400, y: l * 320 }, snap: i % 2 === 0 });
+    try { at(s); } catch { readable = false; }
+  }
+  check("secant-angle: every position reached by moves is accepted", readable);
+
+  check("secant-angle: bad arguments and bad saved positions are rejected", [
+    () => runGameLogic("secant-angle", "measure", { A: { x: 0, y: 0 } }),
+    () => runGameLogic("secant-angle", "measure", { B: "90" }),
+    () => runGameLogic("secant-angle", "measure", []),
+    () => runGameLogic("secant-angle", "slide_a", { steps: 25 }),
+    () => runGameLogic("secant-angle", "special_picture", { which: "square" }),
+    () => runGameLogic("secant-angle", "check_rules", { count: 1e6 }),
+    () => describePosition("secant-angle", saved, 2),
+    () => describePosition("secant-angle", { ...saved, A: null }, 1),
+    () => describePosition("secant-angle", { ...saved, B: { x: 200, y: 160 } }, 1),
+    () => describePosition("secant-angle", { ...saved, A: { x: 20, y: 160 }, B: { x: 107, y: 160 } }, 1),
+    () => describePosition("secant-angle", { ...saved, A: { x: 293.2, y: 160 } }, 1),
+    () => describePosition("secant-angle", { ...saved, showArcs: 1 }, 1),
+    () => describePosition("secant-angle", { ...saved, moves: -1 }, 1),
+    () => describePosition("secant-angle", { ...saved, explored: false }, 1),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Secant, Normal, Tangent: the saved nudge of P, the two tangent places and
+// their equal angles, the diameter exception, and rejected input.
+{
+  const slug = "secant-normal-tangent";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check("secant-normal-tangent: the page's saved nudge of P is not yet touching, and gives no answer away",
+    pos?.moves === 1 && pos.P.x === 350 && pos.S.x === 240 && pos.mode === "circle" && pos.result === null && pos.countedAsTouching === false &&
+    pos.SNSquareToPQ === true && pos.exactlyTangent === false && pos.lengthOfChordOnLineSN > 0 &&
+    pos.distanceFromCentreToLineSN < pos.circle.radius && pos.shownOnScreen === undefined &&
+    pos.spots === undefined && !/PQS|SQT/.test(JSON.stringify(pos)));
+
+  const found = runGameLogic(slug, "find_spots", {});
+  check("secant-normal-tangent/find_spots: two places with equal angles, SN = OM and MN = R",
+    found.spots.length === 2 && found.spots.map((p) => p.nearer).join("") === "PQ" &&
+    found.spots.every((p) => p.sCanBePutThere && Math.abs(p.withPQDegrees - p.withDiameterDegrees) < 1e-5 &&
+      Math.abs(p.angleOSVDegrees - p.withPQDegrees) < 1e-5 && Math.abs(p.lengthSN - p.lengthOM) < 1e-5 &&
+      Math.abs(p.lengthMN - found.circle.radius) < 1e-5));
+
+  for (const spot of found.spots) {
+    const C = cores[slug].SecantNormalTangentCore;
+    const g = C.compute(C.start());
+    const exact = g.spots.find((p) => p.near === spot.nearer);
+    const state = { ...C.start(), S: { x: exact.x, y: exact.y }, moves: 3 };
+    const done = describePosition(slug, JSON.parse(JSON.stringify(state)), 1);
+    check(`secant-normal-tangent: S at the place nearer ${spot.nearer} reads as tangent and done`,
+      done.result === "done" && done.exactlyTangent === true && done.lengthOfChordOnLineSN === 0 &&
+      done.otherPointWhereLineSNMeetsCircle === null && done.SNSquareToPQ === true &&
+      done.shownOnScreen.nearer === spot.nearer &&
+      Math.abs(done.shownOnScreen.angleWithPQDegrees - done.shownOnScreen.angleWithDiameterDegrees) < 1e-5);
+  }
+
+  const look = runGameLogic(slug, "look_at_line", {});
+  const second = look.otherPointWhereLineSNMeetsCircle;
+  check("secant-normal-tangent/look_at_line: the second crossing is on the circle and on line SN",
+    Math.abs(Math.hypot(second.x - look.circle.centre.x, second.y - look.circle.centre.y) - look.circle.radius) < 1e-4 &&
+    Math.abs((second.x - look.S.x) * (look.Q.x - look.P.x) + (second.y - look.S.y) * (look.Q.y - look.P.y)) < 1e-2);
+
+  const turned = runGameLogic(slug, "turn_s", { turns: [0, 360, 20] });
+  check("secant-normal-tangent/turn_s: a full turn returns S",
+    turned.rows.length === 3 && Math.abs(turned.rows[0].lengthOfChordOnLineSN - turned.rows[1].lengthOfChordOnLineSN) < 1e-5 &&
+    Math.abs(turned.rows[0].lengthOfChordOnLineSN - look.lengthOfChordOnLineSN) < 1e-5);
+
+  const angles = runGameLogic(slug, "measure_angles", {});
+  check("secant-normal-tangent/measure_angles: unequal at the opening place",
+    angles.rows.length === 2 && angles.rows.every((r) => !r.equalWithinTolerance && r.differenceInDegrees > 0.6));
+
+  const across = { P: { x: 370, y: 260 }, Q: { x: 170, y: 260 }, S: { x: 330, y: 180 } };
+  const dia = runGameLogic(slug, "measure_angles", across);
+  const diaSpots = runGameLogic(slug, "find_spots", across);
+  check("secant-normal-tangent: with PQ a diameter the angles match at any S but SN is not tangent",
+    dia.rows.every((r) => r.equalWithinTolerance) && dia.countedAsTouching === false && !!dia.diameterException &&
+    diaSpots.spots.every((p) => p.sCanBePutThere === false));
+
+  const flat = { ...saved, mode: "adjust", P: { x: 100, y: 200 }, Q: { x: 200, y: 200 }, S: { x: 300, y: 200 }, moves: 2 };
+  check("secant-normal-tangent: three points in line read as having no circle",
+    describePosition(slug, flat, 1).circle === null);
+
+  check("secant-normal-tangent: bad arguments, forged states and a bad state version are rejected", [
+    () => runGameLogic(slug, "look_at_line", { S: { x: 0, y: 0 } }),
+    () => runGameLogic(slug, "look_at_line", { S: "here" }),
+    () => runGameLogic(slug, "look_at_line", { S: saved.P, P: saved.P }),
+    () => runGameLogic(slug, "turn_s", { turns: [] }),
+    () => runGameLogic(slug, "turn_s", { turns: [400] }),
+    () => runGameLogic(slug, "find_spots", { P: flat.P, Q: flat.Q, S: flat.S }),
+    () => describePosition(slug, { ...saved, P: { x: 45, y: 200 } }, 1),
+    () => describePosition(slug, { ...saved, S: { x: saved.P.x, y: saved.P.y } }, 1),
+    () => describePosition(slug, { ...saved, mode: "free" }, 1),
+    () => describePosition(slug, { ...saved, names: 1 }, 1),
+    () => describePosition(slug, { ...saved, moves: -1 }, 1),
+    () => describePosition(slug, { ...saved, moves: 0 }, 1),
+    () => describePosition(slug, saved, 2),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Segment Trisection: three equal pieces for T inside AB, one marked third at
+// each end, nothing in a flat triangle, and the saved position checked.
+{
+  const saved = examples["segment-trisection"].state;
+  const pos = read["segment-trisection"];
+  const at = (state) => describePosition("segment-trisection", JSON.parse(JSON.stringify(state)), 1);
+  check("segment-trisection: the page's saved drag of corner B",
+    pos?.flat === false && pos.end === null && Math.abs(pos.atAB - saved.atAB) < 0.006 && pos.result === null &&
+    pos.names === saved.names && pos.hint === saved.hint && pos.lengths.DH === saved.lengths.DH &&
+    pos.lengths.DE === saved.lengths.DE && pos.lengths.EF === saved.lengths.EF &&
+    pos.lengths.FH === saved.lengths.FH && pos.points.E !== null && pos.points.F !== null);
+
+  const opening = runGameLogic("segment-trisection", "measure", {});
+  check("segment-trisection/measure: the opening picture has three equal pieces",
+    opening.s === 0.3 && opening.flat === false && opening.end === null &&
+    opening.lengths.DH === 185.7251 && opening.lengths.DE === 61.9084 &&
+    opening.lengths.EF === 61.9084 && opening.lengths.FH === 61.9084 &&
+    opening.shareOfDH.DE === 0.333333);
+
+  const half = runGameLogic("segment-trisection", "measure", { s: 0.5 });
+  check("segment-trisection/measure: with T halfway, EF is a quarter of AB",
+    Math.abs(half.lengths.EF - half.AB / 4) < 2e-4 && Math.abs(half.lengths.DH - 0.75 * half.AB) < 2e-4);
+
+  const rows = runGameLogic("segment-trisection", "slide", { places: [0, 0.4, 1] }).rows;
+  check("segment-trisection/slide: one piece is marked at each end, all three between",
+    rows[0].end === "A" && rows[0].lengths.DE === null && rows[0].lengths.EF === null && rows[0].shareOfDH.FH === 0.333333 &&
+    rows[1].end === null && rows[1].shareOfDH.EF === 0.333333 &&
+    rows[2].end === "B" && rows[2].lengths.FH === null && rows[2].lengths.EF === null && rows[2].shareOfDH.DE === 0.333333);
+
+  const proof = runGameLogic("segment-trisection", "proof_steps", { s: 0.6 });
+  check("segment-trisection/proof_steps: every step of the argument is a third, and KE is parallel to TH",
+    proof.GMbOverBMb === 0.333333 && proof.DKOverDT === 0.333333 && proof.DEOverDH === 0.333333 &&
+    proof.HLOverHT === 0.333333 && proof.FHOverDH === 0.333333 && proof.sineOfAngleBetweenKEAndTH === 0);
+
+  const line = { A: { x: 6, y: 100 }, B: { x: 394, y: 100 }, C: { x: 200, y: 100 } };
+  const flat = runGameLogic("segment-trisection", "measure", line);
+  check("segment-trisection/measure: three corners in one line make no triangle",
+    flat.flat === true && flat.points === null && flat.lengths === null);
+
+  const thin = runGameLogic("segment-trisection", "measure",
+    { A: { x: 6, y: 100 }, B: { x: 394, y: 101 }, C: { x: 393, y: 101 }, s: 0.000007 });
+  check("segment-trisection/measure: a sliver with T a hair from A still has three pieces",
+    thin.flat === false && thin.end === null && thin.veryThin === true &&
+    Number.isFinite(thin.lengths.DE) && Number.isFinite(thin.lengths.EF));
+
+  // Positions made by the core: both ends, flat, corners together, thin ones.
+  const C = cores["segment-trisection"].SegmentTrisectionCore;
+  const s0 = C.start();
+  const a = at(C.position(C.moveT(s0, s0.A)));
+  const b = at(C.position(C.moveT(s0, s0.B)));
+  check("segment-trisection: saved positions with T at an end",
+    a.end === "A" && a.points.E === null && a.points.F !== null && a.lengths.EF === null &&
+    b.end === "B" && b.points.F === null && b.points.E !== null && b.lengths.EF === null);
+  const onto = at(C.position(C.moveCorner(s0, "B", s0.A)));
+  check("segment-trisection: B dropped on A reads as flat",
+    onto.flat === true && onto.lengths === null && onto.cornersOnOneSpot.join() === "A and B");
+
+  // Rounding to two decimals can carry a thin triangle across the flat limit.
+  const sliver = { ...s0, A: { x: 6, y: 100 }, B: { x: 394, y: 100 }, C: { x: 200, y: 100.0027 }, T: { x: 122.4, y: 100 } };
+  const sv = at(C.position(sliver));
+  check("segment-trisection: a sliver that rounds into a line keeps the page's verdict",
+    C.isFlat(sliver) === false && sv.flat === false && sv.end === null && sv.veryThin === true && sv.points.E !== null);
+
+  let seed = 12345;
+  const rand = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  const any = () => ({ x: 6 + rand() * 388, y: 6 + rand() * 238 });
+  let tried = 0;
+  const refused = [];
+  for (let i = 0; i < 6000; i++) {
+    const P = any(), Q = any();
+    let R = any();
+    if (i % 3 === 1) {
+      // thin or flat: C close to the line AB
+      const u = rand();
+      R = C.inside({ x: P.x + (Q.x - P.x) * u + (rand() - 0.5) * 0.05, y: P.y + (Q.y - P.y) * u + (rand() - 0.5) * 0.05 });
+    }
+    let st = { ...s0, A: P, B: Q, C: R };
+    if (i % 3 === 2) st.B = C.inside({ x: P.x + (rand() - 0.5) * 0.2, y: P.y + (rand() - 0.5) * 0.2 });
+    const u = [0, 1, rand(), 1e-3 * rand(), 1 - 1e-3 * rand()][i % 5];
+    st.T = { x: st.A.x * (1 - u) + st.B.x * u, y: st.A.y * (1 - u) + st.B.y * u };
+    const f = C.figure(st);
+    tried++;
+    try {
+      const got = at(C.position(st));
+      if (got.flat !== f.flat || got.end !== f.end) refused.push(`${i}: read as ${got.flat} ${got.end}`);
+    } catch (err) {
+      refused.push(`${i}: ${err.message}`);
+    }
+  }
+  check("segment-trisection: positions made by the core are read, thin and flat ones too",
+    tried > 5000 && refused.length === 0, `${refused.length} of ${tried}; ${refused.slice(0, 5).join(" | ")}`);
+
+  check("segment-trisection: bad arguments, forged states and a bad state version are rejected", [
+    () => runGameLogic("segment-trisection", "measure", { s: 1.1 }),
+    () => runGameLogic("segment-trisection", "measure", { s: "0.5" }),
+    () => runGameLogic("segment-trisection", "measure", { s: 0.5, T: { x: 1, y: 1 } }),
+    () => runGameLogic("segment-trisection", "measure", { C: { x: 500, y: 20 } }),
+    () => runGameLogic("segment-trisection", "slide", { places: [] }),
+    () => runGameLogic("segment-trisection", "proof_steps", { A: [1, 2] }),
+    () => at({ ...saved, A: null }),
+    () => at({ ...saved, C: { x: 160, y: 400 } }),
+    () => at({ ...saved, T: { x: saved.T.x, y: saved.T.y - 5 } }),
+    () => at({ ...saved, atAB: 0.6 }),
+    () => at({ ...saved, flat: true }),
+    () => at({ ...saved, names: "yes" }),
+    () => at({ ...saved, D: { x: 100, y: 100 } }),
+    () => at({ ...saved, E: null }),
+    () => at({ ...saved, E: null, F: null }),
+    () => at({ ...saved, lengths: { ...saved.lengths, EF: 70 } }),
+    () => at({ ...saved, lengths: null }),
+    () => describePosition("segment-trisection", saved, 2),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+/* -------------------------------------------------------------- Semicircles */
+{
+  const pos = read["semicircles"];
+  check("semicircles: the page's saved slide is rebuilt, P 45% right of O",
+    pos?.p === 0.45 && pos.where === "P is 45% of the radius to the right of the centre O." &&
+    pos.points.O.x === 160 && pos.points.O.y === 160 && pos.points.P.x === 220.75 && pos.points.P.y === 160 &&
+    pos.radiusOfBigCircle === 135 && pos.radiusOnAB === 120.872842 && pos.radiusOnCD === 60.122842 &&
+    pos.points.M.x === 99.877158 && pos.points.N.x === 280.872842 &&
+    pos.largerHalfDisc === "the left one, on AB" &&
+    pos.showHint === false && pos.showNames === false && pos.hintOnScreen === null &&
+    pos.explored === true && pos.result === "done");
+
+  check("semicircles: the reading does not give away the areas or the reason",
+    pos.leftShareOfBigCircle === undefined && pos.togetherShareOfBigCircle === undefined &&
+    !/half the (area|big circle)|50(\.0)?%|a\^2|a²|R\^2|Pythag|45 ?(°|degrees)/i.test(JSON.stringify(pos)));
+
+  const saved = examples["semicircles"].state;
+  const hinted = describePosition("semicircles", { ...saved, showHint: true, showNames: true }, 1);
+  check("semicircles: with the boxes ticked the reading says what is shown",
+    hinted.hintOnScreen.includes("dashed lines AD and BC") && !hinted.hintOnScreen.includes("flat") &&
+    hinted.namesOnScreen.includes("are shown"));
+  const end = describePosition("semicircles", { ...saved, p: -1, showHint: true }, 1);
+  check("semicircles: at the left end the half-disc on AB is gone and the hint's triangles are flat",
+    end.radiusOnAB === 0 && end.radiusOnCD === 135 && end.points.N.x === 160 &&
+    end.where.includes("left end") && end.hintOnScreen.includes("flat"));
+  const opening = describePosition("semicircles", { p: 0.4, showHint: false, showNames: false, explored: false }, 1);
+  check("semicircles: the opening picture is read, nothing finished", opening.p === 0.4 && opening.result === null);
+
+  const put = runGameLogic("semicircles", "place_point", {});
+  const mid = runGameLogic("semicircles", "place_point", { p: 0 });
+  const dragged = runGameLogic("semicircles", "place_point", { p: 0.4, dx: 1000 });
+  check("semicircles/place_point: the opening place, the centre and a drag stopped at the end",
+    put.p === 0.4 && put.points.P.x === 214 && put.togetherShareOfBigCircle === undefined &&
+    mid.radiusOnAB === 95.459415 && mid.radiusOnCD === 95.459415 &&
+    dragged.p === 1 && dragged.radiusOnAB === 135 && dragged.radiusOnCD === 0);
+
+  const hint = runGameLogic("semicircles", "check_hint", { places: [-1, -0.6, 0, 0.4, 1] });
+  check("semicircles/check_hint: 45-degree lines, APD straight, MO = ND and NO = MA",
+    hint.rows.length === 5 && hint.rows.every((r) =>
+      r.degreesBetweenLineADAndDiameter === 45 && r.degreesBetweenLineBCAndDiameter === 45 &&
+      r.MP === r.MA && r.NP === r.ND && r.MO === r.ND && r.NO === r.MA) &&
+    hint.rows[0].angleAPD === null && hint.rows[4].angleAPD === null &&
+    hint.rows.slice(1, 4).every((r) => r.angleAPD === 180 && r.angleAPC === 90));
+
+  const ar = runGameLogic("semicircles", "measure_areas", {});
+  check("semicircles/measure_areas: a^2 + b^2 = R^2 and half the big circle everywhere",
+    ar.rows.length === 5 && ar.rows.every((r) => r.aSquaredPlusBSquared === 18225 && r.RSquared === 18225 &&
+      r.togetherShareOfBigCircle === 0.5 && Math.abs(r.areaOfTheTwoLunes - 2 * r.a * r.b) < 1e-3));
+
+  const lunes = runGameLogic("semicircles", "largest_lunes", {});
+  check("semicircles/largest_lunes: largest with P at O, area R^2, none at the ends",
+    lunes.p === 0 && lunes.areaOfTheTwoLunes === 18225 && lunes.shareOfBigCircle === 0.31831 && lunes.atTheEnds === 0);
+
+  check("semicircles: bad arguments, forged states and a bad state version are rejected", [
+    () => runGameLogic("semicircles", "place_point", { p: 1.01 }),
+    () => runGameLogic("semicircles", "place_point", { p: "0.5" }),
+    () => runGameLogic("semicircles", "place_point", { dx: NaN }),
+    () => runGameLogic("semicircles", "place_point", []),
+    () => runGameLogic("semicircles", "check_hint", { places: [] }),
+    () => runGameLogic("semicircles", "check_hint", { places: [2] }),
+    () => runGameLogic("semicircles", "measure_areas", { places: 0.4 }),
+    () => runGameLogic("semicircles", "measure_areas", { places: Array(21).fill(0) }),
+    () => describePosition("semicircles", null, 1),
+    () => describePosition("semicircles", { ...saved, p: 1.5 }, 1),
+    () => describePosition("semicircles", { ...saved, p: 0.1234567 }, 1),
+    () => describePosition("semicircles", { ...saved, p: "0.45" }, 1),
+    () => describePosition("semicircles", { ...saved, showHint: 1 }, 1),
+    () => describePosition("semicircles", { ...saved, explored: false }, 1),
+    () => describePosition("semicircles", saved, 2),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Serendipitous Beauty: the saved opening spin, the surface facts, the missing
+// plus sign, the motion, a flat setting and forged states.
+{
+  const saved = examples["serendipitous-beauty"].state;
+  const pos = read["serendipitous-beauty"];
+  check("serendipitous-beauty: the page's saved view is the turning opening surface",
+    /^Complexity 1, 25 grid lines, frame only\. Turning\.$/.test(pos?.status) && pos.finished === false &&
+    pos.surface.patches === 25 && pos.surface.flat === false && pos.surface.smoothSurface.edge === "one closed loop on the ball" &&
+    pos.motion.turning === true && /opening motion/.test(pos.motion.kind) && pos.drawing.ticksInEffect === false &&
+    pos.size.zoom === saved.zoom && pos.picture.seenFromTheFront + pos.picture.seenFromTheBack === pos.picture.patchesDrawn &&
+    pos.picture.patchesDrawn + pos.picture.edgeOnAndNotDrawn === 25);
+  check("serendipitous-beauty: the opening motion turns about one line, just under a degree a step",
+    pos.motion.degreesPerStep > 0.9 && pos.motion.degreesPerStep < 1.1 && pos.motion.axisLine.length === 3 &&
+    Math.abs(Math.hypot(...pos.motion.axisLine) - 1) < 1e-3);
+  check("serendipitous-beauty: perspective changes lengths by less than a tenth",
+    pos.nearAndFar.perspectiveScaleRange[0] > 0.9 && pos.nearAndFar.perspectiveScaleRange[1] < 1.1);
+
+  const two = runGameLogic("serendipitous-beauty", "surface", { halfTurns: 2, grid: 24, count: 40 });
+  check("serendipitous-beauty/surface: complexity 2 has two edge loops and the upright segment twice",
+    two.distinctSegmentLinesDrawn === 22 && two.drawnSegmentsThatStandUpright === 2 &&
+    two.smoothSurface.edge === "two closed loops on the ball" && /Viviani/.test(two.equation) && two.segments.length === 24 &&
+    two.segments.every(({ ends: [p, q] }) => p.every((x, i) => Math.abs(x + q[i]) < 2e-6) &&
+      Math.abs(q[0] ** 2 * (q[0] ** 2 + q[1] ** 2) - q[1] ** 2 * q[2] ** 2) < 1e-7));
+  const flat = runGameLogic("serendipitous-beauty", "surface", { halfTurns: 10, grid: 5 });
+  check("serendipitous-beauty/surface: 10 and 5 collapse onto one line",
+    flat.flat === true && flat.distinctSegmentLinesDrawn === 1 && flat.drawnSegmentsThatStandUpright === 5);
+
+  const sign = runGameLogic("serendipitous-beauty", "missing_plus_sign", { halfTurns: 3, angle: 90, v: 0.2 });
+  check("serendipitous-beauty/missing_plus_sign: the two points differ by the unit circle",
+    Math.abs(sign.difference[0]) < 2e-6 && Math.abs(sign.difference[1] - 1) < 2e-6 && sign.difference[2] === 0 &&
+    Math.abs(sign.distanceOfAppletPointFromCentre - 0.2) < 2e-6);
+
+  const still = runGameLogic("serendipitous-beauty", "turn", { drags: [] });
+  check("serendipitous-beauty/turn: a press alone stops the surface",
+    still.motion.turning === false && still.turnedFromFirstOrientation.degrees === 0);
+  const key = runGameLogic("serendipitous-beauty", "turn", { drags: [[3, 0]], steps: 10 });
+  check("serendipitous-beauty/turn: a right arrow moves the near side right",
+    key.motion.turning === true && /^right/.test(key.motion.inOneStepThePointFacingYouMoves) &&
+    Math.abs(key.turnedFromFirstOrientation.degrees - 10 * key.motion.degreesPerStep) < 1e-3);
+  const down = runGameLogic("serendipitous-beauty", "turn", { drags: [[0, 3]] });
+  check("serendipitous-beauty/turn: a down arrow moves the near side down",
+    /down$/.test(down.motion.inOneStepThePointFacingYouMoves));
+  check("serendipitous-beauty/turn: the largest run is accepted",
+    runGameLogic("serendipitous-beauty", "turn", { halfTurns: 10, grid: 200, steps: 2000 }).picture.patchesDrawn > 0);
+
+  const paint = runGameLogic("serendipitous-beauty", "paint_order", { grid: 200 });
+  check("serendipitous-beauty/paint_order: every average depth is exactly zero",
+    paint.largestAverageCornerDepthInFirstOrientation === 0 && paint.listedPatches === 40 &&
+    new Set(paint.sortingOrderKeptByThePage).size === 40);
+
+  const line = describePosition("serendipitous-beauty",
+    { ...saved, halfTurns: 0, velocity: [0, 0, 0], orientation: [1, 0, 0, 0, 1, 0, 0, 0, 1], zoom: 1 }, 1);
+  check("serendipitous-beauty: complexity 0 at rest is a dot",
+    /no surface/.test(line.status) && /dot/.test(line.picture.shows) && line.nearAndFar === null &&
+    line.motion.turning === false && line.size.atLargest === true && line.surface.distinctSegmentLinesDrawn === 1);
+
+  check("serendipitous-beauty: bad arguments, forged states and a bad state version are rejected", [
+    () => runGameLogic("serendipitous-beauty", "surface", { halfTurns: 11 }),
+    () => runGameLogic("serendipitous-beauty", "surface", { grid: 4 }),
+    () => runGameLogic("serendipitous-beauty", "surface", { grid: "25" }),
+    () => runGameLogic("serendipitous-beauty", "surface", { count: 41 }),
+    () => runGameLogic("serendipitous-beauty", "missing_plus_sign", { v: 0.3 }),
+    () => runGameLogic("serendipitous-beauty", "turn", { steps: 2001 }),
+    () => runGameLogic("serendipitous-beauty", "turn", { drags: [[1]] }),
+    () => runGameLogic("serendipitous-beauty", "paint_order", { grid: 1e9 }),
+    () => describePosition("serendipitous-beauty", { ...saved, grid: 201 }, 1),
+    () => describePosition("serendipitous-beauty", { ...saved, mode: "wire" }, 1),
+    () => describePosition("serendipitous-beauty", { ...saved, velocity: [0, 0] }, 1),
+    () => describePosition("serendipitous-beauty", { ...saved, orientation: [1, 0, 0, 0, 1, 0, 0, 0, -1] }, 1),
+    () => describePosition("serendipitous-beauty", { ...saved, orientation: [1, 0, 0, 1, 0, 0, 0, 0, 1] }, 1),
+    () => describePosition("serendipitous-beauty", { ...saved, zoom: 2 }, 1),
+    () => describePosition("serendipitous-beauty", saved, 2),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Seven Circles Theorem: the saved opening ring, the Close buttons, the two
+// circles 6, rings going twice round C (closed, lines do not concur), the
+// page's tolerances kept apart from exact statements, and forged input.
+{
+  const saved = examples["seven-circles-theorem"].state;
+  const pos = read["seven-circles-theorem"];
+  check("seven-circles-theorem: the page's saved picture is read",
+    pos?.circles.length === 6 && pos.neighbours.length === 6 && pos.O.x === 251 && pos.B.x === 94 &&
+    pos.radiusOfC === 157 && pos.closedByThePagesRule === (pos.result === "done") &&
+    pos.touchingPairs === pos.neighbours.filter((p) => p.countsAsTouching).length &&
+    typeof pos.statusOnScreen === "string" && typeof pos.verdict === "string");
+
+  const closed = runGameLogic("seven-circles-theorem", "close", {});
+  check("seven-circles-theorem/close: an exact ring inside, one turn, lines meet",
+    closed.closed === true && closed.exactlyClosed === true && closed.sides === "all inside C" &&
+    closed.turnsOfTouchingPoints === 1 && closed.parityRuleApplies === true &&
+    closed.alternateChordProducts.equal === true && closed.lines.crossingTriangleLargestSide < 1e-3 &&
+    /odd number/.test(closed.verdict));
+  const reread = describePosition("seven-circles-theorem", JSON.parse(JSON.stringify(closed.state)), 1);
+  check("seven-circles-theorem: a closed ring reads back as done", reread.result === "done" && reread.exactlyClosed === true);
+
+  const outside = runGameLogic("seven-circles-theorem", "close", { kind: "outside" });
+  check("seven-circles-theorem/close: outside", outside.exactlyClosed === true && outside.sides === "all outside C" &&
+    outside.lines.crossingTriangleLargestSide < 1e-3);
+
+  const two = runGameLogic("seven-circles-theorem", "other_sixth", {});
+  const [x, y] = two.choices;
+  check("seven-circles-theorem/other_sixth: both circles 6 close the ring, only the odd one concurs",
+    two.possible === true && two.chainIsExact === true && x.exists && y.exists &&
+    x.exactlyClosed && y.exactlyClosed && x.alternateChordProducts.equal && y.alternateChordProducts.equal &&
+    Math.abs(x.turnsOfTouchingPoints - y.turnsOfTouchingPoints) === 1 &&
+    [x, y].every((c) => (c.turnsOfTouchingPoints % 2 === 1) === (c.crossingTriangleLargestSide < 1e-3)) &&
+    two.pageButton.moves === true);
+  const even = [x, y].find((c) => c.turnsOfTouchingPoints % 2 === 0);
+  const evenRead = describePosition("seven-circles-theorem", JSON.parse(JSON.stringify(even.state)), 1);
+  check("seven-circles-theorem: the other circle 6 is done and its lines miss",
+    evenRead.result === "done" && evenRead.lines.pageCountsThemAsMeeting === false && /do NOT/.test(evenRead.verdict));
+
+  for (const side of ["inside", "outside"]) {
+    const r = runGameLogic("seven-circles-theorem", "ring", { side, turns: 2 });
+    check(`seven-circles-theorem/ring: twice round C ${side}, closed but not concurrent`,
+      r.built === true && r.exactlyClosed === true && r.turnsOfTouchingPoints === 2 &&
+      r.alternateChordProducts.equal === true && r.lines.determinant > 1e-6 && /do NOT/.test(r.verdict));
+  }
+  const level = runGameLogic("seven-circles-theorem", "ring", { radii: [1, 1, 1, 1, 1, 1], turns: 2 });
+  check("seven-circles-theorem/ring: equal circles twice round give no three lines",
+    level.built === true && level.lines.allThreeDefined === false && level.parityRuleApplies === false);
+
+  // a ring only closed to within the page's 2 units carries no exact claim
+  const rough = { ...closed.state, c: closed.state.c.map((p, i) => (i === 2 ? { x: p.x + 0.8, y: p.y } : p)) };
+  const near = describePosition("seven-circles-theorem", rough, 1);
+  check("seven-circles-theorem: a nearly closed ring is not called exact",
+    near.closedByThePagesRule === true && near.exactlyClosed === false && near.parityRuleApplies === false);
+
+  const chords = runGameLogic("seven-circles-theorem", "chord_test", { angles: [0, 60, 120, 180, 240, 300] });
+  const twisted = runGameLogic("seven-circles-theorem", "chord_test", { angles: [0, 120, 241, 60, 180, 300] });
+  check("seven-circles-theorem/chord_test: the regular hexagon concurs, an even walk does not",
+    chords.turns === 1 && chords.linesPassThroughOnePointOrAreParallel === true && chords.determinant < 1e-9 &&
+    twisted.turns % 2 === 0 && twisted.linesPassThroughOnePointOrAreParallel === false && twisted.determinant > 1e-6);
+
+  const bad = [
+    () => runGameLogic("seven-circles-theorem", "picture", { o: { x: 1, y: 1 } }),
+    () => runGameLogic("seven-circles-theorem", "close", { kind: "both" }),
+    () => runGameLogic("seven-circles-theorem", "ring", { turns: 3 }),
+    () => runGameLogic("seven-circles-theorem", "ring", { radii: [1, 1, 1, 1, 1, 0] }),
+    () => runGameLogic("seven-circles-theorem", "ring", { radii: new Array(6) }),
+    () => runGameLogic("seven-circles-theorem", "chord_test", { angles: [0, 0, 120, 180, 240, 300] }),
+    () => describePosition("seven-circles-theorem", { ...saved, c: saved.c.slice(1) }, 1),
+    () => describePosition("seven-circles-theorem", { ...saved, c: new Array(6) }, 1),
+    () => describePosition("seven-circles-theorem", { ...saved, o: { x: "251", y: 235 } }, 1),
+    () => describePosition("seven-circles-theorem", { ...saved, b: { x: 900, y: 235 } }, 1),
+    () => describePosition("seven-circles-theorem", saved, 2),
+  ];
+  check("seven-circles-theorem: bad arguments, forged states and a bad state version are rejected",
+    bad.every((f) => { try { f(); return false; } catch { return true; } }));
+
+  // degenerate pictures the page can reach are described, not refused
+  const lost = describePosition("seven-circles-theorem", { ...saved, b: { ...saved.o } }, 1);
+  const onO = describePosition("seven-circles-theorem", { ...saved, c: saved.c.map((p, i) => (i === 2 ? { ...saved.o } : p)) }, 1);
+  check("seven-circles-theorem: C of no size and a centre on O",
+    lost.parityRuleApplies === false && onO.parityRuleApplies === false && onO.circles[2].touchingPointOnC === null);
+}
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);
