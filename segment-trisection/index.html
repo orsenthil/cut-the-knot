@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Segment Trisection &mdash; coolmaths</title>
+<meta name="description" content="Slide a point along the base of a triangle and two medians cut a moving segment into three pieces. Can you ever make the pieces unequal?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/segment-trisection/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Segment Trisection">
+<meta property="og:description" content="Slide a point along the base of a triangle and two medians cut a moving segment into three pieces. Can you ever make the pieces unequal?">
+<meta property="og:url" content="https://coolmaths.ai/segment-trisection/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  .stage.board-stage { padding: 0.4rem; width: 100%; max-width: 40rem; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; user-select: none; }
+  #board .triangle { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+  #board .median { stroke: var(--good); stroke-width: 2; }
+  #board .parallel { stroke: var(--accent); stroke-width: 1.5; }
+  #board .cut { stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
+  #board .mark { fill: var(--bad); stroke: var(--stage); stroke-width: 1; }
+  #board .corner { fill: var(--ink); }
+  #board .slider { fill: var(--stage); stroke: var(--accent); stroke-width: 3; }
+  #board .tick { stroke: var(--ink); stroke-width: 1.2; }
+  #board .arc { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+  #board .mark, #board .corner, #board .slider, #board .tick, #board .arc { pointer-events: none; }
+  #board .name { font-size: 16px; text-anchor: middle; fill: var(--text); pointer-events: none;
+    paint-order: stroke; stroke: var(--stage); stroke-width: 4px; stroke-linejoin: round; }
+  #board .sub { font-size: 11px; }
+  #board .geom-handle { fill: transparent; stroke: transparent; stroke-width: 3; cursor: grab; }
+  #board .geom-handle:hover { fill: var(--highlight); fill-opacity: 0.35; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--accent); }
+  .controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.6rem 1rem; }
+  .checks label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.2rem; }
+</style>
+</head>
+<body data-game="segment-trisection" data-kind="demo">
+<main id="main">
+  <h1>Segment Trisection</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Slide the ringed dot T along one side of the triangle and watch how two inside lines cut the thick line into three pieces.<br>
+    <strong>How to play:</strong> Drag T or a corner, or pick one with the Tab key and use the arrow keys. Tick the boxes to see letters and a hint.
+  </div>
+
+  <div class="stage board-stage">
+    <svg id="board" viewBox="-20 -20 440 290" role="group" aria-label="Triangle ABC with a point T on side AB, two medians, and the segment DH that they cut"></svg>
+  </div>
+
+  <div class="controls checks" role="group" aria-label="Show">
+    <label><input id="namesCheck" type="checkbox" autocomplete="off"> Show names</label>
+    <label><input id="hintCheck" type="checkbox" autocomplete="off"> Show hint</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Draw the two <a class="wiki-term" data-wiki="Median_(geometry)" href="https://en.wikipedia.org/wiki/Median_(geometry)" target="_blank" rel="noopener">medians</a> <code>AM<sub>a</sub></code> and <code>BM<sub>b</sub></code>, from <code>A</code> and <code>B</code> to the midpoints of the opposite sides. Through <code>T</code> on <code>AB</code>, the line parallel to <code>BM<sub>b</sub></code> meets <code>AC</code> at <code>D</code>, and the line parallel to <code>AM<sub>a</sub></code> meets <code>BC</code> at <code>H</code>. The medians cut <code>DH</code> at <code>E</code> and <code>F</code>:</p>
+      <blockquote><code>DE = EF = FH</code></blockquote>
+      <p>The original page names the two medians and then says that <code>D</code> and <code>H</code> lie on <code>AC</code> and <code>BC</code> &ldquo;respectively&rdquo;. Taken in that order the pairing is backwards: the line parallel to <code>AM<sub>a</sub></code> would give <code>D</code>, which then falls outside the side <code>AC</code>, and the thirds are lost. The pairing above is the one the applet draws and the proof uses.</p>
+
+      <h2>A small copy of a big triangle</h2>
+      <p>The medians meet at the <a class="wiki-term" data-wiki="Centroid" href="https://en.wikipedia.org/wiki/Centroid" target="_blank" rel="noopener">centroid</a> <code>G</code>, one third of the way along each from the midpoint: <code>GM<sub>b</sub> = BM<sub>b</sub> / 3</code>. Now shrink triangle <code>ABM<sub>b</sub></code> towards <code>A</code> until <code>B</code> lands on <code>T</code>. Since <code>TD</code> is parallel to <code>BM<sub>b</sub></code>, the copy is triangle <code>ATD</code>: the two are <a class="wiki-term" data-wiki="Similarity_(geometry)" href="https://en.wikipedia.org/wiki/Similarity_(geometry)" target="_blank" rel="noopener">similar</a>. The point <code>G</code> goes to the point <code>K</code> where <code>AM<sub>a</sub></code> crosses <code>TD</code>, so</p>
+      <blockquote><code>DK = DT / 3</code></blockquote>
+
+      <h2>From TD across to DH</h2>
+      <p><code>KE</code> is part of <code>AM<sub>a</sub></code>, so it is parallel to <code>TH</code>. That makes triangle <code>DKE</code> a copy of triangle <code>DTH</code>, one third the size: <code>DE = DH / 3</code>. The same argument from <code>B</code>, using the point <code>L</code> where <code>BM<sub>b</sub></code> crosses <code>TH</code>, gives <code>FH = DH / 3</code>. What is left in the middle, <code>EF</code>, is the last third.</p>
+
+      <h2>The two ends of the base</h2>
+      <p>The page lets <code>T</code> be any point of the base, but at the two ends the statement needs care. With <code>T</code> at <code>A</code>, the point <code>D</code> is <code>A</code> and <code>H</code> is <code>M<sub>a</sub></code>: the segment <code>DH</code> <em>is</em> the median from <code>A</code>. That median no longer crosses it at one point, so there is no <code>E</code>; only <code>F</code>, which is now <code>G</code>, marks a third. At <code>B</code> the same happens the other way round. For every <code>T</code> strictly in between, both medians cut <code>DH</code> and the three pieces are equal. And if the three corners are in one line there is no triangle and nothing to cut.</p>
+
+      <h2>What moves and what stays</h2>
+      <p>Stretching or slanting a picture keeps parallel lines parallel, midpoints in the middle and ratios along a line unchanged. Such an <a class="wiki-term" data-wiki="Affine_transformation" href="https://en.wikipedia.org/wiki/Affine_transformation" target="_blank" rel="noopener">affine map</a> turns any triangle into any other, which is why the shape of the triangle never matters. As <code>T</code> goes from <code>A</code> to <code>B</code>, <code>D</code> runs steadily from <code>A</code> to <code>M<sub>b</sub></code>, <code>H</code> from <code>M<sub>a</sub></code> to <code>B</code>, and <code>E</code> slides along <code>AM<sub>a</sub></code> from the middle of <code>AG</code> to <code>G</code>. The length of <code>DH</code> changes; the thirds do not. The segment <code>DH</code> passes through <code>G</code> only when <code>T</code> is at an end, and <code>TKGL</code> is always a <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a>.</p>
+
+      <p class="tip">Put <code>T</code> in the middle of <code>AB</code>. <code>DH</code> looks parallel to the base: compare the length of <code>EF</code> with the length of <code>AB</code>.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/SegmentTrisection.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="segment-trisection-core.js"></script>
+<script src="segment-trisection.js"></script>
+</body>
+</html>
