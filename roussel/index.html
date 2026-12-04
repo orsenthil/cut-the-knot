@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roussel's Theorem &mdash; coolmaths</title>
+<meta name="description" content="Cut each angle of a triangle into three and carry the cuts on to the circle around it. Three chords make a new triangle: can its sides ever differ?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/roussel/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Roussel's Theorem">
+<meta property="og:description" content="Cut each angle of a triangle into three and carry the cuts on to the circle around it. Three chords make a new triangle: can its sides ever differ?">
+<meta property="og:url" content="https://coolmaths.ai/roussel/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; padding: 0.5rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; overflow: hidden; }
+  #board .geom-layer { pointer-events: none; }
+  #board .geom-layer-fill, #board .geom-layer-handles { pointer-events: auto; }
+  #board .tri-body { fill: var(--ink); fill-opacity: 0.04; cursor: move; }
+  #board .tri-body:focus-visible { outline: none; fill: var(--highlight); fill-opacity: 0.25; }
+  #board .tri-side { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+  #board .circum { fill: none; stroke: var(--muted); stroke-width: 2; }
+  #board .trisector { stroke: var(--muted); stroke-width: 1.3; opacity: 0.75; }
+  #board .angle-arc { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+  #board .outer { fill: var(--accent); fill-opacity: 0.28; stroke: var(--accent); stroke-width: 4.5; stroke-linejoin: round; }
+  #board .chord { stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; }
+  #board .morley { fill: var(--good); fill-opacity: 0.3; stroke: var(--good); stroke-width: 2.6; stroke-linejoin: round; }
+  #board .circle-dot { fill: var(--muted); }
+  #board .outer-dot { fill: var(--accent); }
+  #board .glabel {
+    fill: var(--text); font-family: var(--font); font-size: 21px; font-weight: 600;
+    text-anchor: middle; dominant-baseline: central;
+    stroke: var(--stage); stroke-width: 4; paint-order: stroke;
+  }
+  #board .glabel .sub { font-size: 14px; }
+  /* The wide clear ring makes each corner easy to catch with a finger. */
+  #board .geom-handle { fill: var(--ink); stroke: transparent; stroke-width: 40; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; fill: var(--accent); stroke: var(--highlight); stroke-width: 10; }
+  #board .geom-handle:focus:not(:focus-visible), #board .tri-body:focus:not(:focus-visible) { outline: none; }
+  .controls { flex-wrap: wrap; gap: 0.75rem; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="roussel" data-kind="demo">
+<main id="main">
+  <h1>Roussel's Theorem</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Change the triangle with the three big dots and watch the blue triangle in the middle: can you ever make its sides different?<br>
+    <strong>How to play:</strong> Drag a corner, or drag the inside to slide the whole triangle. You can also press Tab to pick one and use the arrow keys (with Shift for big steps).
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 600 440" role="group"
+         aria-label="Triangle ABC in its circle, the lines that cut each angle into three equal parts, the small green Morley triangle and the big blue triangle made by three chords"></svg>
+  </div>
+
+  <div class="controls">
+    <label><input id="namesBox" type="checkbox"> Show names</label>
+    <button id="newBtn" type="button">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Cut each angle of triangle ABC into three equal parts. Neighbouring cuts meet in the small green triangle A&prime;B&prime;C&prime;, where A&prime; is the one next to side BC. By <a class="wiki-term" data-wiki="Morley's_trisector_theorem" href="https://en.wikipedia.org/wiki/Morley%27s_trisector_theorem" target="_blank" rel="noopener">Morley's theorem</a> it is always <a class="wiki-term" data-wiki="Equilateral_triangle" href="https://en.wikipedia.org/wiki/Equilateral_triangle" target="_blank" rel="noopener">equilateral</a>. Den Roussel noticed in 1998 that a second equilateral triangle hides in the same picture.</p>
+
+      <h2>Roussel's triangle</h2>
+      <p>Carry every cut on to the <a class="wiki-term" data-wiki="Circumcircle" href="https://en.wikipedia.org/wiki/Circumcircle" target="_blank" rel="noopener">circumcircle</a>. The line AC&prime; reaches it at A<sub>1</sub> and AB&prime; at A<sub>2</sub>; likewise B<sub>1</sub> is on BA&prime;, B<sub>2</sub> on BC&prime;, C<sub>1</sub> on CB&prime; and C<sub>2</sub> on CA&prime;. The three <a class="wiki-term" data-wiki="Chord_(geometry)" href="https://en.wikipedia.org/wiki/Chord_(geometry)" target="_blank" rel="noopener">chords</a> A<sub>1</sub>B<sub>2</sub>, B<sub>1</sub>C<sub>2</sub> and C<sub>1</sub>A<sub>2</sub> cross to make A<sub>0</sub>B<sub>0</sub>C<sub>0</sub>, and it is equilateral.</p>
+
+      <h2>Why: the sides are parallel</h2>
+      <p>Look at the angle that line BB<sub>1</sub> makes with side A&prime;C&prime; of Morley's triangle. In triangle BA&prime;C&prime; it is</p>
+      <blockquote><code>angle BA&prime;C&prime; = C/3 + 60&deg;</code></blockquote>
+      <p>Now let BB<sub>1</sub> cross the chord C<sub>1</sub>A<sub>2</sub> at P. An <a class="wiki-term" data-wiki="Inscribed_angle" href="https://en.wikipedia.org/wiki/Inscribed_angle" target="_blank" rel="noopener">inscribed angle</a> on arc BC<sub>1</sub> is 2C/3, and one on arc A<sub>2</sub>B<sub>1</sub> is (A + B)/3. The angle between two crossing chords is the sum of these:</p>
+      <blockquote><code>angle BPC<sub>1</sub> = 2C/3 + (A + B)/3 = C/3 + 60&deg;</code></blockquote>
+      <p>The two angles are equal, so C<sub>1</sub>A<sub>2</sub> is parallel to A&prime;C&prime;. The other two chords are parallel to the other two sides in the same way. So the big triangle has the same angles as Morley's, all 60&deg;. Cut-the-knot's page calls 2C/3 and (A + B)/3 the &ldquo;angular measures&rdquo; of the arcs. Measured from the centre of the circle the arcs are twice that, 4C/3 and 2(A + B)/3, and the angle at P is half their sum, which is the same thing.</p>
+
+      <h2>How big is it?</h2>
+      <p>With R the radius of the circle, Morley's triangle has side <code>8R sin(A/3) sin(B/3) sin(C/3)</code> and the chord triangle has side</p>
+      <blockquote><code>(2R/&radic;3) &times; [cos(120&deg; &minus; 2A/3) + cos(120&deg; &minus; 2B/3) + cos(120&deg; &minus; 2C/3)]</code></blockquote>
+      <p>The big triangle is the small one enlarged without any turning, with A<sub>0</sub> matching A&prime;. When ABC is equilateral the enlargement is <code>2 cos 20&deg;</code>, about 1.88; none of the thousands of other shapes tried gave a smaller one.</p>
+
+      <h2>Checked, and one shortcut</h2>
+      <p>Every statement on the original page was tested on more than 7,000 triangles, and all of them held. The picture follows the original program, including a shortcut it takes when a corner of Morley's triangle sits almost exactly on the centre of the circle (as when the angles are 72&deg;, 54&deg; and 54&deg;). Near that shape it moves points by less than one unit of the 600-wide picture. Unlike the original, this page keeps the corners inside the picture and has a Reset button. When ABC is flat or nearly flat, parts of the circle can reach far outside the picture.</p>
+
+      <p class="tip">Make one angle very wide. Morley's triangle shrinks, but the blue triangle stays large. Which shape makes the two most alike in size?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Roussel.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="roussel-core.js"></script>
+<script src="roussel.js"></script>
+</body>
+</html>
