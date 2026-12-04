@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SaRD Construction &mdash; coolmaths</title>
+<meta name="description" content="Copy a short slanted line a few times, then draw just one more line: it cuts an exact fraction off a segment. Which fraction will you get?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/sard-construction/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="SaRD Construction">
+<meta property="og:description" content="Copy a short slanted line a few times, then draw just one more line: it cuts an exact fraction off a segment. Which fraction will you get?">
+<meta property="og:url" content="https://coolmaths.ai/sard-construction/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.5rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    touch-action: none;
+    overflow: hidden;
+  }
+  #board .guide { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 5; opacity: 0.7; }
+  #board .segment { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+  #board .step { stroke: var(--ink); stroke-width: 1.8; }
+  #board .cutter { stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; }
+  #board .tick { stroke: var(--muted); stroke-width: 1.4; stroke-linecap: round; }
+  #board .copy { fill: var(--ink); }
+  #board .part { fill: var(--good); }
+  #board .cut { fill: var(--bad); stroke: var(--stage); stroke-width: 1.5; }
+  #board .over { pointer-events: none; }
+  #board .pt-label { fill: var(--text); font-size: 1rem; font-weight: 600; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: var(--stage); stroke-width: 3; pointer-events: none; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus:not(:focus-visible) { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 4; }
+  .controls { align-items: center; }
+  .control-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem; }
+  .control-row button { min-width: 2.75rem; min-height: 2.75rem; }
+  #nOut { min-width: 4rem; text-align: center; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="sard-construction" data-kind="demo">
+<main id="main">
+  <h1>SaRD Construction</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#constructions">Constructions</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#fractions">Fractions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> See how one straight line can cut an exact piece, such as a quarter, off the flat line BC.<br>
+    <strong>How to play:</strong> Drag the big dots A, B and C, press + or &minus; to change the number N, and tick the boxes to see names and equal pieces.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 350" role="group"
+         aria-label="The SaRD construction: the segment BC, the point A, copies of AB laid off from C up to Q, and the line AQ crossing BC at M"></svg>
+  </div>
+
+  <div class="controls">
+    <div class="control-row">
+      <button id="minusBtn" type="button" aria-label="Make N one smaller">&minus;</button>
+      <output id="nOut" aria-live="off">N = 3</output>
+      <button id="plusBtn" type="button" aria-label="Make N one bigger">+</button>
+    </div>
+    <div class="control-row">
+      <label><input id="namesBox" type="checkbox"> Show names</label>
+      <label><input id="hintBox" type="checkbox"> Show hint</label>
+      <button id="resetBtn" type="button" class="primary">Reset</button>
+    </div>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>BC is the segment to be divided. Take any point A off its line. Through C draw the <a class="wiki-term" data-wiki="Parallel_(geometry)" href="https://en.wikipedia.org/wiki/Parallel_(geometry)" target="_blank" rel="noopener">parallel</a> to AB, and on it, going to the other side of BC, lay off the length AB <code>N</code> times, ending at Q. The straight line AQ crosses BC at M. That one line does the dividing: it is a <a class="wiki-term" data-wiki="Straightedge_and_compass_construction" href="https://en.wikipedia.org/wiki/Straightedge_and_compass_construction" target="_blank" rel="noopener">straightedge and compass construction</a> that needs no measuring of BC.</p>
+
+      <h2>Two triangles of the same shape</h2>
+      <p>The triangles ABM and QCM have equal angles at M, and their sides AB and CQ are parallel, so they are <a class="wiki-term" data-wiki="Similarity_(geometry)" href="https://en.wikipedia.org/wiki/Similarity_(geometry)" target="_blank" rel="noopener">similar</a>. Since <code>CQ = N &middot; AB</code>, every side of QCM is N times the matching side of ABM. In particular <code>MC = N &middot; BM</code>, and so</p>
+      <blockquote><code>BM = BC / (N + 1)</code></blockquote>
+      <p>A appears nowhere in the answer. Move it anywhere off the line BC, above or below, and M stays put. If A is level with B and C there are no triangles: the line AQ runs along BC and no single crossing point exists. (The original applet then puts a stray dot in a corner; this page draws no M and says why.)</p>
+
+      <h2>N copies make N + 1 parts</h2>
+      <p>The page is headed &ldquo;Dividing a Segment into N parts&rdquo;. Keep in mind that the number N set here counts the copies of AB, and BM is one part out of <code>N + 1</code>, never out of N. To get <code>n</code> equal parts, set <code>N = n &minus; 1</code>; the range 1 to 20 gives 2 to 21 parts. With <code>N = 1</code>, ABQC is a <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a> and its diagonals halve each other.</p>
+      <p>The construction itself finds only the first cut. The hint splits the rest, MC, into N equal pieces; with a compass you would simply step the length BM along it. The logic test confirmed the cut in exact arithmetic for every N from 1 to 20, on level and slanted segments.</p>
+
+      <h2>One line out of Al-Nayrizi's</h2>
+      <p>The original page says this is part of a construction by <a class="wiki-term" data-wiki="Al-Nayrizi" href="https://en.wikipedia.org/wiki/Al-Nayrizi" target="_blank" rel="noopener">Al-Nayrizi</a>, who lived around the year 900. That is right: <a href="../al-nayrizi-construction/">Al-Nayrizi's construction</a> marks N steps on both parallel lines and draws N joining lines, one for each cut. AQ is exactly the first of them. SaRD draws that one line and stops.</p>
+
+      <h2>Other fractions</h2>
+      <p>The <a href="https://jwilson.coe.uga.edu/Texts.Folder/SRR/SaRD.html" target="_blank" rel="noopener">explanation</a> linked from the original page presents the construction as the work of SriRanga S. Dattatreya, with help from Ravi E. Dattatreya (1996), and goes further. The length laid off from C need not be a whole number of copies: if <code>CQ = r &middot; AB</code>, then <code>BM = BC / (1 + r)</code>, so <code>r = 1.5</code> cuts off two fifths. And if you mark Q on A's side of BC instead, with <code>CQ = (1 &minus; 1/n) &middot; AB</code> for a whole number n of 2 or more, the line AQ meets BC carried on past C, exactly <code>n</code> times as far from B as C is.</p>
+
+      <p class="tip">Try this: set N to 20 and most of the copies run off the board. Now drag A to just below B, so that AB is very short. All twenty copies fit, and BM is still exactly one part in 21.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/SardConstruction.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="sard-construction-core.js"></script>
+<script src="sard-construction.js"></script>
+</body>
+</html>
