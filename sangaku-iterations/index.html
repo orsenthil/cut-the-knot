@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sangaku Iterations &mdash; coolmaths</title>
+<meta name="description" content="A point walks towards the corners of a triangle in turn, each step the average of the last two: can it find a triangle with three equal sides?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/sangaku-iterations/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Sangaku Iterations">
+<meta property="og:description" content="A point walks towards the corners of a triangle in turn, each step the average of the last two: can it find a triangle with three equal sides?">
+<meta property="og:url" content="https://coolmaths.ai/sangaku-iterations/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; padding: 0.6rem; }
+  #board {
+    display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair;
+    -webkit-user-select: none; user-select: none;
+  }
+  #board .triangle { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+  #board .aim { stroke: var(--muted); stroke-width: 0.8; opacity: 0.45; }
+  #board .path { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+  #board .closed { fill: none; stroke: var(--good); stroke-width: 3.5; stroke-linejoin: round; }
+  #board .walk-dot { fill: var(--accent); }
+  #board .latest { fill: var(--highlight); stroke: var(--ink); stroke-width: 1.5; }
+  #board .corner { fill: var(--ink); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .corner.next { fill: var(--accent); }
+  #board .corner-name {
+    fill: var(--text); font-size: 17px; font-weight: 600; text-anchor: middle;
+    dominant-baseline: central; pointer-events: none;
+    paint-order: stroke; stroke: var(--stage); stroke-width: 4; stroke-linejoin: round;
+  }
+  /* The ring is for the keyboard: a pointer starts a walk anywhere. */
+  #board .start-ring {
+    fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3;
+    pointer-events: none;
+  }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  #board .start-ring:focus-visible { stroke-dasharray: none; }
+  @media (pointer: coarse) { #board .corner { r: 17px; fill-opacity: 0.6; } }
+  .readout { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+  .readout p { margin: 0.15rem 0; font-variant-numeric: tabular-nums; }
+  .controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; justify-content: center; }
+  .rate { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; }
+  .rate label { color: var(--muted); font-size: 0.9rem; }
+  .rate div { display: flex; gap: 0.25rem; }
+  .rate button { min-width: 2.75rem; }
+  .rate input {
+    width: 4.75rem; min-height: 2.75rem; appearance: textfield; -moz-appearance: textfield; text-align: center; font: inherit;
+    color: var(--text); background: var(--stage); border: 1px solid var(--border-strong);
+    border-radius: 0.5rem;
+  }
+  .rate input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="sangaku-iterations" data-kind="demo">
+<main id="main">
+  <h1>Sangaku Iterations</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#limits">Limits</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Watch a point walk towards the corners A, B and C in turn, and see whether its path closes into a triangle with three equal sides; there is nothing to win.<br>
+    <strong>How to play:</strong> Tap or click in the picture to start a walk, or Tab to the dashed ring and use the arrow keys. Drag a corner to change the triangle, then start a new walk.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 460 300" role="group"
+         aria-label="Triangle A B C with a point walking towards its corners in turn"></svg>
+    <div class="readout">
+      <p id="stepLine"></p>
+      <p id="sidesLine"></p>
+      <p id="fitLine"></p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="rate">
+      <label for="rateN">Rn (1 to 1000)</label>
+      <div>
+        <button type="button" data-rate="rateN" data-delta="-1" aria-label="Lower Rn by one">&minus;</button>
+        <input id="rateN" type="number" min="1" max="1000" step="1" value="1" inputmode="numeric">
+        <button type="button" data-rate="rateN" data-delta="1" aria-label="Raise Rn by one">+</button>
+      </div>
+    </div>
+    <div class="rate">
+      <label for="rateD">Rd (1 to 1000)</label>
+      <div>
+        <button type="button" data-rate="rateD" data-delta="-1" aria-label="Lower Rd by one">&minus;</button>
+        <input id="rateD" type="number" min="1" max="1000" step="1" value="1" inputmode="numeric">
+        <button type="button" data-rate="rateD" data-delta="1" aria-label="Raise Rd by one">+</button>
+      </div>
+    </div>
+    <button id="walkBtn" type="button">Walk</button>
+    <button id="stepBtn" type="button">One step</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A <a class="wiki-term" data-wiki="Sangaku" href="https://en.wikipedia.org/wiki/Sangaku" target="_blank" rel="noopener">sangaku</a>
+        problem by the Japanese mathematician Tumugu Sakuma (1819&ndash;1896) concerns an
+        <a class="wiki-term" data-wiki="Equilateral_triangle" href="https://en.wikipedia.org/wiki/Equilateral_triangle" target="_blank" rel="noopener">equilateral triangle</a>
+        whose side lines pass through the corners of another triangle. Bogomolny's applet
+        does not solve it with ruler and compass. It walks until such a triangle appears.</p>
+
+      <h2>The walk</h2>
+      <p>Start at <code>p0</code> and head for A, B, C, A, B, C and so on. The first two
+        steps go part of the way:</p>
+      <blockquote><code>p1 = p0 + (A &minus; p0) &middot; Rn / (Rn + Rd)</code><br>
+        <code>p2 = p1 + (B &minus; p1) &middot; Rn / (Rn + Rd)</code></blockquote>
+      <p>Every later step heads for the next corner <code>v</code>, and its length is the
+        average of the two steps before it (it may stop short of the corner or go past it):</p>
+      <blockquote><code>p(n+1) = p(n) + (v &minus; p(n)) / |v &minus; p(n)| &middot; (L(n) + L(n&minus;1)) / 2</code></blockquote>
+      <p>Here <code>L(n)</code> is the length of the step that ended at <code>p(n)</code>.
+        The thin grey lines join each point to the corner it was walking towards.</p>
+
+      <h2>Why the sides come out equal</h2>
+      <p>If the walk settles down to a triangle with sides <code>a</code>, <code>b</code>,
+        <code>c</code>, the averaging rule says <code>a = (b + c) / 2</code>,
+        <code>b = (c + a) / 2</code> and <code>c = (a + b) / 2</code>. These
+        <a class="wiki-term" data-wiki="System_of_linear_equations" href="https://en.wikipedia.org/wiki/System_of_linear_equations" target="_blank" rel="noopener">linear equations</a>
+        have only the solutions <code>a = b = c</code>.</p>
+      <p>More is true. The lengths forget the corners altogether: the number
+        <code>(L(n&minus;1) + 2 L(n)) / 3</code> is the same after every step, and each
+        difference between neighbouring lengths is minus half the one before. So the step
+        lengths always have a
+        <a class="wiki-term" data-wiki="Limit_of_a_sequence" href="https://en.wikipedia.org/wiki/Limit_of_a_sequence" target="_blank" rel="noopener">limit</a>,
+        <code>(L1 + 2 L2) / 3</code>, fixed by the first two steps. What is not automatic is
+        that the <em>points</em> settle into three places.</p>
+
+      <h2>How big can the triangle be?</h2>
+      <p>Many equilateral triangles have their side lines through A, B and C: turn them and
+        their size changes. The largest has twice the side of
+        <a class="wiki-term" data-wiki="Napoleon%27s_theorem" href="https://en.wikipedia.org/wiki/Napoleon%27s_theorem" target="_blank" rel="noopener">Napoleon's outer triangle</a>,
+        which is <code>(2 / &radic;3) &middot; &radic;((a&sup2; + b&sup2; + c&sup2;) / 2 + 2&radic;3 &middot; area)</code>
+        for a triangle ABC with sides a, b, c. The readout under the picture compares it with
+        the length the steps are heading for. If the steps are longer, the walk cannot close
+        into a triangle, whatever shape ABC has.</p>
+
+      <h2>When it does not work</h2>
+      <p>Bogomolny's page says the method works for triangles that are not isosceles, but that
+        with an obtuse angle the walk may end in a self-crossing hexagon with six equal sides,
+        like an arrow tip. Both happen. In the opening triangle with
+        <code>Rn : Rd = 1 : 1</code>, we tried every pixel that starts a walk, and all of them
+        closed into a triangle.</p>
+      <p>An obtuse angle is not the whole story, though. Some long thin acute triangles also
+        lead to the hexagon. And some walks, even in a nearly equilateral triangle
+        that is small beside the steps, were still doing neither after thousands of steps.
+        Many obtuse triangles, on the other hand, close into a triangle quite happily.</p>
+      <p>The page here follows the applet: after 30 steps it rubs out the old part of the walk,
+        and changing a corner, Rn or Rd erases it. Pause, One step, Reset, the readout and the
+        keyboard ring are additions, and the applet's random flicker of the finished path is
+        left out. A very small Rn against a large Rd gives tiny steps, so be patient.</p>
+
+      <p class="tip">Try this: drag corner C to the right, near the line from A to B, so the
+        angle at C is very wide. Then start walks in different places. Which give a triangle,
+        and which give the arrow tip?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/SangakuIterations.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="sangaku-iterations-core.js"></script>
+<script src="sangaku-iterations.js"></script>
+</body>
+</html>
