@@ -1,72 +1,34 @@
 "use strict";
 
 /*
- * The page for Right Angle II: drawing and input only. The geometry and the
- * step logic live in right-angle-2-core.js. The SVG shows the two lines, the
- * folded steps and (optionally) the phantom polygon. O, A, B, C and D are
- * draggable; the controls set the angle m/n and advance the walk.
+ * The page for Right Angle II: drawing and input only. The walk, its phantom
+ * and the fans of steps and distances are computed in right-angle-2-core.js.
+ *
+ * As in the applet, C and D slide along their lines, and pressing on them or
+ * on an empty part of the picture clears the walk. The four fans have their
+ * own draggable dots, which appear with their checkboxes.
  */
 (() => {
   const Core = RightAngle2Core;
   const statusEl = document.getElementById("status");
   const board = Geom.board("board");
-
-  const layers = {
-    folds: board.layer("folds"),
-    lines: board.layer("lines"),
-    phantom: board.layer("phantom"),
-    steps: board.layer("steps"),
-    handles: board.layer("handles"),
-    labels: board.layer("labels"),
+  const FAN_TITLES = {
+    steps: "steps", phantomSteps: "phantom steps",
+    distances: "distances", phantomDistances: "phantom distances",
   };
+  const FLAG_TITLES = { folds: "folds", phantomLines: "phantom lines", ...FAN_TITLES };
+  const HANDLE_RADIUS = 36; // viewBox units: a fingertip on a phone
 
-  // The two rays OA and OB.
-  const rayA = board.line({ x: 0, y: 0 }, { x: 1, y: 0 }, "ray", layers.lines);
-  const rayB = board.line({ x: 0, y: 0 }, { x: 1, y: 0 }, "ray", layers.lines);
+  let state = Core.start();
 
-  // A pool of segments for the real walk, the phantom walk and the fold lines.
-  const stepSegs = [];
-  const phantomSegs = [];
-  const foldSegs = [];
-  function ensure(pool, layer, cls, count) {
-    while (pool.length < count) pool.push(board.segment({ x: 0, y: 0 }, { x: 0, y: 0 }, cls, layer));
-  }
-  function drawSegs(pool, pts, show) {
-    const count = show && pts && pts.length > 1 ? pts.length - 1 : 0;
-    for (let i = 0; i < pool.length; i++) {
-      if (i < count) { pool[i].set(pts[i], pts[i + 1]); pool[i].show(true); }
-      else pool[i].show(false);
-    }
-  }
+  const drawing = board.layer("drawing");
+  const marks = board.layer("marks");
+  const handleLayer = board.layer("handles");
 
-  const dotNodes = {};
-  for (const name of ["O", "A", "B", "C", "D"]) {
-    dotNodes[name] = board.point({ x: 0, y: 0 }, "point-" + name.toLowerCase(), name === "O" ? 4 : 3, layers.handles);
-  }
-  const labels = {};
-  for (const name of ["O", "A", "B", "C", "D"]) {
-    labels[name] = board.label({ x: 0, y: 0 }, name, "point-label", 8, -8, layers.labels);
-  }
-
-  let state = Core.start({});
-
-  const handleOpts = (name, desc) => ({
-    r: 12,
-    step: 3,
-    shift: 6,
-    layer: layers.handles,
-    label: `Point ${name}. ${desc}`,
-    describe: (p) => `at ${Math.round(p.x)}, ${Math.round(p.y)}`,
-    clamp: (q) => Core.clampPoint(q, state.width, state.height) || q,
-    onMove: (p) => applyMove({ type: "point", name, point: p }),
-  });
-
-  const handles = {};
-  handles.O = board.handle("O", state.O, handleOpts("O", "Drag it to move both lines; use arrow keys, hold Shift for bigger steps."));
-  handles.A = board.handle("A", state.A, handleOpts("A", "Drag it to turn line OA."));
-  handles.B = board.handle("B", state.B, handleOpts("B", "Drag it to turn line OB."));
-  handles.C = board.handle("C", state.C, handleOpts("C", "Drag it along line OA to choose the first step."));
-  handles.D = board.handle("D", state.D, handleOpts("D", "Drag it along line OB to choose the starting line."));
+  const trim = (x, places) => String(Number(x.toFixed(places)));
+  const degrees = () => trim(state.angle, 2) + "°";
+  const plural = (n) => `${n} step${n === 1 ? "" : "s"}`;
+  const lineName = (index) => (index % 2 === 0 ? "OA" : "OB");
 
   function say(text, kind) {
     statusEl.textContent = text;
@@ -74,116 +36,205 @@
     if (kind) statusEl.classList.add(kind);
   }
 
-  function syncControls() {
-    document.getElementById("mInput").value = String(state.m);
-    document.getElementById("nInput").value = String(state.n);
-    for (const name of Core.FLAG_NAMES) {
-      const el = document.getElementById(name + "Check");
-      if (el) el.checked = !!state.flags[name];
+  /* ---------------------------------------------------------- the words */
+
+  /** How the walk ended, and how it ended if only by the one-pixel rule. */
+  function ending() {
+    const { q } = Core.ratio(state.m, state.n);
+    if (state.announce === Core.HAPPY) {
+      const miss = Core.dist(state.V[state.V.length - 1], state.C);
+      const atO = Core.dist(state.C, state.O) === 0;
+      const exact = atO ? q : 2 * q;
+      let text = `${Core.HAPPY} ${plural(state.steps)} with the lines at ${degrees()}.`;
+      if (miss > 1e-6 && state.steps < exact) {
+        text += ` It was a near miss, ${trim(miss, 2)} of a pixel from C. An exact walk is not back before step ${exact}.`;
+      }
+      return text;
     }
+    if (state.announce === Core.RETRACE) {
+      return `${Core.RETRACE} After ${plural(state.steps)} the only step on offer goes back to the corner it just came from, or within a pixel of it.`;
+    }
+    return `${Core.PRECISION}: after ${plural(state.steps)} the walk passed so close to O that the phantom line was lost.`;
   }
 
-  function statusText() {
-    const base = `The angle is ${state.angle.toFixed(4).replace(/\.?0+$/, "")} degrees (m = ${state.m}, n = ${state.n}). Steps: ${state.steps}.`;
-    if (state.announce) return `${base} ${state.announce}`;
-    return `${base} Drag A, B, O, C or D, or press a step button.`;
+  function walkText() {
+    if (state.announce) return `${ending()} Press Clear walk to start again.`;
+    if (!state.steps) {
+      const flat = Core.ratio(state.m, state.n).q === 1
+        ? " The two lines lie on top of each other, so this walk cannot come back." : "";
+      return `No walk yet. The lines meet at ${degrees()} (m = ${state.m}, n = ${state.n}).${flat} Press a step button.`;
+    }
+    if (state.steps === 1) {
+      return `1 step: from C to D, ${trim(state.stepLength, 1)} long. Every step will be this long.`;
+    }
+    const last = state.V.length - 1;
+    const end = state.V[last];
+    return `${plural(state.steps)}. The last one hopped to line ${lineName(last)}, ${trim(Core.dist(end, state.O), 1)} from O.`;
+  }
+
+  /* ---------------------------------------------------------- drawing */
+
+  /** A step with the applet's arrow head at its far end. */
+  function arrow(from, to) {
+    board.segment(from, to, "walk", drawing);
+    const length = Core.dist(from, to);
+    if (length < 20) return;
+    const k = 14 / length;
+    const base = { x: to.x + k * (from.x - to.x), y: to.y + k * (from.y - to.y) };
+    const w = 5 / length;
+    const side = { x: w * (from.y - to.y), y: -w * (from.x - to.x) };
+    board.polygon([to, { x: base.x + side.x, y: base.y + side.y },
+      { x: base.x - side.x, y: base.y - side.y }], "walk-head", drawing);
   }
 
   function draw() {
-    rayA.set(state.O, state.A);
-    rayB.set(state.O, state.B);
-
-    const folds = state.folds || [];
-    ensure(foldSegs, layers.folds, "fold-line", folds.length);
-    for (let i = 0; i < foldSegs.length; i++) {
-      if (i < folds.length && state.flags.folds) { foldSegs[i].set(folds[i][0], folds[i][1]); foldSegs[i].show(true); }
-      else foldSegs[i].show(false);
+    board.clear(drawing);
+    board.clear(marks);
+    const flags = state.flags;
+    if (flags.folds) {
+      for (const [a, b] of Core.computeFolds(state.O, state.m, state.n)) board.line(a, b, "fold-line", drawing);
     }
-
-    ensure(stepSegs, layers.steps, "step-line", Math.max(0, state.V.length - 1));
-    drawSegs(stepSegs, state.V, true);
-    ensure(phantomSegs, layers.phantom, "phantom-line", Math.max(0, state.phantom.length - 1));
-    drawSegs(phantomSegs, state.phantom, state.flags.phantomLines);
-
-    for (const name of ["O", "A", "B", "C", "D"]) {
-      dotNodes[name].set(state[name]);
-      labels[name].set(state[name]);
+    board.line(state.O, state.A, "ray", drawing);
+    board.line(state.O, state.B, "ray", drawing);
+    for (let i = 1; i < state.V.length; i++) arrow(state.V[i - 1], state.V[i]);
+    if (flags.phantomLines && state.phantom.length > 2) {
+      for (let i = 1; i < state.phantom.length - 1; i++) {
+        board.segment(state.phantom[i], state.phantom[i + 1], "phantom-line", drawing);
+      }
+    }
+    Core.FOCUS_NAMES.forEach((name, index) => {
+      handles[name].show(flags[name]);
+      handles[name].set(state.focus[name]);
+      if (!flags[name]) return;
+      for (const [a, b] of Core.fan(state, name)) board.segment(a, b, `fan fan-${name}`, drawing);
+      const at = state.focus[name];
+      board.point(at, "dot-handle", 7, marks);
+      board.label(at, FAN_TITLES[name], "caption", 0, index % 2 ? -52 : -22, marks);
+    });
+    board.point(state.O, "dot", 6, marks);
+    const together = Core.dist(state.C, state.O) === 0;
+    if (!together) board.label(state.O, "O", "", 8, 28, marks);
+    for (const name of ["C", "D"]) {
       handles[name].set(state[name]);
+      board.point(state[name], "dot-handle", 9, marks);
+      const text = name === "C" && together ? "C = O" : name;
+      board.label(state[name], text, "", name === "C" ? -8 : 14, name === "C" ? 32 : -10, marks);
     }
+    board.label({ x: 640, y: 28 }, `#Steps: ${state.steps}`, "counter", 0, 0, marks);
+  }
+
+  function syncControls() {
+    document.getElementById("mInput").value = String(state.m);
+    document.getElementById("nInput").value = String(state.n);
+    for (const name of Core.FLAG_NAMES) document.getElementById(name + "Check").checked = state.flags[name];
   }
 
   function render(note) {
     draw();
     syncControls();
-    say(note || statusText(), Core.result(state));
+    say(note || walkText(), Core.result(state));
     if (window.Track) window.Track.state(Core.position(state));
   }
 
-  function applyMove(m) {
-    let next = state;
-    let note = "";
-    if (m.type === "point") {
-      next = Core.movePoint(state, m.name, m.point);
-      note = `Moved ${m.name}. The walk was cleared so the new starting step can be used.`;
-      // Dragging a defining point makes the old walk inconsistent, like clearing.
-      next = Core.reset(next);
-    } else if (m.type === "angle") {
-      next = Core.setAngle(state, m.m, m.n);
-      note = `Set m = ${next.m}, n = ${next.n}. The angle is now ${next.angle.toFixed(4).replace(/\.?0+$/, "")} degrees and the walk was cleared.`;
-    } else if (m.type === "step") {
-      const r = Core.step(state);
-      next = r.state;
-      if (next.announce) note = `${next.announce} (${next.steps} steps.)`;
-      else note = `Made a step. ${next.steps} step${next.steps === 1 ? "" : "s"} so far.`;
-    } else if (m.type === "steps") {
-      let cur = state;
-      let moved = 0;
-      for (let i = 0; i < m.count; i++) {
-        const r = Core.step(cur);
-        cur = r.state;
-        if (!r.moved && !cur.announce) break;
-        moved++;
-        if (cur.announce) break;
-      }
-      next = cur;
-      if (next.announce) note = `Made ${moved} step${moved === 1 ? "" : "s"}. ${next.announce} (${next.steps} steps.)`;
-      else note = `Made ${moved} step${moved === 1 ? "" : "s"}. ${next.steps} steps so far.`;
-    } else if (m.type === "toggle") {
-      next = Core.toggle(state, m.name, m.value);
-      const on = next.flags[m.name] ? "on" : "off";
-      note = `Turned ${m.label} ${on}.`;
-    } else if (m.type === "reset") {
-      next = Core.reset(state);
-      note = "Cleared the walk. The lines and angle stayed the same.";
-    }
+  function apply(next, note) {
     if (!next) return;
     state = next;
-    render(note);
+    render(note && note());
   }
 
-  document.getElementById("oneStepBtn").addEventListener("click", () => applyMove({ type: "step" }));
-  document.getElementById("threeStepsBtn").addEventListener("click", () => applyMove({ type: "steps", count: 3 }));
-  document.getElementById("tenStepsBtn").addEventListener("click", () => applyMove({ type: "steps", count: 10 }));
-  document.getElementById("resetBtn").addEventListener("click", () => applyMove({ type: "reset" }));
+  /* ---------------------------------------------------------- input */
+
+  function describe(name) {
+    return (p) => {
+      if (name !== "C" && name !== "D") return "Use the arrow keys to move this fan.";
+      const away = Core.dist(p, state.O);
+      const where = away === 0 ? "It is at O." : `It is ${trim(away, 1)} from O.`;
+      return `${where} The arrow keys slide it along line ${name === "C" ? "OA" : "OB"}.`;
+    };
+  }
+
+  function movedNote(name) {
+    if (name !== "C" && name !== "D") return `Moved the ${FAN_TITLES[name]} fan. ${walkText()}`;
+    const away = Core.dist(state[name], state.O);
+    const where = away === 0 ? "onto O" : `to ${trim(away, 1)} from O`;
+    return `Moved ${name} ${where}, so the walk is cleared. Press a step button.`;
+  }
+
+  let dragging = false; // a pointer is down on the board, so moves are not keys
+
+  // C is made first so that it is the first thing the keyboard reaches.
+  const handles = {};
+  for (const name of Core.POINT_NAMES) {
+    const isEnd = name === "C" || name === "D";
+    handles[name] = board.handle(name, isEnd ? state[name] : state.focus[name], {
+      r: HANDLE_RADIUS,
+      step: 3,
+      shift: 15,
+      layer: handleLayer,
+      label: isEnd ? `Point ${name}` : `Fan of ${FAN_TITLES[name]}`,
+      describe: describe(name),
+      onMove: (p) => apply(Core.movePoint(state, name, p, !dragging), () => movedNote(name)),
+    });
+  }
+
+  const clearWalk = (why) => apply(Core.reset(state), () => `${why} The walk is cleared. Press a step button.`);
+
+  // The applet's mousePressed: a press on C, on D or on nothing calls Reset.
+  for (const name of ["C", "D"]) {
+    handles[name].node.addEventListener("pointerdown", () => {
+      if (state.steps) clearWalk(`You picked up ${name}.`);
+    });
+  }
+  let pressedEmpty = false;
+  for (const type of ["pointerup", "pointercancel"]) window.addEventListener(type, () => { dragging = false; });
+  board.root.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    pressedEmpty = !(e.target.classList && e.target.classList.contains("geom-handle"));
+  });
+  board.root.addEventListener("click", () => {
+    if (pressedEmpty && state.steps) clearWalk("You clicked the picture.");
+    pressedEmpty = false;
+  });
+
+  function walk(count) {
+    if (state.announce) {
+      render(`This walk is over. ${ending()} Press Clear walk to start again.`);
+      return;
+    }
+    const before = state.steps;
+    const next = Core.run(state, count).state;
+    apply(next, () => (count === 1 ? walkText() : `Added ${plural(state.steps - before)}. ${walkText()}`));
+  }
+
+  document.getElementById("oneStepBtn").addEventListener("click", () => walk(1));
+  document.getElementById("threeStepsBtn").addEventListener("click", () => walk(3));
+  document.getElementById("tenStepsBtn").addEventListener("click", () => walk(10));
+  document.getElementById("resetBtn").addEventListener("click", () => clearWalk("You pressed Clear walk."));
 
   function readAngle() {
-    const m = Core.clampInt(document.getElementById("mInput").value, Core.MIN_M, Core.MAX_M);
-    const n = Core.clampInt(document.getElementById("nInput").value, Core.MIN_N, Core.MAX_N);
-    applyMove({ type: "angle", m, n });
+    apply(Core.setAngle(state, document.getElementById("mInput").value, document.getElementById("nInput").value),
+      walkText);
   }
   document.getElementById("mInput").addEventListener("change", readAngle);
   document.getElementById("nInput").addEventListener("change", readAngle);
 
-  const flagLabels = {
-    folds: "folds", phantomLines: "phantom lines", steps: "step marks",
-    phantomSteps: "phantom step marks", distances: "distances", phantomDistances: "phantom distances",
-  };
-  for (const name of Core.FLAG_NAMES) {
-    const el = document.getElementById(name + "Check");
-    if (!el) continue;
-    el.addEventListener("change", () => applyMove({ type: "toggle", name, value: el.checked, label: flagLabels[name] || name }));
+  function shownNote(name) {
+    if (!state.flags[name]) return `Hid ${FLAG_TITLES[name]}. ${walkText()}`;
+    if (name === "folds") {
+      const count = Core.computeFolds(state.O, state.m, state.n).length;
+      return count ? `Showing ${count} fold lines through O. ${walkText()}`
+        : `There are no fold lines when the two lines lie on top of each other. ${walkText()}`;
+    }
+    const needs = name === "phantomLines" ? 2 : 1;
+    const wait = state.steps <= needs ? ` They appear after ${plural(needs + 1)}.` : "";
+    const drag = Core.FOCUS_NAMES.includes(name) ? " Drag its dot to move it." : "";
+    return `Showing ${FLAG_TITLES[name]}.${drag}${wait} ${walkText()}`;
   }
 
-  board.onTheme(() => render());
-  render("Drag the points or press One step. The angle is 60 degrees (m = 1, n = 3).");
+  for (const name of Core.FLAG_NAMES) {
+    const box = document.getElementById(name + "Check");
+    box.addEventListener("change", () => apply(Core.toggle(state, name, box.checked), () => shownNote(name)));
+  }
+
+  render();
 })();

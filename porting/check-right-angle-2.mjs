@@ -6,242 +6,554 @@
  *
  *   node porting/check-right-angle-2.mjs
  *
- * Checks:
- *  1. a second transcription of the applet's MakeOneStep/MakePhantomMove,
- *     compared with the core over many (m,n) and starting positions;
- *  2. the page claims: turn is 180°-2f independent of start, phantom is a
- *     regular/star polygon with turn 180°-2f, closure gives f=180*m/n,
- *     off-O walk traces the phantom polygon twice;
- *  3. controls/ranges/messages and edge cases.
+ * Three independent descriptions are compared:
+ *
+ *  A. the core;
+ *  B. `Applet` below, a second transcription written from the bytecode of
+ *     RightAngle2Canvas and CTKGeometry's GeoSDoub (points are arrays, the two
+ *     line-circle routines stay separate, acos is not clamped, as in Java);
+ *  C. a closed formula for the exact walk, used to test the page's claims:
+ *     with f the angle between the lines, L the step and t the direction of
+ *     C to D measured from line OB, point k is L·sin(kf - t)/sin f along its
+ *     line from O, and phantom point k is that distance along the line at kf.
+ *
+ * Every m (1..20) with every n (2..60) is run, from several starting steps,
+ * for up to MAX_STEPS steps (a walk on coinciding lines never ends; and no
+ * walk of this puzzle needs more than 120).
  */
 
 import { loadCore, check, equal, done, rng } from "./lib/load-core.mjs";
 
 const C = loadCore("right-angle-2/right-angle-2-core.js", "RightAngle2Core");
-const rnd = rng(0xA2C2);
+const MAX_STEPS = 130;
 
-const sub = (p, q) => ({ x: p.x - q.x, y: p.y - q.y });
-const add = (p, q) => ({ x: p.x + q.x, y: p.y + q.y });
-const mul = (p, k) => ({ x: p.x * k, y: p.y * k });
-const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
-const dot = (a, b) => a.x * b.x + a.y * b.y;
-const near = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
-const nearPt = (p, q, eps = 1e-5) => dist(p, q) <= eps;
+/* ------------------------------------------- B. the second transcription */
 
-/* ---- second transcription of the applet's own geometry ---- */
-function refOther(hits, previous, eps) {
-  if (!hits || hits.length < 2) return null;
-  if (dist(hits[0], previous) < eps) return dist(hits[1], previous) > eps ? hits[1] : null;
-  return dist(hits[0], previous) > eps ? hits[0] : null;
+const d2 = (p, q) => (p[0] - q[0]) * (p[0] - q[0]) + (p[1] - q[1]) * (p[1] - q[1]);
+const jdist = (p, q) => Math.sqrt(d2(p, q));
+
+function findOrientation(p0, p1, p2) {
+  const v = p2[0] * (p0[1] - p1[1]) + p2[1] * (p1[0] - p0[0]) + p0[0] * p1[1] - p1[0] * p0[1];
+  return v > 0 ? 1 : -1;
 }
-function refLineCircle(a, b, centre, radius) {
-  const dx = a.x - b.x, dy = a.y - b.y;
-  if (Math.abs(dy) > 1) {
-    const k = dx / dy, c = b.x - k * b.y;
-    const qa = k * k + 1, qb = k * (c - centre.x) - centre.y;
-    const qc = centre.y * centre.y + (c - centre.x) * (c - centre.x) - radius * radius;
-    const disc = qb * qb - qa * qc;
-    if (disc < 0) return null;
-    const root = Math.sqrt(disc);
-    const y1 = (-qb + root) / qa, y2 = (-qb - root) / qa;
-    return [{ x: k * y1 + c, y: y1 }, { x: k * y2 + c, y: y2 }];
-  }
-  if (Math.abs(dx) > 1) {
-    const k = dy / dx, c = b.y - k * b.x;
-    const qa = k * k + 1, qb = k * (c - centre.y) - centre.x;
-    const qc = centre.x * centre.x + (c - centre.y) * (c - centre.y) - radius * radius;
-    const disc = qb * qb - qa * qc;
-    if (disc < 0) return null;
-    const root = Math.sqrt(disc);
-    const x1 = (-qb + root) / qa, x2 = (-qb - root) / qa;
-    return [{ x: x1, y: k * x1 + c }, { x: x2, y: k * x2 + c }];
-  }
+function jrotate(o, p, a, s) {
+  const c = Math.cos(a), n = Math.sin(a);
+  return [o[0] + c * (p[0] - o[0]) - s * n * (p[1] - o[1]),
+    o[1] + s * n * (p[0] - o[0]) + c * (p[1] - o[1])];
+}
+const computeAngle = (v, p, q) =>
+  Math.acos((d2(v, p) + d2(v, q) - d2(p, q)) / 2.0 / jdist(v, p) / jdist(v, q));
+function reflectPointInLine(p, a, b) {
+  const angle = computeAngle(b, p, a);
+  return jrotate(b, p, 2.0 * angle, findOrientation(b, p, a));
+}
+function intersectX(m1, m2, c, r) {
+  const k = (m1[0] - m2[0]) / (m1[1] - m2[1]);
+  const x0 = m2[0] - k * m2[1];
+  const a = k * k + 1;
+  const b = k * (x0 - c[0]) - c[1];
+  const e = c[1] * c[1] + (x0 - c[0]) * (x0 - c[0]) - r * r;
+  const disc = b * b - a * e;
+  if (disc < 0) return null;
+  const y1 = (-b + Math.sqrt(disc)) / a, y2 = (-b - Math.sqrt(disc)) / a;
+  return [[k * y1 + x0, y1], [k * y2 + x0, y2]];
+}
+function intersectY(m1, m2, c, r) {
+  const k = (m1[1] - m2[1]) / (m1[0] - m2[0]);
+  const y0 = m2[1] - k * m2[0];
+  const a = k * k + 1;
+  const b = k * (y0 - c[1]) - c[0];
+  const e = c[0] * c[0] + (y0 - c[1]) * (y0 - c[1]) - r * r;
+  const disc = b * b - a * e;
+  if (disc < 0) return null;
+  const x1 = (-b + Math.sqrt(disc)) / a, x2 = (-b - Math.sqrt(disc)) / a;
+  return [[x1, k * x1 + y0], [x2, k * x2 + y0]];
+}
+function intersect(m1, m2, c, r) {
+  if (Math.abs(m1[1] - m2[1]) > 1) return intersectX(m1, m2, c, r);
+  if (Math.abs(m1[0] - m2[0]) > 1) return intersectY(m1, m2, c, r);
   return null;
 }
-function refReflect(p, a, b) {
-  // Mirror of GeoSDoub.ReflectPointInLine: reflect p in line a-b by angle/orientation.
-  const angle = C.angleAt(b, p, a);
-  const dir = C.orientation(b, p, a);
-  return C.rotate(b, p, 2 * angle, dir);
-}
+const along = (a, b, t) => [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
 
-/* Simulate the applet walk directly from state data. */
-function refWalk(state, steps) {
-  const V = [state.C, state.D];
-  const phantom = [state.C, state.D];
-  const stepLen = dist(state.C, state.D);
-  let announce = null;
-  let made = 1;
-  for (let i = 1; i < steps; i++) {
-    if (announce) break;
-    const lineIdx = V.length % 2; // 0 -> OA, 1 -> OB
-    const line = lineIdx === 0 ? [state.A, state.O] : [state.B, state.O];
-    const centre = V[V.length - 1];
-    const previous = V[V.length - 2];
-    const hits = refLineCircle(line[0], line[1], centre, stepLen);
-    const pick = refOther(hits, previous, C.EPSILON);
-    if (!pick) { announce = "Attempt to retrace!"; break; }
-    V.push(pick);
-    made++;
-    if (V.length === 3) {
-      phantom.push(refReflect(pick, state.O, centre));
+class Applet {
+  constructor(tC = 0.4, tD = 0.3) {
+    this.O = [650 / 2, 470 / 2];
+    this.A = [20, 470 / 2];
+    this.B = [650 / 2, 20];
+    this.tC = tC;
+    this.tD = tD;
+    this.C = along(this.O, this.A, tC);
+    this.D = along(this.O, this.B, tD);
+    this.Eps = 1;
+    this.SetAngle(1, 3);
+  }
+  Reset() {
+    this.Steps = 0;
+    this.V = [];
+    this.Phantom = [];
+    this.Announce = null;
+  }
+  SetAngle(m, n) {
+    const angle = 180.0 * m / n;
+    const s = findOrientation(this.O, this.A, this.B);
+    this.B = jrotate(this.O, this.A, angle * Math.PI / 180.0, s);
+    this.D = along(this.O, this.B, this.tD);
+    this.Reset();
+  }
+  Other(hits, p) {
+    if (hits === null) return null;
+    if (jdist(hits[0], p) < this.Eps) return jdist(hits[1], p) > this.Eps ? hits[1] : null;
+    return jdist(hits[0], p) > this.Eps ? hits[0] : null;
+  }
+  MakeOneStep() {
+    if (this.Announce !== null) return false;
+    if (this.V.length === 0) {
+      this.V.push(this.C, this.D);
+      this.Phantom.push(this.C, this.D);
+      this.Steps++;
+      this.Step = jdist(this.C, this.D);
     } else {
-      // MakePhantomMove
-      const size = phantom.length;
-      const prevP = phantom[size - 2];
-      const centP = phantom[size - 1];
-      const end = dist(state.O, prevP) < 1 ? add(state.O, mul(sub(prevP, state.O), 1000)) : prevP;
-      const phHits = refLineCircle(state.O, end, centP, stepLen);
-      const phPick = refOther(phHits, prevP, C.EPSILON);
-      if (!phPick) { announce = "Precision error"; break; }
-      const mirrored = refReflect(phPick, state.O, centP);
-      phantom.push(mirrored && Number.isFinite(mirrored.x) ? mirrored : phPick);
+      const L = this.V.length % 2;
+      const last = this.V[this.V.length - 1], before = this.V[this.V.length - 2];
+      const end = L === 0 ? this.A : this.B;
+      const X = this.Other(intersect(end, this.O, last, this.Step), before);
+      if (X === null) {
+        this.Announce = "Attempt to retrace!";
+      } else {
+        const back = !(jdist(X, this.C) > this.Eps);
+        this.V.push(X);
+        if (this.V.length === 3) this.Phantom.push(reflectPointInLine(X, this.O, last));
+        else this.MakePhantomMove();
+        this.Steps++;
+        if (back) this.Announce = "Happily back where started!";
+      }
     }
-    if (dist(pick, state.C) <= C.EPSILON) { announce = "Happily back where started!"; break; }
+    return this.Announce === null;
   }
-  return { V, phantom, announce, steps: made };
+  MakePhantomMove() {
+    const k = this.Phantom.length;
+    if (k < 3) return;
+    const p = this.Phantom[k - 2], q = this.Phantom[k - 1];
+    const far = jdist(this.O, p) < 1 ? along(this.O, p, 1000) : p;
+    const hits = intersect(this.O, far, q, this.Step);
+    if (hits === null) { this.Announce = "Precision error"; return; }
+    const X = this.Other(hits, p);
+    if (X === null) throw new Error("the applet would throw here");
+    let R = reflectPointInLine(X, this.O, q);
+    if (Number.isNaN(R[0]) || Number.isNaN(R[1])) R = X;
+    this.Phantom.push(R);
+  }
 }
 
-/* ---- 1. defaults / ranges ---- */
+/* ------------------------------------------------------------- helpers */
+
+const same = (p, a, eps = 1e-6) => Math.hypot(p.x - a[0], p.y - a[1]) <= eps;
+const sameList = (ps, as) => ps.length === as.length && ps.every((p, i) => same(p, as[i]));
+function walkToEnd(state) {
+  let s = state;
+  for (let i = 0; i < MAX_STEPS; i++) {
+    const r = C.step(s);
+    s = r.state;
+    if (!r.more) break;
+  }
+  return s;
+}
+const ALL = [];
+for (let m = 1; m <= 20; m++) for (let n = 2; n <= 60; n++) ALL.push([m, n]);
+equal("1180 settings of m and n", ALL.length, 1180);
+const opened = (m, n, tC, tD) => C.setAngle(C.start({ tC, tD }), m, n);
+function openedApplet(m, n, tC, tD) {
+  const a = new Applet(tC, tD);
+  a.SetAngle(m, n);
+  return a;
+}
+
+/* ------------------------------------------------------- 1. the opening */
 {
-  const s = C.start({});
-  equal("default m", s.m, 1);
-  equal("default n", s.n, 3);
-  check("default angle 60", near(s.angle, 60));
-  check("default explored false", s.explored === false);
-  equal("result before explore", C.result(s), null);
-  const s2 = C.start({ m: 0, n: 999 });
-  equal("m clamped low", s2.m, C.MIN_M);
-  equal("n clamped high", s2.n, C.MAX_N);
+  const s = C.start();
+  const a = new Applet();
+  equal("opens with m = 1, n = 3", [s.m, s.n], [1, 3]);
+  check("opening points", same(s.O, a.O) && same(s.A, a.A) && same(s.B, a.B) && same(s.C, a.C) && same(s.D, a.D));
+  check("A is left of O and C on that side", s.A.y === s.O.y && s.A.x < s.C.x && s.C.x < s.O.x);
+  equal("all six boxes off", Object.values(s.flags), [false, false, false, false, false, false]);
+  equal("fan dots at the fifths of the width, y 120",
+    C.FOCUS_NAMES.map((k) => [s.focus[k].x, s.focus[k].y]), [[130, 120], [260, 120], [390, 120], [520, 120]]);
+  equal("empty walk", [s.V.length, s.steps, s.announce, C.result(s)], [0, 0, null, null]);
+  equal("spin ranges", [C.MIN_M, C.MAX_M, C.MIN_N, C.MAX_N, C.EPSILON], [1, 20, 2, 60, 1]);
+  const wild = C.setAngle(s, 99, -4);
+  equal("spins clamp", [wild.m, wild.n], [20, 2]);
+  const blank = C.setAngle(wild, "", "x");
+  equal("an empty box keeps the value", [blank.m, blank.n], [20, 2]);
 }
 
-/* ---- 2. SetAngle matches formula ---- */
-for (let n = C.MIN_N; n <= C.MAX_N; n++) {
-  for (let m = C.MIN_M; m <= Math.min(C.MAX_M, n - 1); m++) {
-    const s = C.setAngle(C.start({}), m, n);
-    check(`angle ${m}/${n}`, near(s.angle, 180 * m / n));
-    // B should be at distance |OA| from O rotated by angle
-    const dOA = dist(s.O, s.A);
-    const dOB = dist(s.O, s.B);
-    check(`OB length preserved ${m}/${n}`, near(dOA, dOB, 1e-6));
-    const ang = Math.acos(C.clamp(C.dot(C.sub(s.A, s.O), C.sub(s.B, s.O)) / (dOA * dOB), -1, 1)) * 180 / Math.PI;
-    check(`actual angle ${m}/${n}`, near(ang, 180 * m / n, 1e-5));
-  }
-}
-
-/* ---- 3. core step matches reference transcription ---- */
-let compared = 0;
-for (let n = 3; n <= 12; n++) {
-  for (let m = 1; m < n && m <= 10; m++) {
-    let s = C.start({ m, n });
-    // vary starting C/D a bit
-    s = C.movePoint(s, "C", { x: s.C.x + (m - 2) * 7, y: s.C.y });
-    s = C.reset(s); // clear walk after move
-    // also try moving D
-    const sD = C.movePoint(C.start({ m, n }), "D", { x: s.D.x, y: s.D.y - (n - 4) * 5 });
-    for (const startState of [C.start({ m, n }), s, C.reset(sD)]) {
-      let cur = startState;
-      // make up to 2*n+5 steps
-      const limit = 2 * n + 8;
-      let ref = null;
-      for (let k = 0; k < limit; k++) {
-        const r = C.step(cur);
-        const refN = r.state.V.length === 0 ? 0 : (r.state.V.length - 1); // steps made
-        ref = refWalk(startState, Math.max(1, refN));
-        // compare last point
-        const v = r.state.V;
-        check(`len match m=${m} n=${n} k=${k}`, v.length === ref.V.length);
-        if (v.length > 0 && ref.V.length > 0) {
-          check(`last point m=${m} n=${n} k=${k}`, nearPt(v[v.length - 1], ref.V[ref.V.length - 1], 1e-4));
-          check(`phantom last m=${m} n=${n} k=${k}`, nearPt(r.state.phantom[r.state.phantom.length - 1], ref.phantom[ref.phantom.length - 1], 1e-4));
+/* ------------------- 2. core against the second transcription, all m, n */
+const STARTS = [[0.4, 0.3], [0, 0.3], [0.7, 0.2], [0.25, 0.9], [-0.5, 0.35], [0.31, -0.45]];
+{
+  let walks = 0, points = 0, nanOnly = 0, thrown = 0;
+  const messages = new Set();
+  for (const [tC, tD] of STARTS) {
+    const bad = [];
+    for (const [m, n] of ALL) {
+      let s = opened(m, n, tC, tD);
+      const a = openedApplet(m, n, tC, tD);
+      if (!same(s.B, a.B) || !same(s.D, a.D)) bad.push([m, n, "SetAngle"]);
+      for (let i = 0; i < MAX_STEPS; i++) {
+        const r = C.step(s);
+        s = r.state;
+        let more;
+        try { more = a.MakeOneStep(); } catch (e) { thrown++; break; }
+        walks += i === 0 ? 1 : 0;
+        points++;
+        // Unclamped acos gives NaN in Java's first mirror when the lines
+        // coincide; the core's clamp then differs, and that walk is left here.
+        if (a.Phantom.some((p) => Number.isNaN(p[0]))) {
+          nanOnly++;
+          if (C.ratio(m, n).q !== 1 && tC !== 0) bad.push([m, n, "NaN off coinciding lines"]);
+          break;
         }
+        if (!sameList(s.V, a.V) || !sameList(s.phantom, a.Phantom) || s.steps !== a.Steps
+            || s.announce !== a.Announce || r.more !== more) {
+          bad.push([m, n, i, s.announce, a.Announce]);
+          break;
+        }
+        if (s.announce) messages.add(s.announce);
+        if (!more) break;
+      }
+    }
+    equal(`core = transcription for every m, n from tC=${tC}, tD=${tD}`, bad.slice(0, 5), []);
+  }
+  check("walks compared", walks >= 6900, `${walks}`);
+  check("points compared", points > 100000, `${points}`);
+  check("the skipped NaN walks are few", nanOnly < 200, `${nanOnly}`);
+  equal("the transcription never reached the applet's crash", thrown, 0);
+  equal("all three messages occurred", [...messages].sort(),
+    ["Attempt to retrace!", "Happily back where started!", "Precision error"]);
+}
+
+/* ------------------------- 3. SetAngle depends on the spin history, too */
+{
+  const random = rng(77);
+  let s = C.start();
+  const a = new Applet();
+  const bad = [];
+  let m = 1, n = 3;
+  for (let i = 0; i < 4000; i++) {
+    const up = random() < 0.5 ? -1 : 1;
+    if (random() < 0.5) m = Math.min(20, Math.max(1, m + up));
+    else n = Math.min(60, Math.max(2, n + up));
+    s = C.setAngle(s, m, n);
+    a.SetAngle(m, n);
+    if (!same(s.B, a.B) || !same(s.D, a.D)) bad.push([i, m, n]);
+    const angle = Math.acos(Math.max(-1, Math.min(1,
+      ((s.A.x - s.O.x) * (s.B.x - s.O.x) + (s.A.y - s.O.y) * (s.B.y - s.O.y)) / 305 / 305)));
+    if (Math.abs(Math.cos(angle) - Math.cos(Math.PI * m / n)) > 1e-9) bad.push([i, "angle"]);
+  }
+  equal("4000 single spin clicks: B and D as in the applet, angle 180m/n", bad.slice(0, 3), []);
+}
+
+/* ------------------------------------------------- 4. folds, all m and n */
+{
+  const bad = [];
+  for (const [m, n] of ALL) {
+    const { q } = C.ratio(m, n);
+    const folds = C.computeFolds({ x: 325, y: 235 }, m, n);
+    if (folds.length !== (q === 1 ? 0 : q)) bad.push([m, n, folds.length]);
+    folds.forEach(([from, to], i) => {
+      if (!same(to, [from.x + 100 * Math.cos(Math.PI * i / q), from.y + 100 * Math.sin(Math.PI * i / q)])) bad.push([m, n, i]);
+    });
+  }
+  equal("ComputeFolds: n/gcd lines at multiples of 180/(n/gcd), none for 1", bad.slice(0, 3), []);
+}
+
+/* ----------------------------------- 5. buttons, dragging, clearing */
+{
+  const s = C.start();
+  const three = C.run(s, 3);
+  equal("Three steps", [three.made, three.state.steps], [3, 3]);
+  const ten = C.run(three.state, 10);
+  equal("Ten steps stops at the end (6 steps for 60 degrees)",
+    [ten.made, ten.state.steps, ten.state.announce, C.result(ten.state)], [3, 6, C.HAPPY, "done"]);
+  equal("no step after the end", C.step(ten.state).moved, false);
+  const cleared = C.reset(ten.state);
+  equal("Reset", [cleared.V.length, cleared.phantom.length, cleared.steps, cleared.announce], [0, 0, 0, null]);
+  const dragged = C.movePoint(ten.state, "C", { x: 100, y: 400 });
+  equal("dragging C clears the walk and keeps C on OA", [dragged.steps, dragged.C], [0, { x: 100, y: 235 }]);
+  check("tC follows", Math.abs(dragged.tC - 225 / 305) < 1e-12);
+  const turned = C.setAngle(dragged, 1, 2);
+  check("C stays and D keeps its share of OB", turned.C.x === 100 && Math.abs(C.dist(turned.D, turned.O) - 0.3 * 305) < 1e-9);
+  const dd = C.movePoint(s, "D", { x: 600, y: 10 });
+  const cross = (dd.D.x - 325) * (dd.B.y - 235) - (dd.D.y - 235) * (dd.B.x - 325);
+  check("D slides along the endless line OB", Math.abs(cross) < 1e-6 && Math.abs(dd.tD) > 0);
+  check("a dragged D stays on the board", dd.D.x >= 5 && dd.D.x <= 645 && dd.D.y >= 5 && dd.D.y <= 465);
+  const atO = C.movePoint(s, "C", { x: 322, y: 250 });
+  equal("C snaps onto O when moved close", [atO.C, atO.tC], [{ x: 325, y: 235 }, 0]);
+  equal("a drag stays snapped near O", C.movePoint(atO, "C", { x: 322, y: 235 }).C, { x: 325, y: 235 });
+  const off = C.movePoint(atO, "C", { x: 322, y: 235 }, true);
+  equal("an arrow key can leave O", off.C, { x: 322, y: 235 });
+  equal("and come back to it", C.movePoint(off, "C", { x: 325, y: 235 }, true).C, { x: 325, y: 235 });
+  check("D does not snap", C.dist(C.movePoint(s, "D", { x: 325, y: 237 }).D, s.O) > 0.5);
+  const fanMoved = C.movePoint(ten.state, "distances", { x: 700, y: -3 });
+  equal("a fan dot moves freely and keeps the walk",
+    [fanMoved.focus.distances, fanMoved.steps], [{ x: 645, y: 5 }, 6]);
+  equal("A, B and O cannot be dragged", ["O", "A", "B"].map((k) => C.movePoint(s, k, { x: 1, y: 1 })), [null, null, null]);
+  for (const name of C.FLAG_NAMES) {
+    const t = C.toggle(ten.state, name, true);
+    check(`box ${name} keeps the walk`, t.flags[name] === true && t.steps === 6);
+  }
+  check("moves do not mutate", s.V.length === 0 && s.steps === 0 && s.C.x === 203);
+}
+
+/* ------------------------------------- 6. the fans (DrawAtFocus), all m,n */
+{
+  const bad = [];
+  for (const [m, n] of ALL) {
+    const s = walkToEnd(opened(m, n));
+    for (const name of C.FOCUS_NAMES) {
+      const walk = name.startsWith("phantom") ? s.phantom : s.V;
+      const segs = C.fan(s, name);
+      if (segs.length !== Math.min(s.V.length, walk.length) - 1) bad.push([m, n, name, "count"]);
+      segs.forEach(([from, to], j) => {
+        const i = j + 1;
+        const dx = walk[i].x - walk[i - 1].x, dy = walk[i].y - walk[i - 1].y;
+        const long = name.endsWith("istances") ? Math.hypot(walk[i].x - 325, walk[i].y - 235) : Math.hypot(dx, dy);
+        const k = long / Math.hypot(dx, dy);
+        if (from !== s.focus[name] || !same(to, [from.x + k * dx, from.y + k * dy])) bad.push([m, n, name, i]);
+      });
+    }
+  }
+  equal("fans: step vectors, or the step's direction with the distance from O", bad.slice(0, 3), []);
+}
+
+/* -------------------- 7. claims: distances from O, the circle, 180 - 2f */
+function exact(state, k) {
+  // C. the closed formula, for point k of the walk (point 0 is C). t is the
+  // direction of C->D and f the angle of OA, both measured from line OB. Even
+  // points lie on OA (direction f), odd ones on OB (direction 0).
+  const O = state.O;
+  const base = Math.atan2(state.B.y - O.y, state.B.x - O.x);
+  let f = Math.atan2(state.A.y - O.y, state.A.x - O.x) - base;
+  f = Math.atan2(Math.sin(f), Math.cos(f));
+  const t = Math.atan2(state.D.y - state.C.y, state.D.x - state.C.x) - base;
+  const s = C.dist(state.C, state.D) * Math.sin(k * f - t) / Math.sin(f);
+  const direction = base + (k % 2 === 0 ? f : 0);
+  return { real: [O.x + s * Math.cos(direction), O.y + s * Math.sin(direction)] };
+}
+{
+  const badReal = [], badSame = [], badCircle = [], badAngle = [];
+  let compared = 0;
+  for (const [tC, tD] of [[0.4, 0.3], [0, 0.3], [0.7, 0.2]]) {
+    for (const [m, n] of ALL) {
+      const { q } = C.ratio(m, n);
+      if (q === 1) continue;
+      const start = opened(m, n, tC, tD);
+      const s = walkToEnd(start);
+      const f = Math.PI * m / n;
+      const L = s.stepLength;
+      s.V.forEach((p, k) => {
         compared++;
-        cur = r.state;
-        if (cur.announce) break;
-        if (!r.moved) break;
+        if (!same(p, exact(start, k).real, 1e-5)) badReal.push([m, n, k]);
+      });
+      s.phantom.forEach((p, k) => {
+        // (a pass close to O costs the applet's unfolding a few digits)
+        if (Math.abs(C.dist(p, s.O) - C.dist(s.V[k], s.O)) > 1e-3) badSame.push([m, n, k]);
+        if (k >= 1 && Math.abs(C.dist(p, s.phantom[k - 1]) - L) > 1e-3) badCircle.push([m, n, k, "side"]);
+        if (k >= 1 && k + 1 < s.phantom.length) {
+          const a = s.phantom[k - 1], c = s.phantom[k + 1];
+          const cos = ((a.x - p.x) * (c.x - p.x) + (a.y - p.y) * (c.y - p.y)) / C.dist(a, p) / C.dist(c, p);
+          if (Math.abs(cos - Math.cos(Math.PI - 2 * f)) > 1e-4) badAngle.push([m, n, k]);
+        }
+      });
+      // One circle through O of radius L / (2 sin f) holds every phantom corner.
+      const [a, b] = [s.phantom[0], s.phantom[1]];
+      if (a && b && tC !== 0) {
+        const D = 2 * ((a.x - s.O.x) * (b.y - s.O.y) - (a.y - s.O.y) * (b.x - s.O.x));
+        const aa = (a.x - s.O.x) ** 2 + (a.y - s.O.y) ** 2, bb = (b.x - s.O.x) ** 2 + (b.y - s.O.y) ** 2;
+        const centre = { x: s.O.x + ((b.y - s.O.y) * aa - (a.y - s.O.y) * bb) / D,
+          y: s.O.y + ((a.x - s.O.x) * bb - (b.x - s.O.x) * aa) / D };
+        const R = L / (2 * Math.sin(f));
+        if (Math.abs(C.dist(centre, s.O) - Math.abs(R)) > 1e-5) badCircle.push([m, n, "radius"]);
+        s.phantom.forEach((p, k) => {
+          if (Math.abs(C.dist(centre, p) - Math.abs(R)) > 1e-2) badCircle.push([m, n, k]);
+        });
       }
     }
   }
+  check("exact formula compared on many points", compared > 40000, `${compared}`);
+  equal("the core's real points are the formula's", badReal.slice(0, 3), []);
+  equal("claim true: phantom and real points are equally far from O", badSame.slice(0, 3), []);
+  equal("claim true: equal phantom sides, all corners on one circle through O", badCircle.slice(0, 3), []);
+  equal("claim true: angle between phantom sides is 180 - 2f (as a cosine)", badAngle.slice(0, 3), []);
 }
-check("comparison count", compared > 200);
 
-/* ---- 4. page claim: phantom turn is independent of starting point ---- */
-for (const [m, n] of [[1, 3], [1, 5], [2, 5], [3, 7], [2, 9]]) {
-  const f = 180 * m / n;
-  const expectedTurn = Math.abs(180 - 2 * f); // page formula: angle BAC' = pi - 2f
-  let referenceAng = null;
-  for (let t = 0; t < 20; t++) {
-    let s = C.start({ m, n });
-    // randomize C,D along lines (different starting positions)
-    const tC = 0.15 + rnd() * 0.7;
-    const tD = 0.15 + rnd() * 0.7;
-    s = { ...s, C: C.add(s.O, C.mul(C.sub(s.A, s.O), tC)), D: C.add(s.O, C.mul(C.sub(s.B, s.O), tD)), tC, tD, V: [], phantom: [], steps: 0, stepLength: 0, announce: null };
-    let cur = s;
-    for (let i = 0; i < 4; i++) cur = C.step(cur).state;
-    const ph = cur.phantom;
-    if (ph.length >= 3) {
-      const p1 = ph[0], p2 = ph[1], p3 = ph[2];
-      const v1 = sub(p1, p2), v2 = sub(p3, p2);
-      const ang = Math.acos(C.clamp(dot(v1, v2) / (dist(p1, p2) * dist(p3, p2)), -1, 1)) * 180 / Math.PI;
-      if (referenceAng === null) referenceAng = ang;
-      check(`phantom turn independent m=${m} n=${n} t=${t}`, near(ang, referenceAng, 1e-3));
-      check(`phantom turn matches pi-2f m=${m} n=${n} t=${t}`, near(ang, expectedTurn, 1e-2));
+/* ------------- 8. claims about closing, tested on the exact walk (no pixel) */
+
+/** The exact walk: index of the first return to point 0, or of the dead end. */
+function exactEnd(state) {
+  const p0 = exact(state, 0).real;
+  for (let k = 1; k <= MAX_STEPS; k++) {
+    const here = exact(state, k).real;
+    // Point k+1 would equal point k-1: the next step can only retrace.
+    if (Math.hypot(here[0] - p0[0], here[1] - p0[1]) < 1e-7) return { steps: k, how: "back" };
+    const next = exact(state, k + 1).real, before = exact(state, k - 1).real;
+    if (Math.hypot(next[0] - before[0], next[1] - before[1]) < 1e-7) return { steps: k, how: "stuck" };
+  }
+  return { steps: MAX_STEPS, how: "never" };
+}
+{
+  // exactEnd counts points: V[k] is reached after k steps, the first being C->D.
+  const offBad = [], oddBad = [], evenBad = [], flatBad = [], shapeBad = [];
+  for (const [m, n] of ALL) {
+    const { p, q } = C.ratio(m, n);
+    const off = exactEnd(opened(m, n, 0.4, 0.3));
+    const atO = exactEnd(opened(m, n, 0, 0.3));
+    if (q === 1) {
+      // coinciding lines: the walk marches away along them
+      const s = C.run(opened(m, n, 0.4, 0.3), MAX_STEPS).state;
+      if (s.announce === C.HAPPY) flatBad.push([m, n]);
+      continue;
+    }
+    if (off.how !== "back" || off.steps !== 2 * q) offBad.push([m, n, off]);
+    if (q % 2) {
+      if (atO.how !== "back" || atO.steps !== q) oddBad.push([m, n, atO]);
+      const s = walkToEnd(opened(m, n, 0, 0.3));
+      if (s.announce !== C.HAPPY || s.steps !== q) oddBad.push([m, n, s.announce, s.steps]);
+    } else {
+      if (atO.how !== "stuck" || atO.steps !== q / 2) evenBad.push([m, n, atO]);
+      const s = walkToEnd(opened(m, n, 0, 0.3));
+      if (s.announce !== C.RETRACE || s.steps !== q / 2) evenBad.push([m, n, s.announce, s.steps]);
+      // The maths section: that last step is at right angles to the line it left.
+      const [from, to] = [s.V[s.V.length - 2], s.V[s.V.length - 1]];
+      const left = (s.V.length - 2) % 2 ? s.B : s.A;
+      const cos = ((to.x - from.x) * (left.x - s.O.x) + (to.y - from.y) * (left.y - s.O.y))
+        / C.dist(from, to) / C.dist(left, s.O);
+      if (Math.abs(cos) > 1e-9) evenBad.push([m, n, "not square", cos]);
+    }
+    // The phantom closes after q sides and each side turns by 2f: p whole turns.
+    const s = walkToEnd(opened(m, n, 0.4, 0.3));
+    s.phantom.forEach((point, k) => {
+      if (k >= q && C.dist(point, s.phantom[k - q]) > 1e-3) shapeBad.push([m, n, k]);
+    });
+    if (Math.abs(((2 * Math.PI * m / n) * q) / (2 * Math.PI) - p) > 1e-9) shapeBad.push([m, n, "turns"]);
+  }
+  equal("coinciding lines never come happily back from C off O", flatBad, []);
+  equal("exact walk from off O is back after exactly 2q steps", offBad.slice(0, 3), []);
+  equal("from O with q odd: back after q steps (page claim true), core too", oddBad.slice(0, 3), []);
+  equal("from O with q even: PAGE CLAIM FALSE, stuck after q/2 steps, core too", evenBad.slice(0, 3), []);
+  equal("the phantom has period q (so is traced twice in 2q steps)", shapeBad.slice(0, 3), []);
+  const s = walkToEnd(opened(1, 4, 0, 0.3));
+  equal("the maths section's example: m=1, n=4 from O", [s.announce, s.steps], [C.RETRACE, 2]);
+}
+{
+  // Starts that are special: an exact walk is never back before 2q (off O).
+  const random = rng(5);
+  const bad = [];
+  let stuck = 0, back = 0;
+  for (let m = 1; m <= 20; m++) {
+    for (let n = 2; n <= 60; n++) {
+      const { q } = C.ratio(m, n);
+      if (q === 1) continue;
+      // C->D at a multiple of 90/q degrees to line OB, where coincidences live.
+      const base = C.setAngle(C.start(), m, n);
+      const j = 1 + Math.floor(random() * (4 * q - 1));
+      const t = j * Math.PI / (2 * q);
+      const b = Math.atan2(base.B.y - base.O.y, base.B.x - base.O.x);
+      const D = { x: base.O.x + 90 * Math.cos(b), y: base.O.y + 90 * Math.sin(b) };
+      const a = Math.atan2(base.A.y - base.O.y, base.A.x - base.O.x);
+      const ux = Math.cos(a), uy = Math.sin(a), vx = Math.cos(b + t), vy = Math.sin(b + t);
+      // C = D - L v lies on line OA
+      const den = ux * vy - uy * vx;
+      if (Math.abs(den) < 1e-9) continue;
+      const along1 = ((D.x - base.O.x) * vy - (D.y - base.O.y) * vx) / den;
+      const Cpt = { x: base.O.x + along1 * ux, y: base.O.y + along1 * uy };
+      const L = (D.x - Cpt.x) * vx + (D.y - Cpt.y) * vy;
+      if (L < 1 || Math.abs(along1) < 1e-6) continue;
+      const e = exactEnd({ ...base, C: Cpt, D });
+      if (e.how === "back") { back++; if (e.steps !== 2 * q) bad.push([m, n, j, e]); }
+      else if (e.how === "stuck") stuck++;
+      else bad.push([m, n, j, e]);
     }
   }
+  equal("special starts (sampled, one per m,n): back only at 2q, otherwise stuck", bad.slice(0, 3), []);
+  check("both kinds seen", back > 50 && stuck > 50, `${back} back, ${stuck} stuck`);
 }
 
-/* ---- 5. page claim: phantom polygon is regular with same turn ---- */
+/* --------------------------------------- 9. McWorter's count of directions */
 {
-  const s = C.start({ m: 1, n: 5 });
-  let cur = s;
-  for (let i = 0; i < 8; i++) cur = C.step(cur).state;
-  const ph = cur.phantom;
-  // equal step lengths
-  const L = dist(ph[0], ph[1]);
-  for (let i = 1; i < ph.length - 1; i++) check(`phantom equal length ${i}`, near(dist(ph[i], ph[i + 1]), L, 1e-4));
-  // equal turns
-  for (let i = 1; i < ph.length - 1; i++) {
-    const v1 = sub(ph[i - 1], ph[i]), v2 = sub(ph[i + 1], ph[i]);
-    const ang = Math.acos(C.clamp(dot(v1, v2) / (dist(ph[i - 1], ph[i]) * dist(ph[i + 1], ph[i])), -1, 1)) * 180 / Math.PI;
-    check(`phantom equal turn ${i}`, near(ang, 108, 1e-3)); // 180-2*36=108
+  const bad = [];
+  const directions = (segs) => {
+    const seen = [];
+    for (const [a, b] of segs) {
+      const t = Math.atan2(b.y - a.y, b.x - a.x);
+      if (!seen.some((u) => Math.abs(Math.atan2(Math.sin(t - u), Math.cos(t - u))) < 1e-4)) seen.push(t);
+    }
+    return seen;
+  };
+  for (const [m, n] of ALL) {
+    const { q } = C.ratio(m, n);
+    if (q === 1) continue;
+    for (const tC of [0.4, 0]) {
+      const s = walkToEnd(opened(m, n, tC, 0.3));
+      if (s.announce !== C.HAPPY || s.steps !== (tC ? 2 * q : q)) continue;
+      const real = directions(C.fan(s, "steps")), ghost = directions(C.fan(s, "phantomSteps"));
+      if (real.length !== (tC ? 2 * q : q) || ghost.length !== q) bad.push([m, n, tC, real.length, ghost.length]);
+    }
   }
+  equal("real steps point 2q ways off O (q ways from O), phantom steps q ways", bad.slice(0, 3), []);
 }
 
-/* ---- 6. closure / twice traversal claim ---- */
+/* ------------------- 10. the one-pixel rule: the maths section's numbers */
 {
-  // For m=1,n=3, f=60, turn=60, regular triangle. Starting off O gives closure after 6 steps (twice).
-  let cur = C.start({ m: 1, n: 3 });
-  for (let i = 0; i < 20; i++) { const r = C.step(cur); cur = r.state; if (cur.announce) break; }
-  check("m=1,n=3 closes", cur.announce === "Happily back where started!");
-  check("m=1,n=3 closes at 6 steps", cur.steps === 6);
-}
-{
-  // m=1,n=4, f=45. closes.
-  let cur = C.start({ m: 1, n: 4 });
-  for (let i = 0; i < 30; i++) { const r = C.step(cur); cur = r.state; if (cur.announce) break; }
-  check("m=1,n=4 closes", cur.announce === "Happily back where started!");
-}
-{
-  // m=2,n=5, star
-  let cur = C.start({ m: 2, n: 5 });
-  for (let i = 0; i < 40; i++) { const r = C.step(cur); cur = r.state; if (cur.announce) break; }
-  check("m=2,n=5 closes", cur.announce === "Happily back where started!");
+  let flat = 0, right = 0, early = 0, stuck = 0, lost = 0;
+  const bad = [];
+  for (const [m, n] of ALL) {
+    const { q } = C.ratio(m, n);
+    if (q === 1) { flat++; continue; }
+    const s = walkToEnd(opened(m, n));
+    const k = s.V.length - 1;
+    if (s.announce === C.HAPPY && s.steps === 2 * q) right++;
+    else if (s.announce === C.HAPPY) {
+      early++;
+      const miss = C.dist(s.V[k], s.C);
+      if (!(s.steps < 2 * q && miss > 1e-3 && miss <= 1)) bad.push([m, n, miss]);
+    } else if (s.announce === C.RETRACE) {
+      stuck++;
+      // the exact next point is a different one, but within a pixel or so
+      const next = exact(opened(m, n), k + 1).real;
+      const gap = C.dist(s.V[k - 1], { x: next[0], y: next[1] });
+      if (!(gap > 1e-6 && gap <= 1 + 1e-6)) bad.push([m, n, gap]);
+    } else if (s.announce === C.PRECISION) {
+      lost++;
+      const near = Math.min(...s.V.map((p) => C.dist(p, s.O)));
+      if (near > 1.5) bad.push([m, n, near]);
+    } else bad.push([m, n, s.announce]);
+  }
+  equal("default C and D: coinciding / happy at 2q / early / retrace / precision",
+    [flat, right, early, stuck, lost], [46, 888, 122, 118, 6]);
+  equal("each early end is a within-a-pixel event", bad.slice(0, 3), []);
+  const s = walkToEnd(opened(4, 21));
+  equal("m=4, n=21 stops after 10 steps", [s.announce, s.steps, 2 * C.ratio(4, 21).q], [C.HAPPY, 10, 42]);
+  check("about half a pixel from C", Math.abs(C.dist(s.V[10], s.C) - 0.55) < 0.01);
+  const star = walkToEnd(opened(2, 5));
+  const five = walkToEnd(opened(2, 5, 0, 0.3));
+  equal("the tip: m=2, n=5 takes 10 steps, 5 from O", [star.steps, star.announce, five.steps, five.announce],
+    [10, C.HAPPY, 5, C.HAPPY]);
 }
 
-/* ---- 7. reset/toggle/position ---- */
+/* --------------------------------------------- 11. what the tutor is told */
 {
-  let s = C.start({});
-  s = C.step(s).state;
-  check("explored after step", C.result(s) === "done");
-  const s2 = C.reset(s);
-  equal("reset clears V", s2.V.length, 0);
-  equal("reset clears announce", s2.announce, null);
-  check("reset keeps explored", s2.explored === true);
-  const s3 = C.toggle(s2, "folds", true);
-  check("toggle folds", s3.flags.folds === true);
-  const p = C.position(s3);
-  check("position has m", p.m === 1);
-  check("position has V", Array.isArray(p.V));
+  let s = opened(2, 2); // coinciding lines: the walk grows for ever
+  s = C.run(s, 400).state;
+  for (const name of C.FLAG_NAMES) s = C.toggle(s, name, true);
+  const text = JSON.stringify(C.position(s));
+  check("position stays well under Track's 8000 characters", text.length < 3000, `${text.length}`);
+  const p = C.position(s);
+  equal("position keeps the last points only", [p.recent.length, p.recentPhantom.length, p.steps], [8, 8, 400]);
+  let replay = C.start({ m: p.m, n: p.n });
+  replay = { ...replay, O: p.O, A: p.A, B: p.B, C: p.C, D: p.D };
+  replay = C.run(replay, p.steps).state;
+  check("O, A, B, C, D and steps replay the walk",
+    replay.steps === 400 && C.dist(replay.V[400], p.recent[7]) < 0.01);
 }
 
 done("right-angle-2");

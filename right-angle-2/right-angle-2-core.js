@@ -1,54 +1,72 @@
 "use strict";
 
 /*
- * Right Angle II — the geometry behind Alexander Bogomolny's applet RightAngle2
+ * Right Angle II — the logic of Alexander Bogomolny's applet RightAngle2
  * (cut-the-knot.org/Curriculum/Geometry/RightAngle2.shtml, "Problem of Equal
- * Steps II", a problem of Dan Shapiro). The live page still embeds the Java
- * applet and credits Bogomolny with the applet itself; McWorter is credited
- * only with an argument about the twice-traversed phantom polygon.
+ * Steps II", a problem of Dan Shapiro).
  *
- * The applet steps with a fixed length between two lines through O. Its
- * MakeOneStep intersects a circle at the last point with the next line, taking
- * the intersection that is not the previous point (a one-pixel tolerance).
- * MakePhantomMove mirrors that step across the current line through O, so the
- * phantom points are rotations of the first one by multiples of twice the
- * angle between the lines. The walk stops when it comes back within a pixel of
- * its first point ("Happily back where started!") or cannot go on without
- * retracing ("Attempt to retrace!").
+ * Two lines OA and OB meet at O at 180·m/n degrees. C sits on OA and D on OB.
+ * The walk starts with the step C to D and then hops from line to line, each
+ * step as long as CD, never going straight back. Next to the real walk the
+ * applet builds a "phantom" walk by unfolding: each new step is mirrored in the
+ * line through O that the walk has just touched. The phantom walk goes round a
+ * regular or star polygon, and its points are exactly as far from O as the real
+ * ones. The walk ends when it comes within one pixel of C ("Happily back where
+ * started!") or has nowhere new to go ("Attempt to retrace!").
+ *
+ * The names follow the applet: MakeOneStep, MakePhantomMove, Other, SetAngle,
+ * Reset, ComputeFolds, CheckPointsToAdjust. O never moves, and A and B move
+ * only when m or n changes. C, D and the four "focus" points (where the fans of
+ * steps and distances are drawn) can be dragged.
  *
  * This file is the logic only: no document, no window, no storage, one global.
- * A position is plain data so the page and the tutor can share it. Every move
- * returns a new position and never mutates the one it was given.
+ * A position is plain data. Every move returns a new position.
  */
 const RightAngle2Core = (() => {
-  const WIDTH = 650;             // the applet's canvas, 650x550 minus its control row
-  const HEIGHT = 470;
-  const EDGE = 5;                // the drag margin inside the canvas
-  const MIN_M = 1, MAX_M = 20;   // PVSpin/PVNumeric ranges in RightAngle2Panel
+  const WIDTH = 650;             // the applet is 650x550; this is its canvas
+  const HEIGHT = 470;            // without the control rows
+  const EDGE = 5;                // how close to the edge a point may be dragged
+  const MIN_M = 1, MAX_M = 20;   // the spin controls of RightAngle2Panel
   const MIN_N = 2, MAX_N = 60;
   const DEFAULT_M = 1, DEFAULT_N = 3;
   const EPSILON = 1;             // RightAngle2Canvas.Epsilon: one pixel
-  const FOLD_REACH = 100;        // ComputeFolds' fixed 100-unit radius
-  const FLAG_NAMES = ["folds", "phantomLines", "steps", "phantomSteps",
-    "distances", "phantomDistances"];
+  const FOLD_REACH = 100;        // ComputeFolds' second point on each fold line
+  const SNAP = 6;                // web addition: C moved this near O lands on O
+  const TRACK_POINTS = 8;        // how much of a long walk position() carries
+  const FOCUS_NAMES = ["steps", "phantomSteps", "distances", "phantomDistances"];
+  const FLAG_NAMES = ["folds", "phantomLines"].concat(FOCUS_NAMES);
+  const POINT_NAMES = ["C", "D"].concat(FOCUS_NAMES);
+
+  const HAPPY = "Happily back where started!";
+  const RETRACE = "Attempt to retrace!";
+  const PRECISION = "Precision error";
 
   const finite = (p) => !!p && Number.isFinite(p.x) && Number.isFinite(p.y);
   const add = (p, q) => ({ x: p.x + q.x, y: p.y + q.y });
   const sub = (p, q) => ({ x: p.x - q.x, y: p.y - q.y });
   const mul = (p, k) => ({ x: p.x * k, y: p.y * k });
   const dot = (a, b) => a.x * b.x + a.y * b.y;
-  const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+  // sqrt of the squares, as GeoSDoub.Dist: Math.hypot rounds differently, and the
+  // unfolding is sensitive enough for that to show on long walks.
+  const dist = (p, q) => Math.sqrt((p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y));
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-  const clampInt = (v, lo, hi) => clamp(Math.round(Number(v) || 0), lo, hi);
   const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 
-  /** GeoSDoub.FindOrientation: sign of the cross product (b-a) x (c-a). */
-  function orientation(a, b, c) {
-    const cross = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
-    return cross > 0 ? 1 : -1;
+  /** A spin control's value: a whole number in range, or the fallback. */
+  function spin(value, lo, hi, fallback) {
+    const v = value === "" || value === null ? NaN : Number(value);
+    return Number.isFinite(v) ? clamp(Math.round(v), lo, hi) : fallback;
   }
 
-  /** GeoSDoub.Rotate: dir = +1 or -1, angles in radians. */
+  /**
+   * GeoSDoub.FindOrientation: sign of the cross product (b-a) x (c-a), summed
+   * in the applet's order, which decides the sign when the three are in line.
+   */
+  function orientation(a, b, c) {
+    return c.x * (a.y - b.y) + c.y * (b.x - a.x) + a.x * b.y - b.x * a.y > 0 ? 1 : -1;
+  }
+
+  /** GeoSDoub.Rotate: point about centre by angle (radians), dir = +1 or -1. */
   function rotate(centre, point, angle, dir) {
     const co = Math.cos(angle), si = Math.sin(angle);
     const x = point.x - centre.x, y = point.y - centre.y;
@@ -58,74 +76,40 @@ const RightAngle2Core = (() => {
     };
   }
 
-  /** GeoSDoub.ComputeAngle at v between rays v->p and v->q. */
+  /** GeoSDoub.ComputeAngle at v between v->p and v->q (clamped against rounding). */
   function angleAt(v, p, q) {
+    const sq = (s, t) => (s.x - t.x) * (s.x - t.x) + (s.y - t.y) * (s.y - t.y);
     const a = dist(v, p), b = dist(v, q);
     if (!a || !b) return 0;
-    const cos = (a * a + b * b - dist(p, q) * dist(p, q)) / (2 * a * b);
+    const cos = (sq(v, p) + sq(v, q) - sq(p, q)) / 2 / a / b;
     return Math.acos(clamp(cos, -1, 1));
   }
 
-  /** GeoSDoub.ReflectPointInLine(p, a, b): reflect p in the line through a,b. */
+  /** GeoSDoub.ReflectPointInLine(p, a, b): p mirrored in the line through a, b. */
   function reflect(p, a, b) {
-    const angle = angleAt(b, p, a);
-    const dir = orientation(b, p, a);
-    return rotate(b, p, 2 * angle, dir);
-  }
-
-  /** GeoSDoub.NearestPoint: keep a dragged C or D on its line. */
-  function project(p, a, b) {
-    const u = sub(b, a), len2 = dot(u, u);
-    if (!len2) return { x: a.x, y: a.y };
-    return add(a, mul(u, dot(sub(p, a), u) / len2));
-  }
-
-  /** CTKMoveableDoub.Extend: a + k*(b-a). */
-  const extend = (a, b, k) => add(a, mul(sub(b, a), k));
-
-  /** CheckPointsToAdjust.Proportion, with the applet's 0.1 denominator guard. */
-  function proportion(p, origin, end) {
-    const d = sub(end, origin);
-    const den = dot(d, d);
-    if (Math.abs(den) < 0.1) return 0;
-    return dot(sub(p, origin), d) / den;
-  }
-
-  /** CheckPointsToAdjust.Settle: put p back at origin + t*(end-origin). */
-  function settle(p, origin, end, t) {
-    return add(origin, mul(sub(end, origin), t));
+    return rotate(b, p, 2 * angleAt(b, p, a), orientation(b, p, a));
   }
 
   /**
-   * GeoSDoub.Intersect(DoubLine, DoubCircle), including its slope-based split
-   * and the order of the two roots. Line ends are (m_1, m_2) = (A or B, O).
+   * GeoSDoub.Intersect(DoubLine, DoubCircle), with its split by slope and the
+   * order of its two roots. null when the line misses or is shorter than 1.
    */
   function lineCircle(a, b, centre, radius) {
     const dx = a.x - b.x, dy = a.y - b.y;
-    if (Math.abs(dy) > 1) {
-      const k = dx / dy, c = b.x - k * b.y;
-      const qa = k * k + 1;
-      const qb = k * (c - centre.x) - centre.y;
-      const qc = centre.y * centre.y + (c - centre.x) * (c - centre.x) - radius * radius;
-      // qb is half the linear coefficient, so the discriminant is qb^2 - qa*qc.
-      const disc = qb * qb - qa * qc;
-      if (disc < 0) return null;
-      const root = Math.sqrt(disc);
-      const y1 = (-qb + root) / qa, y2 = (-qb - root) / qa;
-      return [{ x: k * y1 + c, y: y1 }, { x: k * y2 + c, y: y2 }];
-    }
-    if (Math.abs(dx) > 1) {
-      const k = dy / dx, c = b.y - k * b.x;
-      const qa = k * k + 1;
-      const qb = k * (c - centre.y) - centre.x;
-      const qc = centre.x * centre.x + (c - centre.y) * (c - centre.y) - radius * radius;
-      const disc = qb * qb - qa * qc;
-      if (disc < 0) return null;
-      const root = Math.sqrt(disc);
-      const x1 = (-qb + root) / qa, x2 = (-qb - root) / qa;
-      return [{ x: x1, y: k * x1 + c }, { x: x2, y: k * x2 + c }];
-    }
-    return null;
+    const steep = Math.abs(dy) > 1;
+    if (!steep && !(Math.abs(dx) > 1)) return null;
+    // u runs along the steeper axis, v = k*u + c.
+    const k = steep ? dx / dy : dy / dx;
+    const c = steep ? b.x - k * b.y : b.y - k * b.x;
+    const cu = steep ? centre.y : centre.x, cv = steep ? centre.x : centre.y;
+    const qa = k * k + 1;
+    const qb = k * (c - cv) - cu;
+    const qc = cu * cu + (c - cv) * (c - cv) - radius * radius;
+    const disc = qb * qb - qa * qc;
+    if (disc < 0) return null;
+    const root = Math.sqrt(disc);
+    return [(-qb + root) / qa, (-qb - root) / qa].map((u) =>
+      (steep ? { x: k * u + c, y: u } : { x: u, y: k * u + c }));
   }
 
   /** The applet's Other(): the intersection that is not the previous point. */
@@ -137,203 +121,239 @@ const RightAngle2Core = (() => {
     return dist(hits[0], previous) > EPSILON ? hits[0] : null;
   }
 
-  function clampPoint(p, width, height) {
-    if (!finite(p)) return null;
-    return { x: clamp(p.x, EDGE, width - EDGE), y: clamp(p.y, EDGE, height - EDGE) };
+  /** GeoSDoub.NearestPoint: the foot of p on the (endless) line through a and b. */
+  function nearest(p, a, b) {
+    const u = sub(b, a), len2 = dot(u, u);
+    if (!len2) return { x: a.x, y: a.y };
+    return add(a, mul(u, dot(sub(p, a), u) / len2));
   }
 
-  /** The applet's init(): A above O, B left of O, C and D on their lines. */
-  function seed(width, height, tC, tD) {
-    // Applet init: O at centre, A at (20, height/2), B at (width/2, 20).
-    const O = { x: width / 2, y: height / 2 };
-    const A = { x: EDGE * 4, y: height / 2 };
-    const B = { x: width / 2, y: EDGE * 4 };
-    return {
-      O, A, B,
-      C: add(O, mul(sub(A, O), tC)),
-      D: add(O, mul(sub(B, O), tD)),
-    };
+  /** CheckPointsToAdjust.Proportion, with the applet's 0.1 guard. */
+  function proportion(origin, p, end) {
+    const d = sub(end, origin), den = dot(d, d);
+    return Math.abs(den) < 0.1 ? 0 : dot(sub(p, origin), d) / den;
   }
 
-  /** The applet's ComputeFolds: n/gcd(n,m) radial fold lines through O. */
+  /** CheckPointsToAdjust.Settle: origin + t*(end - origin). */
+  const settle = (origin, end, t) => add(origin, mul(sub(end, origin), t));
+
+  /** ComputeFolds: n/gcd(n,m) lines through O, counted from the horizontal. */
   function computeFolds(O, m, n) {
     const count = n / gcd(n, m);
-    if (count === 1) return [];
     const folds = [];
+    if (count === 1) return folds;
     for (let i = 0; i < count; i++) {
-      const theta = Math.PI * i / count;
-      folds.push([O, {
-        x: O.x + FOLD_REACH * Math.cos(theta),
-        y: O.y + FOLD_REACH * Math.sin(theta),
-      }]);
+      const theta = Math.PI / count * i;
+      folds.push([O, { x: O.x + FOLD_REACH * Math.cos(theta), y: O.y + FOLD_REACH * Math.sin(theta) }]);
     }
     return folds;
   }
 
-  /** The walk part of a fresh state, cleared by Reset/SetAngle, not by a drag. */
   function clearedWalk() {
     return { V: [], phantom: [], stepLength: 0, steps: 0, announce: null };
   }
 
-  /** A fresh illustration; the slider values follow the applet's defaults. */
+  /** SetAngle(m, n): turn A about O to place B, put D back on OB, Reset. */
+  function turnLines(state, m, n) {
+    const angle = 180 * m / n;
+    const dir = orientation(state.O, state.A, state.B);
+    const B = rotate(state.O, state.A, angle * Math.PI / 180, dir);
+    return { ...state, ...clearedWalk(), m, n, angle, B, D: settle(state.O, B, state.tD) };
+  }
+
+  /** The applet as it opens: init() places the points, then SetAngle(1, 3). */
   function start(options) {
     const o = options || {};
-    const width = Number.isFinite(o.width) ? o.width : WIDTH;
-    const height = Number.isFinite(o.height) ? o.height : HEIGHT;
-    const m = clampInt(o.m === undefined ? DEFAULT_M : o.m, MIN_M, MAX_M);
-    const n = clampInt(o.n === undefined ? DEFAULT_N : o.n, MIN_N, MAX_N);
+    const O = { x: WIDTH / 2, y: HEIGHT / 2 };
+    const A = { x: 20, y: HEIGHT / 2 };
+    const B = { x: WIDTH / 2, y: 20 };
     const tC = Number.isFinite(o.tC) ? o.tC : 0.4;
     const tD = Number.isFinite(o.tD) ? o.tD : 0.3;
-    const seedPoints = seed(width, height, tC, tD);
+    const focus = {};
+    FOCUS_NAMES.forEach((name, i) => { focus[name] = { x: Math.floor(WIDTH * (i + 1) / 5), y: 120 }; });
     const flags = {};
-    for (const name of FLAG_NAMES) flags[name] = !!o[name];
-    const state = {
-      width, height, m, n,
-      angle: 180 * m / n,
-      O: seedPoints.O,
-      A: finite(o.A) ? clampPoint(o.A, width, height) : seedPoints.A,
-      B: finite(o.B) ? clampPoint(o.B, width, height) : seedPoints.B,
-      tC, tD,
-      C: seedPoints.C,
-      D: seedPoints.D,
-      flags,
-      folds: [],
-      moves: 0,
-      explored: false,
-      ...clearedWalk(),
-    };
-    // init() calls SetAngle(1,3) once the points and lines exist.
-    return setAngle(state, m, n, true);
+    for (const name of FLAG_NAMES) flags[name] = false;
+    let state = turnLines({
+      width: WIDTH, height: HEIGHT, O, A, B, tC, tD,
+      C: settle(O, A, tC), D: settle(O, B, tD),
+      focus, flags, explored: false,
+    }, DEFAULT_M, DEFAULT_N);
+    if (o.m !== undefined || o.n !== undefined) {
+      state = turnLines(state, spin(o.m, MIN_M, MAX_M, DEFAULT_M), spin(o.n, MIN_N, MAX_N, DEFAULT_N));
+    }
+    return state;
   }
 
-  /** SetAngle(m,n): rotate A about O, overwrite B, re-settle D, reset the walk. */
-  function setAngle(state, m, n, initial) {
+  /** A spin control changed. */
+  function setAngle(state, m, n) {
     if (!state) return null;
-    const nextM = clampInt(m, MIN_M, MAX_M), nextN = clampInt(n, MIN_N, MAX_N);
-    const degrees = 180 * nextM / nextN;
-    const dir = orientation(state.O, state.A, state.B);
-    const rotated = rotate(state.O, state.A, degrees * Math.PI / 180, dir);
-    return {
-      ...state, ...clearedWalk(),
-      m: nextM, n: nextN, angle: degrees,
-      B: rotated,
-      D: settle(state.D, state.O, rotated, state.tD),
-      folds: computeFolds(state.O, nextM, nextN),
-      moves: state.moves + (initial ? 0 : 1),
-      explored: state.explored || !initial,
-    };
+    return { ...turnLines(state, spin(m, MIN_M, MAX_M, state.m), spin(n, MIN_N, MAX_N, state.n)), explored: true };
   }
 
-  /** Mirror the last phantom point across the line O -> previous point. */
+  /** MakePhantomMove: extend the unfolded walk by one step. Changes `next`. */
   function phantomMove(next) {
     const size = next.phantom.length;
     if (size < 3) return;
     const previous = next.phantom[size - 2];
     const centre = next.phantom[size - 1];
-    const end = dist(next.O, previous) < 1 ? extend(next.O, previous, 1000) : previous;
+    const end = dist(next.O, previous) < 1 ? add(next.O, mul(sub(previous, next.O), 1000)) : previous;
     const hits = lineCircle(next.O, end, centre, next.stepLength);
-    if (!hits) { next.announce = "Precision error"; return; }
     const pick = other(hits, previous);
-    if (!pick) return;
+    // (With hits but no pick the applet throws; the same message is given here.)
+    if (!pick) { next.announce = PRECISION; return; }
     const mirrored = reflect(pick, next.O, centre);
-    next.phantom.push(mirrored && finite(mirrored) ? mirrored : pick);
+    next.phantom.push(finite(mirrored) ? mirrored : pick);
   }
 
   /**
-   * MakeOneStep: advance the real walk by one equal step and mirror it in the
-   * phantom construction. Returns { state, moved } — moved false when the
-   * applet's announcement blocks another step.
+   * MakeOneStep. Returns { state, moved, more }: `moved` when a point was added,
+   * `more` is the applet's return value (false once there is an announcement).
    */
   function step(state) {
-    if (!state || state.announce) return { state, moved: false };
-    const next = { ...state, V: state.V.slice(), phantom: state.phantom.slice(),
-      moves: state.moves + 1, explored: true };
+    if (!state || state.announce) return { state, moved: false, more: false };
+    const next = { ...state, V: state.V.slice(), phantom: state.phantom.slice(), explored: true };
     if (next.V.length === 0) {
       next.V.push(next.C, next.D);
       next.phantom.push(next.C, next.D);
       next.steps = 1;
       next.stepLength = dist(next.C, next.D);
-      return { state: next, moved: true };
+      return { state: next, moved: true, more: true };
     }
-    const line = next.V.length % 2 === 0 ? [next.A, next.O] : [next.B, next.O];
+    const end = next.V.length % 2 === 0 ? next.A : next.B;
     const centre = next.V[next.V.length - 1];
     const previous = next.V[next.V.length - 2];
-    const hits = lineCircle(line[0], line[1], centre, next.stepLength);
-    const pick = other(hits, previous);
+    const pick = other(lineCircle(end, next.O, centre, next.stepLength), previous);
     if (!pick) {
-      next.announce = "Attempt to retrace!";
-      return { state: next, moved: false };
+      next.announce = RETRACE;
+      return { state: next, moved: false, more: false };
     }
     next.V.push(pick);
+    if (next.V.length === 3) next.phantom.push(reflect(pick, next.O, centre));
+    else phantomMove(next);
     next.steps++;
-    if (next.V.length === 3) {
-      next.phantom.push(reflect(pick, next.O, centre));
-    } else {
-      phantomMove(next);
-    }
-    if (dist(pick, next.C) <= EPSILON) next.announce = "Happily back where started!";
-    return { state: next, moved: true };
+    if (!(dist(pick, next.C) > EPSILON)) next.announce = HAPPY;
+    return { state: next, moved: true, more: !next.announce };
   }
 
-  /** Drag one of the five moveable points; C and D glide onto their lines. */
-  function movePoint(state, name, point) {
-    if (!state || ["O", "A", "B", "C", "D"].indexOf(name) < 0) return null;
-    const p = clampPoint(point, state.width, state.height);
-    if (!p) return null;
-    const next = { ...state, [name]: p, moves: state.moves + 1, explored: true };
-    if (name === "C") {
-      next.C = project(p, state.O, state.A);
-      next.tC = proportion(next.C, next.O, state.A);
-    } else if (name === "D") {
-      next.D = project(p, state.O, state.B);
-      next.tD = proportion(next.D, next.O, state.B);
-    } else if (name === "O") {
-      next.C = settle(state.C, p, state.A, state.tC);
-      next.D = settle(state.D, p, state.B, state.tD);
-    } else if (name === "A") {
-      next.C = settle(state.C, state.O, p, state.tC);
-    } else if (name === "B") {
-      next.D = settle(state.D, state.O, p, state.tD);
+  /** The "Three steps" and "Ten steps" buttons: stop as soon as the walk ends. */
+  function run(state, count) {
+    let current = state, made = 0;
+    for (let i = 0; i < count; i++) {
+      const r = step(current);
+      current = r.state;
+      if (r.moved) made++;
+      if (!r.more) break;
     }
+    return { state: current, made };
+  }
+
+  /** Reset(): the button, or a click on the picture, or a press on C or D. */
+  function reset(state) {
+    return state ? { ...state, ...clearedWalk(), explored: true } : null;
+  }
+
+  /** Keep t such that origin + t*u stays on the board (as far as the line can). */
+  function onBoard(O, p) {
+    const u = sub(p, O);
+    let k = 1;
+    for (const [axis, size] of [["x", WIDTH], ["y", HEIGHT]]) {
+      if (O[axis] + u[axis] > size - EDGE) k = Math.min(k, (size - EDGE - O[axis]) / u[axis]);
+      if (O[axis] + u[axis] < EDGE) k = Math.min(k, (EDGE - O[axis]) / u[axis]);
+    }
+    return add(O, mul(u, k));
+  }
+
+  /**
+   * Drag a point. C and D slide along their lines and clear the walk (pressing
+   * on them calls Reset in the applet). A focus point moves freely and keeps it.
+   * `byKey` marks an arrow-key move, which must be able to step off O again.
+   */
+  function movePoint(state, name, point, byKey) {
+    if (!state || POINT_NAMES.indexOf(name) < 0 || !finite(point)) return null;
+    if (name !== "C" && name !== "D") {
+      const moved = { x: clamp(point.x, EDGE, WIDTH - EDGE), y: clamp(point.y, EDGE, HEIGHT - EDGE) };
+      return { ...state, focus: { ...state.focus, [name]: moved }, explored: true };
+    }
+    const end = name === "C" ? state.A : state.B;
+    let p = onBoard(state.O, nearest(point, end, state.O));
+    const away = dist(p, state.O);
+    if (name === "C" && away < SNAP && (!byKey || away < dist(state.C, state.O))) {
+      p = { x: state.O.x, y: state.O.y };
+    }
+    const next = { ...reset(state), [name]: p };
+    next["t" + name] = proportion(state.O, p, end);
     return next;
   }
 
-  /** The six "Show" checkboxes, all off in the applet's opening state. */
+  /** One of the six checkboxes, all off when the applet opens. */
   function toggle(state, name, value) {
     if (!state || FLAG_NAMES.indexOf(name) < 0) return null;
-    return { ...state, flags: { ...state.flags, [name]: !!value },
-      moves: state.moves + 1, explored: true };
+    return { ...state, flags: { ...state.flags, [name]: !!value }, explored: true };
   }
 
-  /** Clicking the canvas clears the walk; it does not move the lines. */
-  function reset(state) {
-    if (!state) return null;
-    return { ...state, ...clearedWalk(), moves: state.moves + 1, explored: true };
+  /**
+   * DrawAtFocus: the segments of one fan. "steps" draws every step of the walk
+   * from the focus point. "distances" draws, in the direction of each step, a
+   * segment as long as the distance from O to the point the step reaches. The
+   * two phantom fans do the same for the unfolded walk.
+   */
+  function fan(state, name) {
+    const from = state && state.focus[name];
+    if (!from) return [];
+    const walk = name.indexOf("phantom") === 0 ? state.phantom : state.V;
+    const radial = name === "distances" || name === "phantomDistances";
+    const out = [];
+    for (let i = 1; i < state.V.length && i < walk.length; i++) {
+      let v = sub(walk[i], walk[i - 1]);
+      if (radial) {
+        const length = dist(walk[i], walk[i - 1]);
+        if (!length) continue;
+        v = mul(v, dist(walk[i], state.O) / length);
+      }
+      out.push([from, add(from, v)]);
+    }
+    return out;
   }
 
-  /** A demo has no winner: it counts as finished once the player explores it. */
+  /** The lowest terms p/q of m/n: the lines meet at 180·p/q degrees. */
+  function ratio(m, n) {
+    const g = gcd(m, n);
+    return { p: m / g, q: n / g };
+  }
+
+  /** A demo has no winner; a walk that has ended is something finished. */
   function result(state) {
-    return state && state.explored ? "done" : null;
+    return state && state.announce ? "done" : null;
   }
 
-  /** A short plain-data snapshot of what the tutor should see. */
+  /**
+   * What the tutor sees. O, A, B, C, D and `steps` determine the walk (replay
+   * MakeOneStep), so a long walk is cut to its last few points here.
+   */
   function position(state) {
     if (!state) return null;
+    const point = (p) => ({ x: p.x, y: p.y });
+    const short = (p) => ({ x: Math.round(p.x * 100) / 100, y: Math.round(p.y * 100) / 100 });
+    const focus = {};
+    for (const name of FOCUS_NAMES) focus[name] = short(state.focus[name]);
     return {
-      O: state.O, A: state.A, B: state.B, C: state.C, D: state.D,
       m: state.m, n: state.n, angle: state.angle,
-      tC: state.tC, tD: state.tD, steps: state.steps,
-      announce: state.announce, V: state.V.slice(), phantom: state.phantom.slice(),
+      O: point(state.O), A: point(state.A), B: point(state.B),
+      C: point(state.C), D: point(state.D),
+      stepLength: state.stepLength, steps: state.steps, announce: state.announce,
+      recent: state.V.slice(-TRACK_POINTS).map(short),
+      recentPhantom: state.phantom.slice(-TRACK_POINTS).map(short),
       flags: { ...state.flags },
+      focus,
     };
   }
 
   return {
     WIDTH, HEIGHT, EDGE, MIN_M, MAX_M, MIN_N, MAX_N, DEFAULT_M, DEFAULT_N,
-    EPSILON, FOLD_REACH, FLAG_NAMES,
-    finite, add, sub, mul, dot, dist, clamp, clampInt, gcd,
-    orientation, rotate, angleAt, reflect, project, extend, proportion, settle,
-    lineCircle, other, clampPoint, seed, computeFolds, clearedWalk,
-    start, setAngle, step, movePoint, toggle, reset, result, position,
+    EPSILON, FOLD_REACH, SNAP, TRACK_POINTS, FOCUS_NAMES, FLAG_NAMES, POINT_NAMES,
+    HAPPY, RETRACE, PRECISION,
+    dist, gcd, spin, ratio, orientation, rotate, angleAt, reflect, lineCircle,
+    other, nearest, proportion, settle, computeFolds,
+    start, setAngle, step, run, reset, movePoint, toggle, fan, result, position,
   };
 })();
