@@ -256,6 +256,16 @@ function agrees(s) {
   const flat = C.geometry({ A: { x: 10, y: 10 }, B: { x: 210, y: 150 }, C: { x: 410, y: 290 } });
   check("a slanted straight line gives no circle, no hint and says so",
     flat.shape === "line" && C.hintMarks(flat).length === 0 && /straight line/.test(C.status(flat)));
+  {
+    // Near misses of each case: the words must not claim an exact fact.
+    const say = (A, B, C3) => C.status(C.geometry({ A, B, C: C3 }));
+    const nearParallel = say({ x: 100, y: 100 }, { x: 102, y: 100 }, { x: 101, y: 102 });
+    const nearBC = say({ x: 100, y: 200 }, { x: 200, y: 200 }, { x: 200, y: 200.011 });
+    const twice = say({ x: 100, y: 100 }, { x: 100, y: 100 }, { x: 200, y: 160 });
+    check("a cut-off P is only called parallel or nearly so", /or too nearly so/.test(nearParallel), nearParallel);
+    check("B almost on C is not called a diameter", /so close together/.test(nearBC) && !/diameter/.test(nearBC), nearBC);
+    check("two points in one place are not just called a straight line", /nearly coincide/.test(twice), twice);
+  }
   check("a regular picture's status reports 90 degrees", /90\.0/.test(C.status(C.geometry(C.start()))));
   check("a mark is skipped when a direction is shorter than 2",
     C.mark({ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 9 }) === null && C.mark({ x: 0, y: 0 }, { x: 5, y: 0 }, { x: 0, y: 9 }) !== null);

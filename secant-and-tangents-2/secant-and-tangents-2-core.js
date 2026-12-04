@@ -142,12 +142,25 @@ const SecantAndTangents2Core = (() => {
     return null;
   }
 
-  /** The line under the picture (the applet itself says nothing). */
+  /**
+   * The line under the picture (the applet itself says nothing). Something is
+   * also left out when it is only nearly impossible (the cross product under
+   * 1), so none of these sentences claims more than that.
+   */
   function status(g) {
-    if (g.shape === "line") return "The three blue points are in a straight line, so no circle goes through them.";
-    if (g.shape === "no-p") return "The tangent at A runs parallel to line BC, so they never meet: there is no point P.";
-    if (g.shape === "no-x") return "BC is a diameter, so the tangents at B and C never meet: there is no point X.";
-    if (g.shape === "neither") return "BC is a diameter and the tangent at A runs parallel to it: there is no P and no X.";
+    if (g.shape === "line") {
+      return "The three blue points are in a straight line, or very nearly (or two of them nearly coincide), so no circle is drawn.";
+    }
+    const close = g.BC && dist(g.BC[0], g.BC[1]) < g.circle.r;
+    if (g.shape === "no-p") return "The tangent at A is parallel to line BC, or too nearly so to cross it here, so there is no point P.";
+    if (g.shape === "no-x") {
+      return (close ? "B and C are so close together that their tangents run almost as one"
+        : "BC is a diameter, or very nearly, so the tangents at B and C do not meet") + ": there is no point X.";
+    }
+    if (g.shape === "neither") {
+      return (close ? "B and C are so close together that their tangents run almost as one"
+        : "BC is a diameter, or very nearly, and the tangent at A runs along the same way") + ": there is no P and no X.";
+    }
     const off = ["P", "X"].filter((n) => g[n].x < 0 || g[n].x > VIEW.width || g[n].y < 0 || g[n].y > VIEW.height);
     const where = off.length ? " " + off.join(" and ") + (off.length > 1 ? " are" : " is") + " outside the picture." : "";
     return "Line AX crosses line OP at " + g.angle.toFixed(1) + "°." + where;
