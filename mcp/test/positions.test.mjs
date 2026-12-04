@@ -10215,6 +10215,644 @@ check("a nonsense position throws, for my_position to report", threw);
   check("ring-necklace: s of the wrong length is refused", (() => { try { runGameLogic("ring-necklace", "multiply", { a: [1, 2], s: [1] }); return false; } catch { return true; } })());
 }
 
+// Right Angle II: the page's saved opening, replayed walks with their endings,
+// refused garbage, and the actions, all measured by the real core.
+{
+  const ra2Saved = examples["right-angle-2"].state;
+  const ra2Read = read["right-angle-2"];
+  check("right-angle-2: the page's opening position, no walk yet",
+    ra2Read?.m === 1 && ra2Read.n === 3 && ra2Read.angle === 60 && ra2Read.steps === 0 &&
+    ra2Read.finished === false && ra2Read.lastCorner === null && ra2Read.ending === null &&
+    ra2Read.C.distanceFromO === 119 && ra2Read.D.distanceFromO === 91.5 &&
+    ra2Read.C.atO === false && ra2Read.boxesTicked.length === 0);
+
+  const ra2Core = cores["right-angle-2"].RightAngle2Core;
+  const ra2Page = (m, n, steps, options) => JSON.parse(JSON.stringify(ra2Core.position(
+    ra2Core.run(ra2Core.setAngle(ra2Core.start(options), m, n), steps).state)));
+
+  const ra2Happy = at("right-angle-2", ra2Page(1, 3, 10));
+  check("right-angle-2: a finished walk is replayed and found exactly back",
+    ra2Happy?.steps === 6 && ra2Happy.finished === true && ra2Happy.message === "Happily back where started!" &&
+    ra2Happy.ending.exactReturn === true && ra2Happy.ending.nearMiss === false &&
+    ra2Happy.largestPhantomDistanceGap < 1e-6);
+
+  const ra2Near = at("right-angle-2", ra2Page(4, 21, 130));
+  check("right-angle-2: m=4, n=21 ends by a near miss",
+    ra2Near?.steps === 10 && ra2Near.ending.nearMiss === true && ra2Near.ending.exactWalk.how === "back" &&
+    ra2Near.ending.exactWalk.steps === 42);
+
+  const ra2Stuck = at("right-angle-2", ra2Page(1, 4, 10, { tC: 0 }));
+  check("right-angle-2: from O with q even the walk is exactly stuck",
+    ra2Stuck?.C.atO === true && ra2Stuck.steps === 2 && ra2Stuck.message === "Attempt to retrace!" &&
+    ra2Stuck.ending.exactlyStuck === true);
+
+  const ra2Flat = at("right-angle-2", ra2Page(2, 2, 400));
+  check("right-angle-2: a long walk on coinciding lines is replayed",
+    ra2Flat?.steps === 400 && ra2Flat.linesCoincide === true && ra2Flat.finished === false && ra2Flat.ending === null);
+
+  const ra2Walked = ra2Page(2, 5, 4);
+  check("right-angle-2: an unfinished walk is read without its ending",
+    at("right-angle-2", ra2Walked)?.steps === 4 && at("right-angle-2", ra2Walked).ending === null);
+
+  check("right-angle-2: states the page could not save are unreadable",
+    [
+      {}, { ...ra2Saved, m: 0 }, { ...ra2Saved, n: 61 }, { ...ra2Saved, angle: 61 },
+      { ...ra2Saved, B: { x: 1, y: 1 } }, { ...ra2Saved, C: { x: 206, y: 100 } },
+      { ...ra2Saved, D: { x: 100, y: 100 } }, { ...ra2Saved, steps: -1 }, { ...ra2Saved, steps: 1e9 },
+      { ...ra2Saved, announce: "Happily back where started!" }, { ...ra2Saved, flags: null },
+      { ...ra2Saved, focus: {} }, { ...ra2Saved, recent: "x" },
+      { ...ra2Walked, steps: 5 }, { ...ra2Walked, recent: ra2Walked.recent.slice(1) },
+      { ...ra2Walked, stepLength: 1 },
+    ].every((bad) => at("right-angle-2", bad) === null) &&
+    describePosition("right-angle-2", ra2Saved, 2) === null);
+
+  const ra2Walk = runGameLogic("right-angle-2", "take_walk", { m: 2, n: 5 });
+  check("right-angle-2/take_walk: m=2, n=5 is exactly back after 10 steps",
+    ra2Walk.steps === 10 && ra2Walk.ending.exactReturn === true && ra2Walk.exactWalk.steps === 10 &&
+    ra2Walk.corners.length === 11);
+
+  const ra2Unfold = runGameLogic("right-angle-2", "unfold", {});
+  check("right-angle-2/unfold: equal distances, 180 - 2f, one circle through O, 2q and q directions",
+    ra2Unfold.largestDistanceGap < 1e-6 && ra2Unfold.phantomAngle.expectedDeg === 36 &&
+    ra2Unfold.phantomAngle.measuredMinDeg === 36 && ra2Unfold.phantomAngle.measuredMaxDeg === 36 &&
+    ra2Unfold.phantomCircle.largestMissIncludingO < 1e-6 &&
+    ra2Unfold.directions.realSteps === 10 && ra2Unfold.directions.phantomSteps === 5);
+
+  const ra2FromO = runGameLogic("right-angle-2", "from_o", {});
+  check("right-angle-2/from_o: the page's claim holds for q odd and fails for q even",
+    ra2FromO.rows.map((x) => x.coreSteps).join() === "3,2,5,3" &&
+    ra2FromO.rows.map((x) => x.exactWalk.how).join() === "back,stuck,back,stuck");
+
+  const ra2Survey = runGameLogic("right-angle-2", "pixel_rule_survey", {});
+  check("right-angle-2/pixel_rule_survey: the maths section's counts",
+    ra2Survey.settings === 1180 && ra2Survey.coincidingLines === 46 && ra2Survey.happyAt2q === 888 &&
+    ra2Survey.earlyNearMiss === 122 && ra2Survey.retrace === 118 && ra2Survey.precisionError === 6 &&
+    ra2Survey.other === 0 && ra2Survey.example.steps === 10 && ra2Survey.example.exactWalk.steps === 42);
+
+  check("right-angle-2: bad arguments are refused",
+    [
+      ["take_walk", { m: 21 }], ["take_walk", { n: 1 }], ["take_walk", { m: 1.5 }], ["take_walk", { tC: 2 }],
+      ["take_walk", { tC: 0, tD: 0 }], ["take_walk", { steps: 131 }], ["take_walk", { angle: 60 }],
+      ["unfold", { steps: 1 }], ["from_o", { settings: [] }], ["from_o", { settings: [[1]] }],
+      ["pixel_rule_survey", { m: 1 }],
+    ].every(([action, args]) => {
+      try { runGameLogic("right-angle-2", action, args); return false; } catch { return true; }
+    }));
+}
+
+/* ------------------------------------ Right Angle in an Equilateral Triangle */
+{
+  const pos = read["right-in-equilateral"];
+  check("right-in-equilateral: the page's saved drag is rebuilt, P on side AB",
+    pos?.t === 0.31031 && pos.place === "side" &&
+    pos.where === "P is on side AB, 31% of the way from B to A." &&
+    pos.points.P.x === 213.202062 && pos.points.P.y === 281 &&
+    pos.sideOfABC === 193.98969 && pos.sideOfBMP === 60.196907 &&
+    pos.showNames === true && pos.showHint === false && pos.hintOnScreen === null &&
+    pos.moves === 1 && pos.explored === true && pos.result === "done");
+
+  check("right-in-equilateral: the reading does not give away the angles of ADE",
+    pos.angles === undefined && pos.sides === undefined &&
+    !/atE|DEoverAD|right angle|30°|60°|90°/.test(JSON.stringify(pos)));
+
+  const saved = examples["right-in-equilateral"].state;
+  const hinted = describePosition("right-in-equilateral", { ...saved, showHint: true }, 1);
+  check("right-in-equilateral: with the hint ticked the reading says what is shown",
+    hinted.showHint === true && hinted.hintOnScreen.includes("midpoints of BC and AC"));
+
+  const put = runGameLogic("right-in-equilateral", "place_point", { t: 1 });
+  check("right-in-equilateral/place_point: at A, M reaches C and no angles are given",
+    put.place === "atA" && put.points.M.x === 250 && put.points.M.y === 113 &&
+    put.points.D.x === 250 && put.points.D.y === 225 && put.angles === undefined);
+  const dragged = runGameLogic("right-in-equilateral", "place_point", { point: { x: -100, y: 0 } });
+  check("right-in-equilateral/place_point: a pointer off the board stops P at the edge, past B",
+    dragged.place === "pastB" && dragged.points.P.x === 3 && dragged.points.P.y === 281);
+
+  const tr = runGameLogic("right-in-equilateral", "check_tracks", { places: [-0.5, 0, 0.5, 1, 1.5] });
+  check("right-in-equilateral/check_tracks: D and E stay on their lines and keep step",
+    tr.rows.length === 5 && tr.rows.every((r) => r.DDistanceFromLineBO === 0 && r.EDistanceFromMidline === 0 &&
+      r.DFractionFromBToO === r.t && r.EFractionFromEPrimeToEDoublePrime === r.t &&
+      r.BPoverPA === r.BDoverDO && r.BPoverPA === r.EPrimeEoverEEDoublePrime) &&
+    tr.rows[2].BPoverPA === 1 && tr.rows[3].BPoverPA === null && tr.rows[4].BPoverPA === 3);
+
+  const m = runGameLogic("right-in-equilateral", "measure_angles", { places: [-0.7, 0, 0.3, 1, 1.7] });
+  check("right-in-equilateral/measure_angles: 30 at A, 60 at D, 90 at E everywhere",
+    m.rows.length === 5 && m.rows.every((r) => r.angles.atA === 30 && r.angles.atD === 60 &&
+      r.angles.atE === 90 && r.DEoverAD === 0.5 && r.AEoverAD === 0.866025));
+
+  const small = runGameLogic("right-in-equilateral", "smallest_triangle", {});
+  check("right-in-equilateral/smallest_triangle: at t = 1.5, AE upright on AB",
+    small.t === 1.5 && small.E.x === 346.994845 && small.AE === 84 &&
+    small.noSampledPlaceSmaller === true && small.AEPerpendicularToAB === true);
+
+  check("right-in-equilateral: bad arguments and bad saved positions are rejected", [
+    () => runGameLogic("right-in-equilateral", "place_point", { t: 2 }),
+    () => runGameLogic("right-in-equilateral", "place_point", { t: "0.5" }),
+    () => runGameLogic("right-in-equilateral", "place_point", { t: 0, point: { x: 1, y: 1 } }),
+    () => runGameLogic("right-in-equilateral", "place_point", { point: { x: 1 } }),
+    () => runGameLogic("right-in-equilateral", "check_tracks", { places: [] }),
+    () => runGameLogic("right-in-equilateral", "measure_angles", { places: [-1] }),
+    () => runGameLogic("right-in-equilateral", "smallest_triangle", []),
+    () => describePosition("right-in-equilateral", saved, 2),
+    () => describePosition("right-in-equilateral", { ...saved, t: 5 }, 1),
+    () => describePosition("right-in-equilateral", { ...saved, P: { x: 0, y: 0 } }, 1),
+    () => describePosition("right-in-equilateral", { ...saved, showHint: "no" }, 1),
+    () => describePosition("right-in-equilateral", { ...saved, moves: -1 }, 1),
+    () => describePosition("right-in-equilateral", { ...saved, explored: false }, 1),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+/* ------------------------------ Right Angle in an Equilateral Triangle II */
+{
+  const slug = "right-in-equilateral-2";
+  const pos = read[slug];
+  check("right-in-equilateral-2: the saved picture is read without naming the angles",
+    pos?.u === 0.32 && pos.where === "P is 32% of the way from B to A." && pos.showHint === false &&
+    pos.moves === 1 && pos.explored === true && pos.finished === true &&
+    pos.savedAnglesMatchCore === true && pos.picture.hintPoints === null &&
+    !("angles" in pos) && !/\b(30|60|90)\b|°|equilateral/i.test(pos.note));
+  const hinted = describePosition(slug, { ...examples[slug].state, showHint: true }, 1);
+  check("right-in-equilateral-2: with the hint on, Q, N and F are given, still no angles",
+    hinted.picture.hintPoints?.F !== undefined && !/\b(30|60|90)\b|°|equilateral/i.test(hinted.note));
+
+  const m = runGameLogic(slug, "measure_triangle", {});
+  check("right-in-equilateral-2/measure_triangle: opens at u = 0.3 with a 30-60-90 triangle",
+    m.u === 0.3 && m.angles.A === 30 && m.angles.D === 60 && m.angles.E === 90 &&
+    m.triangle.adSquaredOverAbSquared === 0.73 && m.triangle.formula === 0.73);
+
+  const sw = runGameLogic(slug, "sweep", {});
+  check("right-in-equilateral-2/sweep: same angles past both ends, smallest at u = 1.5",
+    sw.rows.length === 6 &&
+    sw.rows.every((r) => r.angles.A === 30 && r.angles.D === 60 && r.angles.E === 90 &&
+      r.triangle.adSquaredOverAbSquared === r.triangle.formula) &&
+    sw.rows[4].triangle.ADoverAB === 0.5 &&
+    sw.rows.every((r) => r.triangle.ADoverAB >= 0.5));
+
+  const half = runGameLogic(slug, "half_turn", { u: 0.3 });
+  const flat = runGameLogic(slug, "half_turn", { u: 0 });
+  check("right-in-equilateral-2/half_turn: about E, and CFPD flat only in the squashed case",
+    half.pairs.length === 4 && half.pairs.every((p) => p.midpointIsE) &&
+    half.cfEqualsAndParallelsDp === true && half.cfpdIsFlat === false && flat.cfpdIsFlat === true &&
+    flat.pairs.every((p) => p.midpointIsE));
+
+  const inside = runGameLogic(slug, "turn_about_a", { u: 0.3 });
+  const past = runGameLogic(slug, "turn_about_a", { u: -0.4 });
+  const onB = runGameLogic(slug, "turn_about_a", { u: 0 });
+  check("right-in-equilateral-2/turn_about_a: D turns onto F; ABD is 30, 150 past B, missing on B",
+    [inside, past, onB].every((r) => r.turn.takesBtoC && r.turn.takesDtoF && r.ADF.angleDAF === 60 &&
+      r.ADF.AD === r.ADF.DF && r.ADF.AD === r.ADF.AF && r.E.isMidpointOfDF) &&
+    inside.angleABD === 30 && inside.angleACF === 30 && past.angleABD === 150 &&
+    past.angleACF === 150 && onB.angleABD === null && onB.angleACF === null);
+
+  const dragged = runGameLogic(slug, "drag_point", { x: -50, y: 10 });
+  check("right-in-equilateral-2/drag_point: the pointer is held 3 units inside the board",
+    dragged.P.x === 3 && dragged.P.y === 312.5 && dragged.u < 0);
+  const end = describePosition(slug, { ...examples[slug].state, u: Math.round(dragged.u * 1e4) / 1e4 }, 1);
+  check("right-in-equilateral-2: a saved end of the slide, rounded to four places, is read",
+    end.savedAnglesMatchCore === true && end.where.startsWith("P is past B"));
+
+  const refused = (f) => { try { f(); return false; } catch { return true; } };
+  const saved = examples[slug].state;
+  check("right-in-equilateral-2: bad arguments, bad states and a bad version are refused",
+    refused(() => runGameLogic(slug, "measure_triangle", { u: 5 })) &&
+    refused(() => runGameLogic(slug, "measure_triangle", { u: "0.3" })) &&
+    refused(() => runGameLogic(slug, "sweep", { values: [] })) &&
+    refused(() => runGameLogic(slug, "half_turn", [])) &&
+    refused(() => runGameLogic(slug, "drag_point", { x: 1 })) &&
+    refused(() => describePosition(slug, { ...saved, u: null }, 1)) &&
+    refused(() => describePosition(slug, { ...saved, showHint: "yes" }, 1)) &&
+    refused(() => describePosition(slug, { ...saved, moves: -1 }, 1)) &&
+    refused(() => describePosition(slug, { ...saved, angles: { A: 30 } }, 1)) &&
+    refused(() => describePosition(slug, saved, 2)));
+}
+
+/* ------------------------------------------ Right Triangles on the Same Base */
+{
+  const slug = "right-triangles-same-base";
+  const pos = read[slug];
+  check("right-triangles-same-base: the page's saved drag of C leaves F' 49.8 units right of F",
+    pos.stateVersion === 1 && pos.moves === 1 && pos.explored === true && pos.showNames === true &&
+    pos.result === null && pos.finished === false && pos.handlesAtOpening === false &&
+    pos.picture.feetGapUnits === 49.781756 && pos.picture.feetCountAsMet === false && pos.picture.X === null &&
+    pos.picture.pairCD.footInRadiiMeasured === pos.picture.pairCD.footInRadiiByFormula &&
+    pos.picture.pairUV.footInRadiiMeasured === 0.2568 && pos.picture.pairUV.footInRadiiByFormula === 0.2568 &&
+    pos.openingPicture.feetGapUnits === 50.271455 &&
+    pos.picture.pageStatusLine === "F′ is 49.8 units to the right of F. Move a point until the two feet meet.");
+  check("right-triangles-same-base: moving only V brings the feet together with X on the upright line",
+    pos.bringFeetTogether.possible === true && pos.bringFeetTogether.V.handleDeg === 66.708543 &&
+    pos.bringFeetTogether.after.feetGapUnits === 0 && pos.bringFeetTogether.after.xOffUprightUnits === 0 &&
+    pos.bringFeetTogether.after.X.y === 177.14764);
+
+  const same = runGameLogic(slug, "same_pair_exception", {});
+  check("right-triangles-same-base/same_pair_exception: {U, V} = {C, D} meets the feet but has no X",
+    same.samePair.length === 2 && same.samePair.every((r) => r.feetCountAsMet === true && r.X === null) &&
+    same.samePair[0].DUandCVareOneLine === true && same.samePair[0].DUisASinglePoint === false &&
+    same.samePair[1].DUisASinglePoint === true && same.samePair[1].CVisASinglePoint === true &&
+    same.differentPairSameFoot.samePairs === null && same.differentPairSameFoot.xOffUprightUnits === 0);
+
+  const slack = runGameLogic(slug, "half_unit_rule", {});
+  check("right-triangles-same-base/half_unit_rule: feet 0.196 apart count as met, X is 13.9 off the line",
+    slack.toleranceUnits === 0.5 && slack.asGiven.feetCountAsMet === true &&
+    slack.asGiven.feetGapUnits === 0.196033 && slack.asGiven.xOffUprightUnits === -13.941581 &&
+    slack.asGiven.xWithinOneUnitOfUpright === false && slack.withFeetExact.possible === true &&
+    slack.withFeetExact.after.xOffUprightUnits === 0);
+
+  const hex = runGameLogic(slug, "pascal_hexagon", {});
+  check("right-triangles-same-base/pascal_hexagon: E, DU x CV and E' are collinear with the feet apart",
+    hex.measurable === true && hex.collinear === true && hex.feetCountAsMet === false &&
+    hex.mOffLineEEprimeUnits < 1e-9);
+
+  const m = runGameLogic(slug, "measure_picture", { c: 215, d: 55, u: 120, v: 30 });
+  check("right-triangles-same-base/measure_picture: a handle below AB stands for its mirror image",
+    m.points.C.handleBelowAB === true && m.points.C.standsForDeg === 145 &&
+    m.pairCD.F.x === 220.039776 && m.feetGapUnits === 74.615323);
+
+  const btn = runGameLogic(slug, "bring_feet_together", {});
+  const stuck = runGameLogic(slug, "bring_feet_together", { u: 0 });
+  check("right-triangles-same-base/bring_feet_together: matches from U = 120, refuses with U at B",
+    btn.match.possible === true && btn.match.V.handleDeg === 87.256113 && btn.match.after.X.x === 220.039776 &&
+    stuck.match.possible === false &&
+    stuck.match.pageMessage === "No place for V gives a clear second crossing here. Move C, D or U away from A and B first.");
+
+  const saved = examples[slug].state;
+  const refused = (f) => { try { f(); return false; } catch { return true; } };
+  check("right-triangles-same-base: bad arguments, bad states and a bad version are rejected",
+    refused(() => runGameLogic(slug, "measure_picture", { c: "145" })) &&
+    refused(() => runGameLogic(slug, "measure_picture", { c: 361 })) &&
+    refused(() => runGameLogic(slug, "measure_picture", { c: 145, Cm: saved.Cm })) &&
+    refused(() => runGameLogic(slug, "measure_picture", { angle: 10 })) &&
+    refused(() => runGameLogic(slug, "same_pair_exception", { u: 10 })) &&
+    refused(() => runGameLogic(slug, "pascal_hexagon", [])) &&
+    refused(() => describePosition(slug, saved, 2)) &&
+    refused(() => describePosition(slug, { ...saved, Cm: { x: 250, y: 276 } }, 1)) &&
+    refused(() => describePosition(slug, { ...saved, opening: null }, 1)) &&
+    refused(() => describePosition(slug, { ...saved, explored: false }, 1)));
+}
+
+/* ------------------------------ Right Isosceles Triangles on a Quadrilateral */
+{
+  const slug = "right-isosceles-on-quadrilateral";
+  const pos = read[slug];
+  check("right-isosceles-on-quadrilateral: the saved picture has PR = QS = 38.32 at right angles, tips inward",
+    pos?.PR === pos?.QS && Math.abs(pos.PR - 38.32) < 0.01 && pos.angleBetweenPRandQSDeg === 90 &&
+    pos.shape.kind === "convex" && pos.shape.traced === "counterclockwise" &&
+    pos.options.sameOrientation === true && pos.meeting.finished === false &&
+    pos.namesShown.join(" ") === "A B C D P R Q S");
+
+  const spot = runGameLogic(slug, "meeting_spot", {});
+  check("right-isosceles-on-quadrilateral/meeting_spot: D goes 36 left and 42 up, and both pairs meet",
+    spot.onBoard === true && spot.atThatSpot.PR === 0 && spot.atThatSpot.QS === 0 &&
+    spot.arrowKeys.horizontal.key === "ArrowLeft" && spot.arrowKeys.horizontal.withShift === 3 && spot.arrowKeys.horizontal.plain === 6 &&
+    spot.arrowKeys.vertical.key === "ArrowUp" && spot.arrowKeys.vertical.withShift === 4 && spot.arrowKeys.vertical.plain === 2 &&
+    spot.arrowKeys.PR < 1 && spot.arrowKeys.QS < 1);
+  const every = ["A", "B", "C", "D"].flatMap((move) => ["PR", "QS"].flatMap((pair) => [true, false].map((same) =>
+    runGameLogic(slug, "meeting_spot", { move, pair, same }))));
+  check("right-isosceles-on-quadrilateral/meeting_spot: every corner, pair and orientation lands exactly",
+    every.every((r) => (r.pair === "PR" ? r.atThatSpot.PR : r.atThatSpot.QS) === 0 && (!r.onBoard || r.arrowKeys !== null)) &&
+    every.some((r) => r.onBoard) && every.filter((r) => r.sameOrientation).every((r) => r.atThatSpot.PR === 0 && r.atThatSpot.QS === 0));
+
+  const open = runGameLogic(slug, "measure", {});
+  const swapped = runGameLogic(slug, "measure", { same: false });
+  check("right-isosceles-on-quadrilateral/measure: with Q and S swapped PR and QS share their midpoint",
+    swapped.midpointDistance === 0 && swapped.PR === open.PR && swapped.QS !== swapped.PR);
+  const bow = runGameLogic(slug, "measure", { A: [100, 100], B: [300, 250], C: [300, 100], D: [100, 300] });
+  check("right-isosceles-on-quadrilateral/measure: a crossed shape still has PR = QS at right angles",
+    bow.shape.kind === "crossed" && bow.PR === bow.QS && bow.angleBetweenPRandQSDeg === 90);
+
+  const six = runGameLogic(slug, "formula_check", {});
+  check("right-isosceles-on-quadrilateral/formula_check: i·PR = -QS, and the printed sign is wrong",
+    six.correctFormula.holds === true && six.printedFormula.holds === false &&
+    Math.abs(six.printedFormula.error - 2 * open.PR) < 1e-5);
+
+  const line = runGameLogic(slug, "meeting_line", {});
+  check("right-isosceles-on-quadrilateral/meeting_line: when P = R the crossing is on QS at 45 degrees",
+    line.PR === 0 && line.QS > 1 && line.distanceFromLineQS.P === 0 && line.distanceFromLineQS.R === 0 &&
+    line.distanceFromLineQS.X === 0 && line.angleOfLineQSWithACDeg === 45 && line.angleOfLineQSWithBDDeg === 45);
+
+  const saved = examples[slug].state;
+  check("right-isosceles-on-quadrilateral: bad arguments, states and versions are refused", [
+    () => runGameLogic(slug, "measure", { A: [0, 100] }),
+    () => runGameLogic(slug, "measure", { A: { x: "9", y: 100 } }),
+    () => runGameLogic(slug, "measure", { same: "yes" }),
+    () => runGameLogic(slug, "meeting_spot", { move: "E" }),
+    () => runGameLogic(slug, "meeting_spot", { pair: "PQ" }),
+    () => runGameLogic(slug, "meeting_line", { A: [100, 100], C: [100, 100] }),
+    () => describePosition(slug, { ...saved, finished: true }, 1),
+    () => describePosition(slug, { ...saved, gapPR: 1 }, 1),
+    () => describePosition(slug, { ...saved, D: null }, 1),
+    () => describePosition(slug, saved, 2),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+/* ----------------------------------------------------------------- Rotation */
+{
+  const rot = read["rotation"];
+  check("rotation: the page's saved picture is one 30° turn about the whole-pixel centre, with one pentagon",
+    rot?.together.kind === "rotation" && rot.together.netTurnDegrees === 30 &&
+    rot.together.centre.x === 368 && rot.together.centre.y === 298 &&
+    rot.rotations.length === 1 && rot.rotations[0].centreUsed.x === 368 &&
+    rot.shapeCount === 1 && rot.shapesNotSaved === 0 && rot.shapes[0].sides === 5 &&
+    Math.abs(rot.shapes[0].lastCopy[0].x - 431.7654) < 1e-3 &&
+    Math.abs(rot.shapes[0].lastCopy[0].y - 295.5551) < 1e-3 &&
+    rot.inReverseOrder === null);
+
+  const base = { sides: 5, lines: false, showDrags: true, moves: 3, shapeCount: 0, shapes: [] };
+  const two = at("rotation", { ...base, rotations: [{ centre: [100.7, 100.2], degrees: 180 }, { centre: [130, 140], degrees: 180 }] });
+  check("rotation: two half-turns slide by twice the step between the centres",
+    two.together.kind === "translation" && two.together.slide.x === 60 && two.together.slide.y === 80 &&
+    two.together.staysPut.fixedPoints === "none" && two.inReverseOrder.sameMotion === false &&
+    two.inReverseOrder.everyPointEndsApartBy === 200);
+  const cut = at("rotation", { ...base, shapeCount: 40, shapes: [[[10, 10], [20, 10], [10, 20]]],
+    rotations: [{ centre: [200, 200], degrees: 120 }, { centre: [200, 200], degrees: 120 }, { centre: [200, 200], degrees: 120 }] });
+  check("rotation: a truncated shape list keeps the true count, and three 120° turns about one centre do nothing",
+    cut.shapeCount === 40 && cut.shapesSaved === 1 && cut.shapesNotSaved === 39 &&
+    cut.together.kind === "identity" && cut.inReverseOrder.sameMotion === true);
+
+  const comp = runGameLogic("rotation", "compose", {});
+  check("rotation/compose: 90° then -90° is a slide by (100, 100), and order matters",
+    comp.together.kind === "translation" && comp.together.slide.x === 100 && comp.together.slide.y === 100 &&
+    comp.points[0].afterEachRotation[1].x === 500 && comp.points[0].afterEachRotation[1].y === 300 &&
+    comp.inReverseOrder.result.slide.x === -100 && comp.inReverseOrder.everyPointEndsApartBy === 200);
+  const turned = runGameLogic("rotation", "rotate_point", { centre: [300.9, 250], degrees: 90, point: [400, 250] });
+  check("rotation/rotate_point: exact image, and the page's whole-pixel centre",
+    turned.image.x === 300.9 && turned.image.y === 349.1 &&
+    turned.onThePage.image.x === 300 && turned.onThePage.image.y === 350);
+  const half = runGameLogic("rotation", "fixed_points_and_lines", { degrees: 180 });
+  const quarter = runGameLogic("rotation", "fixed_points_and_lines", { degrees: 90 });
+  check("rotation/fixed_points_and_lines: a half-turn keeps lines through its centre, a quarter-turn none",
+    half.claimHoldsForThisAngle === false && half.sample.imageStaysOnTheHorizontalLineThroughTheCentre === true &&
+    quarter.claimHoldsForThisAngle === true && quarter.staysPut.fixedLines === "none");
+
+  const refuses = (f) => { try { f(); return false; } catch { return true; } };
+  const good = { ...base, rotations: [{ centre: [1, 1], degrees: 30 }] };
+  check("rotation: bad saved positions and bad arguments are refused", [
+    () => describePosition("rotation", good, 2),
+    () => at("rotation", { ...good, rotations: [] }),
+    () => at("rotation", { ...good, rotations: [{ centre: [601, 1], degrees: 30 }] }),
+    () => at("rotation", { ...good, rotations: [{ centre: [1, 1], degrees: 30.5 }] }),
+    () => at("rotation", { ...good, shapes: [[[1, 1], [2, 2], [3, 1]]] }),
+    () => at("rotation", { ...good, shapeCount: 1, shapes: [[[1, 1], [2, 2]]] }),
+    () => at("rotation", { ...good, sides: 21 }),
+    () => runGameLogic("rotation", "compose", { rotations: [] }),
+    () => runGameLogic("rotation", "rotate_point", { centre: [0, 0], degrees: "90", point: [1, 1] }),
+    () => runGameLogic("rotation", "fixed_points_and_lines", { degrees: 0.5 }),
+  ].every(refuses));
+}
+
+/* -------------------------------------------------- Product of Rotations */
+{
+  const slug = "rotation-transform";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check("rotation-transform: the opening page is one turn of 145 degrees about O inside the picture",
+    pos?.product.type === "rotation" && pos.product.turnDegrees === 145 && pos.product.centre !== null &&
+    pos.shape.length === 7 && pos.afterBothTurns.length === 7 && pos.centreInsidePicture === true &&
+    pos.singleMotionError < 1e-8 && pos.nothingToWin === true && pos.shows.hint === false);
+
+  const slide = at(slug, { ...saved, alpha: 120, beta: 240, mode: "angles" });
+  check("rotation-transform: 120 + 240 is a slide of 2 PQ sin 60, with no centre",
+    slide.product.type === "translation" && slide.product.centre === null && slide.centreInsidePicture === null &&
+    Math.abs(slide.product.slideLength - 2 * 133 * Math.sin(Math.PI / 3)) < 1e-5 &&
+    slide.product.twicePQSinHalfAlpha === slide.product.slideLength && slide.singleMotionError < 1e-8);
+  check("rotation-transform: 360 and -360 put everything back",
+    at(slug, { ...saved, alpha: 360, beta: -360 }).product.type === "identity");
+
+  const one = runGameLogic(slug, "combine_turns", { alpha: 45, beta: 100, point: [300, 230] });
+  check("rotation-transform/combine_turns: (300, 230) lands where the applet's own classes put it",
+    Math.abs(one.afterBothTurns.x - 7.488686) < 2e-6 && Math.abs(one.afterBothTurns.y - 143.991264) < 2e-6 &&
+    one.product.turnDegrees === 145 && one.singleMotionError < 1e-8);
+
+  const c = runGameLogic(slug, "find_centre", { alpha: 120, beta: 120 });
+  check("rotation-transform/find_centre: 120 and 120, directed angles agree and ordinary ones give 120 against 240",
+    c.centreExists === true && c.equalDistances.OP === c.equalDistances.OPPrime &&
+    c.equalDistances.OQ === c.equalDistances.OQPrime && c.angles.directedEquationHolds === true &&
+    c.angles.ordinaryEquationHolds === false && c.angles.ordinary.POPPrime === 120 &&
+    c.angles.ordinary.sumPQPPrimeAndQPrimePQ === 240);
+  const lone = runGameLogic(slug, "find_centre", { alpha: 0, beta: 70 });
+  check("rotation-transform/find_centre: with alpha 0 the centre is Q and no bisector construction",
+    lone.centre.x === 133 && lone.centre.y === 100 && lone.perpendicularBisectorsUsable === false && lone.angles === null);
+  check("rotation-transform/find_centre: a full turn has no centre",
+    runGameLogic(slug, "find_centre", { alpha: 100, beta: 260 }).centreExists === false);
+
+  const sw = runGameLogic(slug, "swap_order", {});
+  check("rotation-transform/swap_order: the other order mirrors the centre in PQ",
+    sw.sameResult === false && sw.centresAreMirrorImagesInLinePQ === true &&
+    Math.abs(sw.pThenQ.centre.x - sw.qThenP.centre.x) < 1e-5 &&
+    Math.abs(sw.pThenQ.centre.y + sw.qThenP.centre.y - 200) < 1e-5);
+  check("rotation-transform/swap_order: a 0 degree turn commutes",
+    runGameLogic(slug, "swap_order", { alpha: 0, beta: 70 }).sameResult === true);
+
+  const refused = (fn) => { try { fn(); return false; } catch { return true; } };
+  check("rotation-transform: bad arguments, positions and versions are refused",
+    refused(() => runGameLogic(slug, "combine_turns", { alpha: 1.5 })) &&
+    refused(() => runGameLogic(slug, "combine_turns", { beta: 100001 })) &&
+    refused(() => runGameLogic(slug, "combine_turns", { point: [1e9, 0] })) &&
+    refused(() => runGameLogic(slug, "find_centre", { alpha: "45" })) &&
+    refused(() => runGameLogic(slug, "swap_order", { p: [0, 0], q: [0.5, 0] })) &&
+    refused(() => at(slug, { ...saved, vertices: saved.vertices.slice(1) })) &&
+    refused(() => at(slug, { ...saved, mode: "spin" })) &&
+    refused(() => at(slug, { ...saved, p: { x: 1, y: 1 } })) &&
+    refused(() => at(slug, { ...saved, showHint: "yes" })) &&
+    refused(() => describePosition(slug, saved, 2)));
+}
+
+// Roussel's Theorem: both equilateral triangles, the parallel chords, the
+// page's angle argument, and the page's saved triangle (the opening one with
+// corner A nudged two units to the right).
+{
+  const saved = examples["roussel"].state;
+  const least = 2 * Math.cos(Math.PI / 9);
+
+  const pos = read["roussel"];
+  check("roussel: the page's saved triangle is re-measured by the core",
+    pos.stateVersion === 1 && pos.showNames === false && pos.drawn === true &&
+    pos.corners.A.x === 229 && pos.corners.B.x === 446 && pos.corners.C.x === 227 &&
+    Math.abs(pos.anglesDeg.A - 60.225003) < 1e-5 && Math.abs(pos.anglesDeg.C - 59.546862) < 1e-5 &&
+    Math.abs(pos.circle.radius - 145.670848) < 1e-5 &&
+    pos.morley.equilateral === true && pos.morley.matchesFormula === true &&
+    pos.roussel.equilateral === true && pos.roussel.matchesFormula === true &&
+    Math.abs(pos.morley.formulaSide - 46.622793) < 1e-5 &&
+    Math.abs(pos.roussel.formulaSide - 87.625498) < 1e-5 &&
+    pos.enlargement > least &&
+    pos.chords.length === 3 && pos.chords.every((c) => c.parallel === true) &&
+    pos.outsideThePicture.length === 0 && pos.appletShortcut.usedFor.length === 0);
+
+  const corners = { A: [150, 60], B: [520, 330], C: [80, 350] };
+  const m = runGameLogic("roussel", "measure_triangle", corners);
+  check("roussel/measure_triangle: a scalene triangle still gives two equilateral triangles",
+    m.drawn === true && new Set(Object.values(m.anglesDeg)).size === 3 &&
+    m.morley.equilateral === true && m.roussel.equilateral === true &&
+    m.morley.matchesFormula === true && m.roussel.matchesFormula === true &&
+    m.chords.every((c) => c.parallel === true) && m.enlargement > least);
+
+  const proof = runGameLogic("roussel", "parallel_proof", corners);
+  check("roussel/parallel_proof: angle BA'C' and angle BPC1 are both C/3 + 60",
+    proof.drawn === true && proof.corners.length === 3 && proof.corners.every((r) => r.holds === true) &&
+    proof.corners[0].line === "BB1" && proof.corners[0].chord === "C1A2" &&
+    Math.abs(proof.corners[0].expectedDeg - (proof.anglesDeg.C / 3 + 60)) < 1e-5 &&
+    Math.abs(proof.corners[0].angleAtCrossing.deg - proof.corners[0].expectedDeg) < 1e-5);
+
+  const cmp = runGameLogic("roussel", "compare_sizes", {});
+  check("roussel/compare_sizes: the equilateral shape gives 2 cos 20 and the others more",
+    cmp.rows.length === 6 && cmp.rows.every((r) => r.drawn && r.bothEquilateralAsMeasured && r.atLeastTheEquilateralOne) &&
+    Math.abs(cmp.rows[0].enlargement - least) < 1e-5 &&
+    cmp.rows.slice(1).every((r) => r.enlargement > cmp.rows[0].enlargement) &&
+    cmp.rows[2].appletShortcutUsedFor.join() === "A'");
+
+  const drag = runGameLogic("roussel", "drag_corner", { name: "A", to: [-50, 9999] });
+  check("roussel/drag_corner: the corner is held on the board",
+    drag.placedAt.x === 4 && drag.placedAt.y === 436 && drag.after.corners.B.x === drag.before.corners.B.x);
+
+  const slide = runGameLogic("roussel", "slide_triangle", { dx: 5000, dy: 0 });
+  check("roussel/slide_triangle: it stops at the edge and keeps its size",
+    Math.abs(slide.after.corners.B.x - 596) < 1e-5 && slide.moved.dx === 150 && slide.moved.dy === 0 &&
+    Math.abs(slide.after.roussel.formulaSide - slide.before.roussel.formulaSide) < 1e-5);
+
+  const flat = describePosition("roussel", { A: { x: 100, y: 100 }, B: { x: 200, y: 200 }, C: { x: 300, y: 300 }, names: true }, 1);
+  check("roussel: three corners in a line are read as no picture", flat.drawn === false && flat.showNames === true);
+
+  check("roussel: bad arguments, bad states and a bad state version are rejected", [
+    () => runGameLogic("roussel", "measure_triangle", { A: [Number.NaN, 5] }),
+    () => runGameLogic("roussel", "parallel_proof", { B: [700, 5] }),
+    () => runGameLogic("roussel", "compare_sizes", { shapes: [[120, 60]] }),
+    () => runGameLogic("roussel", "drag_corner", { name: "D", to: [1, 2] }),
+    () => runGameLogic("roussel", "slide_triangle", { dx: "4", dy: 0 }),
+    () => describePosition("roussel", { ...saved, names: "no" }, 1),
+    () => describePosition("roussel", { ...saved, C: null }, 1),
+    () => describePosition("roussel", saved, 2),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+/* ---------------------------------------------------------- Rusty Compass */
+{
+  const pos = read["rusty-compass"];
+  check("rusty-compass: the saved picture (A nudged right, opening 75, AB 128) builds the triangle with 30-degree angles",
+    pos?.stage === "built" && pos.openingAgainstAB === "shorter" && pos.AB === 128 && pos.A.x === 187 &&
+    pos.sides.BC === 128 && pos.sides.CA === 128 && pos.angles.atC_ACB === 60 && pos.angles.BCD === 30 &&
+    pos.angles.ACD === 30 && Object.values(pos.claims).every(Boolean) &&
+    pos.statusLine.includes("Angle BCD is 30") && pos.boxes.showNames === false &&
+    pos.onScreen.yellowC === true && pos.onScreen.dotsDEF === false);
+
+  const saved = examples["rusty-compass"].state;
+  const wide = at("rusty-compass", { ...saved, R: 150, showNames: true });
+  check("rusty-compass: an opening longer than AB makes angle BCD 150, same C",
+    wide.openingAgainstAB === "longer" && wide.angles.BCD === 150 && wide.angles.ACD === 150 &&
+    wide.angles.atC_ACB === 60 && wide.points.C.x === pos.points.C.x && wide.points.C.y === pos.points.C.y &&
+    wide.onScreen.dotsDEF === true);
+
+  const equal = at("rusty-compass", { ...saved, R: 128 });
+  check("rusty-compass: opening equal to AB puts C on D, with no angle BCD",
+    equal.openingAgainstAB === "equal" && equal.angles.BCD === null && equal.distanceCD === 0 &&
+    equal.claims.ABCEquilateral === true);
+
+  const apart = at("rusty-compass", { ...saved, R: 50 });
+  const touch = at("rusty-compass", { ...saved, A: { x: 490, y: 10 }, B: { x: 292, y: 50 }, R: 101 });
+  const same = at("rusty-compass", { ...saved, B: saved.A });
+  check("rusty-compass: apart, exactly half (a case the core rounds) and A on B build nothing",
+    apart.stage === "apart" && apart.built === false && touch.stage === "touch" && touch.built === false &&
+    same.stage === "same" && same.onScreen.yellowC === false);
+
+  const sweep = runGameLogic("rusty-compass", "opening_sweep", { radii: [37, 65, 66, 129, 130, 131, 210] });
+  check("rusty-compass: the sweep goes apart, then built with 30, equal, then 150, all with one C",
+    sweep.rows.map((r) => r.stage).join() === "apart,touch,built,built,built,built,built" &&
+    sweep.rows.slice(2).map((r) => r.angleBCD).join() === "30,30,,150,150" &&
+    sweep.rows.slice(2).every((r) => r.equilateral && r.CisBTurned60AboutA) &&
+    sweep.sameCForEveryBuiltOpening === true);
+
+  const ch = runGameLogic("rusty-compass", "other_choices", {});
+  const good = ch.fourPairsFromPageD.filter((p) => p.equilateral);
+  check("rusty-compass: two of the four E-F pairs work, one each side; the other D mirrors the triangle",
+    ch.fourPairsFromPageD.length === 4 && good.length === 2 && good[0].sideOfAB === -good[1].sideOfAB &&
+    ch.fourPairsFromPageD.filter((p) => !p.equilateral).every((p) => p.sideOfAB === 0) &&
+    ch.mirrorC.x === ch.pageC.x && Math.abs(ch.mirrorC.y + ch.pageC.y - 260) < 1e-5);
+
+  const made = runGameLogic("rusty-compass", "construct", {});
+  check("rusty-compass: construct with no arguments is the opening picture",
+    made.A.x === 185 && made.B.x === 315 && made.R === 75 && made.angles.BCD === 30);
+
+  check("rusty-compass: bad arguments, bad states and a bad version are refused", [
+    () => runGameLogic("rusty-compass", "construct", { R: 36 }),
+    () => runGameLogic("rusty-compass", "construct", { A: { x: 1.5, y: 100 } }),
+    () => runGameLogic("rusty-compass", "opening_sweep", { radii: [] }),
+    () => runGameLogic("rusty-compass", "other_choices", { R: 37 }),
+    () => at("rusty-compass", { ...saved, R: "75" }),
+    () => at("rusty-compass", { ...saved, showLines: undefined }),
+    () => at("rusty-compass", { ...saved, B: null }),
+    () => describePosition("rusty-compass", saved, 2),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Sangaku Iterations: the walk closing into a triangle or a hexagon, the
+// invariant step length, the walk that cannot close, and the saved corner drag.
+{
+  const saved = examples["sangaku-iterations"].state;
+  const pos = read["sangaku-iterations"];
+  check("sangaku-iterations: the page's saved corner drag, with no walk yet",
+    pos?.stateVersion === 1 && pos.status === "no walk yet" && pos.walk === null &&
+    pos.triangle.corners.A.x === 183 && pos.triangle.corners.A.y === 64 &&
+    pos.rateN === 1 && pos.rateD === 1 && pos.shape === null && pos.result === null &&
+    pos.stepsHeadingFor === null && pos.ifLeftToRun === null);
+
+  const walk = runGameLogic("sangaku-iterations", "walk", { start: [60, 60] });
+  check("sangaku-iterations/walk: (60, 60) in the opening triangle closes into a triangle",
+    walk.shape === "triangle" && walk.stepsTaken === 19 && walk.stepsHeadingFor === 95.921586 &&
+    walk.longestEquilateralSide === 344.05038 && walk.tooLongForATriangle === false &&
+    walk.closed.sides.length === 3 && walk.closed.sides.every((l) => Math.abs(l - 95.921586) < 0.01) &&
+    walk.closed.sideLines.map((l) => l.through).sort().join("") === "ABC" &&
+    walk.closed.sideLines.every((l) => l.missesItBy < 1e-6));
+
+  const lengths = runGameLogic("sangaku-iterations", "step_lengths", { start: [60, 60], steps: 6 });
+  check("sangaku-iterations/step_lengths: (L + 2M)/3 never changes",
+    lengths.rows.length === 6 && lengths.limit === 95.921586 &&
+    lengths.rows.slice(1).every((r) => Math.abs(r.invariant - lengths.limit) < 2e-6) &&
+    lengths.rows.map((r) => r.towards).join("") === "ABCABC");
+
+  const ex = runGameLogic("sangaku-iterations", "examples", {}).examples;
+  check("sangaku-iterations/examples: a triangle, two crossing hexagons and a walk too long to close",
+    ex.map((e) => e.shape).join() === "triangle,hexagon,hexagon," &&
+    ex[1].triangle.kind === "acute" && ex[2].triangle.kind === "obtuse" &&
+    ex[1].closed.selfCrossings > 0 && ex[2].closed.selfCrossings > 0 &&
+    ex[3].shape === null && ex[3].tooLongForATriangle === true && ex[3].stepsTaken === 3000);
+
+  const survey = runGameLogic("sangaku-iterations", "survey_starts",
+    { vertices: [[210, 142], [65, 36], [196, 160]], spacing: 40, maxSteps: 1000 });
+  check("sangaku-iterations/survey_starts: the thin acute triangle gives hexagons",
+    survey.tried === 77 && survey.counts.hexagon === 77);
+
+  const flat = runGameLogic("sangaku-iterations", "triangle", {});
+  check("sangaku-iterations/triangle: the opening picture",
+    flat.corners.A.x === 181 && flat.kind === "acute" && flat.longestEquilateralSide === 344.05038);
+
+  // A walk saved mid-way by the core, before and after old points are rubbed out.
+  const C = cores["sangaku-iterations"].SangakuIterationsCore;
+  let s = C.move(C.start(), { type: "seed", point: { x: 60, y: 60 } });
+  for (let i = 0; i < 4; i++) s = C.step(s);
+  const early = describePosition("sangaku-iterations", JSON.parse(JSON.stringify(s)), 1);
+  check("sangaku-iterations: a walk four steps in is not closed, and will be a triangle",
+    early.status === "not closed yet" && early.walk.steps === 4 && early.walk.nextCorner === "B" &&
+    early.stepsHeadingFor === 95.921586 && early.ifLeftToRun.shape === "triangle" &&
+    early.ifLeftToRun.moreSteps === 15);
+  for (let i = 0; i < 46; i++) s = C.step(s);
+  const late = describePosition("sangaku-iterations", JSON.parse(JSON.stringify(s)), 1);
+  check("sangaku-iterations: a closed walk with old points rubbed out reads as done",
+    late.shape === "triangle" && late.result === "done" && late.walk.steps === 50 &&
+    late.walk.pointsHeld === 7 && late.walk.oldStepsRubbedOut === true && late.ifLeftToRun === null);
+
+  check("sangaku-iterations: bad arguments, forged states and a bad state version are rejected", [
+    () => runGameLogic("sangaku-iterations", "walk", {}),
+    () => runGameLogic("sangaku-iterations", "walk", { start: [181, 64] }),
+    () => runGameLogic("sangaku-iterations", "walk", { start: [60, 60], maxSteps: 5001 }),
+    () => runGameLogic("sangaku-iterations", "walk", { start: [60, 60], rateN: 0 }),
+    () => runGameLogic("sangaku-iterations", "step_lengths", { start: [60, 60], steps: 41 }),
+    () => runGameLogic("sangaku-iterations", "survey_starts", { spacing: 1 }),
+    () => runGameLogic("sangaku-iterations", "triangle", { vertices: [[1, 1]] }),
+    () => describePosition("sangaku-iterations", { ...saved, steps: 3 }, 1),
+    () => describePosition("sangaku-iterations", { ...s, iterates: s.iterates.map((p, i) => (i === 5 ? { ...p, x: p.x + 1 } : p)) }, 1),
+    () => describePosition("sangaku-iterations", { ...s, broken: true, running: false }, 1),
+    () => describePosition("sangaku-iterations", saved, 2),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);

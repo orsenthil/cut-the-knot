@@ -1097,6 +1097,16 @@ const CORE_GLOBALS = {
   "rhombi-rhombi/rhombi-rhombi-core.js": ["RhombiRhombiCore"],
   "rhombus-in-cyclic-quadri/rhombus-in-cyclic-quadri-core.js": ["RhombusInCyclicQuadriCore"],
   "right-angle/right-angle-core.js": ["RightAngleCore"],
+  "right-angle-2/right-angle-2-core.js": ["RightAngle2Core"],
+  "right-in-equilateral/right-in-equilateral-core.js": ["RightInEquilateralCore"],
+  "right-in-equilateral-2/right-in-equilateral-2-core.js": ["RightInEquilateral2Core"],
+  "right-triangles-same-base/right-triangles-same-base-core.js": ["RightTrianglesSameBaseCore"],
+  "right-isosceles-on-quadrilateral/right-isosceles-on-quadrilateral-core.js": ["RightIsoscelesOnQuadrilateralCore"],
+  "rotation/rotation-core.js": ["RotationCore"],
+  "rotation-transform/rotation-transform-core.js": ["RotationTransformCore"],
+  "roussel/roussel-core.js": ["RousselCore"],
+  "rusty-compass/rusty-compass-core.js": ["RustyCompassCore"],
+  "sangaku-iterations/sangaku-iterations-core.js": ["SangakuIterationsCore"],
   "real-cross-tessellation/real-cross-tessellation-core.js": ["RealCrossTessellationCore"],
 };
 

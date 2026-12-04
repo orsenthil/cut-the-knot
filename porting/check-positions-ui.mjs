@@ -1489,6 +1489,21 @@ const GAMES = {
   "rhombi-rhombi": (page) => dragFirstHandle(page),
   "rhombus-in-cyclic-quadri": (page) => dragFirstHandle(page),
   "right-angle": (page) => dragFirstHandle(page),
+  "right-angle-2": (page) => dragFirstHandle(page),
+  "right-in-equilateral": (page) => dragFirstHandle(page),
+  "right-in-equilateral-2": (page) => dragFirstHandle(page),
+  "right-triangles-same-base": (page) => dragFirstHandle(page),
+  "right-isosceles-on-quadrilateral": (page) => dragFirstHandle(page),
+  "rotation": async (page) => {
+    await page.click("#addBtn");
+  },
+  "rotation-transform": (page) => dragFirstHandle(page),
+  "roussel": (page) => dragFirstHandle(page),
+  "rusty-compass": async (page) => {
+    await page.locator("#board .grab").first().focus();
+    await page.keyboard.press("ArrowRight");
+  },
+  "sangaku-iterations": (page) => dragFirstHandle(page),
   "lattice-basis": async (page) => {
     await page.click('[data-move="b-a"]');
   },
