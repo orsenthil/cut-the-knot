@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Product of Rotations &mdash; coolmaths</title>
+<meta name="description" content="Turn a shape about one point, then about another. Can a single turn about a third point do the same job, and when is there no such point?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/rotation-transform/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Product of Rotations">
+<meta property="og:description" content="Turn a shape about one point, then about another. Can a single turn about a third point do the same job, and when is there no such point?">
+<meta property="og:url" content="https://coolmaths.ai/rotation-transform/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The shape keeps the applet's colour roles (start, finish, half way, path,
+     hint); lines keep their weight however far the picture zooms. */
+  :root { --path-pink: #d9619f; }
+  #stage {
+    width: 100%;
+    max-width: 36rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+  #board.dragging-mode { touch-action: none; }
+  #board * { vector-effect: non-scaling-stroke; }
+  #board .shape { stroke-width: 2.2; stroke-linejoin: round; }
+  #board .original { fill: var(--bad); fill-opacity: 0.16; stroke: var(--bad); }
+  #board .image { fill: var(--accent); fill-opacity: 0.2; stroke: var(--accent); }
+  #board .middle { fill: none; stroke: var(--muted); stroke-dasharray: 6 5; stroke-width: 1.8; }
+  #board.dragging-mode .original { cursor: move; }
+  #board .original:focus { outline: none; }
+  #board .original:focus-visible { stroke: var(--highlight); stroke-width: 5; }
+  #board .corner { fill: var(--bad); pointer-events: none; }
+  #board .corner-handle { fill: transparent; stroke: transparent; stroke-width: 3; cursor: grab; }
+  #board .corner-handle:focus { outline: none; }
+  #board .corner-handle:focus-visible { stroke: var(--highlight); }
+  #board .centre { fill: var(--stage); stroke: var(--ink); stroke-width: 2.4; }
+  #board .path-line { stroke: var(--path-pink); stroke-width: 1.5; }
+  #board .path-arc { fill: none; stroke: var(--path-pink); stroke-width: 2; }
+  #board .path-dot { fill: var(--path-pink); }
+  #board .hint-line { stroke: var(--good); stroke-width: 1.6; }
+  #board .hint-line.slide { stroke-width: 2.6; }
+  #board .hint-arc { fill: none; stroke: var(--good); stroke-width: 2.4; }
+  #board .hint-dot, #board .hint-head { fill: var(--good); }
+  #board .label {
+    fill: var(--text);
+    font-family: var(--font);
+    font-size: var(--label-size, 15px);
+    font-weight: 600;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: var(--halo, 4px);
+    stroke-linejoin: round;
+    pointer-events: none;
+    vector-effect: none;
+  }
+  #board .hint-label { fill: var(--good); }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1rem;
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .legend span::before {
+    content: "";
+    display: inline-block;
+    width: 0.8rem;
+    height: 0.8rem;
+    margin-right: 0.35rem;
+    border: 2px solid var(--bad);
+    border-radius: 3px;
+    vertical-align: -0.1rem;
+  }
+  .legend .to::before { border-color: var(--accent); }
+  .controls fieldset {
+    background: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .controls legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.5rem; white-space: normal; }
+  #angles { flex-basis: 100%; }
+  .stepper { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.3rem; max-width: 100%; }
+  .stepper .name { flex-basis: 100%; text-align: center; }
+  .stepper button {
+    min-width: 3rem;
+    min-height: 2.5rem;
+    padding-inline: 0.5rem;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .stepper output { min-width: 4rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #newBtn { min-height: 2.5rem; }
+  #status { min-height: 4.5em; }
+</style>
+</head>
+<body data-game="rotation-transform" data-kind="demo">
+<main id="main">
+  <h1>Product of Rotations</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#constructions">Constructions</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Turn a shape around point P and then around point Q, and see where it ends up; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a corner or the whole shape (or use the arrow keys). Pick &ldquo;Change angles&rdquo; to turn it by different amounts, and tick the boxes to see more.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="-20 -15 440 330" role="group"
+         aria-label="A seven-cornered shape, the centres P and Q, and the shape after turning about P and then about Q."></svg>
+    <p class="legend"><span class="from">start</span><span class="to">after both turns</span></p>
+  </div>
+
+  <div class="controls">
+    <fieldset>
+      <legend>What you can change</legend>
+      <label><input type="radio" name="mode" value="angles"> Change angles</label>
+      <label><input type="radio" name="mode" value="drag" checked> Drag cursor</label>
+    </fieldset>
+    <fieldset>
+      <legend>What to show</legend>
+      <label><input type="checkbox" id="hintBox"> Show hint</label>
+      <label><input type="checkbox" id="rotationsBox"> Show Rotations</label>
+      <label><input type="checkbox" id="middleBox"> Show Intermediate</label>
+    </fieldset>
+    <fieldset id="angles" disabled>
+      <legend>The two angles</legend>
+      <div class="stepper">
+        <span class="name">Angle &alpha;, about P</span>
+        <button type="button" data-which="alpha" data-delta="-15" aria-label="Lower the angle at P by 15 degrees">&minus;15</button>
+        <button type="button" data-which="alpha" data-delta="-1" aria-label="Lower the angle at P by 1 degrees">&minus;1</button>
+        <output id="alphaOut"></output>
+        <button type="button" data-which="alpha" data-delta="1" aria-label="Raise the angle at P by 1 degrees">+1</button>
+        <button type="button" data-which="alpha" data-delta="15" aria-label="Raise the angle at P by 15 degrees">+15</button>
+      </div>
+      <div class="stepper">
+        <span class="name">Angle &beta;, about Q</span>
+        <button type="button" data-which="beta" data-delta="-15" aria-label="Lower the angle at Q by 15 degrees">&minus;15</button>
+        <button type="button" data-which="beta" data-delta="-1" aria-label="Lower the angle at Q by 1 degrees">&minus;1</button>
+        <output id="betaOut"></output>
+        <button type="button" data-which="beta" data-delta="1" aria-label="Raise the angle at Q by 1 degrees">+1</button>
+        <button type="button" data-which="beta" data-delta="15" aria-label="Raise the angle at Q by 15 degrees">+15</button>
+      </div>
+    </fieldset>
+    <button id="newBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Turn a shape about P through the angle &alpha;, then about Q through the angle &beta;. Two turns about two different points sound like a muddle. Yet there is nearly always one single <a class="wiki-term" data-wiki="Rotation_(mathematics)" href="https://en.wikipedia.org/wiki/Rotation_(mathematics)" target="_blank" rel="noopener">rotation</a> that takes the red shape straight to the blue one. On this board a positive angle turns clockwise.</p>
+
+      <h2>The angles add</h2>
+      <p>A turn about any point changes the direction of every line by the same amount. So after both turns every side of the shape has swung through <code>&alpha; + &beta;</code>, wherever P and Q are. Both turns also keep all distances, so together they are an <a class="wiki-term" data-wiki="Isometry" href="https://en.wikipedia.org/wiki/Isometry" target="_blank" rel="noopener">isometry</a> that does not flip the shape over. If <code>&alpha; + &beta;</code> is not a whole number of full turns, such a motion leaves exactly one point O in place, and it is a turn of <code>&alpha; + &beta;</code> about O. The opening angles, 45&deg; and 100&deg;, make one turn of 145&deg;.</p>
+
+      <h2>Finding the centre</h2>
+      <p>Let P&prime; be where the turn about Q sends P, and let Q&prime; be the point that the turn about P carries onto Q. The two turns together send P to P&prime; and Q&prime; to Q. So O is equally far from P and P&prime;, and from Q&prime; and Q: it is where the <a class="wiki-term" data-wiki="Bisection" href="https://en.wikipedia.org/wiki/Bisection" target="_blank" rel="noopener">perpendicular bisectors</a> of PP&prime; and QQ&prime; cross. Those bisectors are two easy lines: the line PQ turned about P by <code>&minus;&alpha;/2</code>, and the line QP turned about Q by <code>+&beta;/2</code>. &ldquo;Show hint&rdquo; draws O. If one angle is 0&deg; (or 360&deg;), then P&prime; is P or Q&prime; is Q, there is no segment to bisect, and the centre is simply that of the other turn. The two half-angle lines still find it.</p>
+      <p>The original page says that <code>&ang;POP&prime; = &ang;Q&prime;OQ = &ang;PQP&prime; + &ang;Q&prime;PQ</code>. This is right when each angle is measured with its direction and full turns are ignored: all three are <code>&alpha; + &beta;</code>. It is not right for ordinary angles between 0&deg; and 180&deg;. With &alpha; = &beta; = 120&deg; the left side is 120&deg; and the right side is 240&deg;. Over all whole angles from 0&deg; to 359&deg; where the construction works, ordinary angles add up only when both turns go the same way round and total at most 180&deg;.</p>
+
+      <h2>When there is no centre</h2>
+      <p>The page says the centre of the combined motion exists whenever that motion is not trivial. That is not so. When <code>&alpha; + &beta;</code> is a multiple of 360&deg;, no side changes direction, and the result is a <a class="wiki-term" data-wiki="Translation_(geometry)" href="https://en.wikipedia.org/wiki/Translation_(geometry)" target="_blank" rel="noopener">translation</a>: every point slides the same way by <code>2 &middot; PQ &middot; |sin(&alpha;/2)|</code>. Unless &alpha; is itself a multiple of 360&deg; (or P = Q), the slide moves everything, so it is far from trivial, yet no point stays put. The two half-angle lines are then parallel. As &alpha; + &beta; comes close to 360&deg;, O runs off far away.</p>
+
+      <h2>Order matters</h2>
+      <p>Turn about Q first by &beta; and then about P by &alpha;, and the total angle is the same. The centre is not: it is the <a class="wiki-term" data-wiki="Reflection_(mathematics)" href="https://en.wikipedia.org/wiki/Reflection_(mathematics)" target="_blank" rel="noopener">mirror image</a> of O in the line PQ. So turns about two different points do not <a class="wiki-term" data-wiki="Commutative_property" href="https://en.wikipedia.org/wiki/Commutative_property" target="_blank" rel="noopener">commute</a>, unless one of them is a turn through 0&deg; or a whole number of full turns. When the angles add to 360&deg; the two orders give two different slides.</p>
+
+      <h2>A flaw in the old hint</h2>
+      <p>The Java applet halved &alpha; using whole numbers, taking 45&deg;/2 as 22&deg;. Its green centre was therefore wrong, or missing, for every odd &alpha; with &beta; not 0, including the opening picture. When the angles added to a full turn it also bent one line by a degree, and drew a centre that does not exist. This page uses the exact half angle and draws an arrow for a slide.</p>
+
+      <p class="tip">Make &alpha; + &beta; equal 360&deg; and watch the blue shape line up with the red one. Then take one degree away, tick &ldquo;Show hint&rdquo; and follow the long lines.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/RotationTransform.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="rotation-transform-core.js"></script>
+<script src="rotation-transform.js"></script>
+</body>
+</html>
