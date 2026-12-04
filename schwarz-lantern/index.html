@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Schwarz Lantern &mdash; coolmaths</title>
+<meta name="description" content="Slice a cylinder into M rings of N-gons and tile it with triangles: as M and N grow, does the surface area always approach the cylinder's?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/schwarz-lantern/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Schwarz Lantern">
+<meta property="og:description" content="Slice a cylinder into M rings of N-gons and tile it with triangles: as M and N grow, does the surface area always approach the cylinder's?">
+<meta property="og:url" content="https://coolmaths.ai/schwarz-lantern/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 30rem; padding: 0.75rem; box-sizing: border-box; }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    touch-action: none;
+    cursor: grab;
+    border-radius: 0.5rem;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  #board:active { cursor: grabbing; }
+  #board.picking { cursor: crosshair; }
+  .readout { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.92rem; text-align: center; }
+  .readout p { margin: 0.15rem 0; font-variant-numeric: tabular-nums; }
+  .readout .area-line { color: var(--text); font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: flex-end; justify-content: center; width: 100%; }
+  .stepper { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; }
+  .stepper label { color: var(--muted); font-size: 0.9rem; }
+  .stepper div { display: flex; gap: 0.25rem; }
+  .stepper button { min-width: 2.75rem; min-height: 2.75rem; }
+  .stepper input {
+    box-sizing: border-box;
+    width: 4rem;
+    min-height: 2.75rem;
+    appearance: textfield;
+    -moz-appearance: textfield;
+    text-align: center;
+    font: inherit;
+    color: var(--text);
+    background: var(--stage);
+    border: 1px solid var(--border-strong);
+    border-radius: 0.5rem;
+  }
+  .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .row button { min-height: 2.75rem; }
+  .row > label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; cursor: pointer; font-size: 0.95rem; }
+  .row > label.off { opacity: 0.45; cursor: default; }
+</style>
+</head>
+<body data-game="schwarz-lantern" data-kind="demo">
+<main id="main">
+  <h1>Schwarz Lantern</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#area">Area</a><a class="tag" href="../index.html#limits">Limits</a><a class="tag" href="../index.html#paradoxes">Paradoxes</a></div><!-- /stamp:tags -->
+    <div id="rules">
+    <strong>Game:</strong> Look at a lantern made of little triangles wrapped around a can, and find out how much surface it has; there is nothing to win.<br>
+    <strong>How to play:</strong> Drag the lantern to spin it and change N and M. Right-click a triangle, or tick &ldquo;Tap removes triangles&rdquo;, to open a window in it.
+  </div>
+
+  <div id="stage" class="stage">
+    <canvas id="board" tabindex="0" role="application" aria-label="Schwarz lantern"></canvas>
+    <div class="readout">
+      <p id="countLine"></p>
+      <p id="areaLine" class="area-line"></p>
+      <p id="leanLine"></p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="row">
+      <div class="stepper">
+        <label for="inputN">#N (5 to 50)</label>
+        <div>
+          <button type="button" data-key="n" data-delta="-1" aria-label="N down by one">&minus;</button>
+          <input id="inputN" type="number" min="5" max="50" step="1" value="10" inputmode="numeric">
+          <button type="button" data-key="n" data-delta="1" aria-label="N up by one">+</button>
+        </div>
+      </div>
+      <div class="stepper">
+        <label for="inputM">#M (1 to 50)</label>
+        <div>
+          <button type="button" data-key="m" data-delta="-1" aria-label="M down by one">&minus;</button>
+          <input id="inputM" type="number" min="1" max="50" step="1" value="15" inputmode="numeric">
+          <button type="button" data-key="m" data-delta="1" aria-label="M up by one">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="row" role="group" aria-label="Display">
+      <label><input type="radio" name="mode" id="modeFrame" value="frame"> Frame only</label>
+      <label><input type="radio" name="mode" id="modeSolid" value="solid" checked> Solid</label>
+      <label id="generatorsLabel"><input type="checkbox" id="generators"> Generators</label>
+      <label id="transparentLabel"><input type="checkbox" id="transparent"> Transparent color</label>
+    </div>
+    <div class="row">
+      <button type="button" id="spinBtn">Stop spinning</button>
+      <button type="button" id="zoomOut" aria-label="Zoom out">Zoom &minus;</button>
+      <button type="button" id="zoomIn" aria-label="Zoom in">Zoom +</button>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="picking"> Tap removes triangles</label>
+      <button type="button" id="restoreBtn">Put all back</button>
+      <button type="button" id="newBtn" class="primary">Reset</button>
+    </div>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>It seems safe to say that if flat triangles with their corners on a curved surface get closer and closer to it, their total area gets closer to its <a class="wiki-term" data-wiki="Surface_area" href="https://en.wikipedia.org/wiki/Surface_area" target="_blank" rel="noopener">area</a>. Hermann Schwarz showed around 1880 that it need not. His example is the <a class="wiki-term" data-wiki="Schwarz_lantern" href="https://en.wikipedia.org/wiki/Schwarz_lantern" target="_blank" rel="noopener">Schwarz lantern</a>.</p>
+
+      <h2>Adding up the triangles</h2>
+      <p>Cut a cylinder of radius <code>R</code> and height <code>H</code> into <code>M</code> rings. Mark <code>N</code> evenly spaced points on every rim, turning each rim by half a step, <code>&pi;/N</code>, from the one below. Joining them gives <code>2N</code> triangles in each ring, <code>2MN</code> in all, every one <a class="wiki-term" data-wiki="Isosceles_triangle" href="https://en.wikipedia.org/wiki/Isosceles_triangle" target="_blank" rel="noopener">isosceles</a> and all the same. Half the base is <code>R sin(&pi;/N)</code>. The height of a triangle is the longest side of a right triangle with legs <code>H/M</code> (up the ring) and <code>2R sin&sup2;(&pi;/2N)</code> (how far the middle of the base lies inside the wall). So</p>
+      <blockquote><code>S = 2MN &middot; R sin(&pi;/N) &middot; &radic;((H/M)&sup2; + 4R&sup2; sin&#8308;(&pi;/2N))</code></blockquote>
+      <p>The picture has <code>R = &frac12;</code> and <code>H = 1</code>, as the applet did, so its cylinder has side area <code>&pi;</code>. Bogomolny&rsquo;s page <a href="https://www.cut-the-knot.org/Outline/Calculus/SchwarzLantern.shtml" target="_blank" rel="noopener">The Schwarz Lantern Explained</a> takes <code>R = H = 1</code>, where for large <code>N</code> the sum is close to <code>2&pi; &radic;(&pi;&#8308;M&sup2;/4N&#8308; + 1)</code>. That shortcut is always too big, by less and less as the lantern gets finer.</p>
+
+      <h2>The shape closes in</h2>
+      <p>No point of the lantern is farther from the cylinder than <code>R(1 &minus; cos(&pi;/N))</code>, and the middle of each level edge is exactly that far: this is the <a class="wiki-term" data-wiki="Hausdorff_distance" href="https://en.wikipedia.org/wiki/Hausdorff_distance" target="_blank" rel="noopener">Hausdorff distance</a> between them. It does not involve <code>M</code> at all, so a growing <code>N</code> is enough. The volume inside (with flat lids) ignores <code>M</code> too:</p>
+      <blockquote><code>V = N R&sup2; H sin(&pi;/N) (1 + 2 cos(&pi;/N)) / 3</code></blockquote>
+      <p>and it tends to the cylinder&rsquo;s <code>&pi;R&sup2;H</code>.</p>
+
+      <h2>The area need not</h2>
+      <p>Area depends on which way the triangles face. Each leans away from the wall by an angle whose tangent is <code>2R sin&sup2;(&pi;/2N) &middot; M/H</code>, roughly a fixed multiple of <code>M/N&sup2;</code>. Many thin rings fold the surface like an accordion. As <code>N</code> and <code>M</code> grow:</p>
+      <ul>
+        <li>if <code>M/N&sup2; &rarr; 0</code>, the area tends to the cylinder&rsquo;s;</li>
+        <li>if <code>M = cN&sup2;</code>, it tends to <code>2&pi;RH &radic;(1 + (&pi;&sup2;Rc/2H)&sup2;)</code>, which is bigger, and by choosing <code>c</code> you can have any limit above the cylinder&rsquo;s area;</li>
+        <li>if <code>M/N&sup2; &rarr; &infin;</code>, it grows without end.</li>
+      </ul>
+      <p>The explaining page says that to approximate the <em>surface</em> of the cylinder, <code>M/N&sup2;</code> must tend to <code>0</code>. That is true of its <em>area</em> only: the surface itself closes in whatever <code>M</code> does. Also, the cylinder&rsquo;s area is the lowest possible limit, not the lowest possible area: <code>910</code> of the <code>2300</code> lanterns you can build here are smaller than the cylinder (<code>N = 5, M = 1</code> has area <code>2.95</code>). For a fixed <code>N</code>, each extra ring adds area.</p>
+
+      <h2>The applet and this version</h2>
+      <p>The ranges of <code>N</code> and <code>M</code>, the starting spin, throwing the lantern by dragging, zooming (drag with Alt or the middle button), removing a triangle by right-clicking its front, and the three ways of drawing are the applet&rsquo;s. A new <code>N</code> or <code>M</code> builds a new lantern in the starting view. The applet&rsquo;s code makes a &ldquo;Show area&rdquo; box but never puts it on screen; the areas written under the picture are an addition. So are the buttons, keyboard and tap controls and limits on zooming. Where folds overlap, a click here takes the triangle in front, while the applet&rsquo;s code takes the one farthest back. With reduced motion switched on, the lantern does not keep spinning.</p>
+      <p>With the keyboard, select the picture: arrows turn it, <code>+</code> and <code>&minus;</code> zoom, and Enter removes or returns the triangle at the centre.</p>
+
+      <p class="tip">Both <code>N = 5, M = 25</code> and <code>N = 7, M = 49</code> have <code>M = N&sup2;</code>: their areas are <code>2.42</code> and <code>2.54</code> times the cylinder&rsquo;s, on the way to <code>2.66</code>. Then set <code>M = 50</code> and compare <code>N = 5</code> (<code>4.56</code> times) with <code>N = 50</code> (<code>1.00</code>).</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Calculus/SchwarzLantern.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="schwarz-lantern-core.js"></script>
+<script src="schwarz-lantern.js"></script>
+</body>
+</html>
