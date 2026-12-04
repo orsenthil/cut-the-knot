@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rusty Compass &mdash; coolmaths</title>
+<meta name="description" content="Your compass is stuck at one opening. Can five circles of that one size still build a triangle with three equal sides on the points A and B?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/rusty-compass/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Rusty Compass">
+<meta property="og:description" content="Your compass is stuck at one opening. Can five circles of that one size still build a triangle with three equal sides on the points A and B?">
+<meta property="og:url" content="https://coolmaths.ai/rusty-compass/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.4rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .ring { fill: none; stroke: var(--ink); stroke-width: 2; }
+  #board .ring.first { stroke: var(--muted); }
+  #board .side { stroke: var(--bad); stroke-width: 3.5; stroke-linecap: round; }
+  #board .spoke { stroke: var(--accent); stroke-width: 2; }
+  #board .middle { stroke: var(--good); stroke-width: 3; stroke-dasharray: 8 5; }
+  #board .dot { fill: var(--ink); stroke: var(--stage); stroke-width: 1.5; }
+  #board .apex { fill: #eab308; stroke: var(--ink); stroke-width: 2; }
+  #board .given { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; }
+  #board .grab { fill: transparent; stroke: transparent; stroke-width: 3; cursor: grab; }
+  #board .grab:hover { fill: var(--accent-soft); }
+  #board .grab:focus { outline: none; }
+  #board .grab:focus-visible { outline: none; fill: var(--accent-soft); stroke: var(--accent); }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 23px;
+    font-weight: 700;
+    fill: var(--text);
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  .opening {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+  }
+  .opening input { flex: 1 1 10rem; max-width: 20rem; min-height: 2.75rem; accent-color: var(--accent); }
+  .opening output { min-width: 2.5rem; font-variant-numeric: tabular-nums; }
+  .controls .check { min-height: 2.75rem; padding: 0 0.4rem; }
+  .controls .check input { width: 1.15rem; height: 1.15rem; }
+  .controls button { min-height: 2.75rem; }
+  #status { min-height: 4.5em; }
+</style>
+</head>
+<body data-game="rusty-compass" data-kind="demo">
+<main id="main">
+  <h1>Rusty Compass</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#constructions">Constructions</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Watch a compass stuck at one opening build a triangle with three equal sides on A and B; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag the points A and B (or pick one and press the arrow keys), slide the compass opening, and tick boxes to see more.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 390" role="group"
+         aria-label="Circles of one size drawn from the two points A and B, and the yellow point C that completes the triangle."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="opening">
+      <label for="radius">Compass opening</label>
+      <input id="radius" type="range" min="37" max="210" step="1" value="75">
+      <output id="radiusOut" for="radius">75</output>
+    </div>
+    <label class="check"><input id="showNames" type="checkbox"> Show names</label>
+    <label class="check"><input id="showLines" type="checkbox"> Show lines</label>
+    <label class="check"><input id="showMoreLines" type="checkbox"> Show more lines</label>
+    <label class="check"><input id="removeCircles" type="checkbox"> Remove circles</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The usual way to draw an <a class="wiki-term" data-wiki="Equilateral_triangle" href="https://en.wikipedia.org/wiki/Equilateral_triangle" target="_blank" rel="noopener">equilateral triangle</a> on a side AB is to open the compass to the length of AB. A rusty <a class="wiki-term" data-wiki="Compass_(drawing_tool)" href="https://en.wikipedia.org/wiki/Compass_(drawing_tool)" target="_blank" rel="noopener">compass</a> cannot be adjusted. According to Dan Pedoe, a student drew the figure on this page while doodling, without knowing that it gets round the problem.</p>
+
+      <h2>Five circles of one size</h2>
+      <p>Call the opening <code>R</code> and let <code>R &gt; AB/2</code>. The circles about A and B then meet in two points; take one as D. The circle about D passes through A and B. It meets the circle about B again at E and the circle about A at F. The circles about E and F meet at D and at one more point: C, the yellow dot. Tick <em>Show names</em> and <em>Show lines</em> to follow along. <em>Remove circles</em> hides only the two circles about A and B.</p>
+      <p>Either meeting point of the first two circles works as D; choosing the other gives the mirror triangle. The choice of E and F matters more than the story suggests. The circle about D meets each of the first two circles in two points, so there are four possible pairs, and only two of them give an equilateral triangle, one on each side of AB. The page follows the applet's pair.</p>
+
+      <h2>Why the triangle is equilateral</h2>
+      <p>B, D and E are each <code>R</code> apart, so BDE is equilateral and the angle BED is 60°. The points B, D and C all lie on the circle about E, so the <a class="wiki-term" data-wiki="Inscribed_angle" href="https://en.wikipedia.org/wiki/Inscribed_angle" target="_blank" rel="noopener">inscribed angle</a> BCD is half of that, 30°. The same holds for ACD. The picture is symmetric about the middle line of AB, so <code>AC = BC</code> and the angle at C is 30° + 30° = 60°.</p>
+      <p>The cut-the-knot page says BCD is 30°. That is true only while the opening is shorter than AB. When the opening is longer than AB, which "more than half" allows, D lies beyond C. Then C sees the chord BD from the other side, so BCD and ACD are each 150°. The angle at C is <code>360° − 150° − 150° = 60°</code>, and the triangle is still equilateral. Drag the slider past the length of AB and watch the status line.</p>
+
+      <h2>Turning by 60 degrees</h2>
+      <p>Measured from D, E and F are the other corners of two equilateral triangles, BDE and ADF, of side <code>R</code>. Since the circles about E and F have the same size and share D, <code>DECF</code> is a <a class="wiki-term" data-wiki="Rhombus" href="https://en.wikipedia.org/wiki/Rhombus" target="_blank" rel="noopener">rhombus</a>: <code>C = E + F − D</code>. Working this out shows that C is exactly B turned 60° around A, whatever the size of <code>R</code>.</p>
+
+      <h2>What was checked, and what was changed</h2>
+      <p>A test compared this page with the applet's own steps for every slider value against every whole length of AB, for many directions and 40,000 random positions. At exactly half of AB the first two circles only touch; the applet and this page then stop at two circles, although the same steps would still reach C if that single touching point were used as D.</p>
+      <p>Three small faults in the applet are fixed here. With an opening within 0.1 of AB it left older circles on the screen; this page draws the true ones, where C and D coincide. With the opening only slightly different from AB it could put C on top of D, less than a pixel from its true place. With A on top of B it drew nonsense; this page asks you to separate them. The drawing has the size of the applet's canvas on its page, points stay inside it, and the Reset button is new.</p>
+
+      <p class="tip">Set the opening near AB and move the slider slowly: D and C pass through each other.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/RustyCompass.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="rusty-compass-core.js"></script>
+<script src="rusty-compass.js"></script>
+</body>
+</html>
