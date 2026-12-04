@@ -252,6 +252,26 @@ sweep("at an end only two of the three lengths are cut by a median", 0, 0, (f, s
   check("every flat triangle: no D or H, in the core and in the applet", ok);
 }
 
+{
+  // Slivers with T a hair from an end, where a median runs almost along DH:
+  // away from the very ends, both points and all three pieces must exist.
+  const A = { x: 6, y: 100 }, B = { x: 394, y: 101 }, Cn = { x: 393, y: 101 };
+  let n = 0, bad = 0;
+  for (let e = -8.5; e <= -2; e += 0.05) {
+    for (const t of [10 ** e, 1 - 10 ** e]) {
+      for (const dy of [0, -1]) {
+        const a = { x: A.x, y: A.y + dy };
+        const state = { A: a, B, C: Cn, T: { x: a.x + (B.x - a.x) * t, y: a.y + (B.y - a.y) * t }, names: false, hint: false };
+        const f = C.figure(state), p = C.pieces(state);
+        if (f.flat || f.end) continue;
+        n++;
+        if (!f.E || !f.F || [p.DE, p.EF, p.FH].some((v) => !Number.isFinite(v))) bad++;
+      }
+    }
+  }
+  check("slivers with T near an end still have E, F and three lengths", n > 100 && bad === 0, `${bad} of ${n}`);
+}
+
 /* --------------------------------------------- 5. what the maths section adds */
 
 sweep("E slides on AM_a from half of AG to G", 1, STEPS, (f, st, s) =>

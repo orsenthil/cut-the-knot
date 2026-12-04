@@ -105,7 +105,8 @@ const SegmentTrisectionCore = (() => {
   const isFlat = (state) => Math.abs(cross(sub(state.B, state.A), sub(state.C, state.A))) < FLAT;
 
   /**
-   * Every point of the picture. For a flat triangle D to L are null. With T
+   * Every point of the picture. For a flat triangle D to L are null (K and L
+   * can also be, in a sliver with T a hair from an end). With T
    * at A the segment DH lies along the median from A, so E and K are null;
    * with T at B it lies along the median from B, so F and L are null.
    */
@@ -121,12 +122,15 @@ const SegmentTrisectionCore = (() => {
     f.H = meet(T, add(T, sub(Ma, A)), C, B); // parallel to AM_a, on BC
     if (f.s < 1e-9) f.end = "A";
     else if (f.s > 1 - 1e-9) f.end = "B";
+    // In a sliver with T a hair from an end, a median runs so nearly along DH
+    // that the crossing cannot be computed. It is still the third of DH.
+    const third = (k) => ({ x: f.D.x + (f.H.x - f.D.x) * k / 3, y: f.D.y + (f.H.y - f.D.y) * k / 3 });
     if (f.end !== "A") {
-      f.E = meet(A, Ma, f.D, f.H);
+      f.E = meet(A, Ma, f.D, f.H) || third(1);
       f.K = meet(T, f.D, A, Ma);
     }
     if (f.end !== "B") {
-      f.F = meet(B, Mb, f.D, f.H);
+      f.F = meet(B, Mb, f.D, f.H) || third(2);
       f.L = meet(T, f.H, B, Mb);
     }
     return f;
