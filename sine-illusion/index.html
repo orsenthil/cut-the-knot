@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sine Illusion &mdash; coolmaths</title>
+<meta name="description" content="Upright lines hang along a wave, and the ones at the top and bottom look longest. Can you flatten the wave and find out how long they really are?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/sine-illusion/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Sine Illusion">
+<meta property="og:description" content="Upright lines hang along a wave, and the ones at the top and bottom look longest. Can you flatten the wave and find out how long they really are?">
+<meta property="og:url" content="https://coolmaths.ai/sine-illusion/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The board scales with its viewBox; every colour is a site token. */
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.75rem;
+  }
+  #board { display: block; width: 100%; height: auto; border: 1px solid var(--border); }
+  #board .bars { fill: none; stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .sliders {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 28rem;
+  }
+  .sliders .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+  }
+  .sliders label { flex: 0 0 6.5rem; cursor: pointer; }
+  .sliders input { flex: 1 1 8rem; min-width: 0; min-height: 2.5rem; accent-color: var(--accent); }
+  .sliders output { flex: 0 0 2.5rem; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .controls button { min-height: 2.5rem; }
+</style>
+
+</head>
+<body data-game="sine-illusion" data-kind="demo">
+<main id="main">
+  <h1>Sine Illusion</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#curves">Curves</a><a class="tag" href="../index.html#paradoxes">Paradoxes</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture to explore: upright lines hang along a wave, and some of them seem longer than others.<br>
+    <strong>How to play:</strong> Guess which line is longest, then move the three sliders and watch what changes.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 330" role="img"
+         aria-label="A row of upright lines whose tops and bottoms follow a wave"></svg>
+  </div>
+
+  <div class="controls">
+    <div class="sliders">
+      <div class="row">
+        <label for="lengthInput">Line length</label>
+        <input id="lengthInput" type="range" min="0" max="100" step="1" value="10">
+        <output id="lengthOut" for="lengthInput">10</output>
+      </div>
+      <div class="row">
+        <label for="marginInput">Margin</label>
+        <input id="marginInput" type="range" min="0" max="100" step="1" value="10">
+        <output id="marginOut" for="marginInput">10</output>
+      </div>
+      <div class="row">
+        <label for="spacingInput">Spacing</label>
+        <input id="spacingInput" type="range" min="1" max="38" step="1" value="5">
+        <output id="spacingOut" for="spacingInput">5</output>
+      </div>
+    </div>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The lines at the crest and the trough of the wave seem tall, and the ones on the way down seem stubby. Yet the computer draws them all with the same length. This <a class="wiki-term" data-wiki="Optical_illusion" href="https://en.wikipedia.org/wiki/Optical_illusion" target="_blank" rel="noopener">optical illusion</a> goes under the name of Day's sine illusion.</p>
+
+      <h2>Every line is the same</h2>
+      <p>The picture is 500 units wide and 330 high. Call half the height <code>H = 165</code>, half a line <code>a = H × length / 100</code>, the margin <code>b = H × margin / 100</code>, and let <code>c = H − a − b</code>. The line standing at distance <code>x</code> from the left starts and ends at</p>
+      <blockquote><code>top = round(c × (1 − sin(2πx / 497)) + b)</code><br><code>bottom = round(top + 2a)</code></blockquote>
+      <p>Because <code>top</code> is already a whole number, <code>bottom − top = round(2a)</code>, with no <code>x</code> in it. The two ends of the lines trace the same <a class="wiki-term" data-wiki="Sine_wave" href="https://en.wikipedia.org/wiki/Sine_wave" target="_blank" rel="noopener">sine wave</a>, one copy shifted straight down from the other. So the original page is right that all the vertical lines are exactly the same length: the logic test draws all 387,638 slider settings and finds no exception among the lines as drawn.</p>
+      <p>It is not true of what you can <em>see</em> at every setting. When <code>2 × length + margin</code> is more than 200, the lines can be longer than the room left for them and run off the picture. With both of those sliders at 100, every line is 330 units long, but the visible parts go from 165 to 330.</p>
+
+      <h2>Why your eye disagrees</h2>
+      <p>The usual explanation is that the eye judges the thickness of the wavy band <em>across</em> the band, not straight up and down. Where the wave has <a class="wiki-term" data-wiki="Slope" href="https://en.wikipedia.org/wiki/Slope" target="_blank" rel="noopener">slope</a> <code>m</code>, its two edges run side by side, and the distance between them at right angles is</p>
+      <blockquote><code>L / √(1 + m²) = L × cos θ</code></blockquote>
+      <p>where <code>L</code> is the length of a line and <code>θ</code> is the tilt of the wave. At the crest and trough <code>θ = 0</code>, so the band is a full <code>L</code> thick. On the steepest part of the opening picture it is only about 51% of <code>L</code>. That is why the lines appear longer where the wave is flatter, as the page says. How a thing looks cannot be proved by a program; what the test confirms is the geometry: the band really is thickest at the crest and the trough. (The slope formula compares the two tangent lines; because the edges curve, the true shortest gap differs a little from it, but is still well under <code>L</code> on the slopes.)</p>
+
+      <h2>Taming the wave</h2>
+      <p>The line length slider is a percentage of the picture's height, and the margin a percentage of half of it. The wave's swing is <code>c = 165 × (1 − (length + margin) / 100)</code>. When the two add up to 100 the wave is flat, the band is equally thick everywhere, and the illusion is gone. Beyond 100 the swing turns negative and the wave stands on its head, with the illusion intact. Spacing only changes how many lines are drawn: 497 at spacing 1, which fills the band solid, down to 14 at spacing 38.</p>
+
+      <h2>Compared with the applet</h2>
+      <p>The drawing rule, the opening values (10, 10 and 5) and the three ranges are the applet's. Its three scrollbars had no names or numbers; here they have both. The Reset button and the line of text under the picture are new. The test compares the drawing, line by line, with a second copy of the applet's own drawing method at every slider setting.</p>
+
+      <p class="tip">Set the line length to 20 and the margin to 20 and decide how much longer the crest lines look. Then slide the margin up to 80 and watch the same lines lie down in a level band.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/SineIllusion.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="sine-illusion-core.js"></script>
+<script src="sine-illusion.js"></script>
+</body>
+</html>
