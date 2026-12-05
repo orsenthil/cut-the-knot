@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simpson &mdash; coolmaths</title>
+<meta name="description" content="Drop a perpendicular from a point onto each side of a triangle. Can you put the point somewhere that makes the three feet lie on one straight line — the Simson line?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/simpson/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Simpson">
+<meta property="og:description" content="Drop a perpendicular from a point onto each side of a triangle. Can you put the point somewhere that makes the three feet lie on one straight line — the Simson line?">
+<meta property="og:url" content="https://coolmaths.ai/simpson/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The board scales with its viewBox; every colour is a site token. */
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.75rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .circum { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 6; }
+  #board .circum.lit { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: none; }
+  #board .side { fill: none; stroke: var(--ink); stroke-width: 2; }
+  #board .side-piece { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  #board .perp { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  #board .right-mark { fill: none; stroke: var(--good); stroke-width: 1.8; }
+  #board .pedal { fill: none; stroke: var(--good); stroke-width: 2.5; }
+  #board .simson-line { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+  #board .foot-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .pt-label { fill: var(--text); font: 600 0.95rem var(--font); pointer-events: none; }
+  #board .foot-label { fill: var(--good); font: 600 0.9rem var(--font); pointer-events: none; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls label { white-space: normal; cursor: pointer; }
+  .controls input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+  .controls button { min-height: 2.5rem; }
+</style>
+</head>
+<body data-game="simpson" data-kind="demo">
+<main id="main">
+  <h1>Simpson</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture to explore, not a game to win: a triangle sits inside a circle and a dot P can be moved anywhere.<br>
+    <strong>How to play:</strong> Drag the blue dots, or focus one and use the arrow keys. Tick the boxes to see the extra lines and names, then try to land P right on the circle.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 250" role="group"
+         aria-label="A triangle with its circumcircle, a draggable point P, and the three feet of the perpendiculars from P to the sides"></svg>
+  </div>
+
+  <div class="controls">
+    <label><input id="namesBox" type="checkbox" aria-label="Show the names of the three feet"> Names</label>
+    <label><input id="perpsBox" type="checkbox" aria-label="Show the perpendiculars from P to the sides"> Perpendiculars to sides</label>
+    <label><input id="pedalBox" type="checkbox" aria-label="Show the pedal triangle, or the Simson line when P is on the circle"> Pedal triangle</label>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the picture to its starting position">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Move P around the triangle and something odd happens: the three little marks where the perpendiculars meet the sides nearly always make a small triangle, but for one special ring of positions they fall onto a single straight line. That line is the <a class="wiki-term" data-wiki="Simson_line" href="https://en.wikipedia.org/wiki/Simson_line" target="_blank" rel="noopener">Simson line</a>.</p>
+
+      <h2>The one ring where the feet line up</h2>
+      <p>William Wallace stated it in 1797: the three feet are <a class="wiki-term" data-wiki="Collinearity" href="https://en.wikipedia.org/wiki/Collinearity" target="_blank" rel="noopener">collinear</a> exactly when P lies on the <a class="wiki-term" data-wiki="Circumcircle" href="https://en.wikipedia.org/wiki/Circumcircle" target="_blank" rel="noopener">circumcircle</a> of ABC, the circle through the three corners. Anywhere else they make an ordinary triangle. The logic test checks this over thousands of triangles and positions: on the circle the area of that triangle is zero to within a trillionth, and off it the area is plainly positive. So the page's central "if and only if" is exactly right.</p>
+
+      <h2>The angle chase, and two corrections</h2>
+      <p>The page proves the result with right angles: P lies on the circumcircles of A'BC', A'B'C and AB'C', so the four points of each set form a <a class="wiki-term" data-wiki="Cyclic_quadrilateral" href="https://en.wikipedia.org/wiki/Cyclic_quadrilateral" target="_blank" rel="noopener">cyclic quadrilateral</a>, and equal <a class="wiki-term" data-wiki="Inscribed_angle" href="https://en.wikipedia.org/wiki/Inscribed_angle" target="_blank" rel="noopener">inscribed angles</a> give the chain</p>
+      <blockquote>∠APC = ∠B = ∠A'PC', &nbsp; ∠A'PC = ∠APC' = ∠A'B'C = ∠AB'C'.</blockquote>
+      <p>Written this way the chain is only true for <em>directed</em> angles measured modulo 180°. As ordinary angles two claims on the page need correcting. First, <code>∠APC = ∠B</code> holds on one arc cut off by AC; on the other arc the two angles are supplements and add to 180°. Second, the page's ordinary <code>∠A'B'C = ∠AB'C'</code> is false for many positions of P — those two angles are supplements, not equal. The logic test finds both cases: on one arc the angles match, on the other their sum is 180°, and the whole chain agrees only once supplements are allowed.</p>
+
+      <h2>What the applet actually draws</h2>
+      <p>The Java applet does not wait for the feet to be collinear. It lights the red circle and draws its extended line whenever <code>|Dist(P,O) - r| &lt; 1</code> — a band one unit wide around the circumcircle — and that line runs through the first two feet. So within the band, a little off the exact circle, the feet still make a thin triangle even though a long line is already drawn; the theorem's straight line appears only exactly on the circle. The line is clipped to the 400×250 canvas from one edge to the opposite edge (left-to-right or top-to-bottom), never to all four sides at once. Two smaller quirks are kept too: a foot snaps to P when P comes within <code>√0.1</code> of a side's first endpoint, and the line is built from A' and B' only, which is harmless exactly on the circle where C' joins them. As a guide the port keeps a faint outline of the circle on screen the whole time (the applet hid it until P reached that band), lights it up at the band, and adds small right-angle corners where the applet drew plain dots at the feet.</p>
+
+      <h2>A converse, and what the checks found</h2>
+      <p>The page adds a converse, and the test confirms it: if three circles meet at one point, their three other pairwise intersections lie on one line, and the three centres together with the common point lie on one circle. The logic test rebuilds the feet and the circle a second way, straight from the applet's bytecode (Cramer's rule and a unit-vector projection instead of bisectors), compares them over thousands of drawings, and then checks the theorem, the cyclic quadrilaterals, the angle chain up to supplements, the converse, and both applet quirks in 37 checks in all.</p>
+
+      <p class="tip">Tick "Perpendiculars to sides" and "Pedal triangle", then drag P slowly toward the circle: watch the little triangle flatten into the Simson line, and stop just inside the circle to see the line drawn a little early.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Simpson.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="simpson-core.js"></script>
+<script src="simpson.js"></script>
+</body>
+</html>
