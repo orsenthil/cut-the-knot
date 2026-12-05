@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shutrick Simson &mdash; coolmaths</title>
+<meta name="description" content="Two points sit on the circle around a triangle, and each draws a straight Simson line. What decides the angle where the two lines cross, and why do their crossing point and three more points always share one circle?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/shutrick-simson/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Shutrick Simson">
+<meta property="og:description" content="Two points sit on the circle around a triangle, and each draws a straight Simson line. What decides the angle where the two lines cross, and why do their crossing point and three more points always share one circle?">
+<meta property="og:url" content="https://coolmaths.ai/shutrick-simson/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.75rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .circum-circle { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 4 5; }
+  #board .tri-side { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
+  #board .simson { stroke-width: 2.7; stroke-linecap: round; }
+  #board .simson.p { stroke: var(--good); }
+  #board .simson.q { stroke: var(--accent); }
+  #board .perp { stroke-width: 1.4; stroke-dasharray: 3 4; }
+  #board .perp.p { stroke: var(--good); }
+  #board .perp.q { stroke: var(--accent); }
+  #board .foot { stroke: var(--stage); stroke-width: 1.2; }
+  #board .foot.p { fill: var(--good); }
+  #board .foot.q { fill: var(--accent); }
+  #board .right-mark { fill: none; stroke: var(--highlight); stroke-width: 1.4; }
+  #board .m-dot { fill: var(--highlight); stroke: var(--stage); stroke-width: 1.5; }
+  #board .hint-circle { fill: none; stroke: var(--good); stroke-width: 1.8; stroke-dasharray: 3 4; }
+  #board .hint-chord { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 4; }
+  #board .st-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.2; }
+  #board .v-ring { fill: none; stroke: var(--highlight); stroke-width: 2.6; }
+  #board .glabel {
+    fill: var(--text); font-family: var(--font); font-size: 15px;
+    font-weight: 600; pointer-events: none;
+  }
+  #board .p-label { fill: var(--good); }
+  #board .q-label { fill: var(--accent); }
+  #board .m-label { fill: var(--ink); }
+  #board .foot-label { font-size: 12px; fill: var(--muted); }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { flex-wrap: wrap; gap: 0.5rem; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; min-width: 0; }
+</style>
+</head>
+<body data-game="shutrick-simson" data-kind="demo">
+<main id="main">
+  <h1>Shutrick Simson</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Five dots sit on one big circle. Drag them and watch two long lines cross, and how four special points always stay on one smaller circle.<br>
+    <strong>How to play:</strong> Drag a blue dot with a mouse or finger, or focus one and use the arrow keys. Tick the boxes to show the names, the little right-angle feet, and the hint circle; press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 250" role="group"
+         aria-label="A triangle on a circle with two draggable points P and Q, their two crossing Simson lines, the crossing point M, and the circle through M, S, V and T"></svg>
+  </div>
+
+  <div class="controls">
+    <label><input id="namesBox" type="checkbox" aria-label="Show the names of the points"> Names</label>
+    <label><input id="perpsBox" type="checkbox" aria-label="Show the perpendicular feet from P and Q to the sides"> Perpendiculars</label>
+    <label><input id="hintBox" type="checkbox" aria-label="Show the circle through M, S, V and T"> Hint</label>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the points to the start">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Two points on the circle around a triangle each give a straight line, and the two lines cross at M. Hubert Shutrick found that M and three other points always sit on one circle, and that the angle between the lines is tied to the arc between the two points. The logic test checks these ideas on thousands of drawings — and pins down two places where the original article's wording is a little too strong.</p>
+
+      <h2>One point, one straight line</h2>
+      <p>Drop perpendiculars from a point P onto the triangle's three sides. When P lies on the <a class="wiki-term" data-wiki="Circumcircle" href="https://en.wikipedia.org/wiki/Circumcircle" target="_blank" rel="noopener">circumcircle</a>, the three feet lie on one straight line: the <a class="wiki-term" data-wiki="Simson_line" href="https://en.wikipedia.org/wiki/Simson_line" target="_blank" rel="noopener">Simson line</a> of P. Do the same for a second point Q to get a second line, and let M be where the two meet. Every one of the five dots A, B, C, P, Q in this port is free to slide round the circle; the picture is redrawn as you drag.</p>
+
+      <h2>The angle where the lines cross</h2>
+      <p>The article says the two lines "meet at an angle equal to one of the angles formed by P and Q and one of the vertices". That is a statement about <a class="wiki-term" data-wiki="Inscribed_angle" href="https://en.wikipedia.org/wiki/Inscribed_angle" target="_blank" rel="noopener">inscribed angles</a>, and it needs one extra word: <em>modulo a straight angle</em>. In symbols, with s<sub>P</sub>, s<sub>Q</sub> the two Simson lines and v any vertex on the circle,</p>
+      <blockquote><code>∠(s<sub>P</sub>, s<sub>Q</sub>) ≡ ∠PvQ (mod 180°)</code></blockquote>
+      <p>The unsigned angle between two lines is always acute, but an inscribed angle ∠PvQ can be obtuse. When it is, the honest equality is with its supplement: the acute line angle equals <code>180° − ∠PvQ</code>. The test found obtuse inscribed angles on random triangles, so this qualified form is the true one. The special case the article opens with is exact: when P and Q are diametrically opposite, ∠PvQ = 90° for every vertex (Thales), so the two Simson lines are perpendicular — confirmed at 72 places round the circle and on every antipodal grid pair.</p>
+
+      <h2>Four points on one circle</h2>
+      <p>Let V be the vertex opposite the arcs holding P and Q (the third vertex when those arcs differ), S = s<sub>P</sub> ∩ VQ and T = s<sub>Q</sub> ∩ VP. Shutrick's theorem is that M, S, V, T are concyclic — a <a class="wiki-term" data-wiki="Cyclic_quadrilateral" href="https://en.wikipedia.org/wiki/Cyclic_quadrilateral" target="_blank" rel="noopener">cyclic quadrilateral</a>. The applet's "hint" draws the circle through V, T, S, and M sits on it too. This holds on every well-formed drawing, in both themes, to within a ten-millionth of the circle's radius.</p>
+
+      <h2>Two corrections to the article's proof</h2>
+      <p>The proof on the cut-the-knot page is written for just one case ("In this case, V = A") and states its steps as plain equalities:</p>
+      <blockquote><code>∠PAP<sub>c</sub> = ∠PP<sub>b</sub>P<sub>c</sub>, ∠Q<sub>c</sub>MP<sub>b</sub> = 180° − ∠PAQ, ∠SAT + ∠SMT = 180°</code></blockquote>
+      <p>Both need qualifying. First, they are <em>directed-angle</em> equalities: each holds "modulo a straight angle", i.e. the two angles are equal <em>or</em> supplementary. Depending on how P, Q and the feet are ordered, the exact <code>180° − ∠PAQ</code> form switches to <code>∠Q<sub>c</sub>MP<sub>b</sub> = ∠PAQ</code>, and <code>∠SAT + ∠SMT = 180°</code> switches to <code>∠SAT = ∠SMT</code>. The test counts both orderings on a 36×36 grid. Second, the chase uses vertex A only when V = A; for other V the equalities involve that vertex instead, so they do not hold with A. So the article's exact equations are special cases, while the general cyclicity of M, S, V, T is always true.</p>
+      <p>The applet's foot routine returns P itself when P comes within <code>sqrt(0.1)</code> of a side's endpoint; those few drawings have no true Simson line and are left out of the angle claims. The port keeps the applet's rule, and the test matches the applet's own computation on all 900 random drawings, including the degenerate ones.</p>
+
+      <p class="tip">Tick Hint, then drag P and Q all the way round: watch the crossing point M stay on the dashed circle while the angle at M keeps step with ∠PAQ. Press Reset to return to the starting triangle.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ShutrickSimson.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="shutrick-simson-core.js"></script>
+<script src="shutrick-simson.js"></script>
+</body>
+</html>
