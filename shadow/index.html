@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shadow &mdash; coolmaths</title>
+<meta name="description" content="Four balls hang above a tiled floor, each with a shadow underneath. Slide the shadows and the balls seem to float — but is it the balls or their shadows that move?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/shadow/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Shadow">
+<meta property="og:description" content="Four balls hang above a tiled floor, each with a shadow underneath. Slide the shadows and the balls seem to float — but is it the balls or their shadows that move?">
+<meta property="og:url" content="https://coolmaths.ai/shadow/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 1rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  /* The two-tone checkerboard uses the site's board tokens, so it reads in
+     both themes. Every other colour here comes from a token too. */
+  #board .tile-a { fill: var(--board-a); }
+  #board .tile-b { fill: var(--board-b); }
+  #board .strip { fill: var(--surface-2); stroke: var(--ink); stroke-width: 1.5; }
+  #board .guide { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  #board .shadow { fill: var(--ink); opacity: 0.32; }
+  #board .ball { fill: var(--accent); stroke: var(--ink); stroke-width: 2; }
+  #board .track { stroke: var(--border-strong); stroke-width: 3; stroke-linecap: round; }
+  #board .tick { stroke: var(--border-strong); stroke-width: 2; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { align-items: center; }
+  .controls button { min-height: 2.5rem; min-width: 2.5rem; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+  #moveRange { width: 8rem; max-width: 100%; min-height: 2.5rem; accent-color: var(--accent); }
+  #moveNum { width: 4.5rem; max-width: 100%; min-height: 2.5rem; padding: 0 0.4rem;
+             font: inherit; color: var(--text); background: var(--stage);
+             border: 1px solid var(--border); border-radius: 0.4rem; }
+  .presets { gap: 0.4rem 0.75rem; }
+</style>
+</head>
+<body data-game="shadow" data-kind="demo">
+<main id="main">
+  <h1>Shadow</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#algebra">Algebra</a><a class="tag" href="../index.html#paradoxes">Paradoxes</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Four balls hang above a tiled floor, each with a shadow. There is nothing to win: this is a picture to explore.<br>
+    <strong>How to play:</strong> Drag the slider, or focus it and use the arrow keys, to slide the shadows. The balls never move.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="A tiled floor in perspective with four balls and their shadows, and a vertical slider on the right that moves only the shadows"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="minusBtn" type="button" aria-label="Move the shadows one step towards zero">&minus;</button>
+    <label for="moveRange">Shadows</label>
+    <input id="moveRange" type="range" min="0" max="50" step="1" value="0" aria-label="Shadow slider, from 0 to 50">
+    <input id="moveNum" type="number" min="0" max="50" step="1" value="0" aria-label="Slider value, from 0 to 50">
+    <button id="plusBtn" type="button" aria-label="Move the shadows one step towards fifty">+</button>
+    <button id="newBtn" type="button" class="primary" aria-label="Reset the slider to zero">Reset</button>
+  </div>
+  <div class="controls presets" aria-label="Jump to a slider value and choose what to draw">
+    <button type="button" data-move="0" aria-label="Set the slider to zero">0</button>
+    <button type="button" data-move="30" aria-label="Set the slider to thirty">30</button>
+    <button type="button" data-move="50" aria-label="Set the slider to fifty">50</button>
+    <label><input id="floorBox" type="checkbox" checked aria-label="Show the tiled floor"> Floor tiles</label>
+    <label><input id="guidesBox" type="checkbox" checked aria-label="Show the guide lines"> Guide lines</label>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Four balls hang above a tiled floor and nothing moves except their shadows. Yet as the shadows slide, the balls seem to rise into the air. The trick is a depth cue your brain trusts without being asked.</p>
+
+      <h2>The floor gives away the depth</h2>
+      <p>The two-tone tiles are drawn in <a class="wiki-term" data-wiki="Perspective_(graphical)" href="https://en.wikipedia.org/wiki/Perspective_(graphical)" target="_blank" rel="noopener">perspective</a>: every row has the same nine tiles, but each row is a fixed ratio <code>Q</code> shorter than the one in front. With <code>d</code> the width of a ball and <code>Q &asymp; 0.9029</code>, the row heights are</p>
+      <blockquote><code>d&middot;Q<sup>5</sup>, d&middot;Q<sup>6</sup>, d&middot;Q<sup>7</sup>, &hellip; up to d&middot;Q<sup>13</sup></code></blockquote>
+      <p>a <a class="wiki-term" data-wiki="Geometric_progression" href="https://en.wikipedia.org/wiki/Geometric_progression" target="_blank" rel="noopener">geometric progression</a> that piles up towards the <a class="wiki-term" data-wiki="Vanishing_point" href="https://en.wikipedia.org/wiki/Vanishing_point" target="_blank" rel="noopener">vanishing point</a> where the two slanted guide lines meet. That is why the far tiles look small.</p>
+
+      <h2>The ratio is an almost-root</h2>
+      <p>The applet finds <code>Q</code> with <a class="wiki-term" data-wiki="Newton's_method" href="https://en.wikipedia.org/wiki/Newton's_method" target="_blank" rel="noopener">Newton's method</a> on <code>f(t) = t<sup>8</sup> &minus; 10t + 9</code>. Starting at <code>t = &frac12;</code> it repeats <code>t &larr; t &minus; f(t)/f&prime;(t)</code> and stops as soon as the next step is smaller than <code>0.1</code> &mdash; <em>without taking that last step</em>. It stops after two steps at</p>
+      <blockquote><code>Q = 0.9029088050314465, &nbsp; f(Q) &asymp; 0.4126.</code></blockquote>
+      <p>So <code>Q</code> does <strong>not</strong> solve <code>Q<sup>8</sup> &minus; 10Q + 9 = 0</code>: the exact root near 1 is <code>Q = 1</code>. Stopping early is precisely what leaves a ratio below 1 and makes the floor rows shrink. An early draft of this page claimed <code>Q</code> was a root; it is only a two-step approximation. The logic test now asserts the approximation itself.</p>
+
+      <h2>One slider, four gaps</h2>
+      <p>Ball <code>i</code> is drawn at <code>base<sub>i</sub> = round(n<sub>9</sub> &minus; i&middot;d/3 &minus; d)</code>, but its shadow follows the slider:</p>
+      <blockquote><code>shadow<sub>i</sub> = round(n<sub>9</sub> &minus; i&middot;d&middot;(1 &minus; Move/30)/3 &minus; d)</code></blockquote>
+      <p>so the gap between a ball and its shadow is roughly <code>gap<sub>i</sub> &asymp; i&middot;d&middot;Move/90 + 6 + d/2</code>: it grows with the slider and with the ball's height. At <code>Move = 0</code> the lift <code>(1 &minus; Move/30)</code> is 1 and <code>shadow<sub>i</sub> = base<sub>i</sub></code>, so the page's "objects on the ground touch their shadows" is exactly true. At <code>Move = 30</code> the lift is 0 and all four shadows line up on one horizontal line. Past 30 the lift is negative: the higher balls' shadows keep sinking <em>below</em> that line and their gaps keep growing, while the lowest ball's shadow (<code>i = 0</code>) stays put. An early draft claimed they drift <em>above</em> the line; the logic test now checks the true direction.</p>
+      <p>The page also says objects in the air look higher as the gap grows. Quantitatively the four gaps are equal at <code>Move = 0</code>, grow with the slider, and are strictly ordered by height by <code>Move = 30</code>. A stronger reading &mdash; "strictly further at every single slider value" &mdash; is false: each ball and shadow base is rounded to a whole pixel separately, so neighbouring gaps can tie or briefly invert at very small slider values (the test asserts that this really happens).</p>
+
+      <h2>Why it fools you</h2>
+      <p>Your brain reads the distance between an object and its shadow as a cue for height: a bigger gap means "higher up". That makes a neat <a class="wiki-term" data-wiki="Optical_illusion" href="https://en.wikipedia.org/wiki/Optical_illusion" target="_blank" rel="noopener">optical illusion</a> here, because the four balls are painted at four fixed heights and never move at all &mdash; only their shadows do. Drag the slider from 0 to 50 and the picture tells two different stories about the same unmoving balls.</p>
+
+      <p class="tip">Try the three jumps in order: 0, then 30, then 50. At 0 every ball sits on its shadow; at 30 all shadows share one line and the balls look suspended; at 50 the higher shadows have sunk past that line. Then step just one notch from 0 and watch the gaps move a whole pixel at a time.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Shadow.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="shadow-core.js"></script>
+<script src="shadow.js"></script>
+</body>
+</html>
