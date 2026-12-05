@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shepard's Parallelogram Illusion &mdash; coolmaths</title>
+<meta name="description" content="Two parallelograms look like different shapes, yet one is just the other turned around. Can you find the point they turn about?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/shepard/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Shepard's Parallelogram Illusion">
+<meta property="og:description" content="Two parallelograms look like different shapes, yet one is just the other turned around. Can you find the point they turn about?">
+<meta property="og:url" content="https://coolmaths.ai/shepard/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 42rem; padding: 0.5rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .para { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+  #board .para-filled { fill: var(--accent); fill-opacity: 0.24; }
+  #board .second { stroke: var(--good); }
+  #board .leg { fill: var(--board-a); stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; }
+  #board .leg-dark { fill: var(--board-b); }
+  #board .guide-pair { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 8 6; }
+  #board .guide-spoke { fill: none; stroke: var(--accent); stroke-opacity: 0.65; stroke-width: 1.3; }
+  #board .orbit { fill: none; stroke: var(--highlight); stroke-width: 2; }
+  #board .center-dot { fill: var(--good); stroke: var(--stage); stroke-width: 2; }
+  #board .point-label {
+    fill: var(--text); font: 600 17px var(--font); pointer-events: none;
+  }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  .controls { flex-wrap: wrap; gap: 0.4rem 1rem; }
+  .controls > * { min-width: 0; max-width: 100%; }
+  .controls label { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.35rem; min-height: 2.5rem; }
+  .controls input[type="range"] { width: min(8rem, 40vw); max-width: 100%; accent-color: var(--accent); }
+  .controls input[type="checkbox"] { min-width: 1.4rem; min-height: 1.4rem; accent-color: var(--accent); }
+  .controls output { min-width: 2.7rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+</style>
+</head>
+<body data-game="shepard" data-kind="demo">
+<main id="main">
+  <h1>Shepard's Parallelogram Illusion</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#constructions">Constructions</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Two flat shapes look quite different, but one is just the other turned around; the dot O shows how.<br>
+    <strong>How to play:</strong> Drag the dots A and E, or change the sliders and tick the boxes. Watch how the shapes, their legs and O change together.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 600 480" role="group"
+         aria-label="Two parallelograms, ABCD and EFGH, with the rotation centre O and draggable corners A and E"></svg>
+  </div>
+
+  <div class="controls">
+    <label for="alphaInput">Tilt A <input id="alphaInput" type="range" min="0" max="40" step="1" value="3" aria-label="First tilt, from zero to forty degrees"><output id="alphaOut" for="alphaInput">3</output></label>
+    <label for="betaInput">Tilt B <input id="betaInput" type="range" min="0" max="40" step="1" value="20" aria-label="Second tilt, from zero to forty degrees"><output id="betaOut" for="betaInput">20</output></label>
+    <label for="widthInput">Short side <input id="widthInput" type="range" min="40" max="100" step="1" value="50" aria-label="Short side length, from forty to one hundred"><output id="widthOut" for="widthInput">0.50</output></label>
+    <label for="lengthInput">Long side <input id="lengthInput" type="range" min="30" max="100" step="1" value="75" aria-label="Long side length, from thirty to one hundred"><output id="lengthOut" for="lengthInput">0.75</output></label>
+    <label for="legsInput">Table legs <input id="legsInput" type="range" min="0" max="70" step="1" value="0" aria-label="Table leg length, from zero to seventy"><output id="legsOut" for="legsInput">0</output></label>
+    <label for="hintCheck"><input id="hintCheck" type="checkbox" checked aria-label="Show the hint: labels, the centre and its circles"> Show hint</label>
+    <label for="paintCheck"><input id="paintCheck" type="checkbox" aria-label="Fill the two parallelograms with colour"> Paint</label>
+    <button id="newBtn" type="button" class="primary" aria-label="Reset the picture to its starting shape">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Two shapes can look so different that we refuse to believe they are the same. Here the drawing really does use one shape twice: the sliders only choose how far each copy is turned.</p>
+
+      <h2>How the two shapes are built</h2>
+      <p>Let <code>H</code> and <code>W</code> be the board's height and width. The applet puts <code>A = (30, H/2)</code> and <code>E = (W/2, H&nbsp;−&nbsp;⌊W/3⌋)</code>, with side limits <code>MaxL = ⌊3H/5⌋</code> and <code>MaxW = ⌊W/3⌋</code>. Write <code>L = MaxL·length/100</code> and <code>S = MaxW·width/100</code>. In screen coordinates the sides from A are</p>
+      <blockquote><code>AB = L(sin β, −cos β)</code> &nbsp;and&nbsp; <code>AD = S(cos α, sin α)</code>,</blockquote>
+      <p>while the sides from E are <code>EF = L(cos α, −sin α)</code> and <code>EH = S(sin β, cos β)</code>. The other two corners complete each <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a>. Both copies therefore have the same two side lengths and the same included angle, <code>90° − β + α</code>. The logic test checks all four side pairs and both diagonals for all 327,795 slider settings: the two shapes are always the same shape.</p>
+
+      <h2>One turn carries the whole shape</h2>
+      <p>The extra turn from AD's direction to EH's direction is <code>(90° − β) − α</code>, so a <a class="wiki-term" data-wiki="Rotation" href="https://en.wikipedia.org/wiki/Rotation_(mathematics)" target="_blank" rel="noopener">rotation</a> by</p>
+      <blockquote><code>θ = 90° − α − β</code> degrees</blockquote>
+      <p>about O sends A to E, B to F, C to G and D to H. The sliders run from 0 to 40, so <code>θ</code> runs from 90° down to 10°. That is why the shapes look most unlike each other at <code>α = β = 0</code>, when one stands upright and the other lies flat: the turn is a full quarter. The test rotates all four corners about O for every setting and finds them exactly on their partners.</p>
+
+      <h2>Where O sits, and a correction</h2>
+      <p>O is equidistant from A and E and from D and H, so it lies on the <a class="wiki-term" data-wiki="Perpendicular_bisector" href="https://en.wikipedia.org/wiki/Perpendicular_bisector" target="_blank" rel="noopener">perpendicular bisector</a> of each segment, at their crossing. The applet's intersection routine returns NaN when the two lines' determinant is less than 1; with these slider ranges that never happens, and the test confirms a finite O in every case. Then <code>AO = EO</code>, <code>DO = HO</code> and <code>AD = EH</code>, so triangles ADO and EHO agree by side-side-side. Adding the same angle DOE to the equal angles at O gives <code>∠AOE = ∠DOH</code>, also checked for every setting.</p>
+      <p><strong>Correction to the original page:</strong> it adds that if the two bisectors coincide, "the lines AE and DH intersect at the center of rotation". Two segments with the same direction lie on parallel lines and need not meet at all — for example A = (0,0), E = (2,0), D = (0,3), H = (2,3) share the bisector <code>x = 1</code>, while AE and DH never cross. Even when such lines do meet, one line's worth of points is not enough to name the centre. This case is outside the applet's slider range anyway, since its turn is never 0° or 180°.</p>
+
+      <h2>Why the picture fools us</h2>
+      <p>Shepard's illusion is about <a class="wiki-term" data-wiki="Depth_perception" href="https://en.wikipedia.org/wiki/Depth_perception" target="_blank" rel="noopener">depth perception</a>: adding legs makes the two shapes read as table tops seen from different directions, which makes the equal shapes look unequal. The legs here are drawn as simple sloping polygons so the idea stays visible; the parallelogram geometry and O are the applet's own. The explanatory embed on the original page passes <code>show=1</code>, which is why the hint starts on here.</p>
+
+      <p class="tip">Set both tilts to zero and the legs to 70. Then make the tilts 40: the same two shapes now nearly line up, and the turn shrinks from 90° to 10°.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Shepard.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="shepard-core.js"></script>
+<script src="shepard.js"></script>
+</body>
+</html>
