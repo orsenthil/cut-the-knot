@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shear Transform &mdash; coolmaths</title>
+<meta name="description" content="Two lines cross inside a four-sided shape, and a surprising balance links the distances along one diagonal. Slide the shape sideways with a shear — does the balance survive?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/shear-transform/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Shear Transform">
+<meta property="og:description" content="Two lines cross inside a four-sided shape, and a surprising balance links the distances along one diagonal. Slide the shape sideways with a shear — does the balance survive?">
+<meta property="og:url" content="https://coolmaths.ai/shear-transform/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .side { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+  #board .axis { stroke: var(--accent); stroke-width: 2.5; }
+  #board .diag { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 7 5; }
+  #board .cross { stroke: var(--ink); stroke-width: 1.6; opacity: 0.75; }
+  #board .wing { stroke: var(--good); stroke-width: 2; stroke-dasharray: 6 5; }
+  #board .guide { stroke: var(--muted); stroke-width: 1.2; opacity: 0.55; }
+  #board .key-dot { fill: var(--good); stroke: var(--stage); stroke-width: 2; }
+  #board .center-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 2; }
+  #board .glabel {
+    fill: var(--text);
+    font-family: var(--font);
+    font-size: 0.85rem;
+    font-weight: 600;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  #board .geom-handle {
+    fill: var(--accent);
+    stroke: var(--stage);
+    stroke-width: 3;
+    cursor: grab;
+  }
+  #board .side-handle { fill: var(--good); }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible {
+    outline: none;
+    stroke: var(--accent);
+    stroke-width: 5;
+  }
+  .caption {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+  .controls label, .controls output {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+  }
+  .controls input[type="range"] {
+    width: min(12rem, 40vw);
+    max-width: 100%;
+    accent-color: var(--accent);
+  }
+</style>
+</head>
+<body data-game="shear-transform" data-kind="demo">
+<main id="main">
+  <h1>Shear Transform</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> A lopsided four-sided shape with two lines crossing inside it; there is nothing to win, just a picture to explore.<br>
+    <strong>How to play:</strong> Drag any of the eight dots, or focus one and press the arrow keys. Move the slider, or tick the boxes to show names and guide lines.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="A four-sided shape with its diagonals, two lines through their crossing I, and wings that meet the long diagonal at M and N. Drag the eight labelled points, or focus one and use the arrow keys."></svg>
+    <p class="caption">Eight draggable dots; watch the crossing lines as you slide the shape sideways.</p>
+  </div>
+
+  <div class="controls">
+    <label for="shearRange">Shear: <output id="shearValue" for="shearRange">0.00</output></label>
+    <input id="shearRange" type="range" min="-100" max="110" step="1" value="0"
+           aria-label="Shear amount, from minus 100 to 110">
+    <label><input id="namesBox" type="checkbox" checked> Names</label>
+    <label><input id="guidesBox" type="checkbox"> Guides</label>
+    <button id="resetBtn" type="button" class="primary"
+            aria-label="Reset the shape, the slider and the two boxes to how they started">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Drag the corners or slide the shear bar and the shape changes a lot — yet a pair of numbers measured along the long diagonal never stops being equal. Here is why.</p>
+
+      <h2>The balance that never breaks</h2>
+      <p>Let <code>I</code> be where the diagonals <code>AC</code> and <code>BD</code> cross. The two lines <code>EF</code> and <code>HG</code> run through <code>I</code> and cut the sides at <code>E, F, G, H</code>; the wings <code>EG</code> and <code>FH</code> cross <code>AC</code> at <code>M</code> and <code>N</code>. The page's claim — the <a class="wiki-term" data-wiki="Butterfly_theorem" href="https://en.wikipedia.org/wiki/Butterfly_theorem" target="_blank" rel="noopener">Butterfly theorem</a> in a quadrilateral — is:</p>
+      <blockquote><code>1/IM − 1/IA = 1/IN − 1/IC</code></blockquote>
+      <p>The logic test checked this over every convex quadrilateral it could build (250 of them) and all 211 positions of the shear slider; both sides agree to within a ten-millionth. The distances here are ordinary lengths along <code>AC</code>.</p>
+
+      <h2>Why a sideways slide changes nothing</h2>
+      <p>A <a class="wiki-term" data-wiki="Shear_mapping" href="https://en.wikipedia.org/wiki/Shear_mapping" target="_blank" rel="noopener">shear</a> parallel to <code>AC</code> (one of the <a class="wiki-term" data-wiki="Affine_transformation" href="https://en.wikipedia.org/wiki/Affine_transformation" target="_blank" rel="noopener">affine transformations</a>) fixes every point that lies on <code>AC</code> and moves every other point sideways by an amount proportional to its distance from <code>AC</code>. The points <code>A, C, I, M, N</code> all sit on <code>AC</code>, so they never move — and the equality above is built only from distances between them. The logic test confirmed a generic point on <code>AC</code> is fixed by the applet's shear formula, and that <code>A, C, I, M, N</code> stay put at every slider value.</p>
+
+      <h2>Sliding until the diagonals stand square</h2>
+      <p>Because the equality survives any shear, you are free to pick a convenient one. Choose the shear that makes <code>AC</code> and <code>BD</code> perpendicular: an <a class="wiki-term" data-wiki="Orthodiagonal_quadrilateral" href="https://en.wikipedia.org/wiki/Orthodiagonal_quadrilateral" target="_blank" rel="noopener">orthodiagonal quadrilateral</a>. Proving the theorem for that one shape then proves it for every shape. The logic test found such a shear for 150 random quadrilaterals and checked the diagonals really became perpendicular while the equality still held. (The shear the proof needs can be larger than the slider's −1 to 1.1 range — it is a proof device, not a setting you can always dial in.)</p>
+
+      <h2>The rest is a sketch</h2>
+      <p>For the square-on case the page sketches a proof with an <a class="wiki-term" data-wiki="Inversive_geometry" href="https://en.wikipedia.org/wiki/Inversive_geometry" target="_blank" rel="noopener">inversion</a> centred at <code>I</code>, which turns the four sides into four circles whose <a class="wiki-term" data-wiki="Radical_axis" href="https://en.wikipedia.org/wiki/Radical_axis" target="_blank" rel="noopener">radical axes</a> are perpendicular, then finishes with trigonometry. That is a proof outline rather than a numeric claim, so the logic test has nothing to check there; the equality itself, and the shear that preserves it, are what we verified.</p>
+
+      <p class="tip">Try ticking Guides: the faint lines show which way each point slides under the shear. Then move the slider slowly from one end to the other and watch the two fractions stay locked together.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ShearTransform.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="shear-transform-core.js"></script>
+<script src="shear-transform.js"></script>
+</body>
+</html>
