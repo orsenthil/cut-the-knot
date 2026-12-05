@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Square Tremas &mdash; coolmaths</title>
+<meta name="description" content="Split a square into pieces again and again, mark those whose address ends in your chosen digits, and shuffle the corners as you go. Can you grow a carpet, a gasket or a square dragon?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/sq-str-fsm/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Square Tremas">
+<meta property="og:description" content="Split a square into pieces again and again, mark those whose address ends in your chosen digits, and shuffle the corners as you go. Can you grow a carpet, a gasket or a square dragon?">
+<meta property="og:url" content="https://coolmaths.ai/sq-str-fsm/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 32rem; padding: 0.5rem; }
+  #board, #tool { display: block; width: 100%; height: auto; }
+  #board { touch-action: none; }
+  #board .frame { fill: transparent; stroke: var(--ink); stroke-width: 1.2; cursor: move; }
+  #board .frame:focus-visible { outline: none; stroke: var(--accent); stroke-width: 4; }
+  #board .trema { pointer-events: none; fill-rule: evenodd; }
+  #board[data-mode="fill"] .trema { fill: var(--c); stroke: var(--c); stroke-width: 0.6; stroke-linejoin: round; }
+  #board[data-mode="draw"] .trema, #board[data-mode="rich"] .trema { fill: none; stroke: var(--c); stroke-width: 0.8; }
+  /* The applet colours a trema by how many steps were left when it was cut. */
+  #board .plain { --c: var(--ink); }
+  #board .c0 { --c: var(--bad); }
+  #board .c1 { --c: color-mix(in srgb, var(--bad) 55%, var(--stage)); }
+  #board .c2 { --c: var(--accent); }
+  #board .c3 { --c: color-mix(in srgb, var(--bad) 45%, #f5a400); }
+  #board .c4 { --c: var(--good); }
+  #board .c5 { --c: color-mix(in srgb, var(--accent) 45%, var(--bad)); }
+  #board .c6 { --c: color-mix(in srgb, var(--accent) 35%, var(--good)); }
+  #board .c7 { --c: var(--muted); }
+  #board .c8 { --c: color-mix(in srgb, var(--accent) 50%, var(--muted)); }
+  #board .geom-handle { fill: var(--stage); fill-opacity: 0.6; stroke: var(--accent); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  #orders { width: 100%; max-width: 32rem; margin: 0 auto; box-sizing: border-box; text-align: center; }
+  #orders h2 { font-size: 1rem; margin: 0.25rem 0; }
+  #tool { max-width: 20rem; margin: 0 auto; }
+  #tool .place { fill: var(--surface-2); stroke: var(--border-strong); cursor: pointer; }
+  #tool .place:hover { fill: var(--highlight); }
+  #tool .arrow { stroke-width: 2.2; pointer-events: none; }
+  #tool .arrow.turned { stroke-dasharray: 5 3; }
+  #tool .head { stroke: none; }
+  #tool .a0 { stroke: var(--bad); fill: var(--bad); }
+  #tool .a1 { stroke: var(--accent); fill: var(--accent); }
+  #tool .a2 { stroke: var(--good); fill: var(--good); }
+  #tool .a3 { stroke: var(--muted); fill: var(--muted); }
+  #tool .hit { stroke: transparent; stroke-width: 9; cursor: pointer; }
+  #tool .dot { fill: var(--ink); pointer-events: none; }
+  #tool .num { font-size: 9px; fill: var(--text); text-anchor: middle; pointer-events: none; }
+  #tool .name { font-size: 11px; font-weight: 700; fill: var(--muted); text-anchor: middle; pointer-events: none; }
+  #tool .num, #tool .name { paint-order: stroke; stroke: var(--surface-2); stroke-width: 3px; }
+  #places { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; gap: 0.4rem; }
+  #places li { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; justify-content: center; }
+  #places span { font-family: var(--mono); font-size: 0.9rem; }
+  #places button { min-height: 2.5rem; padding: 0.2rem 0.6rem; font-size: 0.85rem; }
+  #places button[hidden] { display: none; }
+  .controls { align-items: center; }
+  .controls button, .controls select { min-height: 2.5rem; min-width: 2.5rem; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+  .controls select { font: inherit; color: var(--text); background: var(--stage); border: 1px solid var(--border); border-radius: 0.4rem; max-width: 100%; }
+  #trema { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; align-items: center; }
+  #digits { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; }
+  .digit { display: inline-flex; flex-direction: column; gap: 0.2rem; }
+  .digit button { min-width: 2.75rem; min-height: 2.5rem; padding: 0; }
+  .digit .value { font-family: var(--mono); font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body data-game="sq-str-fsm" data-kind="demo">
+<main id="main">
+  <h1>Square Tremas</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#permutations">Permutations</a><a class="tag" href="../index.html#limits">Limits</a><a class="tag" href="../index.html#area">Area</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Cut a square into pieces again and again, mark some of them, and see what shapes appear. There is nothing to win.<br>
+    <strong>How to play:</strong> Change the numbers and options, or tap a small piece to give it a new corner order. Drag the corners to bend the frame.
+  </div>
+
+  <div class="controls" aria-label="Examples">
+    <button type="button" data-preset="carpet">Carpet</button>
+    <button type="button" data-preset="gasket">Gasket</button>
+    <button type="button" data-preset="dragon">Square dragon</button>
+    <button id="newBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 400" role="group" data-mode="draw"
+         aria-label="A four-cornered frame with the trema pieces drawn inside it"></svg>
+  </div>
+
+  <div class="controls">
+    <label>Split <select id="split"></select></label>
+    <label>Steps
+      <button id="fewer" type="button" aria-label="One step fewer">&minus;</button>
+      <select id="steps"></select>
+      <button id="more" type="button" aria-label="One step more">+</button>
+    </label>
+  </div>
+  <div class="controls">
+    <div id="trema">
+      <label>Trema length <select id="length"></select></label>
+      <span id="digits" role="group" aria-label="The trema digits"></span>
+    </div>
+  </div>
+  <div class="controls">
+    <label>Style <select id="mode">
+      <option value="fill">Fill</option>
+      <option value="draw">Draw</option>
+      <option value="rich">Rich draw</option>
+    </select></label>
+    <label><input id="colorful" type="checkbox"> Colorful</label>
+    <label><input id="longest" type="checkbox"> Show longest only</label>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <div id="orders" class="stage">
+    <h2>Corner orders</h2>
+    <svg id="tool" viewBox="0 0 200 200" aria-label="One small piece for each place of the split, with arrows for its corner order. The buttons below do the same."></svg>
+    <ul id="places"></ul>
+  </div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A piece cut out of a figure is called a trema. Here the frame is split into 3, 4, 5 or 9 places, numbered from <code>0</code>, and every piece is split again. A piece is therefore named by a string of digits, its address. When an address ends in the trema string, the piece is drawn and left alone. What is never drawn is the fractal.</p>
+
+      <h2>Carpet and gasket</h2>
+      <p>Split into 9, leave every corner order alone and take the trema <code>8</code>, the middle place: the drawn squares are exactly the holes of the <a class="wiki-term" data-wiki="Sierpiński_carpet" href="https://en.wikipedia.org/wiki/Sierpi%C5%84ski_carpet" target="_blank" rel="noopener">Sierpi&#324;ski carpet</a>. After <code>k</code> steps <code>8<sup>k</sup></code> small squares are left, and the holes cover <code>1 &minus; (8/9)<sup>k</sup></code> of the square. The page's claim holds; the test checks it cell by cell. Split into 4 and take the trema <code>2</code>, the top right place, and the leftover is a <a class="wiki-term" data-wiki="Sierpiński_triangle" href="https://en.wikipedia.org/wiki/Sierpi%C5%84ski_triangle" target="_blank" rel="noopener">Sierpi&#324;ski gasket</a>: the cell in column <code>x</code>, row <code>y</code> survives exactly when the binary digits of <code>x</code> and <code>y</code> never both have a 1 in the same position.</p>
+
+      <h2>A machine reads the address</h2>
+      <p>Whether a piece is a trema depends only on its digits. A <a class="wiki-term" data-wiki="Finite-state_machine" href="https://en.wikipedia.org/wiki/Finite-state_machine" target="_blank" rel="noopener">finite-state machine</a> that remembers how much of the trema it has just read can decide it, one digit at a time, and can count pieces without drawing any. Neither the corner orders nor the shape of the frame change the count. They only change <em>where</em> the pieces go.</p>
+      <p>Two tremas of the same length need not leave the same number. In the 4-split, avoiding <code>00</code> leaves <code>1, 4, 15, 57, 216, &hellip;</code> pieces, with <code>a<sub>k</sub> = 3a<sub>k&minus;1</sub> + 3a<sub>k&minus;2</sub></code>. Avoiding <code>01</code> leaves <code>1, 4, 15, 56, 209, &hellip;</code>, with <code>b<sub>k</sub> = 4b<sub>k&minus;1</sub> &minus; b<sub>k&minus;2</sub></code>. The string <code>00</code> can overlap itself and <code>01</code> cannot, so copies of <code>00</code> bunch up and spoil fewer addresses. On an untouched square the leftovers have <a class="wiki-term" data-wiki="Hausdorff_dimension" href="https://en.wikipedia.org/wiki/Hausdorff_dimension" target="_blank" rel="noopener">fractal dimension</a> about <code>1.92</code> and <code>1.90</code>.</p>
+
+      <h2>Corner orders</h2>
+      <p>Each place has its own <a class="wiki-term" data-wiki="Permutation" href="https://en.wikipedia.org/wiki/Permutation" target="_blank" rel="noopener">permutation</a> of the corners. An arrow from <code>a</code> to <code>b</code> says that the point standing at corner <code>a</code> of that place becomes corner <code>b</code> of the new piece, and the next split counts from there. Tapping a piece steps through all <code>24</code> orders in the <a class="wiki-term" data-wiki="Steinhaus–Johnson–Trotter_algorithm" href="https://en.wikipedia.org/wiki/Steinhaus%E2%80%93Johnson%E2%80%93Trotter_algorithm" target="_blank" rel="noopener">Johnson&ndash;Trotter</a> order, where each differs from the one before by swapping two neighbouring digits. The test confirms this, including the step from the last order back to the first.</p>
+      <p>Eight of the orders are turns and flips of the square, so the pieces stay squares. The other sixteen tie a piece into a bow tie. Pieces may then overlap, and for that reason the page gives no area for them.</p>
+      <p>The original page says that tapping an arrow rotates the vertices of its loop. More exactly, if the loop acts as <code>c</code>, then one tap makes it act as <code>c&sup2;</code>, the next as <code>c&sup3;</code>, and so on, until it does nothing at all and then returns to <code>c</code>. The arrows keep showing the original loop: they only change colour places, or a lone swap arrow turns round, so they turn dashed here. One tap on a swap switches it off. The line under the picture of each place, <code>1234 &rarr; &hellip;</code>, always gives the order really in use. Tapping the piece afterwards forgets the arrow taps and moves on down the list.</p>
+
+      <h2>The square dragon</h2>
+      <p>The original page shows a square dragon without saying how to make it. A search through the settings matched its picture: 4-split, trema <code>2</code>, last step only, with places <code>0, 1, 3</code> ordered <code>3412, 4123, 4123</code>. Each step makes three half-size copies of the one before, so there are <code>3<sup>k</sup></code> pieces and the dimension is <code>log 3 / log 2 &asymp; 1.585</code>, the same as the gasket, in a very different shape.</p>
+
+      <p>Changes from the original applet: it opens with 0 steps (a bare frame) and goes back to 0 when the split changes, while this page opens at 4 and keeps your number. The applet tried to draw every step, up to billions of pieces; this page stops where the picture would take too long, and says so. The examples are new. In the small diagram of the 3-split, the corner numbers of places 1 and 2 are now put where the cutting really counts them.</p>
+
+      <p class="tip">Load the carpet and tap one place again and again. Exactly <code>8</code> of the <code>24</code> orders leave the picture looking untouched. Which ones, and why?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/SqStrFSM.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="sq-str-fsm-core.js"></script>
+<script src="sq-str-fsm.js"></script>
+</body>
+</html>
