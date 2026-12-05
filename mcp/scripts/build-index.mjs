@@ -1138,6 +1138,16 @@ const CORE_GLOBALS = {
   "six-points-three-lines/six-points-three-lines-core.js": ["SixPointsThreeLinesCore"],
   "six-to-9-point-circle/six-to-9-point-circle-core.js": ["SixTo9PointCircleCore"],
   "sixty-ninety/sixty-ninety-core.js": ["SixtyNinetyCore"],
+  "slanted-rack/slanted-rack-core.js": ["SlantedRackCore"],
+  "speranza-pyth/speranza-pyth-core.js": ["SperanzaPythCore"],
+  "sperner/sperner-core.js": ["SpernerCore"],
+  "spieker/spieker-core.js": ["SpiekerCore"],
+  "spiral-illusion/spiral-illusion-core.js": ["SpiralIllusionCore"],
+  "spiral-sim/spiral-sim-core.js": ["SpiralSimCore"],
+  "spiral-similarity/spiral-similarity-core.js": ["SpiralSimilarityCore"],
+  "sq-from-sq/sq-from-sq-core.js": ["SqFromSqCore"],
+  "sq-on-quadri/sq-on-quadri-core.js": ["SqOnQuadriCore"],
+  "sq-str-fsm/sq-str-fsm-core.js": ["SqStrFsmCore"],
 };
 
 const games = [];

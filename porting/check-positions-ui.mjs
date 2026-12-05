@@ -1674,6 +1674,21 @@ const GAMES = {
   "six-points-three-lines": (page) => dragFirstHandle(page),
   "six-to-9-point-circle": (page) => dragFirstHandle(page),
   "sixty-ninety": (page) => dragFirstHandle(page),
+  "slanted-rack": (page) => dragFirstHandle(page),
+  "speranza-pyth": (page) => dragFirstHandle(page),
+  "spieker": (page) => dragFirstHandle(page),
+  "spiral-sim": (page) => dragFirstHandle(page),
+  "spiral-similarity": (page) => dragFirstHandle(page),
+  "sq-from-sq": (page) => dragFirstHandle(page),
+  "sq-on-quadri": (page) => dragFirstHandle(page),
+  "sq-str-fsm": (page) => dragFirstHandle(page),
+  "sperner": async (page) => {
+    await page.locator("#board").focus();
+    await page.keyboard.press("Enter");
+  },
+  "spiral-illusion": async (page) => {
+    await page.fill("#rings", "10"); await page.dispatchEvent("#rings", "input");
+  },
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */
