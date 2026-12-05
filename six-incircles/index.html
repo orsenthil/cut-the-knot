@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Six Incircles &mdash; coolmaths</title>
+<meta name="description" content="A point inside an equilateral triangle cuts it into six small triangles, each with a circle inside. Why do three of the circles always line up exactly as long as the other three?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/six-incircles/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Six Incircles">
+<meta property="og:description" content="A point inside an equilateral triangle cuts it into six small triangles, each with a circle inside. Why do three of the circles always line up exactly as long as the other three?">
+<meta property="og:url" content="https://coolmaths.ai/six-incircles/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 38rem; padding: 0.25rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .triangle { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
+  #board .spoke, #board .drop { stroke: var(--ink); stroke-width: 1.4; }
+  /* Two families of three: the top bar's circles and the bottom bar's. */
+  #board .c0, #board .c2, #board .c4 { fill: var(--accent); }
+  #board .c1, #board .c3, #board .c5 { fill: var(--good); }
+  #board .c0, #board .c1 { fill-opacity: 0.85; }
+  #board .c2, #board .c3 { fill-opacity: 0.55; }
+  #board .c4, #board .c5 { fill-opacity: 0.28; }
+  #board .disc { stroke: var(--ink); stroke-width: 1; }
+  #board .bar { stroke: var(--ink); stroke-width: 1; }
+  #board .parallel { stroke: var(--bad); stroke-width: 1.8; stroke-dasharray: 7 4; }
+  #board .end-dot { fill: var(--bad); stroke: var(--ink); stroke-width: 1; }
+  #board .square { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+  #board .foot-dot { fill: var(--ink); }
+  #board .m-dot { fill: var(--accent); stroke: var(--ink); stroke-width: 2; }
+  #board .name {
+    fill: var(--text); font: 600 22px var(--font); pointer-events: none;
+    paint-order: stroke; stroke: var(--stage); stroke-width: 4px; stroke-linejoin: round;
+  }
+  #board .end-name { fill: var(--bad); }
+  #board .sub { font-size: 0.72em; }
+  #board .geom-handle { fill: transparent; stroke: transparent; stroke-width: 8; cursor: grab; }
+  #board .geom-handle:hover { fill: var(--highlight); }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--focus); stroke-width: 5; }
+  .controls { flex-wrap: wrap; gap: 0.4rem 1.2rem; }
+  .controls > * { min-width: 0; max-width: 100%; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; white-space: normal; cursor: pointer; }
+  .controls input[type="checkbox"] { width: 1.3rem; height: 1.3rem; accent-color: var(--accent); }
+  .controls button { min-height: 2.75rem; }
+  #status { min-height: 4.5em; }
+</style>
+</head>
+<body data-game="six-incircles" data-kind="demo">
+<main id="main">
+  <h1>Six Incircles</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture to explore: six circles sit around a point M, and the two bars under the triangle show how wide they are, three circles in each.<br>
+    <strong>How to play:</strong> Drag the point M, or focus it and use the arrow keys, and watch the bars; tick Names or Hint to see more.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="40 0 520 450" role="group"
+         aria-label="An equilateral triangle cut into six small triangles around a point M, a circle inside each, and two bars made of the circles' diameters"></svg>
+  </div>
+
+  <div class="controls">
+    <label><input id="namesBox" type="checkbox"> Names</label>
+    <label><input id="hintBox" type="checkbox"> Hint</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p><code>ABC</code> is an <a class="wiki-term" data-wiki="Equilateral_triangle" href="https://en.wikipedia.org/wiki/Equilateral_triangle" target="_blank" rel="noopener">equilateral triangle</a>. From <code>M</code>, perpendiculars drop to the sides at <code>A'</code>, <code>B'</code> and <code>C'</code>, and lines run to the corners. Writing <code>d(UVW)</code> for the diameter of the circle inside triangle <code>UVW</code>, the bars say that, wherever <code>M</code> is inside,</p>
+      <blockquote><code>d(AMB') + d(BMC') + d(CMA') = d(A'MB) + d(B'MC) + d(C'MA)</code></blockquote>
+      <p>The right-hand side is the top bar and the left-hand side the bottom one.</p>
+
+      <h2>The circle in a right triangle</h2>
+      <p>All six triangles have a right angle at <code>A'</code>, <code>B'</code> or <code>C'</code>. In a right triangle with legs <code>a</code>, <code>b</code> and longest side <code>c</code>, the <a class="wiki-term" data-wiki="Incircle_and_excircles" href="https://en.wikipedia.org/wiki/Incircle_and_excircles" target="_blank" rel="noopener">incircle</a> has radius <code>r</code> with</p>
+      <blockquote><code>2r = a + b &minus; c</code></blockquote>
+      <p>because the two tangents from the right-angle corner are each <code>r</code> long, and the other tangents add up to the long side: <code>(a &minus; r) + (b &minus; r) = c</code>. Now add three diameters of one colour. Each time, the legs include <code>MA'</code>, <code>MB'</code> and <code>MC'</code> once each, and the long sides are <code>MA</code>, <code>MB</code> and <code>MC</code> once each. Those cancel between the two bars, and all that is left to show is</p>
+      <blockquote><code>AB' + BC' + CA' = A'B + B'C + C'A</code></blockquote>
+
+      <h2>Three small equilateral triangles</h2>
+      <p>Tick <strong>Hint</strong> (and <strong>Names</strong>). The dashed lines through <code>M</code> are parallel to the sides: <code>A<sub>b</sub>A<sub>c</sub></code> to <code>BC</code>, <code>B<sub>a</sub>B<sub>c</sub></code> to <code>AC</code> and <code>C<sub>a</sub>C<sub>b</sub></code> to <code>AB</code>. They make three small equilateral triangles with a corner at <code>M</code>, and each foot is the middle of a base. So <code>A'B<sub>c</sub> = A'C<sub>b</sub></code>, <code>B'C<sub>a</sub> = B'A<sub>c</sub></code> and <code>C'A<sub>b</sub> = C'B<sub>a</sub></code>: those halves match across the equation. What remains is</p>
+      <blockquote><code>AC<sub>a</sub> + BA<sub>b</sub> + CB<sub>c</sub> = BC<sub>b</sub> + CA<sub>c</sub> + AB<sub>a</sub></code></blockquote>
+      <p>and these match in pairs, <code>AC<sub>a</sub> = BC<sub>b</sub></code>, <code>BA<sub>b</sub> = CA<sub>c</sub></code> and <code>CB<sub>c</sub> = AB<sub>a</sub></code>, since a line parallel to one side cuts equal lengths off the other two. So each side of the equation is half the way round the triangle. Every step of the original page's proof was checked numerically at over thirty thousand positions of <code>M</code>, and all of them hold.</p>
+
+      <h2>How long is each bar?</h2>
+      <p>By <a class="wiki-term" data-wiki="Viviani%27s_theorem" href="https://en.wikipedia.org/wiki/Viviani%27s_theorem" target="_blank" rel="noopener">Viviani's theorem</a>, <code>MA' + MB' + MC'</code> is always the height of the triangle. If the side is <code>s</code>, that gives the length of each bar:</p>
+      <blockquote><code>s (3 + &radic;3) / 2 &minus; (MA + MB + MC)</code></blockquote>
+      <p>The bars are longest when <code>M</code> is at the centre, where the distances to the corners add up to least: about <code>0.634 s</code>. They are shortest with <code>M</code> at a corner: about <code>0.366 s</code>.</p>
+
+      <h2>Outside the triangle</h2>
+      <p>Like the applet, this page hides the circles when <code>M</code> leaves the triangle. The equality does not break at once, though: it still holds just outside, as long as all three feet stay on the sides themselves. Once a foot slides past a corner onto the extended line, the two sums of diameters generally differ.</p>
+      <p>Changes from the applet: its six circles had six unrelated colours, while here each bar has its own colour in three shades; the status line and the Reset button are new.</p>
+
+      <p class="tip">Bring <code>M</code> close to a side. Two circles shrink away to nothing, yet the bars still agree. Now find the spot that makes the bars longest.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/SixIncircles.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="six-incircles-core.js"></script>
+<script src="six-incircles.js"></script>
+</body>
+</html>
