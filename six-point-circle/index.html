@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Six Point Circle &mdash; coolmaths</title>
+<meta name="description" content="Each of three four-cornered shapes in a triangle has six special points on a circle. Drag the corners: why is it the very same circle every time?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/six-point-circle/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Six Point Circle">
+<meta property="og:description" content="Each of three four-cornered shapes in a triangle has six special points on a circle. Drag the corners: why is it the very same circle every time?">
+<meta property="og:url" content="https://coolmaths.ai/six-point-circle/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 36rem; padding: 0.4rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .altitude { stroke: var(--muted); stroke-width: 1.2; stroke-opacity: 0.75; }
+  #board .quad { stroke: var(--bad); stroke-width: 3; stroke-linecap: round; }
+  #board .ring { fill: none; stroke: var(--accent); stroke-width: 2.2; }
+  #board .diameter { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 7 4; }
+  #board .nine { fill: var(--stage); stroke: var(--ink); stroke-width: 1.8; }
+  #board .nine.on { fill: var(--good); }
+  #board .orthocentre { fill: var(--bad); stroke: var(--ink); stroke-width: 1.4; }
+  #board .centre { fill: var(--accent); stroke: var(--stage); stroke-width: 1.4; }
+  #board .corner { fill: var(--ink); pointer-events: none; }
+  #board .point-label {
+    fill: var(--text); stroke: var(--stage); stroke-width: 4; paint-order: stroke;
+    font: 600 19px var(--font); pointer-events: none;
+  }
+  #board .point-label .sub { font-size: 14px; }
+  #board .geom-handle {
+    fill: var(--accent); fill-opacity: 0.22; stroke: var(--accent); stroke-width: 1.6; cursor: grab;
+  }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus:not(:focus-visible) { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { flex-wrap: wrap; gap: 0.4rem 1rem; }
+  .controls > * { min-width: 0; max-width: 100%; }
+  .controls fieldset { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1rem; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+  .controls legend { padding: 0; margin: 0 auto; color: var(--muted); }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.5rem; min-width: 2.75rem; }
+  .controls input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--accent); }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  #status { max-width: 36rem; }
+</style>
+</head>
+<body data-game="six-point-circle" data-kind="demo">
+<main id="main">
+  <h1>Six Point Circle</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> One circle in a triangle picks up nine special points, and it keeps all of them however you pull the corners.<br>
+    <strong>How to play:</strong> Drag the corners A, B and C, or use the arrow keys, and pick a four-corner shape to light up its six points.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 350" role="group"
+         aria-label="A triangle with three draggable corners, its altitudes and the nine point circle"></svg>
+  </div>
+
+  <div class="controls">
+    <fieldset>
+      <legend>Four-corner shape</legend>
+      <label><input type="radio" name="view" value="ABCH" checked> ABCH</label>
+      <label><input type="radio" name="view" value="BCAH"> BCAH</label>
+      <label><input type="radio" name="view" value="CABH"> CABH</label>
+      <label><input type="radio" name="view" value="All3"> All 3</label>
+    </fieldset>
+    <label><input id="namesCheck" type="checkbox"> Show Names</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Draw the three <a class="wiki-term" data-wiki="Altitude_(triangle)" href="https://en.wikipedia.org/wiki/Altitude_(triangle)" target="_blank" rel="noopener">altitudes</a> of a triangle ABC. They meet at one point H, the <a class="wiki-term" data-wiki="Orthocenter" href="https://en.wikipedia.org/wiki/Orthocenter" target="_blank" rel="noopener">orthocentre</a>. Call the middles of the sides <code>M<sub>A</sub>, M<sub>B</sub>, M<sub>C</sub></code>, the feet of the altitudes <code>H<sub>A</sub>, H<sub>B</sub>, H<sub>C</sub></code>, and the middles of AH, BH, CH <code>A<sub>H</sub>, B<sub>H</sub>, C<sub>H</sub></code>. All nine lie on one circle.</p>
+
+      <h2>Six points from one four-corner shape</h2>
+      <p>In the shape ABCH the two diagonals, AC and BH, are at right angles. Join the middles of its four sides: <code>M<sub>C</sub>, M<sub>A</sub>, C<sub>H</sub>, A<sub>H</sub></code>. Each joining line runs parallel to a diagonal, so the four make a <a class="wiki-term" data-wiki="Rectangle" href="https://en.wikipedia.org/wiki/Rectangle" target="_blank" rel="noopener">rectangle</a>, and a rectangle sits on a circle whose diameters are its diagonals, <code>M<sub>A</sub>A<sub>H</sub></code> and <code>M<sub>C</sub>C<sub>H</sub></code>.</p>
+      <p>The angle <code>M<sub>A</sub>H<sub>A</sub>A<sub>H</sub></code> is a right angle, because <code>A<sub>H</sub></code> is on the altitude and <code>M<sub>A</sub></code> is on the side it meets. By <a class="wiki-term" data-wiki="Thales's_theorem" href="https://en.wikipedia.org/wiki/Thales%27s_theorem" target="_blank" rel="noopener">Thales' theorem</a>, <code>H<sub>A</sub></code> is on the circle too, and so is <code>H<sub>C</sub></code>. The original page calls this the eight point circle of the shape: here its eight points fall together in pairs, leaving six.</p>
+
+      <h2>Three shapes, one circle</h2>
+      <blockquote><code>ABCH: A<sub>H</sub> M<sub>A</sub> H<sub>A</sub> and C<sub>H</sub> M<sub>C</sub> H<sub>C</sub><br>
+      BCAH: B<sub>H</sub> M<sub>B</sub> H<sub>B</sub> and A<sub>H</sub> M<sub>A</sub> H<sub>A</sub><br>
+      CABH: C<sub>H</sub> M<sub>C</sub> H<sub>C</sub> and B<sub>H</sub> M<sub>B</sub> H<sub>B</sub></code></blockquote>
+      <p>The original page says each group of three points alone fixes a circle, so two circles that share a group are the same. That is not always so. When AB and AC are equally long, <code>M<sub>A</sub></code> and <code>H<sub>A</sub></code> are one point, and two points do not fix a circle. The result is still true, for a better reason: the circles of ABCH and BCAH share a whole diameter, <code>M<sub>A</sub>A<sub>H</sub></code>, so they are one circle. The third shape shares a diameter with each. This is the <a class="wiki-term" data-wiki="Nine-point_circle" href="https://en.wikipedia.org/wiki/Nine-point_circle" target="_blank" rel="noopener">nine-point circle</a>, and the three blue lines of All 3 cross at its centre N.</p>
+      <p>Nine points need not mean nine places. A triangle with two equal sides usually has eight places, an equilateral one six, and a right triangle five or fewer, since H sits on the right-angled corner. When the angles at B and C differ by 90 degrees, <code>A<sub>H</sub></code> lands on <code>H<sub>A</sub></code>.</p>
+
+      <h2>What else the circle knows</h2>
+      <p>Its radius is half that of the circle through A, B and C, and N is halfway between H and that circle's centre, on the <a class="wiki-term" data-wiki="Euler_line" href="https://en.wikipedia.org/wiki/Euler_line" target="_blank" rel="noopener">Euler line</a> (in an equilateral triangle all these centres coincide). It is the circle round the triangle of side middles and round <code>A<sub>H</sub>B<sub>H</sub>C<sub>H</sub></code>. It is also the circle round the triangle of feet, except in a right triangle, where two feet coincide and two places cannot fix a circle.</p>
+      <p>The original page speaks of a circle in the triangle. Only in an equilateral triangle does it stay inside; otherwise it bulges out across a side. With a wide angle, H and some feet lie outside the triangle too.</p>
+
+      <h2>Four points that take turns</h2>
+      <p>H is the orthocentre of ABC, but C is also the orthocentre of ABH, and so on: each of the four points is the orthocentre of the other three. They form an <a class="wiki-term" data-wiki="Orthocentric_system" href="https://en.wikipedia.org/wiki/Orthocentric_system" target="_blank" rel="noopener">orthocentric system</a>, and the four triangles share their feet and their nine-point circle. The centre of the inscribed circle of a triangle and the centres of its three escribed circles are such a system.</p>
+      <p>The system of four needs a triangle with no right angle: with one, H falls on a corner and only three points remain. The logic test checked the statements on this page on thousands of triangles.</p>
+
+      <h2>How this differs from the applet</h2>
+      <p>The applet gave up on H or the centre in some very thin triangles; this page works them out unless the three corners are exactly in line. The names A, B and C always show here, the lit points of the chosen shape are filled in, the corners stay on the board, and Reset is new.</p>
+
+      <p class="tip">Try to squeeze the nine points into five places. Then find which triangles keep all nine points inside them or on their sides.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/SixPointCircle.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="six-point-circle-core.js"></script>
+<script src="six-point-circle.js"></script>
+</body>
+</html>
