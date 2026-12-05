@@ -247,6 +247,9 @@ const general = () => {
   check("correction: equal, parallel, opposite direction: a half turn about a centre",
     flip.kind === "spiral" && Math.abs(Math.abs(flip.turn) - 180) < 1e-9 && Math.abs(flip.ratio - 1) < 1e-9 &&
     d(flip.O, P(175, 215)) < 1e-9);
+  const same = C.describe(Object.assign(C.start(() => 0.5), { A: a, B: b, C: a, D: b, which: "abcd" }));
+  check("equal segments in place: called the identity, not a slide",
+    /identity/.test(same) && !/translation/.test(same), same);
   const rot = C.analyse(a, b, P(300, 100), P(300 - 30, 200));
   check("equal lengths, not parallel: a pure rotation", Math.abs(rot.ratio - 1) < 1e-12 && Math.abs(rot.turn - 90) < 1e-9);
   const grow = C.analyse(a, b, P(100, 250), P(300, 310));

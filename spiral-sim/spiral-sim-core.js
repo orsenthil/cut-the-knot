@@ -192,6 +192,10 @@ const SpiralSimCore = (() => {
       return "Segment " + (same(a, b) ? g.from : g.to) + " has shrunk to a point, so there is no spiral similarity of " +
         g.from + " onto " + g.to + " to build. Pull its ends apart.";
     }
+    if (g.kind === "translation" && same(a, c) && same(b, d)) {
+      return g.from + " and " + g.to + " are the same segment, end for end: nothing has to move (the identity), " +
+        "so every point stays put and no single centre O is picked out.";
+    }
     if (g.kind === "translation") {
       return g.from + " and " + g.to + " are equal, parallel and point the same way: " + g.from +
         " only has to slide onto " + g.to + " (a translation), so there is no centre O.";
