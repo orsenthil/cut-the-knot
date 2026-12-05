@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Similar Triangles &mdash; coolmaths</title>
+<meta name="description" content="Drag the corners of two triangles and they keep the same shape. A third triangle, drawn partway between the matching corners, keeps that shape too — can you see why?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/similar-triangles/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Similar Triangles">
+<meta property="og:description" content="Drag the corners of two triangles and they keep the same shape. A third triangle, drawn partway between the matching corners, keeps that shape too — can you see why?">
+<meta property="og:url" content="https://coolmaths.ai/similar-triangles/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; padding: 0.5rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .given {
+    fill: var(--accent); fill-opacity: 0.10; stroke: var(--accent);
+    stroke-width: 2.4; stroke-linejoin: round;
+  }
+  #board .divided {
+    fill: var(--bad); fill-opacity: 0.16; stroke: var(--bad);
+    stroke-width: 2.8; stroke-linejoin: round;
+  }
+  #board .join {
+    fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 6 6;
+  }
+  #board .angle-mark { fill: none; stroke: var(--good); stroke-width: 1.8; }
+  #board .point-label {
+    fill: var(--text); font: 600 15px var(--font); pointer-events: none;
+  }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  .controls { flex-wrap: wrap; gap: 0.4rem 1rem; }
+  .controls > * { min-width: 0; max-width: 100%; }
+  .controls label { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.35rem; min-height: 2.5rem; }
+  .controls input[type="range"] { width: min(9rem, 45vw); max-width: 100%; accent-color: var(--accent); }
+  .controls input[type="checkbox"] { min-width: 1.4rem; min-height: 1.4rem; accent-color: var(--accent); }
+  .controls output { min-width: 2.7rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+</style>
+</head>
+<body data-game="similar-triangles" data-kind="demo">
+<main id="main">
+  <h1>Similar Triangles</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#algebra">Algebra</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Two triangles always keep the same shape, and a third triangle drawn partway between them keeps that shape too.<br>
+    <strong>How to play:</strong> Drag the dots, or use the arrow keys, to move the corners. Slide the bar to move the third triangle, and tick Show angles for a hint.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 480 360" role="group"
+         aria-label="Two triangles with draggable corners and a third triangle partway between them"></svg>
+  </div>
+
+  <div class="controls">
+    <label for="lambdaInput">Third triangle <input id="lambdaInput" type="range" min="0" max="200" step="1" value="100" aria-label="Where the third triangle sits between the two others, from zero to two hundred"><output id="lambdaOut" for="lambdaInput">0.50</output></label>
+    <label for="hintCheck"><input id="hintCheck" type="checkbox" aria-label="Show the matching angle marks"> Show angles</label>
+    <button id="newBtn" type="button" class="primary" aria-label="Reset the picture to its starting shape">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Three triangles, and all of them the same shape. One number is enough to describe that shape, and one slider is enough to move the third triangle without ever breaking the match.</p>
+
+      <h2>One number says the whole shape</h2>
+      <p>Think of each corner as a <a class="wiki-term" data-wiki="Complex_number" href="https://en.wikipedia.org/wiki/Complex_number" target="_blank" rel="noopener">complex number</a>. For a triangle ABC the single number</p>
+      <blockquote><code>r = (B &minus; A) / (C &minus; A)</code></blockquote>
+      <p>records both how long AB is compared with AC and the turn from AC round to AB. Two triangles whose corners are listed in the same direction are <a class="wiki-term" data-wiki="Similarity_(geometry)" href="https://en.wikipedia.org/wiki/Similarity_(geometry)" target="_blank" rel="noopener">directly similar</a> exactly when their <code>r</code> agree. The logic test confirms this over thousands of random pairs.</p>
+
+      <h2>The middle triangle keeps the shape</h2>
+      <p>Pick a fraction <code>&lambda;</code> and put a point <code>&lambda;A + &mu;A'</code> (with <code>&mu; = 1 &minus; &lambda;</code>) on the line AA', and likewise on BB' and CC'. The page writes the direct-similarity condition as a <a class="wiki-term" data-wiki="Determinant" href="https://en.wikipedia.org/wiki/Determinant" target="_blank" rel="noopener">determinant</a>:</p>
+      <blockquote><code>| A A' 1; B B' 1; C C' 1 | = 0</code></blockquote>
+      <p>Replacing the middle column by <code>&lambda;&middot;(A,B,C) + &mu;&middot;(A',B',C')</code> only multiplies the determinant by <code>&mu;</code>, so it is still zero: the divided triangle is directly similar to both. This is the Fundamental Theorem of Directly Similar Figures, and it works for any number of corners. The test checks the determinant rules, the <code>&lambda; + &mu; = 1</code> identity, and the theorem on triangles, quadrilaterals, pentagons and hexagons.</p>
+
+      <h2>A correction about mirror images</h2>
+      <p><strong>Correction to the original page.</strong> It says two triangles are "similar iff <code>(B&minus;A)/(C&minus;A) = (B'&minus;A')/(C'&minus;A')</code>", and that this means the side-length ratios and the angles "are the same". Both halves need a qualifier.</p>
+      <p>The complex-ratio equality characterises <em>direct</em> similarity (same orientation, corners listed the same way round). A <a class="wiki-term" data-wiki="Reflection_(mathematics)" href="https://en.wikipedia.org/wiki/Reflection_(mathematics)" target="_blank" rel="noopener">mirror image</a> is similar in the ordinary sense — it has the same side-length ratios and the same unsigned angles — but its ratio is the complex <em>conjugate</em> <code>conj(r)</code>, not <code>r</code>, so it fails the equation. So "similar iff" is too broad: the correct statement is "directly similar iff", and equal lengths plus equal unsigned angles are <em>not</em> enough. What the ratio really encodes is equal side-length ratios <em>and</em> equal oriented (signed) angles. The test builds thousands of mirror images and confirms they keep the lengths but flip the signed angle and take the conjugate ratio.</p>
+
+      <h2>When is the fraction the only one?</h2>
+      <p>The page also gives a partial converse, and the test confirms it is true. Keep the two triangles directly similar, but divide AA' and BB' by <code>&lambda;, &mu;</code> while dividing CC' by a different <code>&lambda;&#8321;, &mu;&#8321;</code>. That "hybrid" triangle is directly similar to ABC only when</p>
+      <blockquote><code>(A &minus; B)(&lambda; &minus; &lambda;&#8321;)(C &minus; C') = 0</code></blockquote>
+      <p>So if the triangles are not degenerate and <code>C &ne; C'</code>, the only working choice is <code>&lambda; = &lambda;&#8321;</code>. When <code>C = C'</code> every fraction works, which is exactly why the page rules that case out. The test checks the determinant identity, that a different fraction is refused, and the excluded case.</p>
+
+      <p class="tip">Slide the bar to each end: at one end the red triangle sits exactly on the first triangle, at the other on the second, and it keeps the same shape all the way.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/SimilarTriangles.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="similar-triangles-core.js"></script>
+<script src="similar-triangles.js"></script>
+</body>
+</html>
