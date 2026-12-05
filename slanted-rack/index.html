@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Slanted Rack &mdash; coolmaths</title>
+<meta name="description" content="Stack bottles layer on layer in a rack with leaning walls, with the floor bottles anywhere you like. When does a higher layer come out perfectly level again?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/slanted-rack/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Slanted Rack">
+<meta property="og:description" content="Stack bottles layer on layer in a rack with leaning walls, with the floor bottles anywhere you like. When does a higher layer come out perfectly level again?">
+<meta property="og:url" content="https://coolmaths.ai/slanted-rack/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 28rem; padding: 0.75rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .floor { stroke: var(--border-strong); stroke-width: 1.5; }
+  #board .wall { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+  #board .bottle { fill: var(--board-a); stroke: var(--ink); stroke-width: 1.2; }
+  #board .bottle.broken { fill: none; stroke: var(--bad); stroke-dasharray: 4 2; }
+  #board .radius { stroke: var(--muted); stroke-width: 2; }
+  #board .side { stroke: var(--muted); stroke-width: 4; stroke-linecap: round; opacity: 0.7; }
+  #board .claim { stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
+  #board .dot { fill: var(--ink); }
+  #board .dot.odd { fill: var(--good); }
+  #board .layer-no { fill: var(--text); font-size: 14px; font-weight: 600;
+                     paint-order: stroke; stroke: var(--stage); stroke-width: 3px; }
+  #board .geom-handle { fill: var(--accent); fill-opacity: 0.45; stroke: var(--accent);
+                        stroke-width: 2; cursor: ew-resize; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--text); stroke-width: 4; }
+  .controls { align-items: center; }
+  .controls button { min-height: 2.5rem; min-width: 2.5rem; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; flex-wrap: wrap;
+                    justify-content: center; max-width: 100%; }
+  .controls input[type="range"] { width: 8rem; max-width: 100%; min-height: 2.5rem; accent-color: var(--accent); }
+  .controls input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
+  .controls label.tick { min-height: 2.5rem; }
+  .controls select { min-height: 2.5rem; min-width: 4rem; font: inherit; color: var(--text);
+                     background: var(--stage); border: 1px solid var(--border); border-radius: 0.4rem; }
+  .controls .stepper { display: flex; justify-content: center; align-items: center; gap: 0.5rem;
+                       flex: 1 1 100%; min-width: 0; }
+  .controls .stepper input { flex: 0 1 10rem; width: 0; min-width: 0; }
+  .controls .stepper button { flex: none; }
+  .controls output { min-width: 3.5rem; font-variant-numeric: tabular-nums; }
+  #status { max-width: 36rem; margin-inline: auto; }
+</style>
+</head>
+<body data-game="slanted-rack" data-kind="demo">
+<main id="main">
+  <h1>Slanted Rack</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Bottles are stacked in a rack with leaning sides, and there is nothing to win: find out when the top row comes out flat again.<br>
+    <strong>How to play:</strong> Change how much the rack leans, how many bottles there are and how big they are, and drag the coloured bottles along the floor.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="105 30 390 444" role="group"
+         aria-label="A rack with two parallel leaning walls filled with layers of equal bottles seen end on"></svg>
+  </div>
+
+  <div class="controls">
+    <label for="nSel">Bottles on the floor <select id="nSel"></select></label>
+    <label class="tick"><input id="statementBox" type="checkbox"> Show the statement</label>
+    <label class="tick"><input id="radiiBox" type="checkbox"> Show radii</label>
+  </div>
+  <div class="controls angle">
+    <label for="angleRange">Wall angle <output id="angleOut" for="angleRange">90&deg;</output></label>
+    <span class="stepper">
+      <button id="angleDown" type="button" aria-label="Wall angle half a degree smaller">&minus;</button>
+      <input id="angleRange" type="range" min="60" max="120" step="0.5" value="90">
+      <button id="angleUp" type="button" aria-label="Wall angle half a degree larger">+</button>
+    </span>
+  </div>
+  <div class="controls">
+    <label for="sizeRange">Bottle size <input id="sizeRange" type="range" min="0" max="100" step="1" value="50"> <output id="sizeOut" for="sizeRange">50%</output></label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Put <code>N</code> equal bottles on the floor of a rack, the outer two against the walls, and pile more on top in layers of <code>N&minus;1</code> and <code>N</code> by turns. The floor bottles need not be evenly spaced, so the layers above wander. Yet some of them come back into line. For a rack with upright walls this is the <em>wine rack problem</em> in Konhauser, Velleman and Wagon&rsquo;s <em>Which Way Did the Bicycle Go?</em>: layer <code>2N&minus;1</code> is level. Nathan Bowler extended it to two parallel walls leaning at an angle <code>a</code> to the floor.</p>
+
+      <h2>A chain of rhombi</h2>
+      <p>Two bottles that touch have centres exactly one width apart. So when two bottles rest on one and a fourth rests on those two, the four centres make a <a class="wiki-term" data-wiki="Rhombus" href="https://en.wikipedia.org/wiki/Rhombus" target="_blank" rel="noopener">rhombus</a>, and opposite sides of a rhombus point the same way. Let <code>b(m,k)</code> be the <code>k</code>th bottle of layer <code>2m</code>, and <code>l(m,k)</code>, <code>r(m,k)</code> the angles from the horizontal of the lines to the two bottles resting on it, on the left and on the right. Then</p>
+      <blockquote><code>l(m+1,k+1) = l(m,k)</code> &nbsp; and &nbsp; <code>r(m+1,k&minus;1) = r(m,k)</code></blockquote>
+      <p>The directions are carried sideways, one place for every two layers.</p>
+
+      <h2>Bouncing off a wall</h2>
+      <p>A bottle against a wall sits on a line parallel to the wall, one radius inside it. A rhombus and an <a class="wiki-term" data-wiki="Isosceles_triangle" href="https://en.wikipedia.org/wiki/Isosceles_triangle" target="_blank" rel="noopener">isosceles triangle</a> show that a direction arriving there is <a class="wiki-term" data-wiki="Reflection_(mathematics)" href="https://en.wikipedia.org/wiki/Reflection_(mathematics)" target="_blank" rel="noopener">reflected</a> in the wall:</p>
+      <blockquote><code>r(m+1,N&minus;1) = 2a &minus; l(m,N&minus;1)</code> &nbsp; and &nbsp; <code>l(m+1,1) = 2a &minus; r(m,1)</code></blockquote>
+      <p>(The original page prints <code>l(m,N)</code> in the first of these, but even layers have only <code>N&minus;1</code> bottles; it is a slip for <code>l(m,N&minus;1)</code>.) Start the count at an imaginary layer 0, the mirror image of layer 2 under the floor layer; there <code>l(0,k) + r(0,k) = 0</code> because the floor is level.</p>
+
+      <h2>What comes back</h2>
+      <p>After one bounce, <code>l(N&minus;1,k) = 2a &minus; r(0,N&minus;k)</code> and likewise for <code>r</code>, so their sum is <code>4a</code>. That makes the centres of layer <code>2N&minus;1</code> <a class="wiki-term" data-wiki="Collinearity" href="https://en.wikipedia.org/wiki/Collinearity" target="_blank" rel="noopener">collinear</a>, on a line at angle <code>2a</code>: level when the walls are upright, tilted by twice their lean otherwise. After a second bounce the two reflections cancel, <code>l(2N&minus;2,k) = l(0,k)</code> and <code>r(2N&minus;2,k) = r(0,k)</code>. So layer <code>4N&minus;3</code> is level. In fact more is true than the page says: it is an exact copy of the floor layer, slid parallel to the walls, so the whole pile is <a class="wiki-term" data-wiki="Periodic_function" href="https://en.wikipedia.org/wiki/Periodic_function" target="_blank" rel="noopener">periodic</a>. In layer <code>2N&minus;1</code> the gaps of the floor appear in reverse order.</p>
+
+      <h2>When it fails</h2>
+      <p>The proof needs every bottle to touch exactly what the pattern says: the two bottles under it, or a wall and one bottle, with nothing overlapping. A slanted rack breaks this easily. Our test confirms the claim, to rounding error, on every sampled pile that keeps the pattern, and shows that even upright walls can break it when a gap on the floor is too wide.</p>
+      <p>The page guesses that the right condition is that bottles touch only their own layer and the layers next to it. That is not enough. Often the pattern would make two bottles of the <em>same</em> layer overlap, so one leans on its neighbour instead of on its support, although no bottle touches a layer two away. The page&rsquo;s own picture of the applet, 3 bottles with walls at 82.5&deg;, is such a case: layer 9 looks level but its centres differ in height by about 2.6% of a bottle&rsquo;s width, and layer 5 is slightly bent.</p>
+      <p>The page also says the applet stops drawing when layers mix. It does so only when a bottle has no place at all. More often it moves a bottle and carries on, sometimes leaving bottles that overlap each other or cross a wall. This version draws the same, marks those layers in red and says so. One change on purpose: here bottles that merely touch never count as overlapping. The original leaves that to rounding error, which at 100% size in an upright rack shrinks or shifts bottles that fit exactly. Dragging also stops at the limit instead of jumping back a few steps.</p>
+
+      <p class="tip">Show the statement with 3 bottles and walls at 84&deg;, then press &minus; three times to reach 82.5&deg; and look closely at the top layer. Back at 84&deg;, set the size to 0% and drag the middle bottle all the way to one side.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/SlantedRack.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="slanted-rack-core.js"></script>
+<script src="slanted-rack.js"></script>
+</body>
+</html>
