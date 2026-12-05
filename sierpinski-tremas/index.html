@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sierpinski Tremas &mdash; coolmaths</title>
+<meta name="description" content="Cut the middle out of a triangle, then cut the middle out of each of the three corners that remain, again and again. How much of the triangle is left, and what does the leftover look like?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/sierpinski-tremas/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Sierpinski Tremas">
+<meta property="og:description" content="Cut the middle out of a triangle, then cut the middle out of each of the three corners that remain, again and again. How much of the triangle is left, and what does the leftover look like?">
+<meta property="og:url" content="https://coolmaths.ai/sierpinski-tremas/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    margin: 0 auto;
+    padding: 0.6rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  /* A full-board target so a click anywhere that is not a handle reveals the
+     address of the little triangle under it. Everything drawn on top lets the
+     pointer fall through to this rect. */
+  #board .board-hit { fill: var(--stage); stroke: none; pointer-events: all; }
+  #board .tri-side { fill: none; stroke: var(--ink); stroke-width: 2; pointer-events: none; }
+  #board .geom-layer-gasket path { fill: var(--accent); stroke: none; pointer-events: none; }
+  /* colour-mix gives nine shades of the theme accent, from solid (deepest) to
+     faint (the outermost level); the plain var(--accent) above is a fallback. */
+  #board .geom-layer-gasket .lv0 { fill: color-mix(in srgb, var(--accent) 95%, var(--stage)); }
+  #board .geom-layer-gasket .lv1 { fill: color-mix(in srgb, var(--accent) 85%, var(--stage)); }
+  #board .geom-layer-gasket .lv2 { fill: color-mix(in srgb, var(--accent) 76%, var(--stage)); }
+  #board .geom-layer-gasket .lv3 { fill: color-mix(in srgb, var(--accent) 67%, var(--stage)); }
+  #board .geom-layer-gasket .lv4 { fill: color-mix(in srgb, var(--accent) 58%, var(--stage)); }
+  #board .geom-layer-gasket .lv5 { fill: color-mix(in srgb, var(--accent) 50%, var(--stage)); }
+  #board .geom-layer-gasket .lv6 { fill: color-mix(in srgb, var(--accent) 43%, var(--stage)); }
+  #board .geom-layer-gasket .lv7 { fill: color-mix(in srgb, var(--accent) 37%, var(--stage)); }
+  #board .geom-layer-gasket .lv8 { fill: color-mix(in srgb, var(--accent) 31%, var(--stage)); }
+  #board .reveal-outline { fill: none; stroke: var(--good); stroke-width: 2.5; stroke-linejoin: round; pointer-events: none; }
+  #board .vlabel { fill: var(--text); font-size: 0.9rem; font-weight: 700; pointer-events: none; }
+  #board .addr-label { fill: var(--accent); font-size: 1.05rem; font-weight: 700; text-anchor: middle; pointer-events: none; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { align-items: center; }
+  .controls button { min-height: 2.5rem; min-width: 2.5rem; }
+  #stepsInput { width: 3.5rem; max-width: 100%; min-height: 2.5rem; text-align: center; }
+  #colorBox { width: 1.15rem; height: 1.15rem; }
+</style>
+</head>
+<body data-game="sierpinski-tremas" data-kind="demo">
+<main id="main">
+  <h1>Sierpinski Tremas</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#series">Infinite Series</a><a class="tag" href="../index.html#limits">Limits</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Keep cutting the middle out of a triangle and watch the little triangles that are left.<br>
+    <strong>How to play:</strong> Drag the three corner dots, choose how many steps and whether to colour them, and click a small triangle to read its address.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 420 320" role="group"
+         aria-label="A triangle whose middle can be removed again and again, with three draggable corners"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="minusBtn" type="button" aria-label="One fewer step">&minus;</button>
+    <label for="stepsInput">Steps</label>
+    <input id="stepsInput" type="number" min="0" max="8" step="1" value="5" aria-label="Number of steps, from 0 to 8">
+    <button id="plusBtn" type="button" aria-label="One more step">+</button>
+    <label><input id="colorBox" type="checkbox" aria-label="Colour the levels differently">Colorful</label>
+    <button id="newBtn" type="button" class="primary" aria-label="Reset the picture">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Keep cutting the middle out of every triangle and the picture gets stranger: there are fewer and fewer pieces covering less and less area, yet something is always left. This left-over set is the <a class="wiki-term" data-wiki="Sierpinski_triangle" href="https://en.wikipedia.org/wiki/Sierpinski_triangle" target="_blank" rel="noopener">Sierpinski gasket</a>, one of the first <a class="wiki-term" data-wiki="Fractal" href="https://en.wikipedia.org/wiki/Fractal" target="_blank" rel="noopener">fractals</a> anyone meets.</p>
+
+      <h2>Halve, remove, repeat</h2>
+      <p>Joining the midpoints splits a triangle into four equal small triangles of the same shape. Throw away the middle one and three stay; do it again to each of those and nine stay, then twenty-seven. After <code>k</code> steps there are <code>3^k</code> triangles, each with <code>4^-k</code> of the starting area, so the area left is <code>(3/4)^k</code> &mdash; a <a class="wiki-term" data-wiki="Geometric_series" href="https://en.wikipedia.org/wiki/Geometric_series" target="_blank" rel="noopener">geometric series</a> that tends to <code>0</code>. The pieces removed have areas <code>1/4</code>, then <code>3/16</code>, then <code>9/64</code>, and so on: <code>1/4 + 3/16 + 9/64 + &hellip; = 1</code>. The first removed piece is <code>1/4</code> of the whole, and all of them together add back up to the whole triangle, exactly as the page says.</p>
+
+      <h2>Zero area, unbounded length</h2>
+      <p>The area <code>(3/4)^k</code> tends to <code>0</code>, but the total perimeter of all the small triangles is <code>(3/2)^k</code> times the starting perimeter, which grows without bound. A set can have no area and still be infinitely long. Its <a class="wiki-term" data-wiki="Hausdorff_dimension" href="https://en.wikipedia.org/wiki/Hausdorff_dimension" target="_blank" rel="noopener">fractal dimension</a> is <code>log 3 / log 2 &asymp; 1.585</code>, between a line's 1 and a plane's 2. In this it resembles the <a class="wiki-term" data-wiki="Cantor_set" href="https://en.wikipedia.org/wiki/Cantor_set" target="_blank" rel="noopener">Cantor set</a> in one dimension.</p>
+
+      <h2>Addresses are paths, not a ruler</h2>
+      <p>Number the three corners 1 (bottom left), 2 (bottom right) and 3 (top). Each step keeps one corner, halves the triangle, and appends that digit, so a small triangle's address is the string of corners you kept &mdash; the applet reveals it when you click. <strong>One correction to a tempting reading of the page:</strong> its list <code>11, 12, 21, 22</code> does run left to right along one bottom row, but the last digit is <em>not</em> a step to the right in general. Inside any one parent, 1 is the bottom-left child, 2 the bottom-right child, and 3 is the <em>top</em> child, as the <a class="wiki-term" data-wiki="Iterated_function_system" href="https://en.wikipedia.org/wiki/Iterated_function_system" target="_blank" rel="noopener">three shrinking maps</a> show. So the three children of <code>31</code> named <code>311</code> and <code>312</code> are the two side-by-side bottom triangles, and <code>313</code> is the top triangle above them &mdash; horizontally between the other two rather than off to their right.</p>
+
+      <h2>Why the left-over set is not empty</h2>
+      <p>Leave the removed <em>tremas</em> open and keep the remaining triangles closed: each <code>T_k</code> is <a class="wiki-term" data-wiki="Compact_space" href="https://en.wikipedia.org/wiki/Compact_space" target="_blank" rel="noopener">compact</a> and they sit one inside the next, so any finite bunch overlaps and so does the whole infinite family. <strong>A second correction:</strong> a triangle's centre (its centroid) is exactly the trema cut away at the next step, so it is <em>not</em> a point of the gasket. The points that survive are the corners and everything named by an endless address such as <code>11111&hellip;</code>; there is a whole continuum of them, just as the page says. The page is right that the gasket is not empty &mdash; but it is the corners, not the middles, that stay.</p>
+
+      <p class="tip">Try 0 steps, then 8: count the little triangles, and watch the corners (addresses like <code>111&hellip;</code>) stay put while the middles vanish. Click a small triangle to read its address, then drag a corner and see the whole pattern move with it.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/SierpinskiTremas.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="sierpinski-tremas-core.js"></script>
+<script src="sierpinski-tremas.js"></script>
+</body>
+</html>
