@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Six Concyclic Points II &mdash; coolmaths</title>
+<meta name="description" content="A triangle, the circle inside it, and one extra line through a corner. Can you spot the six points that always land on a single circle?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/six-concyclic-points-2/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Six Concyclic Points II">
+<meta property="og:description" content="A triangle, the circle inside it, and one extra line through a corner. Can you spot the six points that always land on a single circle?">
+<meta property="og:url" content="https://coolmaths.ai/six-concyclic-points-2/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The board is the applet's 500x418 canvas, scaled to fit. */
+  #stage {
+    width: 100%;
+    max-width: 36rem;
+    padding: 0.5rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; overflow: hidden; }
+  #board .body { fill: transparent; stroke: none; cursor: move; }
+  #board .body:focus { outline: none; }
+  #board .body:focus-visible { outline: none; fill: var(--highlight); fill-opacity: 0.3; }
+  #board .incircle { fill: var(--highlight); stroke: var(--ink); stroke-width: 1.2; pointer-events: none; }
+  #board .six { fill: var(--good); fill-opacity: 0.16; stroke: var(--good); stroke-width: 2.5; pointer-events: none; }
+  #board line, #board path { fill: none; pointer-events: none; }
+  #board .side { stroke: var(--ink); stroke-width: 1.8; }
+  #board .long { stroke: var(--muted); stroke-width: 1.2; }
+  #board .altitude { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 5; }
+  #board .tick { stroke: var(--accent); stroke-width: 2; }
+  #board .arc { stroke: var(--accent); stroke-width: 1.5; }
+  #board .dot { fill: var(--ink); stroke: var(--stage); stroke-width: 1.5; pointer-events: none; }
+  #board .dot.on { fill: var(--good); }
+  #board .corner { fill: var(--accent); stroke: var(--stage); stroke-width: 2; pointer-events: none; }
+  #board .pt-label {
+    fill: var(--text); font: 600 18px var(--font); pointer-events: none;
+    stroke: var(--stage); stroke-width: 3.5; paint-order: stroke; stroke-linejoin: round;
+  }
+  @media (max-width: 30rem) {
+    #board .pt-label { font-size: 21px; }
+  }
+  #board .geom-handle { fill: transparent; stroke: transparent; stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--accent); }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; white-space: normal; cursor: pointer; }
+  .controls input[type="checkbox"] { width: 1.2rem; height: 1.2rem; accent-color: var(--accent); }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="six-concyclic-points-2" data-kind="demo">
+<main id="main">
+  <h1>Six Concyclic Points II</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture to explore, not a game to win: can you spot which six dots always sit on one circle?<br>
+    <strong>How to play:</strong> Drag a corner of the triangle, or drag its inside to slide it (arrow keys work too). Tick the boxes to show names, circles, lines and a hint.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 418" role="group"
+         aria-label="Triangle ABC with points D, E and F on its sides and Y and Z on a line through A; the boxes below add circles, lines and names"></svg>
+  </div>
+
+  <div class="controls">
+    <label><input id="namesBox" type="checkbox"> Names</label>
+    <label><input id="premisesBox" type="checkbox"> Premises</label>
+    <label><input id="statement1Box" type="checkbox"> Statement 1</label>
+    <label><input id="statement2Box" type="checkbox"> Statement 2</label>
+    <label><input id="hintBox" type="checkbox"> Hint</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Take a triangle ABC and its <a class="wiki-term" data-wiki="Incircle_and_excircles" href="https://en.wikipedia.org/wiki/Incircle_and_excircles" target="_blank" rel="noopener">incircle</a>, with centre I, touching BC, CA and AB at D, E and F. Draw the line through A parallel to BC; let it meet DF at Y and DE at Z, and let E′ and F′ be the midpoints of DZ and DY. Then A, E, F, I, E′ and F′ all lie on one circle. This was Problem 10710 of the <em>American Mathematical Monthly</em> (1999), proposed by Bogdan Suceava.</p>
+
+      <h2>Four equal lengths</h2>
+      <p>Since YZ is parallel to BC, the angle EZA equals the angle EDC. The two <a class="wiki-term" data-wiki="Tangent_lines_to_circles" href="https://en.wikipedia.org/wiki/Tangent_lines_to_circles" target="_blank" rel="noopener">tangents</a> CD and CE from C are equal, so the angle EDC equals the angle DEC, which is the vertical angle of AEZ. So triangle AEZ is isosceles and <code>AE = AZ</code>. In the same way <code>AF = AY</code>. And AE = AF, being the two tangents from A:</p>
+      <blockquote><code>AY = AZ = AE = AF = (AB + AC − BC) / 2</code></blockquote>
+
+      <h2>Two right angles and an orthocentre</h2>
+      <p>A is the midpoint of YZ and E is as far from A as Y and Z are, so by <a class="wiki-term" data-wiki="Thales%27s_theorem" href="https://en.wikipedia.org/wiki/Thales%27s_theorem" target="_blank" rel="noopener">Thales' theorem</a> the angle YEZ is a right angle; so is YFZ. Hence YE and ZF are heights of triangle DYZ, and they meet at its <a class="wiki-term" data-wiki="Altitude_(triangle)" href="https://en.wikipedia.org/wiki/Altitude_(triangle)" target="_blank" rel="noopener">orthocentre</a> Hₐ. The third height, DHₐ, is perpendicular to YZ and therefore to BC. The radius ID is perpendicular to BC too, so D, I and Hₐ are in line.</p>
+      <p>The cut-the-knot page then says that the right angle DEHₐ, with D and E on the incircle, must stand on a diameter, which puts Hₐ on that circle. A right angle at E alone does not do that: every point of the line EY makes one. The missing words are that the line EHₐ meets the incircle again at the point opposite D, which lies on the line DI; Hₐ is on both lines, so it is that point. The conclusion stands: <code>DI = IHₐ</code>.</p>
+
+      <h2>A nine-point circle in disguise</h2>
+      <p>E and F are feet of heights of DYZ, and A is the midpoint of its side YZ. The circle through them is therefore the <a class="wiki-term" data-wiki="Nine-point_circle" href="https://en.wikipedia.org/wiki/Nine-point_circle" target="_blank" rel="noopener">nine-point circle</a> of DYZ. It also passes through the other two midpoints, E′ and F′, and through the midpoint of DHₐ, which is I. Because the angle AEI is a right angle, AI is a diameter of this circle.</p>
+      <p>Triangle DYZ is always acute, whatever ABC looks like: its angles at D, Y and Z are 90° less half of the angles A, B and C. So Hₐ always lies inside it.</p>
+
+      <h2>Are there always six points?</h2>
+      <p>Not six different ones. The page does not mention it, but when <code>AB = BC</code> the foot E lands on the midpoint E′, and when <code>AC = BC</code> F lands on F′. In an equilateral triangle both happen, and the “six points” are only four places. The circle is still there.</p>
+
+      <h2>What the checks found</h2>
+      <p>The logic test works the applet's method a second way and compares the two on more than 55,000 triangles. The six points, the four equal lengths, the equal angles, the right angles, <code>DI = IHₐ</code> and the nine-point circle all hold to rounding. The applet gives up on a point when two lines that should cross give a very small number in its arithmetic, so in very thin triangles some of the figure is missing; this page keeps that and says what is missing. It leaves out the construction when a side or height is under one unit, and, unlike the applet, keeps the corners on the board.</p>
+
+      <p class="tip">Tick “Statement 1” and make the three sides look equal. Watch E slide onto E′ and F onto F′.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/SixConcyclicPoints2.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="six-concyclic-points-2-core.js"></script>
+<script src="six-concyclic-points-2.js"></script>
+</body>
+</html>
