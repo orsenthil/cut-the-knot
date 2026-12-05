@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two Triples of Similar Triangles &mdash; coolmaths</title>
+<meta name="description" content="Nine dots make three matching blue triangles one way and three matching red triangles the other way. Drag any dot: why does the third triangle always fall into line?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/sim-tri/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Two Triples of Similar Triangles">
+<meta property="og:description" content="Nine dots make three matching blue triangles one way and three matching red triangles the other way. Drag any dot: why does the third triangle always fall into line?">
+<meta property="og:url" content="https://coolmaths.ai/sim-tri/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The board scales with its viewBox; every colour is a site token. */
+  #stage { width: 100%; max-width: 40rem; padding: 0.5rem; }
+  /* On a narrow screen the board keeps a usable size and slides sideways. */
+  #scroller { width: 100%; overflow-x: auto; overflow-y: hidden; }
+  #board { display: block; width: 100%; min-width: 22rem; height: auto; overflow: hidden; }
+  #swipe { display: none; margin: 0.25rem 0 0; color: var(--muted); font-size: 0.8rem; }
+  #board .row-tri { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linejoin: round; }
+  #board .col-tri { fill: none; stroke: var(--bad); stroke-width: 1.8; stroke-linejoin: round; }
+  #board .row-tri.lit { stroke-width: 4.5; fill: var(--accent); fill-opacity: 0.12; }
+  #board .col-tri.lit { stroke-width: 4.5; fill: var(--bad); fill-opacity: 0.12; }
+  #board .pt-dot { fill: var(--ink); }
+  #board .pt-label {
+    fill: var(--text); font: 600 1.15rem var(--font); text-anchor: middle; dominant-baseline: central;
+    paint-order: stroke; stroke: var(--stage); stroke-width: 4; pointer-events: none;
+  }
+  #board .geom-handle { touch-action: none; fill: var(--ink); fill-opacity: 0.1; stroke: var(--ink); stroke-opacity: 0.35; stroke-width: 1.5; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-opacity: 1; stroke-width: 5; }
+  @media (max-width: 34rem) {
+    #board .pt-label { font-size: 1.25rem; }
+    #swipe { display: block; }
+  }
+  #shapes { margin: 0.5rem 0 0; font-size: 0.9rem; }
+  #shapes div { margin-top: 0.25rem; }
+  #shapes .blue { color: var(--accent); }
+  #shapes .red { color: var(--bad); }
+  .controls fieldset { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem 1rem; margin: 0; padding: 0; border: 0; min-width: 0; background: none; }
+  .controls legend { float: left; padding: 0; margin-right: 1rem; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.5rem; white-space: normal; cursor: pointer; }
+  .controls input[type="radio"] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+  .controls button { min-height: 2.5rem; }
+</style>
+</head>
+<body data-game="sim-tri" data-kind="demo">
+<main id="main">
+  <h1>Two Triples of Similar Triangles</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#algebra">Algebra</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture to explore, not a game to win: three blue triangles always match each other, and so do three red ones.<br>
+    <strong>How to play:</strong> Drag any dot, or select it and use the arrow keys. Choose ABC to change the blue shape, or 123 to change the red shape.
+  </div>
+
+  <div id="stage" class="stage">
+    <div id="scroller">
+    <svg id="board" viewBox="0 0 600 420" role="group"
+         aria-label="Nine movable points forming three blue triangles A B C and three red triangles 1 2 3"></svg>
+    </div>
+    <p id="swipe">Swipe an empty part of the picture to see its edges.</p>
+    <div id="shapes">
+      <div><strong class="blue">Blue angles:</strong> <span id="blueAngles"></span></div>
+      <div><strong class="red">Red angles:</strong> <span id="redAngles"></span></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <fieldset>
+      <legend>Highlight</legend>
+      <label><input type="radio" name="mode" value="abc" checked> ABC (blue)</label>
+      <label><input type="radio" name="mode" value="123"> 123 (red)</label>
+    </fieldset>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Nine points make a square table. Read it across and you get three blue triangles, A&#8321;B&#8321;C&#8321;, A&#8322;B&#8322;C&#8322; and A&#8323;B&#8323;C&#8323;. Read it down and you get three red ones, A&#8321;A&#8322;A&#8323;, B&#8321;B&#8322;B&#8323; and C&#8321;C&#8322;C&#8323;. If the first two blue triangles are <a class="wiki-term" data-wiki="Similarity_(geometry)" href="https://en.wikipedia.org/wiki/Similarity_(geometry)" target="_blank" rel="noopener">similar</a> with the same orientation (no mirror image), and the three red ones are built on their matching corners with one shared shape, then the third blue triangle has the blue shape too.</p>
+
+      <h2>One number for each shape</h2>
+      <p>Treat each point as a <a class="wiki-term" data-wiki="Complex_number" href="https://en.wikipedia.org/wiki/Complex_number" target="_blank" rel="noopener">complex number</a>. A red triangle of a fixed shape always has its third corner at</p>
+      <blockquote><code>X&#8323; = (1 &minus; &mu;)&middot;X&#8321; + &mu;&middot;X&#8322;</code></blockquote>
+      <p>with the same complex number <code>&mu;</code> for X = A, B and C. So the whole third blue triangle is a fixed mixture of the first two. If the second is the first turned, stretched and slid, <code>z &rarr; a&middot;z + b</code>, then the third is <code>z &rarr; ((1 &minus; &mu;) + &mu;a)&middot;z + &mu;b</code>: the same kind of move, so the same shape. The setup reads the same with rows and columns swapped, which is why the 123 switch works exactly like the ABC one. When <code>&mu;</code> is a real number the red triangles are flat, X&#8323; simply divides the segment X&#8321;X&#8322; in a fixed ratio, and this is the Fundamental Theorem of Directly Similar Figures. The page's remark is that the result is that theorem with real coefficients replaced by complex ones.</p>
+
+      <h2>The spiral that carries one triangle to another</h2>
+      <p>The page's own proof: if the two blue triangles are slid copies, the third is a slid copy as well. Otherwise exactly one <a class="wiki-term" data-wiki="Spiral_similarity" href="https://en.wikipedia.org/wiki/Spiral_similarity" target="_blank" rel="noopener">spiral similarity</a> (a turn and a stretch about a centre O) takes the first to the second. Then <code>OA&#8322;/OA&#8321; = OB&#8322;/OB&#8321; = OC&#8322;/OC&#8321;</code> and the three angles at O are equal, so triangles A&#8321;OA&#8322;, B&#8321;OB&#8322; and C&#8321;OC&#8322; are similar. Adding the matching red triangles keeps that match, and a second spiral about O takes the first blue triangle to the third. Read the angles as turns with a direction. One small gap: if O happens to be a corner (say the two triangles share A), the ratio <code>OA&#8322;/OA&#8321;</code> is 0/0 and that sentence says nothing about A, though the result for the triangle still holds.</p>
+
+      <h2>An exception the page leaves out</h2>
+      <p>The page says A&#8323;B&#8323;C&#8323; <em>will be</em> similar to ABC. It can instead shrink to a single point. That happens exactly when <code>(1 &minus; &mu;) + &mu;a = 0</code>. For example, let the second blue triangle be the first one turned a quarter turn, and let the red triangles be half squares with the right angle at corner 3, turned the matching way: all three of A&#8323;, B&#8323; and C&#8323; land on the centre of the turn. A half turn with X&#8323; at the middle of X&#8321;X&#8322; does the same. A point has no shape, so the claim, and the symmetric one for the red triangles, needs the words "unless it collapses to a point". Otherwise the checks confirmed every claim.</p>
+
+      <h2>What the applet does when you drag</h2>
+      <p>With ABC highlighted, the corner you move changes the shape of its own blue triangle, and the same corner of the other two blue triangles moves to copy it; nothing else moves, and the red shape survives untouched. With 123 highlighted the roles swap. The port keeps that rule and the starting picture. It differs in a few places: dragged dots stay on the board (copied dots may still leave it); where the applet would divide by zero, because the two other corners of the highlighted triangle sit on each other, the move is refused, as is one that would fling a copy enormously far away; exactly flat triangles, which could give the applet an undefined angle, work; and there is a new Reset button and a readout of the angles.</p>
+
+      <p class="tip">Choose 123 and drag A&#8321; until A&#8321;A&#8322;A&#8323; is nearly flat. The three red triangles flatten together, and the blue ones still match.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/SimTri.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="sim-tri-core.js"></script>
+<script src="sim-tri.js"></script>
+</body>
+</html>
