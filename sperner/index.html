@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sperner's Lemma &mdash; coolmaths</title>
+<meta name="description" content="Cut a triangle into smaller ones and mark every dot A, B or C. If the sides keep a simple rule, can you ever avoid making a small triangle with all three letters?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/sperner/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Sperner's Lemma">
+<meta property="og:description" content="Cut a triangle into smaller ones and mark every dot A, B or C. If the sides keep a simple rule, can you ever avoid making a small triangle with all three letters?">
+<meta property="og:url" content="https://coolmaths.ai/sperner/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; padding: 0.4rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: manipulation; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; border-radius: 8px; }
+  #board .complete { fill: var(--bad); fill-opacity: 0.35; }
+  #board .tri { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-linejoin: round; }
+  #board .side { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+  #board .dot { stroke-width: 2.2; fill: var(--card); }
+  #board .dot-A { stroke: var(--accent); }
+  #board .dot-B { stroke: var(--good); }
+  #board .dot-C { stroke: var(--ink); stroke-dasharray: 4 1.6; }
+  #board .offender { fill: none; stroke: var(--bad); stroke-width: 2; stroke-dasharray: 3.5 2.5; }
+  #board .letter { fill: var(--text); font: 700 12px var(--font); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  #board .letter.big { font-size: 15px; }
+  #board .cursor { display: none; fill: none; stroke: var(--accent); stroke-width: 2.4; pointer-events: none; }
+  #board:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  #board:focus .cursor { display: inline; }
+  #board.by-pointer:focus { outline: none; }
+  #board.by-pointer:focus .cursor { display: none; }
+  .controls { flex-wrap: wrap; gap: 0.4rem 1rem; }
+  .controls > * { min-width: 0; max-width: 100%; }
+  .controls fieldset { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem 0.9rem; margin: 0; padding: 0; border: 0; }
+  .controls legend { float: left; margin-right: 0.4rem; padding: 0; color: var(--muted); }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; min-width: 2.75rem; cursor: pointer; }
+  .controls input { width: 1.3rem; height: 1.3rem; margin: 0; accent-color: var(--accent); }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+</style>
+</head>
+<body data-game="sperner" data-kind="demo">
+<main id="main">
+  <h1>Sperner's Lemma</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#parity">Parity</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#graph-theory">Graph Theory</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Cut a big triangle into small ones with lettered dots, and watch for the shaded triangles that have all three letters A, B and C.<br>
+    <strong>How to play:</strong> Pick a letter and press inside the triangle or on its side to add a dot, or press a dot to change its letter. On a keyboard, move the cross with the arrow keys (Shift for tiny steps) and press Enter.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="10 34 380 350" tabindex="0" role="application"
+         aria-label="The triangle of lettered dots. Arrow keys move the cross, Shift for tiny steps, Enter adds or changes a dot, and the keys A, B and C pick a letter."></svg>
+    <div id="where" class="sr-only" aria-live="polite"></div>
+  </div>
+
+  <div class="controls">
+    <fieldset>
+      <legend>New dot:</legend>
+      <label><input type="radio" name="letter" value="0" checked> A</label>
+      <label><input type="radio" name="letter" value="1"> B</label>
+      <label><input type="radio" name="letter" value="2"> C</label>
+    </fieldset>
+    <label for="snapCheck"><input id="snapCheck" type="checkbox" checked> Snap to sides</label>
+    <button id="newBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Call a labelling a <em>Sperner labelling</em> when the three big corners carry three different letters and every dot on a side uses the letter of one of that side's two ends. Dots inside may carry anything. <a class="wiki-term" data-wiki="Sperner's_lemma" href="https://en.wikipedia.org/wiki/Sperner%27s_lemma" target="_blank" rel="noopener">Sperner's lemma</a> says that then some small triangle has all three letters. In fact the number of such complete triangles is odd.</p>
+
+      <h2>Doors in the walls</h2>
+      <p>Think of every small triangle as a room, and of every edge with ends A and B as a door. A complete room has exactly one door. Any other room has none or two. So, counting doors room by room, the total is odd exactly when the number of complete rooms is odd. But that total counts each inner door twice, once from each side, and each door in the outer wall once. This is a <a class="wiki-term" data-wiki="Parity_(mathematics)" href="https://en.wikipedia.org/wiki/Parity_(mathematics)" target="_blank" rel="noopener">parity</a> argument: the number of complete triangles and the number of AB edges on the outline are both odd or both even, for <em>every</em> labelling.</p>
+      <p>The same idea gives the version on a sphere that the original's Explanation page quotes from James Tanton: with no outer wall at all, the number of ABC triangles is always even. The test confirms it on every labelling of the octahedron and the icosahedron.</p>
+
+      <h2>Only one side matters</h2>
+      <p>In a Sperner labelling the side from corner A to corner B is the only side that can hold an AB edge. Walk along it. Let <code>b</code> be the number of segments with different ends, <code>a</code> the number of segments marked A at both ends, and <code>c</code> the number of A dots strictly between the corners. Counting the A ends of all segments in two ways gives</p>
+      <blockquote><code>2a + b = 2c + 1</code></blockquote>
+      <p>so <code>b</code> is odd. Therefore the number of complete triangles is odd, and an odd number is never zero. Break a side rule (turn on a side dot until it gets a dashed ring) or give two big corners the same letter, and the promise is gone: the count may be even, even zero.</p>
+
+      <h2>Counting with a sign</h2>
+      <p>Count a complete triangle as <code>+1</code> if A, B, C run counterclockwise round it and <code>&minus;1</code> if they run clockwise; call the sum the <em>content</em>. Walk counterclockwise round the outline and count each AB edge <code>+1</code> if you meet A first and <code>&minus;1</code> if you meet B first; call that the <em>index</em>. The page's Index Lemma says <code>content = index</code> for any labelling of a <a class="wiki-term" data-wiki="Triangulation_(topology)" href="https://en.wikipedia.org/wiki/Triangulation_(topology)" target="_blank" rel="noopener">triangulation</a>, because inner edges are walked once each way and cancel. The test confirms it on every labelling of several triangulations.</p>
+
+      <h2>A fixed point, with a missing condition</h2>
+      <p>The Explanation page uses the lemma to prove <a class="wiki-term" data-wiki="Brouwer_fixed-point_theorem" href="https://en.wikipedia.org/wiki/Brouwer_fixed-point_theorem" target="_blank" rel="noopener">Brouwer's fixed point theorem</a>: a continuous map of a triangle into itself leaves some point where it was. Each point gets a letter from the direction it moves in: A for east or northeast, B for west or northwest, A or B for due north, and C otherwise. In ever finer triangulations the complete triangles close in on a point that cannot be moving in any direction.</p>
+      <p><strong>Correction.</strong> The page asks only that the base be horizontal with the third corner above it, and says this labelling is a Sperner labelling. That needs both angles at the base to be less than a right angle. If the left one is obtuse, a point on the left side can move northwest and be labelled B, which that side does not allow. If it is exactly a right angle, a point on the left side can move due north, so choosing B at random is wrong there. Putting the longest side at the bottom repairs both.</p>
+
+      <h2>How this follows the original</h2>
+      <p>As in the original applet, a new dot very close to an edge (within 2 of its units) is treated as lying on that edge, and you may relabel any dot, the big corners included. Three things are added. <em>Snap to sides</em> moves a press near a side onto it (untick it for the applet's exact aim), a finger tap near a dot changes that dot, and the status line says whether the side rules hold. One flaw is repaired: in a very thin corner the applet's edge rule could leave triangles lying on top of each other, or a dot joined to nothing, so there the rule is applied to fewer edges.</p>
+
+      <p class="tip">Try to get rid of every shaded triangle while keeping the side rules. Then give one side dot a forbidden letter and try again.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/SpernerLemma.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="sperner-core.js"></script>
+<script src="sperner.js"></script>
+</body>
+</html>
