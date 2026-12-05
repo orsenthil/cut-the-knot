@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Speranza's Pythagoras &mdash; coolmaths</title>
+<meta name="description" content="Stretch one side of a right triangle until it is as long as the slanted side, then cut the new square into nine pieces. Can you see why the two small squares add up to the big one?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/speranza-pyth/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Speranza's Pythagoras">
+<meta property="og:description" content="Stretch one side of a right triangle until it is as long as the slanted side, then cut the new square into nine pieces. Can you see why the two small squares add up to the big one?">
+<meta property="og:url" content="https://coolmaths.ai/speranza-pyth/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; padding: 0.25rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .sq-c { fill: var(--good); fill-opacity: 0.22; }
+  #board .sq-b { fill: var(--bad); fill-opacity: 0.22; }
+  #board .sq-a { fill: var(--accent); fill-opacity: 0.28; }
+  #board .four-r { fill: color-mix(in srgb, var(--accent) 50%, var(--bad)); fill-opacity: 0.36; }
+  #board .four-q { fill: var(--highlight); }
+  #board .triangle { fill: none; stroke: var(--ink); stroke-width: 3.2; stroke-linejoin: round; }
+  #board .solid { stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; }
+  #board .cut { stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 6 4; }
+  #board .mark { fill: none; stroke: var(--good); stroke-width: 2.4; }
+  #board .dot { fill: var(--muted); }
+  #board .point-label, #board .area-label {
+    fill: var(--text); font: 700 1.1rem var(--font); pointer-events: none;
+    text-anchor: middle; dominant-baseline: central;
+    paint-order: stroke; stroke: var(--stage); stroke-width: 3; stroke-linejoin: round;
+  }
+  #board .area-label { font-weight: 500; font-style: italic; }
+  #board .area-label .sub { font-size: 0.75em; }
+  /* The clear ring around each dot makes it as wide as a fingertip. */
+  #board .geom-handle { fill: var(--accent); stroke: transparent; stroke-width: 20; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--focus); stroke-width: 14; }
+  .controls { flex-wrap: wrap; gap: 0.4rem 1.2rem; }
+  .controls > * { min-width: 0; max-width: 100%; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; cursor: pointer; }
+  .controls input[type="checkbox"] { width: 1.4rem; height: 1.4rem; accent-color: var(--accent); }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  #status { overflow-wrap: anywhere; }
+</style>
+</head>
+<body data-game="speranza-pyth" data-kind="demo">
+<main id="main">
+  <h1>Speranza&rsquo;s Pythagoras</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#area">Area</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a moving picture, not a game: the two smaller squares on a corner-shaped triangle always fill as much room as the big square.<br>
+    <strong>How to play:</strong> Drag the three big dots, or use the arrow keys. Tick the boxes to show names, a hint and colours.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 468" role="group"
+         aria-label="A right triangle ABC with squares on its sides and a square on side BC stretched to B prime"></svg>
+  </div>
+
+  <div class="controls">
+    <label for="namesCheck"><input id="namesCheck" type="checkbox"> Names</label>
+    <label for="hintCheck"><input id="hintCheck" type="checkbox"> Hint</label>
+    <label for="colorCheck"><input id="colorCheck" type="checkbox"> Colour</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This proof of the <a class="wiki-term" data-wiki="Pythagorean_theorem" href="https://en.wikipedia.org/wiki/Pythagorean_theorem" target="_blank" rel="noopener">Pythagorean theorem</a> is due to Gaetano Speranza. The right angle is at C. Write <code>a = BC</code>, <code>b = CA</code> and <code>c = AB</code> for the sides, and <code>Qa</code>, <code>Qb</code>, <code>Qc</code> for the squares on them (and for their areas). The aim is <code>Qa + Qb = Qc</code>.</p>
+
+      <h2>Lay the long side along a short one</h2>
+      <p>Stretch BC past C to a point B&prime; with <code>BB&prime; = AB = c</code>. Then ABB&prime; is an <a class="wiki-term" data-wiki="Isosceles_triangle" href="https://en.wikipedia.org/wiki/Isosceles_triangle" target="_blank" rel="noopener">isosceles triangle</a>, so its height BH is also a median: H is the middle of AB&prime;. A square on BB&prime; is exactly as big as <code>Qc</code>, but it stands straight, with its sides parallel to the legs of ABC.</p>
+
+      <h2>A height with two descriptions</h2>
+      <p>Let <code>h</code> be the distance from H down to the line BB&prime;. H is halfway from A to B&prime;, so it is half as far from that line as A is: <code>h = b/2</code>. Its foot is also halfway from C to B&prime;. With <code>m = (c &minus; a)/2</code>, the foot cuts BB&prime; into pieces of lengths <code>a + m</code> and <code>m</code>.</p>
+      <p>The triangle BHB&prime; has a right angle at H, so the <a class="wiki-term" data-wiki="Geometric_mean_theorem" href="https://en.wikipedia.org/wiki/Geometric_mean_theorem" target="_blank" rel="noopener">geometric mean theorem</a> (two <a class="wiki-term" data-wiki="Similarity_(geometry)" href="https://en.wikipedia.org/wiki/Similarity_(geometry)" target="_blank" rel="noopener">similar triangles</a>, no Pythagoras needed) gives</p>
+      <blockquote><code>h&sup2; = (a + m)&middot;m = am + m&sup2;</code></blockquote>
+
+      <h2>Nine pieces</h2>
+      <p>The dashed lines cut the square on BB&prime; into the square <code>Qa</code>, four rectangles <code>R</code> measuring <code>a</code> by <code>m</code>, and four little squares <code>Q</code> measuring <code>m</code> by <code>m</code>. So</p>
+      <blockquote><code>Qc = Qa + 4R + 4Q = Qa + 4am + 4m&sup2; = Qa + 4h&sup2; = Qa + Qb</code></blockquote>
+      <p>since <code>4h&sup2; = (2h)&sup2; = b&sup2;</code>. Speranza&rsquo;s own remark is that every area he works out has its sides parallel to the legs: the only slanted side of ABC, the hypotenuse, has been swung down onto one of them. The slanted lines AB&prime; and BH are still needed, but only to compare lengths.</p>
+
+      <h2>What was checked, and what differs</h2>
+      <p>The logic test confirms the page&rsquo;s statements for all 40,000 triangles with whole-number legs from 1 to 200: H is the middle of AB&prime;, <code>h = b/2</code>, <code>h&sup2; = (a + m)m</code>, the nine pieces fill the square on BB&prime; without gaps or overlaps, and <code>Qa + Qb = Qc</code>. As in the original, A moves only up and down, B only left and right, and C carries both along, so the angle at C stays square. Unlike the original, a corner stops before the picture would leave the board; a flat triangle shows no construction (the original left the last drawing behind); pieces too small to hold a name go without one; and Reset is new.</p>
+
+      <p class="tip">Tick Colour, then make <code>a</code> very short. The little squares <code>Q</code> grow: how large can <code>4Q</code> get compared with <code>4R</code>?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/SperanzaPyth.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="speranza-pyth-core.js"></script>
+<script src="speranza-pyth.js"></script>
+</body>
+</html>
