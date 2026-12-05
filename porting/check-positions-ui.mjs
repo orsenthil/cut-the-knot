@@ -1652,6 +1652,16 @@ const GAMES = {
     await page.fill("#sharesIn", "0.52"); await page.dispatchEvent("#sharesIn", "change");
     await page.click("#nextBtn");
   },
+  "shadow": (page) => dragFirstHandle(page),
+  "shear-transform": (page) => dragFirstHandle(page),
+  "shepard": (page) => dragFirstHandle(page),
+  "shutrick-simson": (page) => dragFirstHandle(page),
+  "sierpinski-curve": (page) => dragFirstHandle(page),
+  "sierpinski-gasket-addressing": (page) => dragFirstHandle(page),
+  "sierpinski-tremas": (page) => dragFirstHandle(page),
+  "similar-triangles": (page) => dragFirstHandle(page),
+  "simple-pascal": (page) => dragFirstHandle(page),
+  "simpson": (page) => dragFirstHandle(page),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */

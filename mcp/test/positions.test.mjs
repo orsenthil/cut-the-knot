@@ -11673,6 +11673,33 @@ check("a nonsense position throws, for my_position to report", threw);
     lost.parityRuleApplies === false && onO.parityRuleApplies === false && onO.circles[2].touchingPointOnC === null);
 }
 
+/* The Shadow-to-Simpson batch: every new reader answers for the example its
+ * page saved, its documented actions run on the real core, and a stale state
+ * version is refused. */
+const shadowToSimpson = ["shadow", "shear-transform", "shepard", "shutrick-simson",
+  "sierpinski-curve", "sierpinski-gasket-addressing", "sierpinski-tremas",
+  "similar-triangles", "simple-pascal", "simpson"];
+for (const slug of shadowToSimpson) {
+  const example = examples[slug];
+  const pos = read[slug];
+  check(`${slug}: the page's example is read`, !!example && !!pos && typeof pos === "object");
+  const specs = gameModules[slug].actions();
+  const names = Object.keys(specs);
+  check(`${slug}: has documented actions`, names.length >= 1 && names.every((n) =>
+    typeof specs[n].describe === "string" && typeof specs[n].args === "string" && typeof specs[n].run === "function"));
+  for (const name of names) {
+    let out;
+    try { out = runGameLogic(slug, name, JSON.parse(specs[name].args)); } catch { out = null; }
+    check(`${slug}/${name}: the documented example runs on the real core`, out !== null && out !== undefined);
+  }
+  let refused = false;
+  try {
+    const stale = describePosition(slug, example.state, 2);
+    refused = stale === null || stale === undefined;
+  } catch { refused = true; }
+  check(`${slug}: a stale state version is refused`, refused);
+}
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);

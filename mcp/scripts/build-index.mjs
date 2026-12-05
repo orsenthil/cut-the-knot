@@ -1118,6 +1118,16 @@ const CORE_GLOBALS = {
   "rusty-compass/rusty-compass-core.js": ["RustyCompassCore"],
   "sangaku-iterations/sangaku-iterations-core.js": ["SangakuIterationsCore"],
   "real-cross-tessellation/real-cross-tessellation-core.js": ["RealCrossTessellationCore"],
+  "shadow/shadow-core.js": ["ShadowCore"],
+  "shear-transform/shear-transform-core.js": ["ShearTransformCore"],
+  "shepard/shepard-core.js": ["ShepardCore"],
+  "shutrick-simson/shutrick-simson-core.js": ["ShutrickSimsonCore"],
+  "sierpinski-curve/sierpinski-curve-core.js": ["SierpinskiCurveCore"],
+  "sierpinski-gasket-addressing/sierpinski-gasket-addressing-core.js": ["SierpinskiGasketAddressingCore"],
+  "sierpinski-tremas/sierpinski-tremas-core.js": ["SierpinskiTremasCore"],
+  "similar-triangles/similar-triangles-core.js": ["SimilarTrianglesCore"],
+  "simple-pascal/simple-pascal-core.js": ["SimplePascalCore"],
+  "simpson/simpson-core.js": ["SimpsonCore"],
 };
 
 const games = [];
