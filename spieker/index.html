@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Cleavance Center &mdash; coolmaths</title>
+<meta name="description" content="Three lines start at the middles of a triangle's sides and each cuts its edge in half. Why do all three cross at a single point?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/spieker/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="The Cleavance Center">
+<meta property="og:description" content="Three lines start at the middles of a triangle's sides and each cuts its edge in half. Why do all three cross at a single point?">
+<meta property="og:url" content="https://coolmaths.ai/spieker/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.5rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .tri-body { fill: var(--accent); fill-opacity: 0.05; cursor: move; }
+  #board .tri-side { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; pointer-events: none; }
+  #board .cleaver { stroke: var(--accent); stroke-width: 3.4; stroke-linecap: round; pointer-events: none; }
+  #board .bisector { stroke: var(--muted); stroke-width: 1.8; stroke-dasharray: 7 5; pointer-events: none; }
+  #board .angle-arc { fill: none; stroke: var(--ink); stroke-width: 1.6; pointer-events: none; }
+  #board .tick { stroke: var(--ink); stroke-width: 1.8; pointer-events: none; }
+  #board .medial { fill: none; stroke: var(--good); stroke-width: 2; pointer-events: none; }
+  #board .incircle { fill: none; stroke: var(--good); stroke-width: 2.4; pointer-events: none; }
+  #board .mid-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; pointer-events: none; }
+  #board .end-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 1.5; pointer-events: none; }
+  #board .center-dot { fill: var(--accent); stroke: var(--ink); stroke-width: 3; pointer-events: none; }
+  #board .glabel {
+    fill: var(--text); font-family: var(--font); font-size: 22px; font-weight: 600;
+    text-anchor: middle; dominant-baseline: central; pointer-events: none;
+    paint-order: stroke; stroke: var(--stage); stroke-width: 4px; stroke-linejoin: round;
+  }
+  /* The wide, see-through rim makes each corner easy to catch with a finger. */
+  #board .geom-handle {
+    fill: var(--accent); fill-opacity: 0.2; stroke: var(--accent); stroke-opacity: 0.001;
+    stroke-width: 14; cursor: grab;
+  }
+  #board .geom-handle:hover { fill-opacity: 0.35; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-opacity: 1; stroke-width: 5; }
+  .controls { flex-wrap: wrap; gap: 0.5rem 0.9rem; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.5rem; white-space: normal; cursor: pointer; }
+  .controls input[type="checkbox"] { width: 1.2rem; height: 1.2rem; accent-color: var(--accent); }
+  .controls button { min-height: 2.5rem; }
+</style>
+</head>
+<body data-game="spieker" data-kind="demo">
+<main id="main">
+  <h1>The Cleavance Center</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture to explore: three thick lines start from the middles of a triangle's sides, and they always cross at one point.<br>
+    <strong>How to play:</strong> Drag a corner or the inside of the triangle, or pick a corner and use the arrow keys. Tick the boxes to show more.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="-12 -12 624 442" role="group"
+         aria-label="Triangle ABC with its three cleavers, each running from the middle of a side to another side"></svg>
+  </div>
+
+  <div class="controls">
+    <label><input id="namesBox" type="checkbox"> names</label>
+    <label><input id="premiseBox" type="checkbox"> premise</label>
+    <label><input id="statementBox" type="checkbox"> statement</label>
+    <label><input id="circleBox" type="checkbox"> circle</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Start at the middle of a side and draw a line parallel to the bisector of the opposite angle. This is a <a class="wiki-term" data-wiki="Cleaver_(geometry)" href="https://en.wikipedia.org/wiki/Cleaver_(geometry)" target="_blank" rel="noopener">cleaver</a>. Where it comes out, it has cut the edge of the triangle into two equal lengths (<a href="../cleaver/">The Cleaver</a> shows why). A triangle has three cleavers, and they always pass through one point.</p>
+
+      <h2>Why the three lines meet</h2>
+      <p>Join the three midpoints to get the <a class="wiki-term" data-wiki="Medial_triangle" href="https://en.wikipedia.org/wiki/Medial_triangle" target="_blank" rel="noopener">medial triangle</a> (tick "circle"). Each of its sides is parallel to a side of ABC. So its angle at the midpoint of BC has arms parallel to AB and AC, pointing the opposite ways, and it equals angle A. Its <a class="wiki-term" data-wiki="Bisection#Angle_bisector" href="https://en.wikipedia.org/wiki/Bisection#Angle_bisector" target="_blank" rel="noopener">bisector</a> is therefore parallel to the bisector of A. It also starts at the midpoint of BC, so it is the cleaver. The three cleavers of ABC are the three angle bisectors of the medial triangle, and angle bisectors meet at the <a class="wiki-term" data-wiki="Incenter" href="https://en.wikipedia.org/wiki/Incenter" target="_blank" rel="noopener">incenter</a>.</p>
+
+      <h2>The Spieker center</h2>
+      <p>That meeting point is the <a class="wiki-term" data-wiki="Spieker_center" href="https://en.wikipedia.org/wiki/Spieker_center" target="_blank" rel="noopener">Spieker center</a>, also called the cleavance center. If <code>a</code>, <code>b</code>, <code>c</code> are the lengths of the sides opposite A, B, C, it is</p>
+      <blockquote><code>S = ((b + c)A + (c + a)B + (a + b)C) / 2(a + b + c)</code></blockquote>
+      <p>Bend a uniform wire into the triangle and S is its <a class="wiki-term" data-wiki="Center_of_mass" href="https://en.wikipedia.org/wiki/Center_of_mass" target="_blank" rel="noopener">center of mass</a>: each side weighs as much as it is long and acts at its midpoint, which gives the same weights as the formula. The circle in the picture has half the radius of the circle inside ABC. S also lies halfway between the incenter of ABC and its <a class="wiki-term" data-wiki="Nagel_point" href="https://en.wikipedia.org/wiki/Nagel_point" target="_blank" rel="noopener">Nagel point</a>, on the <a href="../nagel-line/">Nagel line</a>.</p>
+
+      <h2>What was checked, and what comes from the applet</h2>
+      <p>The cut-the-knot page says that the cleavers are concurrent, that they meet at the incenter of the medial triangle, that each goes through a midpoint parallel to the opposite bisector, and that the medial triangle's sides are parallel to those of ABC. A program tested all of this on tens of thousands of triangles, leaving out those that are almost flat or tiny, and found no exception. It also compared this page's calculations with a second copy of the applet's own method.</p>
+      <p>Cutting the edge in half is not enough to go through S: a line from a corner can also halve the <a class="wiki-term" data-wiki="Perimeter" href="https://en.wikipedia.org/wiki/Perimeter" target="_blank" rel="noopener">perimeter</a>, and such lines usually miss it. As in the applet, three corners in one line give no cleavers and no meeting point, and in a sliver whose circle has a radius under a third of a unit, the circle can be drawn too small. The letters are the applet's: D, E, F are midpoints, P, R, T the far ends of the cleavers, and K, L, M (with "premise") the ends of the angle bisectors, named only when clear of a midpoint. The applet drags corners with the mouse only; the arrow keys and the Reset button are new.</p>
+
+      <p class="tip">Make two sides the same length. One cleaver swings round until it ends exactly at the corner between them. What happens when all three sides match?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Spieker.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="spieker-core.js"></script>
+<script src="spieker.js"></script>
+</body>
+</html>
