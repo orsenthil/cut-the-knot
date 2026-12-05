@@ -1662,6 +1662,18 @@ const GAMES = {
   "similar-triangles": (page) => dragFirstHandle(page),
   "simple-pascal": (page) => dragFirstHandle(page),
   "simpson": (page) => dragFirstHandle(page),
+  "sim-rect": (page) => dragFirstHandle(page),
+  "sim-tri": (page) => dragFirstHandle(page),
+  "sine-illusion": async (page) => {
+    await page.fill("#lengthInput", "20"); await page.dispatchEvent("#lengthInput", "input");
+  },
+  "six-concyclic-points": (page) => dragFirstHandle(page),
+  "six-concyclic-points-2": (page) => dragFirstHandle(page),
+  "six-incircles": (page) => dragFirstHandle(page),
+  "six-point-circle": (page) => dragFirstHandle(page),
+  "six-points-three-lines": (page) => dragFirstHandle(page),
+  "six-to-9-point-circle": (page) => dragFirstHandle(page),
+  "sixty-ninety": (page) => dragFirstHandle(page),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */

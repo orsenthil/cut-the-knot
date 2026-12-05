@@ -1128,6 +1128,16 @@ const CORE_GLOBALS = {
   "similar-triangles/similar-triangles-core.js": ["SimilarTrianglesCore"],
   "simple-pascal/simple-pascal-core.js": ["SimplePascalCore"],
   "simpson/simpson-core.js": ["SimpsonCore"],
+  "sim-rect/sim-rect-core.js": ["SimRectCore"],
+  "sim-tri/sim-tri-core.js": ["SimTriCore"],
+  "sine-illusion/sine-illusion-core.js": ["SineIllusionCore"],
+  "six-concyclic-points/six-concyclic-points-core.js": ["SixConcyclicPointsCore"],
+  "six-concyclic-points-2/six-concyclic-points-2-core.js": ["SixConcyclicPoints2Core"],
+  "six-incircles/six-incircles-core.js": ["SixIncirclesCore"],
+  "six-point-circle/six-point-circle-core.js": ["SixPointCircleCore"],
+  "six-points-three-lines/six-points-three-lines-core.js": ["SixPointsThreeLinesCore"],
+  "six-to-9-point-circle/six-to-9-point-circle-core.js": ["SixTo9PointCircleCore"],
+  "sixty-ninety/sixty-ninety-core.js": ["SixtyNinetyCore"],
 };
 
 const games = [];

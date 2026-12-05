@@ -11700,6 +11700,630 @@ for (const slug of shadowToSimpson) {
   check(`${slug}: a stale state version is refused`, refused);
 }
 
+// Similar Rectangles: the saved picture, the twin-of-itself point, the circles,
+// the run-away of a same-size copy, and forged input.
+{
+  const saved = examples["sim-rect"].state;
+  const pos = read["sim-rect"];
+  check("sim-rect: the page's saved picture is read",
+    pos?.kind === "point" && pos.ratio === 0.6 && pos.slider === 0.6 && pos.sliderMatchesTrueRatio === true &&
+    pos.turnDegrees === 1 && pos.moves === 1 && pos.pOnPicture === true && pos.pageTreatsAsParallel === false &&
+    Math.abs(pos.P.x - saved.point.x) < 1e-5 && Math.abs(pos.P.y - saved.point.y) < 1e-5 &&
+    Math.abs(pos.twinOfP.x - pos.P.x) < 1e-5 && Math.abs(pos.twinOfP.y - pos.P.y) < 1e-5);
+
+  const forgedDerived = describePosition("sim-rect", { ...saved, ratio: 9, kind: "identity", point: null }, 1);
+  check("sim-rect: saved derived fields are not trusted", forgedDerived.kind === "point" && forgedDerived.ratio === 0.6);
+
+  const specs = gameModules["sim-rect"].actions();
+  check("sim-rect: every documented example runs",
+    Object.keys(specs).length === 4 && Object.entries(specs).every(([n, a]) =>
+      typeof a.describe === "string" && !!runGameLogic("sim-rect", n, JSON.parse(a.args))));
+
+  const p = runGameLogic("sim-rect", "common_point", { x: 330, y: 230, ratio: 0.5, turnDegrees: 40 });
+  check("sim-rect/common_point: P is its own twin and distances shrink by the ratio",
+    Math.abs(p.twinOfP.x - p.P.x) < 1e-5 && p.distancesFromP.every((d) => Math.abs(d.toTwin - 0.5 * d.toCorner) < 1e-5) &&
+    p.pInsideBig === p.pInsideCopy);
+
+  const c = runGameLogic("sim-rect", "circles", { turnDegrees: 70, ratio: 0.5 });
+  check("sim-rect/circles: four circles through P, corner and twin, with the radius formula",
+    c.circles.length === 4 && c.circles.every((q) => q.missAtP < 1e-5 && q.missAtCorner < 1e-5 && q.missAtTwin < 1e-5 &&
+      Math.abs(q.circle.r - q.radiusFromFormula) < 1e-5));
+  check("sim-rect/circles: none for parallel sides", runGameLogic("sim-rect", "circles", { turnDegrees: 0 }).circles === null);
+
+  const n = runGameLogic("sim-rect", "nest", { turnDegrees: 40, steps: 8 });
+  check("sim-rect/nest: the nest closes on P",
+    n.trail.length === 9 && Math.abs(n.trail[8].distanceToP - n.trail[0].distanceToP * 0.6 ** 8) < 1e-4);
+
+  const away = runGameLogic("sim-rect", "run_away", { turns: [90, 10, 1, 0] });
+  check("sim-rect/run_away: P runs off and then is gone",
+    away.rows[0].distanceFromBoardCentre < away.rows[1].distanceFromBoardCentre &&
+    away.rows[1].distanceFromBoardCentre < away.rows[2].distanceFromBoardCentre &&
+    away.rows[2].onPicture === false && away.rows[3].kind === "translation" && away.rows[3].P === null);
+
+  // degenerate pictures the page can reach are described, not refused
+  const full = Math.hypot(saved.w, saved.h);
+  const same = describePosition("sim-rect", { ...saved, k: 100, r: full, theta: 0, x: 300, y: 195 }, 1);
+  const shifted = describePosition("sim-rect", { ...saved, k: 100, r: full, theta: 0, showCircles: true }, 1);
+  check("sim-rect: identity and translation are described",
+    same.kind === "identity" && same.P === null && shifted.kind === "translation" && shifted.circlesShown === false);
+  const reshaped = describePosition("sim-rect", { ...saved, w: -8, h: 8 }, 1);
+  check("sim-rect: a reshaped, mirrored rectangle keeps the copy's diagonal",
+    reshaped.sliderMatchesTrueRatio === false && reshaped.ratio > 1);
+
+  const bad = [
+    () => runGameLogic("sim-rect", "common_point", { w: 0 }),
+    () => runGameLogic("sim-rect", "common_point", { x: 601 }),
+    () => runGameLogic("sim-rect", "common_point", { ratio: "1" }),
+    () => runGameLogic("sim-rect", "nest", { steps: 2.5 }),
+    () => runGameLogic("sim-rect", "run_away", { turns: [] }),
+    () => runGameLogic("sim-rect", "run_away", { turns: new Array(3) }),
+    () => describePosition("sim-rect", { ...saved, w: "200" }, 1),
+    () => describePosition("sim-rect", { ...saved, h: 3 }, 1),
+    () => describePosition("sim-rect", { ...saved, x: NaN }, 1),
+    () => describePosition("sim-rect", { ...saved, y: 400 }, 1),
+    () => describePosition("sim-rect", { ...saved, r: 1000 }, 1),
+    () => describePosition("sim-rect", { ...saved, theta: 4 }, 1),
+    () => describePosition("sim-rect", { ...saved, k: 60.5 }, 1),
+    () => describePosition("sim-rect", { ...saved, moves: -1 }, 1),
+    () => describePosition("sim-rect", { ...saved, explored: false }, 1),
+    () => describePosition("sim-rect", { ...saved, showCircles: 1 }, 1),
+    () => describePosition("sim-rect", saved, 2),
+  ];
+  check("sim-rect: bad arguments, forged states and a bad state version are rejected",
+    bad.every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Two Triples of Similar Triangles: the saved figure, drags on the real core,
+// the collapse to a point, a refused move, and forged input.
+{
+  const slug = "sim-tri";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check("sim-tri: the page's saved figure is read",
+    pos?.moves === 1 && pos.highlighted === "abc" && pos.result === null &&
+    pos.blue.triangles.length === 3 && pos.red.triangles.length === 3 &&
+    pos.blue.mismatchInBoardUnits === 0 && pos.red.mismatchInBoardUnits === 0 &&
+    pos.blue.shrunkToADot.length === 0 && typeof pos.statusOnScreen === "string");
+
+  const specs = gameModules[slug].actions();
+  for (const name of Object.keys(specs)) {
+    const out = runGameLogic(slug, name, JSON.parse(specs[name].args));
+    check(`sim-tri/${name}: the documented example runs on the real core`, !!out && !JSON.stringify(out).includes("NaN"));
+  }
+
+  const dragged = runGameLogic(slug, "drag", JSON.parse(specs.drag.args));
+  const reread = describePosition(slug, JSON.parse(JSON.stringify(dragged.state)), 1);
+  check("sim-tri/drag: three points move, both colours still match, and the result reads back",
+    dragged.drags.every((d) => d.refused === null && d.pointsThatMoved.length === 3) &&
+    dragged.blue.mismatchInBoardUnits === 0 && dragged.red.mismatchInBoardUnits === 0 &&
+    reread.moves === 2 && reread.highlighted === "123");
+
+  const built = runGameLogic(slug, "third_triangle", JSON.parse(specs.third_triangle.args));
+  const dot = runGameLogic(slug, "third_triangle", { ...JSON.parse(specs.third_triangle.args), a3: { x: 0, y: 0 } });
+  check("sim-tri/third_triangle: the third matches, or collapses to a point",
+    built.thirdIsAPoint === false && built.blueMismatchInBoardUnits === 0 &&
+    built.triangles[2].anglesDegrees.every((a, k) => Math.abs(a - built.triangles[0].anglesDegrees[k]) < 1e-3) &&
+    dot.thirdIsAPoint === true && dot.triangles[2].anglesDegrees === null);
+
+  // A1 dropped on B1, then C1 dragged: no side to copy, a position the page can reach.
+  const b1 = runGameLogic(slug, "drag", {}).state.points[0][1];
+  const stuck = runGameLogic(slug, "drag", { drags: [{ point: "A1", to: b1 }, { point: "C1", to: { x: 50, y: 50 } }] });
+  const stuckRead = describePosition(slug, JSON.parse(JSON.stringify(stuck.state)), 1);
+  check("sim-tri: a refused move is described, not rejected",
+    stuck.drags[1].refused === "side" && stuckRead.lastMoveRefused === "side" && /did not move/.test(stuckRead.statusOnScreen));
+
+  const bend = (i, j, p) => saved.points.map((r, a) => r.map((q, b) => (a === i && b === j ? p : q)));
+  const bad = [
+    () => runGameLogic(slug, "drag", { drags: [{ point: "D1", to: { x: 50, y: 50 } }] }),
+    () => runGameLogic(slug, "drag", { drags: [{ point: "A1", to: { x: 900, y: 50 } }] }),
+    () => runGameLogic(slug, "drag", { drags: new Array(2) }),
+    () => runGameLogic(slug, "drag", { drags: [{ point: "A1", to: { x: "50", y: 50 } }] }),
+    () => runGameLogic(slug, "third_triangle", { ...JSON.parse(specs.third_triangle.args), a2: { x: 100, y: 0 } }),
+    () => describePosition(slug, { ...saved, points: bend(2, 2, { x: 20, y: 20 }) }, 1),
+    () => describePosition(slug, { ...saved, points: bend(0, 0, { x: NaN, y: 20 }) }, 1),
+    () => describePosition(slug, { ...saved, points: bend(0, 0, { x: 2e6, y: 20 }) }, 1),
+    () => describePosition(slug, { ...saved, points: new Array(3) }, 1),
+    () => describePosition(slug, { ...saved, points: saved.points.slice(1) }, 1),
+    () => describePosition(slug, { ...saved, width: 800 }, 1),
+    () => describePosition(slug, { ...saved, mode: "xyz" }, 1),
+    () => describePosition(slug, { ...saved, moves: 0 }, 1),
+    () => describePosition(slug, { ...saved, moves: 1.5 }, 1),
+    () => describePosition(slug, { ...saved, explored: false }, 1),
+    () => describePosition(slug, { ...saved, refused: "side" }, 1),
+    () => describePosition(slug, saved, 2),
+  ];
+  check("sim-tri: bad arguments, forged states and a bad state version are rejected",
+    bad.every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Sine Illusion: the saved picture, the documented actions, the degenerate
+// settings the sliders reach, and forged input.
+{
+  const saved = examples["sine-illusion"].state;
+  const pos = read["sine-illusion"];
+  check("sine-illusion: the page's saved picture is read",
+    pos?.sliders.length === 20 && pos.sliders.margin === 10 && pos.lineCount === 100 && pos.lineLength === 66 &&
+    pos.shortestDrawn === 66 && pos.longestDrawn === 66 && pos.waveSwing === 115.5 &&
+    pos.linesRunningOffThePicture === 0 && pos.result === "done");
+  const forgedDerived = describePosition("sine-illusion", { ...saved, lines: 3, lineLength: 999, cut: 50 }, 1);
+  check("sine-illusion: derived figures come from the sliders, not the saved copies",
+    forgedDerived.lineCount === 100 && forgedDerived.lineLength === 66 && forgedDerived.linesRunningOffThePicture === 0);
+
+  for (const [name, spec] of Object.entries(gameModules["sine-illusion"].actions())) {
+    const out = runGameLogic("sine-illusion", name, JSON.parse(spec.args));
+    check(`sine-illusion/${name}: the documented example runs`, !!out && typeof out.note === "string");
+  }
+  const steep = runGameLogic("sine-illusion", "line_at", { x: 250 });
+  const crest = runGameLogic("sine-illusion", "line_at", { x: 125 });
+  check("sine-illusion/line_at: same upright length, thinner across on the slope",
+    steep.uprightLength === 33 && crest.uprightLength === 33 &&
+    steep.bandAsFractionOfLength < 0.52 && crest.bandAsFractionOfLength > 0.99);
+  const level = runGameLogic("sine-illusion", "flatten", { length: 20 });
+  check("sine-illusion/flatten: a level band",
+    level.wave === "level" && level.sliders.margin === 80 && level.bandOnSteepestPartAsFractionOfLength === 1 &&
+    level.lowestTop - level.highestTop <= 1);
+
+  const full = describePosition("sine-illusion", { ...saved, length: 100, margin: 100, moves: 2 }, 1);
+  check("sine-illusion: lines running off the picture are described",
+    full.lineLength === 330 && full.linesRunningOffThePicture > 0 && full.shortestVisible === 165 &&
+    full.longestVisible === 328 && full.wave === "upside-down sine wave" && /not all equal/.test(full.note));
+  const dots = describePosition("sine-illusion", { ...saved, length: 0, margin: 100, moves: 2 }, 1);
+  check("sine-illusion: a level row of dots is described", dots.lineLength === 0 && dots.wave === "level" && /dots/.test(dots.note));
+  const opening = describePosition("sine-illusion", { ...saved, length: 10, margin: 10, spacing: 5, moves: 0, explored: false }, 1);
+  check("sine-illusion: the untouched picture is not done", opening.result === null);
+
+  const bad = [
+    () => describePosition("sine-illusion", { ...saved, length: "20" }, 1),
+    () => describePosition("sine-illusion", { ...saved, length: NaN }, 1),
+    () => describePosition("sine-illusion", { ...saved, length: 101 }, 1),
+    () => describePosition("sine-illusion", { ...saved, margin: 10.5 }, 1),
+    () => describePosition("sine-illusion", { ...saved, spacing: 0 }, 1),
+    () => describePosition("sine-illusion", { ...saved, moves: -1 }, 1),
+    () => describePosition("sine-illusion", { ...saved, explored: false }, 1),
+    () => describePosition("sine-illusion", { ...saved, moves: 0, explored: false }, 1),
+    () => describePosition("sine-illusion", saved, 2),
+    () => runGameLogic("sine-illusion", "picture", { spacing: 39 }),
+    () => runGameLogic("sine-illusion", "line_at", { x: 900 }),
+    () => runGameLogic("sine-illusion", "flatten", {}),
+  ];
+  check("sine-illusion: bad arguments, forged states and a bad state version are rejected",
+    bad.every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Six Concyclic Points: the saved picture, recomputed from the seven dots; a
+// circle that misses its side, flat circles, a flat triangle and A' on A;
+// forged input.
+{
+  const slug = "six-concyclic-points";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check("six-concyclic-points: the page's saved picture is read",
+    pos?.crossingPoints.length === 6 && pos.result === "done" && pos.moves === saved.moves &&
+    Math.abs(pos.dashedCircle.radius - saved.common.r) < 1e-5 && pos.offBoard === 0 &&
+    pos.fittedCircle.confirmed === true && /All six/.test(pos.verdict));
+  check("six-concyclic-points: each corner has one power along its line to P and both sides",
+    pos.cornerPowers.length === 3 && pos.cornerPowers.every((c) => c.alongSides.length === 2 &&
+      c.alongSides.every((x) => Math.abs(x.product - c.alongLineToP.product) < 1e-2)));
+  const forgedDerived = describePosition(slug, { ...saved, points: [], common: null, status: ["flat"], offBoard: 6 }, 1);
+  check("six-concyclic-points: saved derived fields are ignored",
+    forgedDerived.crossingPoints.length === 6 && forgedDerived.dashedCircle !== null && forgedDerived.offBoard === 0);
+
+  const missed = runGameLogic(slug, "drag", { moves: [{ point: "P", x: 250, y: 100 }] });
+  check("six-concyclic-points/drag: a circle misses its side and no big circle is drawn",
+    missed.smallCircles.some((c) => c.status === "miss") && missed.dashedCircle === null &&
+    missed.crossingPoints.length < 6);
+
+  const atP = runGameLogic(slug, "picture", { t: [1, 0.4, 0.5] });
+  check("six-concyclic-points/picture: A' on P leaves one small circle",
+    atP.smallCircles.filter((c) => c.status === "flat").length === 2 && atP.dashedCircle === null);
+
+  const onA = runGameLogic(slug, "picture", { t: [0, 0.4, 0.5] });
+  check("six-concyclic-points/picture: A' on A, six points concyclic though none is drawn",
+    onA.crossingPoints.length === 6 && onA.dashedCircle === null && onA.fittedCircle.confirmed === true);
+
+  const line = runGameLogic(slug, "picture",
+    { A: { x: 400, y: 300 }, B: { x: 250, y: 300 }, C: { x: 60, y: 300 }, P: { x: 230, y: 120 } });
+  check("six-concyclic-points/picture: corners in a line are described, with no circle claimed",
+    /one straight line/.test(line.verdict) && line.dashedCircle === null && line.fittedCircle?.confirmed !== true);
+
+  const powers = runGameLogic(slug, "corner_powers", {});
+  check("six-concyclic-points/corner_powers: the opening picture's products agree",
+    powers.corners.every((c) => c.alongSides.every((x) => Math.abs(x.product - c.alongLineToP.product) < 1e-2)));
+
+  const slid = runGameLogic(slug, "drag", { moves: [{ point: "Ap", x: 150, y: 220 }] });
+  check("six-concyclic-points/drag: a slid dot's fraction is cut to 0..1",
+    slid.rememberedFractionsFromCornerToP[0] === 1 && slid.moves === 1);
+
+  const bad = [
+    () => runGameLogic(slug, "picture", { P: { x: 900, y: 100 } }),
+    () => runGameLogic(slug, "picture", { P: { x: "250", y: 100 } }),
+    () => runGameLogic(slug, "picture", { t: new Array(3) }),
+    () => runGameLogic(slug, "picture", { t: [50, 0.4, 0.5] }),
+    () => runGameLogic(slug, "drag", { moves: [{ point: "Q", x: 1, y: 1 }] }),
+    () => runGameLogic(slug, "drag", { moves: new Array(1) }),
+    () => describePosition(slug, { ...saved, A: { x: NaN, y: 100 } }, 1),
+    () => describePosition(slug, { ...saved, B: { x: 250, y: 900 } }, 1),
+    () => describePosition(slug, { ...saved, Ap: { x: 100, y: 100 } }, 1),
+    () => describePosition(slug, { ...saved, t: [0.9, 0.4, 0.5] }, 1),
+    () => describePosition(slug, { ...saved, t: new Array(3) }, 1),
+    () => describePosition(slug, { ...saved, moves: -1 }, 1),
+    () => describePosition(slug, { ...saved, moves: 0 }, 1),
+    () => describePosition(slug, { ...saved, showNames: "yes" }, 1),
+    () => describePosition(slug, saved, 2),
+  ];
+  check("six-concyclic-points: bad arguments, forged states and a bad state version are rejected",
+    bad.every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Six Concyclic Points II: the saved triangle rebuilt from corners alone, the
+// six points on one circle, the isosceles merges, flat and thin triangles, and
+// forged input.
+{
+  const slug = "six-concyclic-points-2";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is read`,
+    pos?.complete === true && pos.flat === false && pos.result === "done" && pos.moves === 1 &&
+    pos.sixPoints.largestGap < 1e-6 && pos.sixPoints.distinctAfterTheseMerges === 6 &&
+    Math.abs(pos.sixPoints.circle.radius - saved.circle.r) < 1e-3 &&
+    Math.abs(pos.points.Ha.x - saved.H.x) < 1e-3 && pos.notShown.length === 2);
+
+  const forgedDerived = describePosition(slug, { ...saved, circle: { x: 0, y: 0, r: 1 }, distinct: 2, flat: true }, 1);
+  check(`${slug}: saved derived fields are not trusted`,
+    forgedDerived.flat === false && forgedDerived.sixPoints.distinctAfterTheseMerges === 6 &&
+    forgedDerived.sixPoints.circle.radius === pos.sixPoints.circle.radius);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 3 &&
+    Object.entries(specs).every(([n, s]) => runGameLogic(slug, n, JSON.parse(s.args)).complete === true));
+
+  const lengths = runGameLogic(slug, "equal_lengths", {});
+  check(`${slug}/equal_lengths: four equal lengths`,
+    Object.values(lengths.lengths).every((v) => Math.abs(v - lengths.tangentFromA) < 1e-3));
+
+  const nine = runGameLogic(slug, "nine_point_circle", {});
+  check(`${slug}/nine_point_circle: nine points, right angles, acute DYZ`,
+    Object.keys(nine.ninePointsOffCircle).length === 9 &&
+    Object.values(nine.ninePointsOffCircle).every((v) => v < 1e-6) &&
+    Math.abs(nine.rightAnglesDegrees.YEZ - 90) < 1e-3 && Math.abs(nine.rightAnglesDegrees.YFZ - 90) < 1e-3 &&
+    Math.abs(nine.DI - nine.IHa) < 1e-3 && Object.values(nine.anglesOfDYZDegrees).every((v) => v < 90));
+
+  const equilateral = runGameLogic(slug, "six_points", { A: [220, 350 - 120 * Math.sqrt(3)], B: [100, 350], C: [340, 350] });
+  check(`${slug}/six_points: equilateral gives four places`,
+    equilateral.distinctAfterTheseMerges === 4 && equilateral.mergedE && equilateral.mergedF &&
+    equilateral.largestGap < 1e-6 && /equilateral/.test(equilateral.note));
+
+  const flat = describePosition(slug, { ...saved, A: { x: 100, y: 100 }, B: { x: 200, y: 100 }, C: { x: 300, y: 100 } }, 1);
+  const thin = describePosition(slug, { ...saved, A: { x: 100, y: 100 }, B: { x: 101.5, y: 100 }, C: { x: 100, y: 101.5 } }, 1);
+  check(`${slug}: flat and tiny triangles are described, not refused`,
+    flat.flat === true && flat.sixPoints.circle === null && /one line/.test(flat.note) &&
+    thin.flat === false && thin.complete === false && /thin or small/.test(thin.note));
+
+  const opening = describePosition(slug, { ...saved, A: { x: 250, y: 139 }, moves: 0, explored: false }, 1);
+  check(`${slug}: the opening picture is not finished`, opening.result === null && opening.complete === true);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => runGameLogic(slug, "six_points", { A: [0, 100] }),
+    () => runGameLogic(slug, "six_points", { A: ["255", 139] }),
+    () => runGameLogic(slug, "equal_lengths", { B: new Array(2) }),
+    () => runGameLogic(slug, "nine_point_circle", { C: { x: NaN, y: 100 } }),
+    () => describePosition(slug, { ...saved, A: { x: "255", y: 139 } }, 1),
+    () => describePosition(slug, { ...saved, A: [255, 139] }, 1),
+    () => describePosition(slug, { ...saved, B: { x: 166, y: 417 } }, 1),
+    () => describePosition(slug, { ...saved, C: null }, 1),
+    () => describePosition(slug, { ...saved, showHint: 1 }, 1),
+    () => describePosition(slug, { ...saved, moves: 1.5 }, 1),
+    () => describePosition(slug, { ...saved, moves: -1 }, 1),
+    () => describePosition(slug, { ...saved, explored: false }, 1),
+    () => describePosition(slug, { ...saved, moves: 0 }, 1),
+    () => describePosition(slug, saved, 2),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Six Incircles: the saved opening picture, equal bars inside, the outside
+// cases, M on a side and at the board's rim, and forged or stale states.
+{
+  const saved = examples["six-incircles"].state;
+  const pos = read["six-incircles"];
+  check("six-incircles: the page's saved picture is read",
+    pos?.inside === true && pos.M.x === 369.5 && pos.namesShown === false && pos.hintShown === false &&
+    pos.picture.circles.length === 6 && pos.picture.totalsEqual === true &&
+    pos.picture.topBar.total === pos.picture.bottomBar.total && /Six circles/.test(pos.status));
+
+  const specs = gameModules["six-incircles"].actions();
+  for (const name of Object.keys(specs)) {
+    let out;
+    try { out = runGameLogic("six-incircles", name, JSON.parse(specs[name].args)); } catch { out = null; }
+    check(`six-incircles/${name}: the documented example runs on the real core`, out !== null);
+  }
+
+  const len = runGameLogic("six-incircles", "bar_length", { m: { x: 300, y: 250 } });
+  check("six-incircles/bar_length: the formula gives both bars",
+    Math.abs(len.formula - len.topBar) < 1e-3 && Math.abs(len.formula - len.bottomBar) < 1e-3 &&
+    Math.abs(len.MA_prime_plus_MB_prime_plus_MC_prime - len.height) < 1e-3 &&
+    len.barAsFractionOfSide <= len.longestAsFractionOfSide + 1e-4);
+
+  const par = runGameLogic("six-incircles", "parallel_lines", { m: { x: 320, y: 260 } });
+  check("six-incircles/parallel_lines: the pieces match in pairs",
+    [...Object.values(par.halvesOfBases), ...Object.values(par.cornerPieces)].every((p) => p.equal));
+
+  const core = cores["six-incircles"].SixIncirclesCore;
+  const under = { x: 300, y: core.A.y + 10 };
+  const near = runGameLogic("six-incircles", "six_circles", { m: under });
+  check("six-incircles: just below AB the sums still agree, hidden on the page",
+    near.inside === false && near.shownOnPage === false && Object.values(near.feetOnSides).every(Boolean) &&
+    near.totalsEqual === true && runGameLogic("six-incircles", "reduced_equation", { m: under }).equal === true);
+  const far = runGameLogic("six-incircles", "reduced_equation", { m: { x: 60, y: 200 } });
+  check("six-incircles: with a foot past a corner the sums differ",
+    Object.values(far.feetOnSides).includes(false) && far.equal === false);
+
+  const side = describePosition("six-incircles", { m: { x: 300, y: core.A.y }, names: true, hint: true }, 1);
+  check("six-incircles: M on a side is described",
+    side.onASide === true && side.picture.circles.filter((k) => k.shrunkToNothing).length === 2 &&
+    side.picture.totalsEqual === true);
+  const rim = describePosition("six-incircles", { m: { x: 52, y: 12 }, names: false, hint: true }, 1);
+  check("six-incircles: M at the board's rim, outside, is described",
+    rim.inside === false && rim.picture === null && rim.hintShown === false && /outside/.test(rim.status));
+
+  const bad = [
+    () => describePosition("six-incircles", { ...saved, m: { x: "300", y: 200 } }, 1),
+    () => describePosition("six-incircles", { ...saved, m: { x: NaN, y: 200 } }, 1),
+    () => describePosition("six-incircles", { ...saved, m: { x: 10, y: 200 } }, 1),
+    () => describePosition("six-incircles", { ...saved, m: new Array(2) }, 1),
+    () => describePosition("six-incircles", { ...saved, names: 1 }, 1),
+    () => describePosition("six-incircles", { m: saved.m, names: false }, 1),
+    () => describePosition("six-incircles", saved, 2),
+    () => runGameLogic("six-incircles", "six_circles", { m: { x: 300, y: 900 } }),
+    () => runGameLogic("six-incircles", "bar_length", { m: { x: 60, y: 60 } }),
+    () => runGameLogic("six-incircles", "parallel_lines", { m: { x: 60, y: 60 } }),
+  ];
+  check("six-incircles: bad arguments, forged states and a bad state version are rejected",
+    bad.every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+{
+  const slug = "six-point-circle";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's example is read`, pos.flat === false && pos.view === "ABCH" &&
+    pos.litPoints.length === 6 && pos.distinctPlaces === 9 && pos.largestDistanceOfTheNineFromTheCircle < 1e-5 &&
+    pos.circumcircleOfABC.nineRadiusOverIt === 0.5);
+
+  const specs = gameModules[slug].actions();
+  for (const [name, spec] of Object.entries(specs)) {
+    const out = runGameLogic(slug, name, JSON.parse(spec.args));
+    check(`${slug}/${name}: the documented example runs on the real core`,
+      typeof spec.describe === "string" && out.flat === false);
+  }
+
+  const rect = runGameLogic(slug, "quadrilateral", { view: "CABH" }).rectangle;
+  check(`${slug}/quadrilateral: the side middles make a rectangle`,
+    Math.abs(rect.sides[0].length - rect.sides[2].length) < 1e-5 &&
+    Math.abs(rect.sides[1].length - rect.sides[3].length) < 1e-5 &&
+    Math.abs(rect.diagonals[0].length - rect.diagonals[1].length) < 1e-5 &&
+    Math.abs(Math.hypot(rect.sides[0].length, rect.sides[1].length) - rect.diagonals[0].length) < 1e-5);
+
+  const right = describePosition(slug,
+    { ...saved, points: [{ x: 100, y: 100 }, { x: 100, y: 300 }, { x: 400, y: 300 }], view: "All3" }, 1);
+  check(`${slug}: a right triangle has at most five places`,
+    right.rightAngleAt === "B" && right.distinctPlaces <= 5 && right.litPoints.length === 9);
+
+  const line = describePosition(slug,
+    { ...saved, points: [{ x: 10, y: 10 }, { x: 20, y: 20 }, { x: 30, y: 30 }] }, 1);
+  const one = describePosition(slug,
+    { ...saved, points: [{ x: 10, y: 10 }, { x: 10, y: 10 }, { x: 10, y: 10 }] }, 1);
+  check(`${slug}: degenerate pictures are described`, line.flat === true && line.H === null &&
+    line.litPoints.length === 0 && /straight line/.test(line.status) && one.flat === true);
+
+  const bad = [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, { ...saved, view: "All4" }, 1),
+    () => describePosition(slug, { ...saved, view: "toString" }, 1),
+    () => describePosition(slug, { ...saved, names: "no" }, 1),
+    () => describePosition(slug, { ...saved, points: saved.points.slice(0, 2) }, 1),
+    () => describePosition(slug, { ...saved, points: [saved.points[0], , saved.points[2]] }, 1),
+    () => describePosition(slug, { ...saved, points: [{ x: "215", y: 20 }, saved.points[1], saved.points[2]] }, 1),
+    () => describePosition(slug, { ...saved, points: [{ x: NaN, y: 20 }, saved.points[1], saved.points[2]] }, 1),
+    () => describePosition(slug, { ...saved, points: [{ x: 215.5, y: 20 }, saved.points[1], saved.points[2]] }, 1),
+    () => describePosition(slug, { ...saved, points: [{ x: 5, y: 20 }, saved.points[1], saved.points[2]] }, 1),
+    () => runGameLogic(slug, "quadrilateral", { view: "HABC" }),
+    () => runGameLogic(slug, "nine_points", { points: [[0, 0], [1, 0], [0, 1]] }),
+  ];
+  check(`${slug}: forged states, bad arguments and a stale version are refused`, bad.every((f) => {
+    try { const out = f(); return out === null || out === undefined; } catch { return true; }
+  }));
+}
+
+// Six Points, Three Lines: the saved picture, the common point P, lining the
+// dots up (Miquel), the converse, the page's tolerance, degenerate pictures
+// and forged input.
+{
+  const slug = "six-points-three-lines";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is read`,
+    pos?.moves === 1 && pos.result === "done" && pos.dotsCountAsInLine === false && pos.fourthCircleDrawn === null &&
+    Math.hypot(pos.P.x - saved.P.x, pos.P.y - saved.P.y) < 1e-5 && pos.PDistanceFromCircleThroughCorners > 1);
+  const angles = pos?.slantOfPAiAgainstLineAiDegrees ?? [];
+  check(`${slug}: P sees all three lines at one directed angle`,
+    angles.length === 3 && angles.every((a) => Math.abs(a - angles[0]) < 1e-4));
+  const forgedDerived = describePosition(slug, { ...saved, P: { x: 1, y: 1 }, collinear: true, miss: 0 }, 1);
+  check(`${slug}: saved derived fields are not trusted`,
+    forgedDerived.P.x === pos.P.x && forgedDerived.dotsCountAsInLine === false);
+
+  const specs = gameModules[slug].actions();
+  for (const name of Object.keys(specs)) {
+    let out = null;
+    try { out = runGameLogic(slug, name, JSON.parse(specs[name].args)); } catch { out = null; }
+    check(`${slug}/${name}: the documented example runs on the real core`, out !== null);
+  }
+
+  const up = runGameLogic(slug, "line_up", {});
+  check(`${slug}/line_up: the fourth circle goes through P`,
+    up.possible === true && up.dotsCountAsInLine === true && up.fourthCircleDrawn !== null &&
+    up.PDistanceFromCircleThroughCorners < 1e-5 && /Miquel/.test(up.description));
+  const nudge = runGameLogic(slug, "nudge_from_line", { offsets: [0, 0.2, 40] });
+  const [on, near, far] = nudge.trials;
+  check(`${slug}/nudge_from_line: only the straight row puts P on the fourth circle`,
+    on.PDistanceFromCircleThroughCorners < 1e-5 && near.dotsCountAsInLine === true &&
+    near.PDistanceFromCircleThroughCorners > 1e-4 && far.dotsCountAsInLine === false &&
+    far.fourthCircleDrawn === false && far.PDistanceFromCircleThroughCorners > 1);
+
+  const parallel = runGameLogic(slug, "picture", { lines: [[[0, 100], [500, 100]], [[0, 209], [500, 209]], [[300, 0], [250, 418]]] });
+  check(`${slug}/picture: two parallel lines are described, not refused`,
+    parallel.corners.D2 === null && parallel.P !== null && /gone/.test(parallel.description));
+  const allParallel = runGameLogic(slug, "picture", { lines: [[[0, 100], [500, 100]], [[0, 209], [500, 209]], [[0, 300], [500, 300]]] });
+  check(`${slug}/picture: three parallel lines have no P`, allParallel.P === null && /parallel/.test(allParallel.description));
+  const slid = runGameLogic(slug, "move_line", { line: 1, dy: 40 });
+  check(`${slug}/move_line: the dot rides along`, slid.moved === true && Math.abs(slid.dots[1].y - 249) < 1e-6);
+  check(`${slug}/move_line: a line cannot be pushed out of sight`,
+    runGameLogic(slug, "move_line", { line: 1, dy: 2000 }).moved === false);
+
+  const bad = [
+    () => runGameLogic(slug, "picture", { A0: [NaN, 1] }),
+    () => runGameLogic(slug, "picture", { lines: new Array(3) }),
+    () => runGameLogic(slug, "move_line", { line: 3, dy: 1 }),
+    () => runGameLogic(slug, "move_line", { line: 0, part: "both", dy: 1 }),
+    () => runGameLogic(slug, "nudge_from_line", { offsets: new Array(2) }),
+    () => describePosition(slug, { ...saved, A: new Array(3) }, 1),
+    () => describePosition(slug, { ...saved, A: [saved.A[0], saved.A[1], { x: 10, y: 10 }] }, 1),
+    () => describePosition(slug, { ...saved, A: [saved.A[0], { x: 300, y: 209 }, saved.A[2]] }, 1),
+    () => describePosition(slug, { ...saved, lines: saved.lines.slice(1) }, 1),
+    () => describePosition(slug, { ...saved, lines: [{ ...saved.lines[0], t: 2 }, saved.lines[1], saved.lines[2]] }, 1),
+    () => describePosition(slug, { ...saved, lines: [{ ...saved.lines[0], p1: { x: "300", y: 0 } }, saved.lines[1], saved.lines[2]] }, 1),
+    () => describePosition(slug, { ...saved, lines: [{ ...saved.lines[0], p1: { x: 9000, y: 0 } }, saved.lines[1], saved.lines[2]] }, 1),
+    () => describePosition(slug, { ...saved, moves: -1 }, 1),
+    () => describePosition(slug, { ...saved, moves: 0, explored: false }, 1),
+    () => describePosition(slug, saved, 2),
+  ];
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`,
+    bad.every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// 6 to 9 Point Circle: the saved triangle, the actions, a right triangle (the
+// gap in the page's proof), flat pictures the page can reach, forged states.
+{
+  const slug = "six-to-9-point-circle";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved triangle is read`,
+    pos?.flat === false && pos.shape === "acute" && pos.corners.A.x === 54 && pos.showNames === false &&
+    pos.showHint === false && pos.hintLinesVisible === false && Object.keys(pos.ninePoints).length === 9 &&
+    pos.differentPoints === 9 && pos.largestDistanceFromThatCircle < 1e-5 && /all nine points/.test(pos.status) &&
+    !("proofGap" in pos));
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 3 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      runGameLogic(slug, n, JSON.parse(s.args)).flat === false));
+
+  const right = runGameLogic(slug, "nine_points", JSON.parse(specs.nine_points.args));
+  check(`${slug}/nine_points: a right angle leaves five different points on the circle`,
+    right.shape === "right angle at A" && right.differentPoints === 5 && right.coinciding.length >= 1 &&
+    right.largestDistanceFromThatCircle < 1e-5 && /does not work as written/.test(right.proofGap) &&
+    right.orthocenterH.x === 60 && right.orthocenterH.y === 60);
+
+  const gap = runGameLogic(slug, "six_to_nine", JSON.parse(specs.nine_points.args));
+  check(`${slug}/six_to_nine: two side triangles collapse at a right angle`,
+    gap.differentFeet === 2 && gap.triangles.filter((t) => t.hasNoArea).length === 2 &&
+    gap.triangles.every((t) => t.midpointDistanceFromCircleN.every((d) => d < 1e-5)));
+
+  const iso = runGameLogic(slug, "six_to_nine", JSON.parse(specs.six_to_nine.args));
+  check(`${slug}/six_to_nine: an isosceles triangle keeps all three`,
+    iso.differentFeet === 3 && iso.triangles.every((t) => !t.hasNoArea && t.altitudeFeet.length === 3));
+
+  const help = runGameLogic(slug, "helper_circles", {});
+  check(`${slug}/helper_circles: each pair meets again on both circles`,
+    help.helperCircles.length === 3 && help.helperCircles.every((h) =>
+      h.otherTwoCirclesMeetAgain.distanceFromEachCircle.every((d) => d < 1e-5)));
+
+  const flat = describePosition(slug,
+    { A: { x: 50, y: 200 }, B: { x: 450, y: 200 }, C: { x: 250, y: 200 }, names: true, hint: true }, 1);
+  const point = describePosition(slug,
+    { A: { x: 100, y: 100 }, B: { x: 100, y: 100 }, C: { x: 100, y: 100 }, names: false, hint: false }, 1);
+  check(`${slug}: flat and coincident corners are described`,
+    flat.flat === true && flat.hintLinesVisible === false && /in a line/.test(flat.status) &&
+    point.flat === true && point.smallestHeight === 0);
+
+  const obtuse = describePosition(slug,
+    { A: { x: 40, y: 300 }, B: { x: 460, y: 300 }, C: { x: 250, y: 270 }, names: false, hint: true }, 1);
+  check(`${slug}: an obtuse triangle with H off the board`,
+    obtuse.shape === "obtuse at C" && obtuse.offTheBoard.includes("H") && obtuse.hintLinesVisible === true);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, { ...saved, A: { x: "54", y: 405 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: NaN, y: 405 } }, 1),
+    () => describePosition(slug, { ...saved, B: { x: 501, y: 375 } }, 1),
+    () => describePosition(slug, { ...saved, B: { x: 450, y: 0 } }, 1),
+    () => describePosition(slug, { ...saved, C: [83, 45] }, 1),
+    () => describePosition(slug, { ...saved, C: undefined }, 1),
+    () => describePosition(slug, { ...saved, names: 1 }, 1),
+    () => describePosition(slug, { ...saved, hint: undefined }, 1),
+    () => runGameLogic(slug, "nine_points", { A: { x: 1e9, y: 60 } }),
+    () => runGameLogic(slug, "helper_circles", { B: new Array(2) }),
+    () => runGameLogic(slug, "six_to_nine", { C: null }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Sixty Ninety: the saved picture, the right angle at F with angle A = 120,
+// the sqrt(3) limit on F, true bisector feet in any triangle, degenerate
+// pictures the page can reach, and forged input.
+{
+  const saved = examples["sixty-ninety"].state;
+  const pos = read["sixty-ninety"];
+  check("sixty-ninety: the page's saved picture is rebuilt",
+    pos?.kind === "premise" && pos.angleBAC === 120 && pos.angleGFH === 90 && pos.rightAngle === true &&
+    pos.A.x === 272 && pos.F.x === 275 && pos.showStatement === false && /guess/.test(pos.note) &&
+    Math.abs(pos.halvesAtB.ABG - pos.halvesAtB.GBC) < 1e-5 && Math.abs(pos.halvesAtC.ACH - pos.halvesAtC.HCB) < 1e-5);
+
+  const out = runGameLogic("sixty-ninety", "picture", { A: { x: 270, y: 150 }, F: { x: 450, y: 250 } });
+  check("sixty-ninety/picture: F too far gives 60 at A and no right angle",
+    out.kind === "outside" && out.angleBAC === 60 && out.rightAngle === false &&
+    Math.min(out.angleGFH, 180 - out.angleGFH) < 1e-5 &&
+    Math.abs(out.halvesAtB.ABG - out.halvesAtB.GBC) < 1e-5 && /60 degrees/.test(out.what));
+
+  const lim = runGameLogic("sixty-ninety", "how_far_can_F_go", {});
+  check("sixty-ninety/how_far_can_F_go: the picture changes at height / sqrt(3)",
+    Math.abs(lim.offsetLimit - 100 / Math.sqrt(3)) < 1e-5 &&
+    [lim.left, lim.right].every((s) => s.justInside.kind === "premise" && s.justInside.rightAngle === true &&
+      s.justOutside.kind === "outside" && s.justOutside.rightAngle === false));
+
+  const wide = runGameLogic("sixty-ninety", "any_triangle",
+    { A: { x: 0, y: 0 }, B: { x: 200, y: 0 }, C: { x: -50, y: 50 * Math.sqrt(3) } });
+  const square = runGameLogic("sixty-ninety", "any_triangle",
+    { A: { x: 0, y: 0 }, B: { x: 200, y: 0 }, C: { x: 0, y: 150 } });
+  check("sixty-ninety/any_triangle: 90 at F when A is 120, less when A is 90",
+    wide.angles.A === 120 && wide.angleGFH === 90 && square.angles.A === 90 && square.angleGFH < 90);
+
+  const moved = { ...saved, A: { x: 270, y: 250 }, F: { x: 270, y: 250 }, B: null, C: null, X: null, G: null, H: null,
+    kind: "flat", angleA: null, angleGFH: null };
+  const flat = describePosition("sixty-ninety", moved, 1);
+  const level = describePosition("sixty-ninety", { ...saved, A: { x: 270, y: 249.999 }, F: { x: 270, y: 250 } }, 1);
+  const thin = describePosition("sixty-ninety", { ...saved, A: { x: 270, y: 249.9 }, F: { x: 270, y: 250 } }, 1);
+  check("sixty-ninety: flat and nearly flat pictures are described",
+    flat.kind === "flat" && flat.angleGFH === null && /no triangle/.test(flat.what) &&
+    level.kind === "parallel" && thin.rightAngle === false && /flat/.test(thin.what));
+
+  const bad = [
+    () => runGameLogic("sixty-ninety", "picture", { A: { x: 0, y: 150 } }),
+    () => runGameLogic("sixty-ninety", "picture", { F: { x: 9000, y: 250 } }),
+    () => runGameLogic("sixty-ninety", "any_triangle", { A: { x: 0, y: 0 }, B: { x: 1, y: 1 }, C: { x: 2, y: 2 } }),
+    () => describePosition("sixty-ninety", { ...saved, A: { x: "272", y: 150 } }, 1),
+    () => describePosition("sixty-ninety", { ...saved, A: { x: NaN, y: 150 } }, 1),
+    () => describePosition("sixty-ninety", { ...saved, A: { x: 900, y: 150 } }, 1),
+    () => describePosition("sixty-ninety", { ...saved, F: { x: 275, y: 200 } }, 1),
+    () => describePosition("sixty-ninety", { ...saved, moves: 1.5 }, 1),
+    () => describePosition("sixty-ninety", { ...saved, explored: false }, 1),
+    () => describePosition("sixty-ninety", { ...saved, showNames: 1 }, 1),
+    () => describePosition("sixty-ninety", { ...saved, kind: "won" }, 1),
+    () => describePosition("sixty-ninety", { ...saved, G: [1, 2] }, 1),
+    () => describePosition("sixty-ninety", saved, 2),
+  ];
+  check("sixty-ninety: bad arguments, forged states and a bad state version are rejected",
+    bad.every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);
