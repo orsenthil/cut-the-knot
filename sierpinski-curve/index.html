@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sierpinski Curve &mdash; coolmaths</title>
+<meta name="description" content="Click to watch a line fold into more and more corners until it fills the whole square. How can one unbroken line visit every spot?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/sierpinski-curve/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Sierpinski Curve">
+<meta property="og:description" content="Click to watch a line fold into more and more corners until it fills the whole square. How can one unbroken line visit every spot?">
+<meta property="og:url" content="https://coolmaths.ai/sierpinski-curve/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 32rem; padding: 0.6rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; cursor: pointer; }
+  #board .frame { fill: none; stroke: var(--muted); stroke-width: 0.6; }
+  #board .mesh { fill: none; stroke: var(--muted); stroke-opacity: 0.5; stroke-width: 0.25; }
+  #board .curve { fill: none; stroke: var(--accent); stroke-width: 0.55; stroke-linejoin: round; stroke-linecap: round; }
+  #board .step-dot { fill: var(--good); stroke: var(--stage); stroke-width: 0.5; }
+  #board .probe-dot { fill: var(--highlight); stroke: var(--ink); stroke-width: 0.4; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 0.8; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 1.6; }
+  .controls { flex-wrap: wrap; gap: 0.4rem 1rem; }
+  .controls > * { min-width: 0; max-width: 100%; }
+  .controls label { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.35rem; min-height: 2.5rem; }
+  .controls input[type="range"] { width: min(9rem, 42vw); max-width: 100%; accent-color: var(--accent); }
+  .controls input[type="checkbox"] { min-width: 1.4rem; min-height: 1.4rem; accent-color: var(--accent); }
+  .controls output { min-width: 2.2rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+</style>
+</head>
+<body data-game="sierpinski-curve" data-kind="demo">
+<main id="main">
+  <h1>Sierpinski Curve</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#curves">Curves</a><a class="tag" href="../index.html#limits">Limits</a><a class="tag" href="../index.html#sequences">Sequences</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Watch one long line fold into more and more corners until it fills a whole square.<br>
+    <strong>How to play:</strong> Click the picture to see the next, more detailed line. Drag the dot to test a spot, or use the sliders to pick a level and a step.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="-3 -3 70 70" role="group"
+         aria-label="A polygonal approximation to a Sierpinski space-filling curve, with a draggable probe point"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="nextBtn" type="button" class="primary" aria-label="Show the next, more detailed approximation">Next approximation</button>
+    <label for="levelPick">Level <input id="levelPick" type="range" min="1" max="5" step="1" value="1" aria-label="Approximation level, from one to the maximum"><output id="levelOut" for="levelPick">1</output></label>
+    <label for="stepPick">Step <input id="stepPick" type="range" min="0" max="100" step="1" value="0" aria-label="Step along the line, from the start to the end"><output id="stepOut" for="stepPick">0</output></label>
+    <label for="gridCheck"><input id="gridCheck" type="checkbox" aria-label="Show the square grid used at this level"> Grid</label>
+    <button id="newBtn" type="button" aria-label="Reset to the first approximation">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A line has no width, so how can it ever fill a square? The trick is that "the curve" is not one polygon but the limit of a whole sequence of polygons, each with four times as many straight pieces as the one before.</p>
+
+      <h2>One word builds the whole line</h2>
+      <p>The applet does not draw a fractal by recursion at paint time. It keeps a word of eight symbols: four diagonal steps and four longer straight steps. To pass from one picture to the next it replaces each symbol by four symbols, removes the last symbol of each rotated copy, joins the four copies and rotates the whole word by <code>⌊n/2⌋ + ⌊n/8⌋</code> places. At level <code>d</code> the word has <code>4^d</code> symbols, so the closed polygon has <code>4^d</code> straight pieces and <code>4^d</code> distinct corners, all inside a <code>2^d × 2^d</code> grid. The logic test rebuilds the word and every vertex for eighteen canvas sizes and all their levels, and they agree with a second transcription of the applet's methods exactly.</p>
+
+      <h2>The equations Sierpinski solved</h2>
+      <p>Sierpinski asked for a bounded, continuous, even <a class="wiki-term" data-wiki="Continuous_function" href="https://en.wikipedia.org/wiki/Continuous_function" target="_blank" rel="noopener">function</a> <code>f</code> with</p>
+      <blockquote><code>f(t) + f(t + 1/2) = 0</code> for every <code>t</code>, and <code>2f(t/4) + f(t + 1/8) = 1</code> for <code>0 ≤ t ≤ 1</code>.</blockquote>
+      <p>Then the pair <code>(f(t), f(t − 1/4))</code> for <code>0 ≤ t ≤ 1</code> passes through every point of the square <code>[−1, 1]²</code>: a genuine <a class="wiki-term" data-wiki="Space-filling_curve" href="https://en.wikipedia.org/wiki/Space-filling_curve" target="_blank" rel="noopener">space-filling curve</a>. The quoted equations already force a few values. Writing them at <code>t = 0, 1/2, 1</code> gives <code>2f(0) + f(1/8) = 1</code>, <code>2f(1/8) + f(5/8) = 1</code> and <code>f(1/8) + f(5/8) = 0</code>, so <code>f(1/8) = 1</code>, <code>f(0) = 0</code> and <code>f(5/8) = −1</code>. Applying the second equation twice gives <code>f(t + 1) = f(t)</code>, and then <code>2f(1/4) + f(9/8) = 1</code> with <code>f(9/8) = f(1/8) = 1</code> gives <code>f(1/4) = f(3/4) = 0</code>. The test checks all of this as exact linear algebra, so the page's equations are consistent.</p>
+
+      <h2>Only a limit really fills the square</h2>
+      <p>Each finite polygon visits just part of its grid: at levels 1 to 5 it passes through 3, 12, 48, 192 and 768 cells of the 4, 16, 64, 256 and 1024 cells available. So "passes through every point" is a statement about the <a class="wiki-term" data-wiki="Limit_(mathematics)" href="https://en.wikipedia.org/wiki/Limit_(mathematics)" target="_blank" rel="noopener">limit</a>, not about any one picture — the test confirms the count stays below <code>4^d</code> at every level. Pólya later noticed that a diagonal of the square divides the limit curve into two pieces, each living in one half of the square. The applet keeps clicking through the same cycle of levels, like a <a class="wiki-term" data-wiki="Hilbert_curve" href="https://en.wikipedia.org/wiki/Hilbert_curve" target="_blank" rel="noopener">Hilbert curve</a> that visits the subsquares in the same order.</p>
+
+      <p class="tip">Turn on the grid and step to level 5, then drag the slider slowly from 0 to 100. Watch the marker walk all 1024 pieces of the line without ever lifting off the square.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/SierpinskiCurve.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="sierpinski-curve-core.js"></script>
+<script src="sierpinski-curve.js"></script>
+</body>
+</html>
