@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spiral Similarity &mdash; coolmaths</title>
+<meta name="description" content="Turn and stretch a shape around a point, then do it again around another. Can a chain of such moves ever leave the shape the same size and way up, only slid aside?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/spiral-similarity/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Spiral Similarity">
+<meta property="og:description" content="Turn and stretch a shape around a point, then do it again around another. Can a chain of such moves ever leave the shape the same size and way up, only slid aside?">
+<meta property="og:url" content="https://coolmaths.ai/spiral-similarity/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; padding: 0.5rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .tone0 { fill: var(--accent); }
+  #board .tone1 { fill: var(--good); }
+  #board .tone2 { fill: var(--bad); }
+  #board .tone3 { fill: var(--highlight); }
+  #board .tone4 { fill: var(--muted); }
+  #board .shape { fill-opacity: 0.55; stroke: var(--ink); stroke-width: 2.5; cursor: move; }
+  #board .shape:focus-visible { outline: none; stroke: var(--accent); stroke-width: 5; }
+  #board .image { fill-opacity: 0.22; stroke: var(--ink); stroke-width: 1; pointer-events: none; }
+  #board .ray { fill: none; stroke: var(--muted); stroke-width: 0.7; opacity: 0.6; pointer-events: none; }
+  #board .ray.chosen { stroke: var(--accent); opacity: 0.9; }
+  /* The wide see-through stroke makes small points easier to catch. */
+  #board .vertex { fill: var(--accent); stroke: transparent; stroke-width: 12; cursor: grab; }
+  #board .vertex.faint { fill: transparent; }
+  #board .centre { fill: transparent; stroke: var(--accent); stroke-width: 3; cursor: grab; }
+  #board .centre.chosen { fill: var(--highlight); fill-opacity: 0.6; stroke-width: 4; }
+  #board .vertex:focus-visible, #board .centre:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  #board .centre-name { fill: var(--text); font-size: 17px; font-weight: 700; paint-order: stroke;
+                        stroke: var(--stage); stroke-width: 3; pointer-events: none; }
+  #dialPanel { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; justify-content: center;
+               width: 100%; max-width: 34rem; margin: 0.75rem auto; }
+  #dial { display: block; width: 15rem; max-width: 100%; height: auto; touch-action: none; }
+  #dial .ring { fill: none; stroke: var(--ink); stroke-width: 2; }
+  #dial .ring.outer { stroke: var(--border-strong); stroke-width: 1; stroke-dasharray: 4 4; }
+  #dial .ring-name { fill: var(--muted); font-size: 12px; text-anchor: middle; paint-order: stroke;
+                     stroke: var(--bg); stroke-width: 3; }
+  #dial .zero { stroke: var(--bad); stroke-width: 2; stroke-dasharray: 5 3; }
+  #dial .hand { stroke: var(--bad); stroke-width: 2.5; }
+  #dial .turn-arc { fill: none; stroke: var(--accent); stroke-width: 3; }
+  #dial .hub { fill: var(--ink); }
+  #dial .dial-name { fill: var(--text); font-size: 19px; font-weight: 700; }
+  #dial .geom-handle { fill: var(--accent); stroke: var(--ink); stroke-width: 1.5; cursor: grab; }
+  #dial .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  #sliders { display: grid; gap: 0.75rem; flex: 1 1 12rem; min-width: 0; }
+  #sliders label { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+  #sliders input { width: 100%; min-height: 2.5rem; accent-color: var(--accent); }
+  #pick { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; }
+  #pick button { min-width: 2.75rem; min-height: 2.75rem; padding: 0.25rem; }
+  #pick button[hidden] { display: none; }
+  #pick button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+  .controls { align-items: center; }
+  .controls button { min-height: 2.5rem; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; min-height: 2.5rem; }
+  .controls input[type="number"] { width: 4.5rem; max-width: 100%; min-height: 2.5rem; padding: 0 0.4rem;
+             font: inherit; color: var(--text); background: var(--stage);
+             border: 1px solid var(--border); border-radius: 0.4rem; }
+</style>
+</head>
+<body data-game="spiral-similarity" data-kind="demo">
+<main id="main">
+  <h1>Spiral Similarity</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#invariants">Invariants</a><a class="tag" href="../index.html#algebra">Algebra</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Turn and stretch your own shapes around a point and watch the copies appear. There is nothing to win: this is a picture to explore.<br>
+    <strong>How to play:</strong> Press Add, then drag the numbered ring, the dial knob, a corner or a whole shape. Ask for more steps to turn and stretch the copy again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 480 440" role="group"
+         aria-label="A board with your shapes, their turned and stretched images, and a numbered ring at the centre of each similarity"></svg>
+  </div>
+
+  <div class="controls">
+    <label>Corners <input id="sides" type="number" min="3" max="20" step="1" value="5" aria-label="Corners of the next shape, from 3 to 20"></label>
+    <button id="addBtn" type="button" class="primary">Add 5-gon</button>
+    <button id="removeBtn" type="button">Remove last</button>
+    <label>Similarities <input id="count" type="number" min="1" max="20" step="1" value="1" aria-label="Number of similarities, from 1 to 20"></label>
+  </div>
+
+  <div id="pick" role="group" aria-label="Choose which similarity the dial sets"></div>
+
+  <div id="dialPanel">
+    <svg id="dial" viewBox="-150 -150 300 300" role="group"
+         aria-label="Dial of the chosen similarity: a circle for stretch 1, a dashed line for no turn, and a knob"></svg>
+    <div id="sliders">
+      <label for="turn">Turn <output id="turnOut">30&deg;</output>
+        <input id="turn" type="range" min="-180" max="179" step="1" value="30" aria-label="Turn in degrees, clockwise"></label>
+      <label for="ratio">Stretch <output id="ratioOut">&times;1</output>
+        <input id="ratio" type="range" min="0" max="3" step="0.05" value="1" aria-label="Stretch, from 0 to 3"></label>
+    </div>
+  </div>
+
+  <div class="controls">
+    <label><input id="lines" type="checkbox"> Show lines</label>
+    <label><input id="drags" type="checkbox" checked> Show drag points</label>
+    <button id="newBtn" type="button">Start over</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A <a class="wiki-term" data-wiki="Spiral_similarity" href="https://en.wikipedia.org/wiki/Spiral_similarity" target="_blank" rel="noopener">spiral similarity</a> does two things about one centre: it turns, and it stretches. With stretch 1 it is a plain <a class="wiki-term" data-wiki="Rotation_(mathematics)" href="https://en.wikipedia.org/wiki/Rotation_(mathematics)" target="_blank" rel="noopener">rotation</a>; with no turn it is a <a class="wiki-term" data-wiki="Homothety" href="https://en.wikipedia.org/wiki/Homothety" target="_blank" rel="noopener">homothety</a>. On the dial, the knob&rsquo;s direction from the dashed line is the turn (used to the nearest whole degree), and its distance compared with the solid circle is the stretch.</p>
+
+      <h2>What stays the same</h2>
+      <p>Every length is multiplied by the same number <code>k</code>, so angles keep their size, a shape traversed clockwise has an image traversed clockwise (<a class="wiki-term" data-wiki="Orientation_(vector_space)" href="https://en.wikipedia.org/wiki/Orientation_(vector_space)" target="_blank" rel="noopener">orientation</a> is preserved), and parallel lines go to parallel lines. The one exception is a stretch of 0, which the dial allows: it squashes everything onto the centre, and then there are no angles left to keep.</p>
+      <p>Only one point stays put: the centre. The exception is the similarity that does nothing, with no turn <em>and</em> stretch 1, which keeps every point. A turn of zero alone is not enough: stretch 2 with no turn still moves everything but the centre.</p>
+
+      <h2>One formula</h2>
+      <p>Write each point as a <a class="wiki-term" data-wiki="Complex_number" href="https://en.wikipedia.org/wiki/Complex_number" target="_blank" rel="noopener">complex number</a> <code>z</code>. A spiral similarity with centre <code>c</code>, stretch <code>k</code> and turn <code>t</code> is</p>
+      <blockquote><code>z &rarr; c + a(z &minus; c), where a = k(cos t + i sin t)</code></blockquote>
+      <p>which has the shape <code>z &rarr; az + b</code>. Do one after another and you get that shape again, with the two values of <code>a</code> multiplied: the turns add and the stretches multiply.</p>
+
+      <h2>A chain of similarities</h2>
+      <p>So a chain <code>z &rarr; Az + B</code> is usually one spiral similarity, whose centre solves <code>z = Az + B</code>, that is <code>z = B / (1 &minus; A)</code>. This fails only when <code>A = 1</code>: the turns add up to whole turns and the stretches multiply to 1. Then the chain is a <a class="wiki-term" data-wiki="Translation_(geometry)" href="https://en.wikipedia.org/wiki/Translation_(geometry)" target="_blank" rel="noopener">translation</a> by <code>B</code> (a slide of length zero if everything returns home).</p>
+      <p>Order usually matters. Two similarities about the same centre can be swapped freely. About different centres, and with neither of them doing nothing, the two orders always give different results: the turn and stretch agree, but the picture lands in a different place.</p>
+
+      <h2>Finding the centre with two circles</h2>
+      <p>The original applet contains a construction, never switched on, for the centre from a segment <code>AB</code> and its image <code>A&prime;B&prime;</code>. Let the lines <code>AB</code> and <code>A&prime;B&prime;</code> meet at <code>P</code>. Draw the circle through <code>A, A&prime;, P</code> and the circle through <code>B, B&prime;, P</code>. In general they meet again at the centre. It works because both circles collect the points that see a segment under the same turning angle. It needs care when the lines are parallel (no turn, or a half turn), where there is no point <code>P</code>.</p>
+
+      <p class="tip">Ask for two similarities. Set the first to a turn of 90&deg; and the second to &minus;90&deg;, both with stretch 1: the final copy is your shape, only slid. Then try stretches 2 and 0.5 with no turn. Now drag the two centres together and watch the slide shrink to nothing.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/SpiralSimilarity.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="spiral-similarity-core.js"></script>
+<script src="spiral-similarity.js"></script>
+</body>
+</html>
