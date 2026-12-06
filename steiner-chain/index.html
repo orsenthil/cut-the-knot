@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Steiner's Chain &mdash; coolmaths</title>
+<meta name="description" content="A necklace of circles runs round the ring between two circles, each touching its neighbours. Can you make its two ends meet exactly, and does it matter where it starts?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/steiner-chain/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Steiner's Chain">
+<meta property="og:description" content="A necklace of circles runs round the ring between two circles, each touching its neighbours. Can you make its two ends meet exactly, and does it matter where it starts?">
+<meta property="og:url" content="https://coolmaths.ai/steiner-chain/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 36rem;
+    padding: 0.5rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; user-select: none; }
+  #board .fill-b { fill: var(--surface-2); stroke: none; cursor: move; }
+  #board .fill-a { fill: var(--stage); stroke: none; cursor: move; }
+  #board .ring { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+  #board .ring:focus { outline: none; }
+  #board .ring:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  #board .link { fill: var(--accent); fill-opacity: 0.1; stroke: var(--accent); stroke-width: 1.6; pointer-events: none; }
+  #board .link.first { fill-opacity: 0.28; stroke-width: 2.4; }
+  #board .link.closed { fill: var(--good); stroke: var(--good); }
+  #board .link.open-end { fill: var(--bad); stroke: var(--bad); stroke-width: 2.4; fill-opacity: 0.14; }
+  #board .link.stray { fill: none; stroke: var(--muted); stroke-dasharray: 4 4; }
+  #board .number { fill: var(--text); font: 600 13px var(--font); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  #board .name { fill: var(--text); font: 700 18px var(--font); text-anchor: middle; pointer-events: none;
+                 paint-order: stroke; stroke: var(--stage); stroke-width: 4; }
+  #board .geom-handle { stroke: transparent; stroke-width: 12; cursor: grab; }
+  #board .handle-centre { fill: var(--ink); }
+  #board .handle-rim { fill: var(--accent); }
+  #board .handle-p { fill: var(--bad); }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls button { min-height: 2.5rem; }
+</style>
+</head>
+<body data-game="steiner-chain" data-kind="demo">
+<main id="main">
+  <h1>Steiner's Chain</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture to explore, not a game to win: a chain of circles runs round the ring between circle A and circle B, and you try to make its two ends meet.<br>
+    <strong>How to play:</strong> Drag the dots to move point P or change the circles, or drag inside a circle to move all of it. With a keyboard, press Tab to pick a dot or circle, then use the arrow keys.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="100 15 440 430" role="group"
+         aria-label="Circle A inside circle B, with a chain of circles between them that starts at point P"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Circle 1 goes through P and touches both A and B. Circle 2 touches A, B and circle 1, and so on round the ring. Usually the last circle bumps into the first or stops short of it. Sometimes it fits perfectly, and then something surprising is true: it fits perfectly wherever the chain starts. This is <a class="wiki-term" data-wiki="Steiner_chain" href="https://en.wikipedia.org/wiki/Steiner_chain" target="_blank" rel="noopener">Steiner's porism</a>, found by <a class="wiki-term" data-wiki="Jakob_Steiner" href="https://en.wikipedia.org/wiki/Jakob_Steiner" target="_blank" rel="noopener">Jacob Steiner</a>.</p>
+
+      <h2>The easy case: two circles with one centre</h2>
+      <p>When A and B are <a class="wiki-term" data-wiki="Concentric_objects" href="https://en.wikipedia.org/wiki/Concentric_objects" target="_blank" rel="noopener">concentric</a>, with radii <code>r</code> and <code>R</code>, every circle of the chain has the same radius <code>(R &minus; r) / 2</code>, and its centre is <code>(R + r) / 2</code> from the middle. Each one takes up the same angle, so the number that fit in one full turn is</p>
+      <blockquote><code>n = 180&deg; / arcsin((R &minus; r) / (R + r))</code></blockquote>
+      <p>The chain closes in one turn exactly when <code>n</code> is a whole number. Moving P just turns the whole chain, so where it starts cannot matter. With <code>R = 3r</code> the arcsine is 30&deg; and exactly six circles fit.</p>
+
+      <h2>Off-centre circles too</h2>
+      <p>The applet's page states the theorem for two concentric circles. That is true, but it is only the easy case: it holds for <em>any</em> circle A inside any circle B, and the applet itself opens with off-centre circles. The reason is <a class="wiki-term" data-wiki="Inversive_geometry" href="https://en.wikipedia.org/wiki/Inversive_geometry" target="_blank" rel="noopener">inversion</a>, a way of turning the plane inside out that sends circles to circles (or lines) and keeps touching circles touching. A well chosen inversion makes A and B concentric. The chain becomes a chain of equal circles, which can be turned freely, and inverting back gives the original. The number per turn is found from the <a class="wiki-term" data-wiki="Inversive_distance" href="https://en.wikipedia.org/wiki/Inversive_distance" target="_blank" rel="noopener">inversive distance</a> <code>&delta;</code> between A and B, where <code>e</code> is the distance between their centres:</p>
+      <blockquote><code>cosh &delta; = (R&sup2; + r&sup2; &minus; e&sup2;) / (2Rr)</code>, &nbsp; <code>n = 180&deg; / arcsin(tanh(&delta; / 2))</code></blockquote>
+      <p>"Either the chain closes or it does not" is about one turn. A chain can also close after several turns: when <code>n = 3.5</code>, the eighth circle lands exactly on the first after two turns. This page, like the applet, stops after one.</p>
+
+      <h2>Finding each circle</h2>
+      <p>Every step is a <a class="wiki-term" data-wiki="Problem_of_Apollonius" href="https://en.wikipedia.org/wiki/Problem_of_Apollonius" target="_blank" rel="noopener">problem of Apollonius</a>: find a circle touching three given circles (for circle 1 the third is the point P, a circle of size zero). Writing down the three touching conditions and subtracting them in pairs leaves two linear equations and one quadratic. Its two answers are the two neighbours, and the chain takes the one it has not used yet.</p>
+
+      <h2>How close is closed?</h2>
+      <p>The applet had pairs of cartoon eyes that opened wide when the last circle came within 2 pixels of just touching the first. Here the chain turns green under the same rule, and the line below the picture says by how much it misses. The opening picture is a good example: it shows 14 circles that look closed, but there is room for only about 13.996, so the last one overlaps by 0.4 of a unit. When the number per turn is only close to whole, moving P can carry a chain across the 2-unit line; an exact fit, as the theorem says, never depends on P.</p>
+      <p>Three things differ from the applet. It drew no chain at all when the three centres it was working with lay on one line, which includes every pair of concentric circles; that case is now solved. For circles smaller than 6 units its pixel limits are shrunk here, because in a very narrow ring they could end the chain after a few specks. And the chain stops after 600 circles. If P leaves the ring, or A is no longer inside B, the applet still drew whatever its equations gave; those circles are shown dashed, and they are not a Steiner chain.</p>
+
+      <p class="tip">Move the centre of A onto the centre of B, make B's radius three times A's, and drag P round the ring: six equal circles turn like a ball bearing.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/SteinerChain.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="steiner-chain-core.js"></script>
+<script src="steiner-chain.js"></script>
+</body>
+</html>
