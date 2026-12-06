@@ -12965,6 +12965,656 @@ for (const slug of shadowToSimpson) {
   ].every((f) => { try { f(); return false; } catch { return true; } }));
 }
 
+// Square, Similarity and Slopes: the saved picture, all three places of E, the
+// two excluded corners, the proof's lengths, and forged states.
+{
+  const slug = "square-and-trapezoid";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is read`,
+    pos?.placeOfE === "beyond-B" && pos.signedE === 1.675926 && pos.degenerate === null &&
+    pos.claim.perpendicular === true && Math.abs(pos.claim.dotProductOfBGandDE) < 1e-5 &&
+    pos.openingPicture === false && pos.rightAngleMarkShown === false && pos.dashedSegments.length === 0 &&
+    Math.abs(pos.loci.GEllipseResidual) < 1e-5 && /90\.0°/.test(pos.note));
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const sums = [1.5, 0.4, -0.8].map((e) => runGameLogic(slug, "proof_lengths", { e }));
+  check(`${slug}/proof_lengths: AB^2 = CM*AE in all three cases, with a different sum in each`,
+    sums.map((r) => r.sumInThisCase).join("; ") === "CL = CM + LM; LM = CL + CM; CM = CL + LM" &&
+    sums.every((r) => Object.values(r.residuals).every((v) => Math.abs(v) < 1e-5) &&
+      Math.abs(r.slopes.product + 1) < 1e-5));
+
+  const onA = runGameLogic(slug, "picture", { e: 0 });
+  const onB = runGameLogic(slug, "picture", { e: 1 });
+  const far = runGameLogic(slug, "picture", { e: 50 });
+  check(`${slug}/picture: the excluded corners and a far-off E are described`,
+    onA.degenerate === "A" && onA.claim === null && onA.pointsInSides.F === null && /no point F/.test(onA.note) &&
+    onB.degenerate === "B" && /no line BG/.test(onB.note) &&
+    far.reachableOnPage === false && far.claim.perpendicular === true);
+
+  const dragged = runGameLogic(slug, "drag_e", { px: -9000 });
+  const moved = runGameLogic(slug, "move_square", { e: 3, dx: 9000, dy: 9000 });
+  check(`${slug}: E and the square stop at the edges`,
+    dragged.landedAtX === 8 && dragged.placeOfE === "beyond-A" &&
+    moved.cornerATo.x === 168 && moved.cornerATo.y === 446);
+
+  const corner = describePosition(slug, { ...saved, d: 108, statement: true, extra: true }, 1);
+  const opening = describePosition(slug, { x: 62.5, y: 304, d: 180, names: true, statement: false, extra: false }, 1);
+  const extra = describePosition(slug, { ...saved, statement: true, extra: true }, 1);
+  check(`${slug}: E on B, the opening picture and the ticked boxes are read`,
+    corner.degenerate === "B" && corner.claim === null && corner.rightAngleMarkShown === false &&
+    opening.openingPicture === true && extra.rightAngleMarkShown === true &&
+    extra.dashedSegments.join() === "CL,GL,EL,GM");
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, { ...saved, x: "62.5" }, 1),
+    () => describePosition(slug, { ...saved, d: NaN }, 1),
+    () => describePosition(slug, { ...saved, d: undefined }, 1),
+    () => describePosition(slug, { ...saved, d: 430 }, 1),
+    () => describePosition(slug, { ...saved, d: -60 }, 1),
+    () => describePosition(slug, { ...saved, x: 385 }, 1),
+    () => describePosition(slug, { ...saved, y: 121 }, 1),
+    () => describePosition(slug, { ...saved, names: 1 }, 1),
+    () => describePosition(slug, { ...saved, extra: undefined }, 1),
+    () => runGameLogic(slug, "picture", {}),
+    () => runGameLogic(slug, "picture", { e: 1e9 }),
+    () => runGameLogic(slug, "drag_e", { px: "left" }),
+    () => runGameLogic(slug, "move_square", { e: 20 }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Square in a Circle in a Square: the saved angle, one size at every angle,
+// the Meno position, dragging and stepping within the slider, forged states.
+{
+  const slug = "square-circle-square";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.angle === 1 && pos.cornersAtMidpoints === false && pos.degreesToMidpoints === 44 &&
+    pos.finished === false && pos.circleRadius === 166 && pos.bigSquare.area === 110224 &&
+    pos.smallSquare.area === 55112 && pos.areaRatioBigToSmall === 2 && /44 degrees short/.test(pos.note));
+
+  const forged = describePosition(slug, { angle: 1, atMidpoints: true }, 1);
+  check(`${slug}: saved derived fields are not believed`,
+    forged.cornersAtMidpoints === false && forged.midlinesShown === false && forged.finished === false);
+
+  const meno = describePosition(slug, { angle: 45, atMidpoints: true }, 1);
+  const zero = describePosition(slug, { angle: 0, atMidpoints: false }, 1);
+  check(`${slug}: the two ends of the slider are described`,
+    meno.cornersAtMidpoints === true && meno.finished === true && meno.circleOpacity === 0 &&
+    meno.smallSquare.corners.map((c) => c.midpointAhead).join() === "bottom,left,top,right" &&
+    /8 equal right triangles/.test(meno.note) && zero.circleOpacity === 1 && /stands straight/.test(zero.note));
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const all = runGameLogic(slug, "every_angle", {});
+  check(`${slug}/every_angle: one size, midpoints only at 45`,
+    all.anglesMeasured === 46 && all.areaRatioBigToSmall.min === 2 && all.areaRatioBigToSmall.max === 2 &&
+    all.smallSide.max - all.smallSide.min < 1e-5 && all.cornerDistanceFromCentre.min === 166 &&
+    all.cornerDistanceFromCentre.max === 166 && all.anglesWithCornersAtMidpoints.join() === "45");
+
+  const far = runGameLogic(slug, "turn", { angle: 40, by: 10 });
+  const stuck = runGameLogic(slug, "turn", { angle: 0, by: -3 });
+  const dragged = runGameLogic(slug, "drag", { to: { x: 250, y: 420 } });
+  check(`${slug}/turn and drag: held within the slider`,
+    far.angle === 45 && far.changed === true && stuck.angle === 0 && stuck.changed === false &&
+    dragged.angle === 45 && runGameLogic(slug, "drag", { to: { x: 400, y: 250 } }).angle === 0);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, { ...saved, angle: "1" }, 1),
+    () => describePosition(slug, { ...saved, angle: NaN }, 1),
+    () => describePosition(slug, { ...saved, angle: 1.5 }, 1),
+    () => describePosition(slug, { ...saved, angle: -1 }, 1),
+    () => describePosition(slug, { ...saved, angle: 46 }, 1),
+    () => describePosition(slug, { atMidpoints: false }, 1),
+    () => describePosition(slug, { angle: 1 }, 1),
+    () => describePosition(slug, { ...saved, atMidpoints: 0 }, 1),
+    () => runGameLogic(slug, "picture", { angle: 90 }),
+    () => runGameLogic(slug, "picture", {}),
+    () => runGameLogic(slug, "turn", { angle: 10 }),
+    () => runGameLogic(slug, "turn", { angle: 10, by: NaN }),
+    () => runGameLogic(slug, "drag", { to: new Array(2) }),
+    () => runGameLogic(slug, "drag", {}),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Square In Chair: the saved triangle, the square and the two rafters,
+// pictures that are together or flat, and forged states.
+{
+  const slug = "square-in-chair";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is read`,
+    pos?.together === false && pos.flat === false && pos.finished === false && pos.namesShown === false &&
+    Math.abs(pos.square.side_ab_over_a_plus_b - saved.side) < 0.05 &&
+    Math.abs(pos.copyOffset - saved.shift) < 0.05 && /to the right/.test(pos.note));
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const legs = runGameLogic(slug, "square_from_legs", { a: 60, b: 120 });
+  check(`${slug}/square_from_legs: the rafters cross the legs at the square's corners`,
+    legs.squareSide === 40 && legs.CS_whereAKcrossesBC === 40 && legs.CR_whereBFcrossesAC === 40 &&
+    legs.raftersMeet.distanceOffTheAltitudeFromC === 0 &&
+    legs.raftersMeet.distanceFromC === legs.expectedMeetingDistance_hc_over_h_plus_c);
+
+  const open = runGameLogic(slug, "picture", {});
+  const slid = runGameLogic(slug, "slide", { dx: open.slideNeeded });
+  check(`${slug}/slide: half the gap brings the drawings together`,
+    open.together === false && slid.together === true && slid.finished === true && slid.copyOffset === 0);
+
+  const flat = runGameLogic(slug, "move_corner", { corner: "C", to: open.corners.A });
+  const spot = describePosition(slug,
+    { ...saved, A: { x: 300, y: 100 }, B: { x: 300, y: 100 }, C: { x: 300, y: 100 }, together: true, flat: true }, 1);
+  check(`${slug}: flat and one-spot pictures are described`,
+    flat.flat === true && flat.square === null && flat.raftersMeet === null && /flat/.test(flat.note) &&
+    spot.finished === false && spot.angleAtADegrees === null && /one spot/.test(spot.note));
+
+  const here = { ...saved, A: slid.corners.A, B: slid.corners.B, C: slid.corners.C, together: true, shift: 0 };
+  const done = describePosition(slug, here, 1);
+  check(`${slug}: a finished picture is read`,
+    done.finished === true && Math.abs(done.square.CS_whereAKcrossesBC - done.square.CR_whereBFcrossesAC) < 0.05);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, { ...saved, A: { x: "78", y: 216 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: NaN, y: 216 } }, 1),
+    () => describePosition(slug, { ...saved, A: new Array(2) }, 1),
+    () => describePosition(slug, { ...saved, B: { x: 1e9, y: 216 } }, 1),
+    () => describePosition(slug, { ...saved, C: { x: 173.25, y: 150 } }, 1),
+    () => describePosition(slug, { ...saved, C: { x: saved.C.x, y: 2 * 216 - saved.C.y } }, 1),
+    () => describePosition(slug, { ...saved, C: undefined }, 1),
+    () => describePosition(slug, { ...saved, names: 0 }, 1),
+    () => describePosition(slug, { ...saved, together: true }, 1),
+    () => describePosition(slug, { ...saved, flat: true }, 1),
+    () => runGameLogic(slug, "picture", { A: { x: 1e9, y: 0 } }),
+    () => runGameLogic(slug, "picture", { angleA: 91 }),
+    () => runGameLogic(slug, "move_corner", { corner: "E", to: { x: 0, y: 0 } }),
+    () => runGameLogic(slug, "move_corner", { corner: "A" }),
+    () => runGameLogic(slug, "slide", {}),
+    () => runGameLogic(slug, "square_from_legs", { a: 0, b: 5 }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Square out of a Quadrilateral: the saved picture, the two orders of the
+// steps, a flipped triangle, shrinking, degenerate pictures and forged states.
+{
+  const slug = "square-in-quadrilateral";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is read`,
+    pos?.moves === 1 && pos.openingPicture === false && pos.shape === "outward" &&
+    Math.abs(pos.PR - saved.PR) < 1e-5 && Math.abs(pos.QS - pos.PR) < 1e-5 &&
+    Math.abs(pos.side - saved.side) < 1e-5 && pos.angleBetweenDegrees === 90 &&
+    pos.shrunkToAPoint === false && pos.showNames === true && pos.showHint === false);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 5 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const swap = runGameLogic(slug, "swap_the_two_steps", JSON.parse(specs.swap_the_two_steps.args));
+  const flip = runGameLogic(slug, "flip_one_triangle", JSON.parse(specs.flip_one_triangle.args));
+  check(`${slug}: either order gives the same square, one flipped triangle spoils it`,
+    swap.sameFourPoints === true && flip.stillASquare === false);
+
+  const gone = runGameLogic(slug, "when_does_it_shrink", JSON.parse(specs.when_does_it_shrink.args));
+  const back = runGameLogic(slug, "when_does_it_shrink",
+    { A: { x: 100, y: 120 }, B: { x: 200, y: 220 }, C: { x: 300, y: 120 }, D: { x: 200, y: 20 } });
+  check(`${slug}/when_does_it_shrink: equal perpendicular diagonals collapse one way round only`,
+    gone.shrunkToAPoint === true && gone.PRsquared === 0 && gone.fromTheDiagonalsAndArea === 0 &&
+    gone.diagonals.BDisACturnedClockwise === true && back.shrunkToAPoint === false &&
+    back.diagonals.BDisACturnedAnticlockwise === true &&
+    Math.abs(back.PRsquared - back.fromTheDiagonalsAndArea) < 1e-5);
+
+  const far = runGameLogic(slug, "move_corner", { corner: "A", to: { x: 9000, y: -9000 } });
+  check(`${slug}/move_corner: a corner stays on the board`,
+    far.landedAt.x === 394 && far.landedAt.y === -19 && far.changed === true);
+
+  const p = { x: 100, y: 100 };
+  const one = describePosition(slug, { ...saved, A: p, B: p, C: p, D: p, moves: 4 }, 1);
+  const o = runGameLogic(slug, "picture", {}).corners;
+  const at = (a) => ({ x: 200 + 83 * Math.cos(a), y: 145 + 83 * Math.sin(a) });
+  const reset = describePosition(slug, { A: at(0.1), B: at(5.235987755982989), C: at(4.1887902047863905),
+    D: at(1.727875959474386), showNames: true, showHint: true, moves: 0, explored: true }, 1);
+  check(`${slug}: coincident corners and a reset picture are described`,
+    one.shrunkToAPoint === true && one.angleBetweenDegrees === null && one.shape === "flat" &&
+    one.cornersTogether.length === 6 && one.diagonals.perpendicular === null && /no angle/.test(one.note) &&
+    reset.openingPicture === true && reset.moves === 0 && Math.abs(reset.corners.A.x - o.A.x) < 1e-9);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, { ...saved, A: { x: "284", y: 153 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: NaN, y: 153 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: 284.5, y: 153 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: 395, y: 153 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: 284, y: -20 } }, 1),
+    () => describePosition(slug, { ...saved, A: new Array(2) }, 1),
+    () => describePosition(slug, { ...saved, D: undefined }, 1),
+    () => describePosition(slug, { ...saved, moves: -1 }, 1),
+    () => describePosition(slug, { ...saved, moves: 1.5 }, 1),
+    () => describePosition(slug, { ...saved, moves: 0 }, 1),
+    () => describePosition(slug, { ...saved, explored: false }, 1),
+    () => describePosition(slug, { ...saved, showHint: 0 }, 1),
+    () => runGameLogic(slug, "picture", { A: { x: 1e9, y: 0 } }),
+    () => runGameLogic(slug, "picture", { B: null }),
+    () => runGameLogic(slug, "move_corner", { corner: "E", to: { x: 0, y: 0 } }),
+    () => runGameLogic(slug, "move_corner", { corner: "A" }),
+    () => runGameLogic(slug, "flip_one_triangle", { side: "AC" }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Square Rectangle: the saved picture rebuilt from a, b, u, the piece count
+// changing just past AU = 3 AB, pictures without cuts, and forged states.
+{
+  const slug = "square-rectangle";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.moves === 1 && pos.explored === true && pos.colorful === false && pos.openingPicture === false &&
+    pos.squareSide === 119 && pos.AU === 419 && pos.cut === true && pos.pieceCount === 6 &&
+    pos.pieces.length === 6 && pos.pieces.filter((p) => p.stays).length === 1 &&
+    Math.abs(pos.rectangle.lengthOverWidth - saved.ratio) < 0.001 &&
+    Math.abs(pos.rectangle.area - 119 * 119) < 1e-3);
+
+  const forged = describePosition(slug, { ...saved, cut: false, ratio: 2, pieces: 99 }, 1);
+  check(`${slug}: saved derived fields are not believed`, JSON.stringify(forged) === JSON.stringify(pos));
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const three = runGameLogic(slug, "picture", { a: 120, b: 240, u: 480 });
+  const past = runGameLogic(slug, "picture", { a: 120, b: 240, u: 481 });
+  check(`${slug}/picture: one step past AU = 3 AB adds a piece too small to see`,
+    three.pieceCount === 5 && three.rectangle.lengthOverWidth === 10 && past.pieceCount === 6 &&
+    past.piecesTooSmallToSee >= 1);
+
+  const moved = runGameLogic(slug, "move_point", { point: "B", x: -50 });
+  check(`${slug}/move_point: B stays to the right of A`, moved.landedAt === 170 && moved.changed === true);
+
+  const sums = runGameLogic(slug, "check_pieces", JSON.parse(specs.check_pieces.args));
+  check(`${slug}/check_pieces: the pieces add up to both shapes`,
+    sums.sumOfPiecesInSquare === 14400 && sums.sumOfPiecesInRectangle === 14400 &&
+    sums.largestAreaChangeOfOnePiece === 0);
+
+  const counts = runGameLogic(slug, "piece_counts", { a: 120, b: 240 });
+  check(`${slug}/piece_counts: the stretches over the whole line`,
+    counts.stretches[0].pieceCount === 0 && counts.stretches[0].uTo === 243 &&
+    counts.stretches.map((r) => r.pieceCount).join() === "0,4,5,6" && counts.stretches[2].uTo === 480);
+
+  const left = describePosition(slug, { ...saved, u: 10, moves: 2 }, 1);
+  const near = describePosition(slug, { ...saved, u: 242, moves: 2 }, 1);
+  const reset = describePosition(slug, { a: 120, b: 240, u: 540, colorful: false, explored: true, moves: 0 }, 1);
+  check(`${slug}: pictures without cuts and a reset picture are described`,
+    left.cut === false && left.pieceCount === 0 && left.AU === -111 && /not to the right/.test(left.whyNotCut) &&
+    near.cut === false && /would still work/.test(near.whyNotCut) && reset.openingPicture === true);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, { ...saved, a: "121" }, 1),
+    () => describePosition(slug, { ...saved, a: NaN }, 1),
+    () => describePosition(slug, { ...saved, a: 121.5 }, 1),
+    () => describePosition(slug, { ...saved, a: 94 }, 1),
+    () => describePosition(slug, { ...saved, b: 170 }, 1),
+    () => describePosition(slug, { ...saved, b: 302 }, 1),
+    () => describePosition(slug, { ...saved, u: 591 }, 1),
+    () => describePosition(slug, { ...saved, u: undefined }, 1),
+    () => describePosition(slug, { ...saved, moves: -1 }, 1),
+    () => describePosition(slug, { ...saved, moves: 0 }, 1),
+    () => describePosition(slug, { ...saved, explored: false }, 1),
+    () => describePosition(slug, { ...saved, colorful: 0 }, 1),
+    () => describePosition(slug, new Array(3), 1),
+    () => runGameLogic(slug, "picture", { u: 1e9 }),
+    () => runGameLogic(slug, "picture", { b: null }),
+    () => runGameLogic(slug, "move_point", { point: "C", x: 100 }),
+    () => runGameLogic(slug, "move_point", { point: "U" }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Squares And Triangles From Japan: the saved picture, the two proofs measured
+// by the core, ties and a collapsed picture the page can reach, forged states.
+{
+  const slug = "squares-and-triangles-from-japan";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.moves === 1 && pos.explored === true && pos.collapsed === false && pos.areasEqual === true &&
+    pos.areaKMN === pos.areaBEKH && Math.abs(pos.areaKMN - pos.aSquaredPlusBSquared) < 1e-5 &&
+    Math.abs(pos.sides.a_AB - 64.666667) < 1e-5 && pos.sides.b_BC === 50 &&
+    pos.namesOnScreen.length === 0 && /the same/.test(pos.note));
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const pic = runGameLogic(slug, "picture", { a: 60, b: 40 });
+  check(`${slug}/picture: both areas are a*a + b*b`, pic.areaKMN === 5200 && pic.areaBEKH === 5200);
+
+  const one = runGameLogic(slug, "first_proof", { a: 60, b: 40 });
+  check(`${slug}/first_proof: the corrected lengths and the trapezoid sum`,
+    one.lengths.EF === 40 && one.lengths.FK === 60 && one.lengths.DF === 80 && one.lengths.GI === 120 &&
+    one.lengths.JK === 60 && one.lengths.JM === 80 && one.lengths.KL === 40 && one.lengths.LN === 120 &&
+    one.areas.JMNLLessBoth === 5200 && one.labelFShown === true &&
+    runGameLogic(slug, "first_proof", { a: 50, b: 45 }).labelFShown === false);
+
+  const two = runGameLogic(slug, "second_proof", { a: 60, b: 40 });
+  check(`${slug}/second_proof: four thin triangles of ab/2, and DIK`,
+    Object.values(two.thinTriangles).every((v) => v === 1200) &&
+    two.areas.DIK === 5200 && two.areas.pentagonLessTrapezoid === 5200);
+
+  const tie = runGameLogic(slug, "drag", JSON.parse(specs.drag.args));
+  const far = runGameLogic(slug, "drag", { point: "A", to: { x: -9000, y: 9000 } });
+  check(`${slug}/drag: a point can land on another, and stays on the board`,
+    tie.sides.b_BC === 0 && tie.areasEqual === true && /shrunk to nothing/.test(tie.note) &&
+    far.landedAt.x > 0 && far.landedAt.y === 422 && far.areasEqual === true);
+
+  const at = (p, q, r, order = ["P", "Q", "R"]) => describePosition(slug, { ...saved, order, hint: true, names: true,
+    handles: { P: { x: p, y: 375 }, Q: { x: q, y: 375 }, R: { x: r, y: 375 } } }, 1);
+  const flat = at(250, 250, 250);
+  const near = at(250, 250.001, 250.002);
+  const half = at(200, 250, 250, ["P", "R", "Q"]);
+  const reset = describePosition(slug, { ...saved, moves: 0, explored: false,
+    handles: { ...saved.handles, P: { x: 250 - 2 * (500 / 15), y: 375 } } }, 1);
+  check(`${slug}: tied, collapsed and fresh pictures are described`,
+    flat.collapsed === true && flat.areaKMN === null && flat.namesOnScreen.length === 0 && /one spot/.test(flat.note) &&
+    near.collapsed === true && /hundredth/.test(near.note) &&
+    half.pointsTogether.join() === "BC" && half.areasEqual === true && half.namesOnScreen.includes("F") &&
+    reset.openingPicture === true && reset.explored === false);
+
+  const h = saved.handles;
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, { ...saved, handles: { ...h, P: { x: "185", y: 375 } } }, 1),
+    () => describePosition(slug, { ...saved, handles: { ...h, P: { x: NaN, y: 375 } } }, 1),
+    () => describePosition(slug, { ...saved, handles: { ...h, P: { x: 185, y: 374 } } }, 1),
+    () => describePosition(slug, { ...saved, handles: { ...h, P: { x: 20, y: 375 } } }, 1),
+    () => describePosition(slug, { ...saved, handles: { P: { x: 185, y: 100 }, Q: { x: 250, y: 100 }, R: { x: 300, y: 100 } } }, 1),
+    () => describePosition(slug, { ...saved, handles: { P: h.P, Q: h.Q } }, 1),
+    () => describePosition(slug, { ...saved, order: new Array(3) }, 1),
+    () => describePosition(slug, { ...saved, order: ["P", "P", "R"] }, 1),
+    () => describePosition(slug, { ...saved, order: ["R", "Q", "P"] }, 1),
+    () => describePosition(slug, { ...saved, names: 0 }, 1),
+    () => describePosition(slug, { ...saved, moves: -1 }, 1),
+    () => describePosition(slug, { ...saved, moves: 1.5 }, 1),
+    () => describePosition(slug, { ...saved, explored: false }, 1),
+    () => describePosition(slug, { ...saved, moves: 0, explored: false, hint: true }, 1),
+    () => runGameLogic(slug, "picture", { a: -1, b: 40 }),
+    () => runGameLogic(slug, "picture", { a: 400, b: 400 }),
+    () => runGameLogic(slug, "picture", { a: "60", b: 40 }),
+    () => runGameLogic(slug, "first_proof", { a: 0, b: 0 }),
+    () => runGameLogic(slug, "drag", { point: "D", to: { x: 0, y: 0 } }),
+    () => runGameLogic(slug, "drag", { point: "A" }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Squares in Arbelos: the saved picture, both squares from the core, the
+// corrected midpoint case of the circle on LM, limits and forged states.
+{
+  const slug = "squares-in-arbelos";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is read`,
+    pos?.c === 219 && pos.openingPicture === false && pos.stoppedAtTheLimitNear === null &&
+    pos.uprightSquareNPHG.sidesEqual === true && pos.leaningSquareCKDI.sidesEqual === true &&
+    pos.centreHeightAboveBase === pos.twiceRadius && pos.pointsOfTheCircleOnLMOnTheSides === 8 &&
+    pos.shown.squares.length === 7 && pos.shown.names.length === 0 && /^AC : CB = 1\.25\./.test(pos.statusLine));
+
+  const forged = describePosition(slug, { ...saved, ratio: 9, explored: false, squares: [] }, 1);
+  check(`${slug}: saved derived fields are not believed`, JSON.stringify(forged) === JSON.stringify(pos));
+
+  const mid = describePosition(slug, { c: 200, names: true, lines: true, circles: true }, 1);
+  const near = describePosition(slug, { ...saved, c: 200.01 }, 1);
+  const end = describePosition(slug, { ...saved, c: 41 }, 1);
+  const open = describePosition(slug, { ...saved, c: 217 }, 1);
+  check(`${slug}: the midpoint, nearly the midpoint, a limit and the opening are described`,
+    mid.pointsOfTheCircleOnLMOnTheSides === 4 && mid.ratioACtoCB === 1 && /only touches/.test(mid.note) &&
+    / C is at the middle\.$/.test(mid.statusLine) && mid.shown.lines.length === 11 && mid.shown.names.includes("D") &&
+    near.pointsOfTheCircleOnLMOnTheSides === 8 && /not exactly/.test(near.note) &&
+    end.stoppedAtTheLimitNear === "A" && end.uprightSquareNPHG.sidesEqual === true && open.openingPicture === true);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 7 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const sq = runGameLogic(slug, "squares", { c: 200 });
+  check(`${slug}/squares: equal arcs give r = 170 / 3`,
+    Math.abs(sq.touchingCircle.r - 170 / 3) < 1e-5 && sq.uprightSquareNPHG.sides.GN === sq.uprightSquareNPHG.sides.GH &&
+    sq.leaningSquareCKDI.sidesEqual === true);
+
+  const products = runGameLogic(slug, "secant_products", { c: 90 });
+  const ratios = runGameLogic(slug, "ratio_chain", { c: 90 });
+  check(`${slug}: the products and the ratios agree`,
+    products.allEqual === true && products.CL === products.CM && products.CI === products.CK &&
+    ratios.allEqual === true && Math.abs(ratios.ratios["AC/CB"] - 60 / 280) < 1e-5);
+
+  const lm = runGameLogic(slug, "circle_on_LM", { c: 300 });
+  check(`${slug}/circle_on_LM: eight points off centre, through C`,
+    lm.distinctPointsOnTheSides === 8 && Math.abs(lm.distanceFromCentreToCMinusRadius) < 1e-6 &&
+    runGameLogic(slug, "circle_on_LM", { c: 200 }).distinctPointsOnTheSides === 4);
+
+  const far = runGameLogic(slug, "drag", { x: 9000 });
+  check(`${slug}/drag: C stops short of B`, far.c === 359 && far.stoppedAtALimit === true);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, { ...saved, c: "219" }, 1),
+    () => describePosition(slug, { ...saved, c: NaN }, 1),
+    () => describePosition(slug, { ...saved, c: 40.9 }, 1),
+    () => describePosition(slug, { ...saved, c: 360 }, 1),
+    () => describePosition(slug, { ...saved, c: new Array(1) }, 1),
+    () => describePosition(slug, { ...saved, names: 0 }, 1),
+    () => describePosition(slug, { ...saved, lines: undefined }, 1),
+    () => describePosition(slug, { ...saved, circles: "false" }, 1),
+    () => runGameLogic(slug, "squares", { c: 5 }),
+    () => runGameLogic(slug, "figure", { c: null }),
+    () => runGameLogic(slug, "drag", {}),
+    () => runGameLogic(slug, "what_is_shown", { names: 1 }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Star And Circle: the saved picture rebuilt from its tips, the sixth circle,
+// the four-line argument, collapsed figures the page can reach, forged states.
+{
+  const slug = "star-and-circle";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.explored === true && pos.sixthCircleShown === true && pos.openingPicture === false &&
+    pos.tipsAwayFromOpening.join() === "1" && pos.newPointsFound === 5 && pos.ordinaryStar === true &&
+    pos.sixth.kind === "circle" && pos.sixth.measuredReliably === true &&
+    Math.abs(pos.sixth.circle.radius - saved.six.circle.r) < 1e-5 &&
+    Math.abs(pos.newPoints[2].x - saved.others[2].x) < 1e-5 && /one circle/.test(pos.note));
+
+  const forged = describePosition(slug,
+    { ...saved, others: [], corners: null, six: { kind: "line" }, commonStar: false }, 1);
+  check(`${slug}: saved derived fields are not believed`,
+    forged.sixth.kind === "circle" && forged.ordinaryStar === true && forged.newPointsFound === 5);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 3 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const open = runGameLogic(slug, "five_points", {});
+  check(`${slug}/five_points: the opening star has its five points on a circle about the middle`,
+    open.sixth.kind === "circle" && open.sixth.circle.center.x === 240 && open.sixth.circle.center.y === 220 &&
+    open.newPointsFound === 5);
+
+  const four = runGameLogic(slug, "four_lines", JSON.parse(specs.four_lines.args));
+  check(`${slug}/four_lines: all four circles pass through the new point`,
+    four.triangles.length === 4 && four.triangles.every((t) => t.newPointMissesCircleBy < 1e-6) &&
+    four.lineLeftOut.join() === "3,5");
+
+  const far = runGameLogic(slug, "move_tip", { tip: 3, to: { x: -900, y: 9000 } });
+  check(`${slug}/move_tip: a tip stays on the board`,
+    far.landedAt.x === 10 && far.landedAt.y === 430 && far.changed === true);
+
+  const spot = { x: 50, y: 50 };
+  const heap = describePosition(slug, { points: [spot, spot, spot, spot, spot], explored: true, sixShown: true }, 1);
+  const hidden = describePosition(slug, { ...saved, sixShown: false }, 1);
+  const back = describePosition(slug,
+    { points: runGameLogic(slug, "five_points", {}).tips, explored: true, sixShown: true }, 1);
+  check(`${slug}: collapsed, hidden and moved-back pictures are described`,
+    heap.sixth.kind === "undetermined" && heap.newPointsFound === 0 && /same spot/.test(heap.note) &&
+    hidden.sixthCircleShown === false && /hidden/.test(hidden.note) && back.openingPicture === true);
+
+  const [p0, ...rest] = saved.points;
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, { ...saved, points: rest }, 1),
+    () => describePosition(slug, { ...saved, points: new Array(5) }, 1),
+    () => describePosition(slug, { ...saved, points: [{ x: "388", y: p0.y }, ...rest] }, 1),
+    () => describePosition(slug, { ...saved, points: [{ x: NaN, y: p0.y }, ...rest] }, 1),
+    () => describePosition(slug, { ...saved, points: [{ x: 471, y: p0.y }, ...rest] }, 1),
+    () => describePosition(slug, { ...saved, points: [null, ...rest] }, 1),
+    () => describePosition(slug, { ...saved, explored: false }, 1),
+    () => describePosition(slug, { ...saved, explored: 1 }, 1),
+    () => describePosition(slug, { ...saved, sixShown: undefined }, 1),
+    () => runGameLogic(slug, "five_points", { points: new Array(5) }),
+    () => runGameLogic(slug, "move_tip", { tip: 0, to: { x: 1, y: 1 } }),
+    () => runGameLogic(slug, "move_tip", { tip: 1 }),
+    () => runGameLogic(slug, "four_lines", { tip: 6 }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Steiner's Chain: the saved picture, concentric closure, degenerate pictures
+// the page can reach, and forged states.
+{
+  const slug = "steiner-chain";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is read`,
+    pos?.circlesDrawn === 14 && pos.chainEnd === "back" && pos.countsAsClosed === true &&
+    pos.endsTouch === false && pos.circlesPerTurn === 13.9959 && pos.countPerTurnIsWhole === false &&
+    pos.gapBetweenLastAndFirst === -0.3696 && pos.notes.some((n) => /not a true Steiner closure/.test(n)));
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 3 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const six = runGameLogic(slug, "concentric", { r: 50, R: 150 });
+  check(`${slug}/concentric: R = 3r holds six circles`,
+    six.circlesPerTurn === 6 && six.countPerTurnIsWhole === true && six.circlesDrawn === 6 &&
+    six.chainEnd === "back" && six.chainCircleRadius === 50);
+
+  const ring = { c1: [320, 225], b1: [370, 225], c2: [320, 225], b2: [470, 225] };
+  const turns = runGameLogic(slug, "try_starts", { ...ring, starts: [[420, 225], [320, 125], [250, 155]] });
+  check(`${slug}/try_starts: a whole count closes from every start`,
+    turns.results.every((r) => r.circlesDrawn === 6 && r.endsTouch === true));
+
+  const tiny = describePosition(slug, { ...saved, b1: saved.c1 }, 1);
+  const outside = describePosition(slug, { ...saved, p: { x: 300, y: 225 } }, 1);
+  check(`${slug}: a point circle A and P outside the ring are described`,
+    tiny.aInsideB === false && tiny.notes.some((n) => /radius 0/.test(n)) &&
+    outside.pInRing === false && outside.countsAsClosed === false && /not inside the ring/.test(outside.status));
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, { ...saved, p: { x: NaN, y: 225 } }, 1),
+    () => describePosition(slug, { ...saved, p: { x: "481", y: 225 } }, 1),
+    () => describePosition(slug, { ...saved, p: { x: 481.5, y: 225 } }, 1),
+    () => describePosition(slug, { ...saved, c1: { x: 10, y: 225 } }, 1),
+    () => describePosition(slug, { ...saved, b2: new Array(2) }, 1),
+    () => describePosition(slug, { ...saved, c2: null }, 1),
+    () => describePosition(slug, { ...saved, moves: -1 }, 1),
+    () => describePosition(slug, { ...saved, moves: 0 }, 1),
+    () => describePosition(slug, { ...saved, explored: false }, 1),
+    () => runGameLogic(slug, "picture", { p: [0, 0] }),
+    () => runGameLogic(slug, "try_starts", { starts: new Array(2) }),
+    () => runGameLogic(slug, "try_starts", { starts: [] }),
+    () => runGameLogic(slug, "concentric", { r: 5, R: 5 }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Steiner's Porism: the saved picture, the chain that fits, the reflection
+// staying closed in every place O can be, degenerate pictures the page can
+// reach, forged states.
+{
+  const slug = "steiner-porism";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.moves === 1 && pos.explored === true && pos.circlesInChain === 5 && pos.pointsAcross.O === 62.5 &&
+    pos.ring.outerRadius === 50 && pos.whereOIs === "outside" && pos.reflectedChain.length === 5 &&
+    pos.reflectedContacts.contactsMeasured === 15 && pos.reflectedContacts.allTouch === true &&
+    pos.openingPicture === false && /closed chain of 5/.test(pos.says));
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const fit = runGameLogic(slug, "chain_that_fits", { a: 50, n: 6 });
+  check(`${slug}/chain_that_fits: six links are a third of the outer radius`,
+    Math.abs(fit.linkRadius - 50 / 3) < 1e-5 && Math.abs(fit.innerRadius - 50 / 3) < 1e-5 &&
+    fit.aMinusBOverAPlusB === 0.5 && fit.sinPiOverN === 0.5);
+
+  const turns = [62.5, 237.5, 252.5, 287.5].map((O) => runGameLogic(slug, "turn_the_chain", { O, n: 7 }));
+  check(`${slug}/turn_the_chain: the reflection stays closed wherever O is`,
+    turns.every((t) => t.framesChecked === 60 && t.staysClosed === true));
+
+  const rim = runGameLogic(slug, "picture", { O: 237.5 });
+  const ringed = runGameLogic(slug, "picture", { O: 250 });
+  check(`${slug}/picture: a rim through O is a line, and O in the ring is reported`,
+    rim.whereOIs === "onOuter" && rim.reflectedOuterRim.kind === "line" &&
+    rim.reflectedContacts.allTouch === true && ringed.whereOIs === "ring");
+
+  const line = runGameLogic(slug, "invert_circle", JSON.parse(specs.invert_circle.args));
+  check(`${slug}/invert_circle: a circle through the centre becomes a line`,
+    line.image.kind === "line" && line.image.through.x === 10);
+
+  const flat = describePosition(slug, { ...saved, A: { ...saved.C } }, 1);
+  const nomirror = describePosition(slug, { ...saved, R: { ...saved.O } }, 1);
+  const opening = describePosition(slug, { ...saved, O: { x: 60, y: 225 }, explored: false, moves: 0 }, 1);
+  const turning = describePosition(slug,
+    { ...saved, animate: true, frame: 15, angle: (2 * Math.PI * 15) / 60, moves: 2 }, 1);
+  check(`${slug}: flat, mirrorless, opening and turning pictures are described`,
+    flat.whereOIs === "flat" && flat.reflectedContacts === null && flat.reflectedOuterRim === null &&
+    nomirror.whereOIs === "nomirror" && nomirror.reflectedContacts === null &&
+    opening.openingPicture === true && turning.turnedDegrees === 90 && /turning/.test(turning.says));
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, { ...saved, O: { x: "62.5", y: 225 } }, 1),
+    () => describePosition(slug, { ...saved, O: { x: NaN, y: 225 } }, 1),
+    () => describePosition(slug, { ...saved, O: { x: 5, y: 225 } }, 1),
+    () => describePosition(slug, { ...saved, O: { x: 62.5, y: 200 } }, 1),
+    () => describePosition(slug, { ...saved, O: new Array(2) }, 1),
+    () => describePosition(slug, { ...saved, A: undefined }, 1),
+    () => describePosition(slug, { ...saved, n: 2 }, 1),
+    () => describePosition(slug, { ...saved, n: 41 }, 1),
+    () => describePosition(slug, { ...saved, n: 5.5 }, 1),
+    () => describePosition(slug, { ...saved, frame: 60 }, 1),
+    () => describePosition(slug, { ...saved, angle: 1 }, 1),
+    () => describePosition(slug, { ...saved, animate: 0 }, 1),
+    () => describePosition(slug, { ...saved, moves: -1 }, 1),
+    () => describePosition(slug, { ...saved, moves: 0 }, 1),
+    () => describePosition(slug, { ...saved, explored: false }, 1),
+    () => describePosition(slug, { ...saved, moves: 0, explored: false }, 1),
+    () => runGameLogic(slug, "picture", { O: 1000 }),
+    () => runGameLogic(slug, "picture", { n: 2 }),
+    () => runGameLogic(slug, "chain_that_fits", { a: -1, n: 5 }),
+    () => runGameLogic(slug, "invert_circle", { mirror: { x: 0, y: 0, r: 0 }, circle: { x: 1, y: 0, r: 1 } }),
+    () => runGameLogic(slug, "invert_circle", { mirror: { x: 0, y: 0, r: 1 } }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);

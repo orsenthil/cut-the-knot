@@ -1689,6 +1689,16 @@ const GAMES = {
   "spiral-illusion": async (page) => {
     await page.fill("#rings", "10"); await page.dispatchEvent("#rings", "input");
   },
+  "square-and-trapezoid": (page) => dragFirstHandle(page),
+  "square-circle-square": (page) => dragFirstHandle(page),
+  "square-in-chair": (page) => dragFirstHandle(page),
+  "square-in-quadrilateral": (page) => dragFirstHandle(page),
+  "square-rectangle": (page) => dragFirstHandle(page),
+  "squares-and-triangles-from-japan": (page) => dragFirstHandle(page),
+  "squares-in-arbelos": (page) => dragFirstHandle(page),
+  "star-and-circle": (page) => dragFirstHandle(page),
+  "steiner-chain": (page) => dragFirstHandle(page),
+  "steiner-porism": (page) => dragFirstHandle(page),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */

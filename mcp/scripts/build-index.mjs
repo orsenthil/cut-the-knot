@@ -1148,6 +1148,16 @@ const CORE_GLOBALS = {
   "sq-from-sq/sq-from-sq-core.js": ["SqFromSqCore"],
   "sq-on-quadri/sq-on-quadri-core.js": ["SqOnQuadriCore"],
   "sq-str-fsm/sq-str-fsm-core.js": ["SqStrFsmCore"],
+  "square-and-trapezoid/square-and-trapezoid-core.js": ["SquareAndTrapezoidCore"],
+  "square-circle-square/square-circle-square-core.js": ["SquareCircleSquareCore"],
+  "square-in-chair/square-in-chair-core.js": ["SquareInChairCore"],
+  "square-in-quadrilateral/square-in-quadrilateral-core.js": ["SquareInQuadrilateralCore"],
+  "square-rectangle/square-rectangle-core.js": ["SquareRectangleCore"],
+  "squares-and-triangles-from-japan/squares-and-triangles-from-japan-core.js": ["SquaresAndTrianglesFromJapanCore"],
+  "squares-in-arbelos/squares-in-arbelos-core.js": ["SquaresInArbelosCore"],
+  "star-and-circle/star-and-circle-core.js": ["StarAndCircleCore"],
+  "steiner-chain/steiner-chain-core.js": ["SteinerChainCore"],
+  "steiner-porism/steiner-porism-core.js": ["SteinerPorismCore"],
 };
 
 const games = [];
