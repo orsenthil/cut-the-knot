@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Steiner's Porism &mdash; coolmaths</title>
+<meta name="description" content="A necklace of touching circles closes up between two circles that do not share a centre, and stays closed as it turns. How can that always work?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/steiner-porism/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Steiner's Porism">
+<meta property="og:description" content="A necklace of touching circles closes up between two circles that do not share a centre, and stays closed as it turns. How can that always work?">
+<meta property="og:url" content="https://coolmaths.ai/steiner-porism/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The board scales with its viewBox; every colour is a site token. */
+  #stage {
+    width: 100%;
+    max-width: 40rem;
+    padding: 0.5rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .axis { stroke: var(--border-strong); stroke-width: 1.5; }
+  #board .mirror { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 7 6; }
+  #board .outer { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+  #board .inner { fill: none; stroke: var(--good); stroke-width: 2.5; }
+  #board .link { fill: var(--link); fill-opacity: 0.18; stroke: var(--link); stroke-width: 1.8; }
+  #board .link.turned { fill: none; stroke-width: 3; }
+  #board line.link { fill: none; }
+  #board .dot { fill: var(--accent); stroke: var(--stage); stroke-width: 1.5; pointer-events: none; }
+  #board .pt-label { fill: var(--text); font: 600 20px var(--font); pointer-events: none;
+    paint-order: stroke; stroke: var(--stage); stroke-width: 4px; }
+  #board .geom-handle { fill: transparent; stroke: transparent; stroke-width: 2; cursor: ew-resize; }
+  #board .geom-handle:hover { fill: var(--accent-soft); }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--accent); stroke-width: 4; }
+  .count { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; max-width: 100%; }
+  .count input[type="range"] { width: 10rem; max-width: 100%; accent-color: var(--accent); }
+  .count button { min-width: 2.75rem; min-height: 2.75rem; }
+  #countOut { min-width: 6rem; font-variant-numeric: tabular-nums; }
+  .controls label { white-space: normal; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; }
+  .controls input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+  #resetBtn { min-height: 2.75rem; }
+  #status { min-height: 4.5rem; }
+</style>
+</head>
+<body data-game="steiner-porism" data-kind="demo">
+<main id="main">
+  <h1>Steiner's Porism</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture to explore, not a game to win: a necklace of touching circles is bent into a second, lopsided necklace that still closes up.<br>
+    <strong>How to play:</strong> Drag the dots O, R, C and A left or right, or focus one and use the arrow keys. Pick how many circles to use, and tick Animate to turn the necklace.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 600 450" role="group"
+         aria-label="A ring about C filled with a chain of touching circles, a dashed circle about O through R, and the reflection of the ring and chain in the dashed circle"></svg>
+  </div>
+
+  <div class="controls">
+    <div class="count">
+      <button id="fewerBtn" type="button" aria-label="One circle fewer in the chain">&minus;</button>
+      <input id="count" type="range" min="3" max="40" step="1" value="5" aria-label="Number of circles in the chain, 3 to 40">
+      <button id="moreBtn" type="button" aria-label="One circle more in the chain">+</button>
+      <span id="countOut">5 circles</span>
+    </div>
+    <label><input id="animateBox" type="checkbox"> Animate</label>
+    <button id="resetBtn" type="button" class="primary" aria-label="Put the picture back as it started">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Two circles, one inside the other, and a string of circles squeezed between them, each touching its two neighbours. Usually the last circle will not fit: it overlaps the first or leaves a gap. But if it does fit, it fits wherever you start. That is <a class="wiki-term" data-wiki="Steiner_chain" href="https://en.wikipedia.org/wiki/Steiner_chain" target="_blank" rel="noopener">Steiner’s porism</a>.</p>
+
+      <h2>Easy when the centres agree</h2>
+      <p>Around a common centre C all the circles of the chain are the same size, so sliding the chain round is just a rotation. With outer radius <code>a</code>, inner radius <code>b</code> and <code>s = sin(π/n)</code>, each link has radius <code>a·s/(1+s)</code>, and a chain of <code>n</code> links closes in one turn exactly when</p>
+      <blockquote><code>(a &minus; b) / (a + b) = sin(π/n)</code></blockquote>
+      <p>With <code>sin(πm/n)</code> instead, the chain closes after <code>m</code> turns, its circles overlapping. For any ratio not of that kind it never closes, whatever the starting place. Like the applet, this page never shows a chain that fails: when you change the number of circles, or the size of the ring, the inner rim is resized so that the chain fits.</p>
+
+      <h2>A mirror that keeps circles round</h2>
+      <p><a class="wiki-term" data-wiki="Inversive_geometry" href="https://en.wikipedia.org/wiki/Inversive_geometry" target="_blank" rel="noopener">Inversion</a> in the dashed circle, of centre O and radius <code>k</code>, sends a point P to the point P&prime; on the ray OP with <code>OP·OP&prime; = k²</code>. A circle that misses O becomes another circle; a circle through O becomes a straight line; and circles that touch still touch. So the reflected ring holds a closed chain too, and as the first chain turns, the second one runs round between two circles that do not share a centre.</p>
+      <p>Where O sits matters. Outside the ring or inside the inner rim, one reflected rim stays inside the other. Inside the ring, the two reflected rims come apart and lie side by side; if O is also inside a link, that link’s reflection is turned inside out and surrounds everything else.</p>
+
+      <h2>Why every pair can be straightened out</h2>
+      <p>The proof runs backwards: any two circles that do not meet can be inverted into circles with one centre. The cut-the-knot page argues it like this, for circles lying apart. Points of their <a class="wiki-term" data-wiki="Radical_axis" href="https://en.wikipedia.org/wiki/Radical_axis" target="_blank" rel="noopener">radical axis</a> have tangents of equal length to both. A circle centred there with that radius crosses both at right angles. Take two such circles: they meet, and inverting at one of their meeting points turns them into two straight lines through a point T&prime;. The original circles still cross those lines at right angles, so both are now centred at T&prime;. If one circle is inside the other, first invert about any point in the ring between them, which pulls them apart.</p>
+      <p>The logic test checked each of these steps on thousands of random pairs and all of them hold. "Do not meet" has to include "do not touch": two touching circles can only be inverted into two parallel lines. And in the non-concentric theorem, when the two given circles lie side by side, one link of the chain may have to surround others or be a straight line.</p>
+
+      <h2>What differs from the applet</h2>
+      <p>The points, their starting places, the horizontal line they slide on, 3 to 40 circles starting at 5, and the turn of one sixtieth every tenth of a second are the applet’s. The applet drew a straight line whenever <code>|OQ² &minus; r²| &le; 100</code> for a circle of centre Q and radius r, in pixels. That was early for a rim passing close to O, and wrong for a small link lying around O. This page draws the true circle, however large, and a line only when no difference could be seen. Added here: the names of the four points, the status line, the minus and plus buttons and Reset.</p>
+
+      <p class="tip">Drag O into the ring, tick Animate and watch the reflected links grow, burst into a surrounding circle and shrink again. Then focus O and walk it with the arrow keys until it sits exactly on a rim, at 237.5 across: that rim becomes a straight line.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/SteinerPorism.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="steiner-porism-core.js"></script>
+<script src="steiner-porism.js"></script>
+</body>
+</html>
