@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Three Reflections &mdash; coolmaths</title>
+<meta name="description" content="Reflect an angle bisector's foot across the incircle touchpoint, then reflect the result across two angle bisectors. Why do B, C, C' and B' always lie on one circle?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/three-reflections/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Three Reflections">
+<meta property="og:description" content="Reflect an angle bisector's foot across the incircle touchpoint, then reflect the result across two angle bisectors. Why do B, C, C' and B' always lie on one circle?">
+<meta property="og:url" content="https://coolmaths.ai/three-reflections/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; margin: 0 auto; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .triangle-edge { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
+  #board .in-circle { fill: none; stroke: var(--accent); stroke-width: 1.8; opacity: 0.85; }
+  #board .statement-circle { fill: none; stroke: var(--good); stroke-width: 2.2; }
+  #board .hint-circle { fill: none; stroke: var(--bad); stroke-width: 1.9; stroke-dasharray: 6 4; opacity: 0.9; }
+  #board .bisector-line { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 4; opacity: 0.7; }
+  #board .aux-seg { stroke: var(--muted); stroke-width: 1.5; }
+  #board .ext-seg { stroke: var(--muted); stroke-width: 1.4; opacity: 0.75; }
+  #board .reflect-seg { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 3; opacity: 0.8; }
+  #board .eq-seg { stroke: var(--bad); stroke-width: 1.7; opacity: 0.85; }
+  #board .antiparallel-seg { stroke: var(--good); stroke-width: 2.1; }
+  #board .tick-mark { stroke: var(--bad); stroke-width: 1.7; stroke-linecap: round; }
+  #board .dot { stroke: var(--stage); stroke-width: 1.4; }
+  #board .dot-base { fill: var(--muted); }
+  #board .dot-foot { fill: var(--accent); opacity: 0.85; }
+  #board .dot-cyclic { fill: var(--good); }
+  #board .dot-incenter { fill: var(--accent); }
+  #board .pt-label { font-size: 13px; font-weight: 650; text-anchor: middle; pointer-events: none; }
+  #board .vertex-label { fill: var(--text); }
+  #board .aux-label { fill: var(--muted); }
+  #board .cyclic-label { fill: var(--good); }
+  #board .incenter-label { fill: var(--accent); }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 5; }
+  .check-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 0.9rem; }
+  .check-row label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .check-row input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
+  .controls { justify-content: center; }
+</style>
+</head>
+<body data-game="three-reflections" data-kind="demo">
+<main id="main">
+  <h1>Three Reflections</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag the corners of the triangle and watch the four points <code>B</code>, <code>C</code>, <code>C'</code>, and <code>B'</code> stay on a single green circle. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a corner, or focus it and use the arrow keys. Tick the boxes to show or hide the labels, the construction, the green circle, or the hint, or press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Triangle ABC with its incircle, angle bisectors, reflected points D, B' and C', and the green circle through B, C, C' and B'. Drag the three corners to reshape the triangle."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="check-row">
+      <label><input id="nameBox" type="checkbox"> names</label>
+      <label><input id="constructionBox" type="checkbox"> construction</label>
+      <label><input id="statementBox" type="checkbox"> statement</label>
+      <label><input id="hintBox" type="checkbox"> hint</label>
+    </div>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the triangle and restore all checkboxes">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Three simple reflections inside any triangle always land two new points <code>B'</code> and <code>C'</code> on sides <code>AB</code> and <code>AC</code> so that the four points <code>B</code>, <code>C</code>, <code>C'</code>, <code>B'</code> share a single <a class="wiki-term" data-wiki="Cyclic_quadrilateral" href="https://en.wikipedia.org/wiki/Cyclic_quadrilateral" target="_blank" rel="noopener">cyclic quadrilateral</a>. The puzzle comes from <em>The College Mathematics Journal</em> (Problem 909, by Francisco Javier Garc&iacute;a Capit&aacute;n).</p>
+
+      <h2>The three reflections</h2>
+      <p>Let <code>I</code> be the <a class="wiki-term" data-wiki="Incenter" href="https://en.wikipedia.org/wiki/Incenter" target="_blank" rel="noopener">incenter</a> of triangle <code>ABC</code>, let the angle bisector <code>AI</code> meet side <code>BC</code> at <code>L</code>, and let <code>X</code> be the point where the incircle touches <code>BC</code> (so <code>IX &perp; BC</code>). First reflect <code>L</code> across <code>X</code> to get <code>D</code> on line <code>BC</code>. Then reflect <code>D</code> across the angle bisectors <code>BI</code> and <code>CI</code> to get <code>B'</code> and <code>C'</code>. Because <code>BI</code> reflects line <code>BC</code> onto line <code>AB</code>, point <code>B'</code> always lies on line <code>AB</code>; similarly <code>C'</code> always lies on line <code>AC</code>. Because <code>I</code> sits on all three reflection axes (line <code>IX</code>, line <code>BI</code>, and line <code>CI</code>), all four points <code>L</code>, <code>D</code>, <code>B'</code>, and <code>C'</code> stay the exact same distance from <code>I</code>:</p>
+      <blockquote><code>IL = ID = IB' = IC'</code></blockquote>
+
+      <h2>Chasing the angles</h2>
+      <p>Write <code>&alpha;</code>, <code>&beta;</code>, <code>&gamma;</code> for angles <code>BAC</code>, <code>ABC</code>, <code>ACB</code> (so <code>&alpha; + &beta; + &gamma; = 180&deg;</code>). In triangle <code>ABL</code>, <code>&ang;ALB = 180&deg; &minus; &alpha;/2 &minus; &beta; = &gamma; + &alpha;/2</code>. Since <code>IX</code> is the perpendicular bisector of <code>LD</code>, triangle <code>ILD</code> is isosceles with <code>&ang;ILD = &ang;IDL</code>. Whether <code>D</code> falls to the left or right of <code>L</code> (depending on whether <code>AC &gt; AB</code> or <code>AC &lt; AB</code>), when <code>D</code> lies inside segment <code>BC</code> the two angles at <code>D</code> along <code>BC</code> are always:</p>
+      <blockquote><code>&ang;IDB = &beta; + &alpha;/2</code> &nbsp; and &nbsp; <code>&ang;IDC = &gamma; + &alpha;/2</code></blockquote>
+      <p>(The original cut-the-knot page assumed <code>AC &gt; AB</code> when writing <code>&ang;IDL = &gamma; + &alpha;/2</code> &mdash; on the applet's own starting triangle <code>AC &lt; AB</code>, so <code>&ang;IDL = &ang;IDB = &beta; + &alpha;/2</code> &mdash; and had a small typo writing <code>&ang;IDB = &beta; + &alpha;</code> instead of <code>&beta; + &alpha;/2</code>.)</p>
+      <p>Reflecting across <code>BI</code> and <code>CI</code> gives <code>&ang;IB'B = &ang;IDB = &beta; + &alpha;/2</code> and <code>&ang;IC'C = &ang;IDC = &gamma; + &alpha;/2</code>, so their supplements are <code>&ang;AB'I = &gamma; + &alpha;/2</code> and <code>&ang;AC'I = &beta; + &alpha;/2</code>. Those two opposite angles sum to <code>&alpha; + &beta; + &gamma; = 180&deg;</code>, which makes quadrilateral <code>AB'IC'</code> cyclic (the dashed red circle shown by <strong>hint</strong>).</p>
+
+      <h2>Antiparallel lines and the green circle</h2>
+      <p>Since <code>AB'IC'</code> is cyclic, <code>&ang;B'IC' = 180&deg; &minus; &alpha;</code>. Together with <code>IB' = IC'</code>, isosceles triangle <code>IB'C'</code> has base angles <code>&ang;IB'C' = &ang;IC'B' = &alpha;/2</code>. Subtracting gives:</p>
+      <blockquote><code>&ang;AB'C' = (&gamma; + &alpha;/2) &minus; &alpha;/2 = &gamma;</code> &nbsp; and &nbsp; <code>&ang;AC'B' = (&beta; + &alpha;/2) &minus; &alpha;/2 = &beta;</code></blockquote>
+      <p>That means segment <code>B'C'</code> is <a class="wiki-term" data-wiki="Antiparallel_(mathematics)" href="https://en.wikipedia.org/wiki/Antiparallel_(mathematics)" target="_blank" rel="noopener">antiparallel</a> to <code>BC</code> with respect to angle <code>A</code>: triangles <code>AB'C'</code> and <code>ACB</code> are similar in reversed order, so <code>AB &middot; AB' = AC &middot; AC'</code>. By the converse of the power-of-a-point theorem (or because opposite angles <code>&ang;B'BC + &ang;B'C'C = &beta; + (180&deg; &minus; &beta;) = 180&deg;</code>), the four points <code>B</code>, <code>C</code>, <code>C'</code>, <code>B'</code> are always concyclic. Even if you drag a corner so far that <code>D</code> leaves segment <code>BC</code>, directed angles still keep both <code>AB'IC'</code> and <code>BCC'B'</code> cyclic.</p>
+
+      <p class="tip">Tick <strong>hint</strong> to see the dashed red circle through <code>A, B', I, C'</code> and the double tick marks showing <code>ID = IB' = IC'</code>. Then drag <code>A</code> horizontally until <code>AB = AC</code>: watch <code>L</code>, <code>X</code>, and <code>D</code> merge at the midpoint of <code>BC</code> while <code>B'C'</code> becomes parallel to <code>BC</code>.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ThreeReflections.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="three-reflections-core.js"></script>
+<script src="three-reflections.js"></script>
+</body>
+</html>
