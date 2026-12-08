@@ -1726,6 +1726,16 @@ const GAMES = {
   "tangent-lines-and-circles": (page) => dragFirstHandle(page),
   "tangents-and-diagonals": (page) => dragFirstHandle(page),
   "tangent-to-ellipse": (page) => dragFirstHandle(page),
+  "tangent-to-two-circles": (page) => dragFirstHandle(page),
+  "tangent-triangle-to-ellipse": (page) => dragFirstHandle(page),
+  "tangent-two-circles-i": (page) => dragFirstHandle(page),
+  "tangent-two-circles-ii": (page) => dragFirstHandle(page),
+  "terquem-theorem": (page) => dragFirstHandle(page),
+  "thebault-1": (page) => dragFirstHandle(page),
+  "thebault-2": (page) => dragFirstHandle(page),
+  "thebault-3": (page) => dragFirstHandle(page),
+  "thebault-3proof": (page) => dragFirstHandle(page),
+  "thebault-4": (page) => dragFirstHandle(page),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */

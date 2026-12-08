@@ -1177,7 +1177,17 @@ const CORE_GLOBALS = {
   "tangent-geo-mean/tangent-geo-mean-core.js": ["TangentGeoMeanCore"],
   "tangent-lines-and-circles/tangent-lines-and-circles-core.js": ["TangentLinesAndCirclesCore"],
   "tangent-to-ellipse/tangent-to-ellipse-core.js": ["TangentToEllipseCore"],
+  "tangent-two-circles-i/tangent-two-circles-i-core.js": ["TangentTwoCirclesICore"],
   "tangents-and-diagonals/tangents-and-diagonals-core.js": ["TangentsAndDiagonalsCore"],
+  "terquem-theorem/terquem-theorem-core.js": ["TerquemTheoremCore"],
+  "tangent-to-two-circles/tangent-to-two-circles-core.js": ["TangentToTwoCirclesCore"],
+  "tangent-triangle-to-ellipse/tangent-triangle-to-ellipse-core.js": ["TangentTriangleToEllipseCore"],
+  "tangent-two-circles-ii/tangent-two-circles-ii-core.js": ["TangentTwoCirclesIICore"],
+  "thebault-1/thebault-1-core.js": ["Thebault1Core"],
+  "thebault-2/thebault-2-core.js": ["Thebault2Core"],
+  "thebault-3/thebault-3-core.js": ["Thebault3Core"],
+  "thebault-3proof/thebault-3proof-core.js": ["Thebault3ProofCore"],
+  "thebault-4/thebault-4-core.js": ["Thebault4Core"],
 };
 
 const games = [];

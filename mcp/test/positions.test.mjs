@@ -14947,6 +14947,845 @@ for (const slug of shadowToSimpson) {
   ].every((f) => { try { f(); return false; } catch { return true; } }));
 }
 
+// Terquem's Theorem: the saved construction, Ceva and power checks, M',
+// degenerate drawings and forged states.
+{
+  const slug = "terquem-theorem";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved figure is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false && pos.valid === true && pos.holds === true &&
+    pos.showNames === true && pos.premiseHighlighted === false && pos.statementHighlighted === false &&
+    pos.handles.A.x === 162 && Math.abs(pos.handles.M.y - 194.333333) < 1e-5 &&
+    Math.abs(pos.secondCrossings.Dp.x - 156.578125) < 1e-5 &&
+    Math.abs(pos.meetsAtMprime.x - 159.24932) < 1e-5 &&
+    Math.abs(pos.meetsAtMprime.y - 161.610565) < 1e-5 &&
+    Math.abs(pos.circle.centre.x - 178.091685) < 1e-5 &&
+    Math.abs(pos.circle.radius - 77.253545) < 1e-5 &&
+    pos.ceva.first === 1 && pos.ceva.second === 1 && /Ceva 1\.000 and 1\.000/.test(pos.says));
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const fig = runGameLogic(slug, "figure", { A: { x: 162, y: 60 }, showStatement: true });
+  check(`${slug}/figure: the second crossings and M' are reported`,
+    fig.valid === true && fig.holds === true && Math.abs(fig.meetsAtMprime.x - 159.24932) < 1e-5 &&
+    Math.abs(fig.secondCrossings.Ep.y - 116.27486) < 1e-5 &&
+    Math.abs(fig.circle.radius - 77.253545) < 1e-5 && /Ring at M'/.test(fig.says));
+
+  const ceva = runGameLogic(slug, "ceva", { M: { x: 220, y: 170 } });
+  check(`${slug}/ceva: both triples give product 1`,
+    ceva.valid === true && ceva.holds === true && ceva.first === 1 && ceva.second === 1 &&
+    Math.abs(ceva.secondCrossings.Fp.x - 21.29296) < 1e-5);
+
+  const power = runGameLogic(slug, "power", { A: { x: 200, y: 80 } });
+  check(`${slug}/power: the three power checks vanish`,
+    power.valid === true && power.holds === true && power.checks.A === 0 &&
+    power.checks.B === 0 && power.checks.C === 0);
+
+  const meet = runGameLogic(slug, "meeting_point", { M: { x: 150, y: 150 } });
+  check(`${slug}/meeting_point: M' lies on the third new cevian`,
+    meet.found === true && meet.holds === true && Math.abs(meet.Mprime.x - 212.444967) < 1e-5 &&
+    Math.abs(meet.Mprime.y - 208.065572) < 1e-5 && meet.offThirdLine === 0);
+
+  const flat = describePosition(slug, { ...saved, A: { x: 100, y: 257 } }, 1);
+  const coincident = describePosition(slug, { ...saved, B: { x: 342, y: 266 } }, 1);
+  check(`${slug}: degenerate drawings are reported, not rejected`,
+    flat.valid === false && flat.holds === false && flat.meetsAtMprime === null &&
+    /degenerate/.test(flat.says) && coincident.valid === false && coincident.holds === false);
+
+  check(`${slug}: bad arguments, forged states and bad state versions are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, saved, 0),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, M: { x: "184", y: 194 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: NaN, y: 60 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: 5, y: 60 } }, 1),
+    () => describePosition(slug, { ...saved, B: { x: 50, y: 300 } }, 1),
+    () => describePosition(slug, { ...saved, C: [342, 266] }, 1),
+    () => describePosition(slug, { ...saved, M: { x: 184, y: 194, z: 1 } }, 1),
+    () => describePosition(slug, { ...saved, A: undefined }, 1),
+    () => describePosition(slug, { ...saved, showNames: 1 }, 1),
+    () => describePosition(slug, { ...saved, showPremise: "yes" }, 1),
+    () => describePosition(slug, { ...saved, showStatement: null }, 1),
+    () => describePosition(slug, { ...saved, extra: true }, 1),
+    () => runGameLogic(slug, "figure", { A: { x: 1000, y: 100 } }),
+    () => runGameLogic(slug, "figure", { extra: true }),
+    () => runGameLogic(slug, "ceva", { M: 5 }),
+    () => runGameLogic(slug, "power", { showPremise: "yes" }),
+    () => runGameLogic(slug, "meeting_point", { B: [50, 257] }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Tangent to Two Circles: the saved tangency, the equal lengths from O and
+// M, a slide and forged states.
+{
+  const slug = "tangent-to-two-circles";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved figure is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false &&
+    pos.options.showNames === true && pos.options.showHint === true && pos.options.tracePoints === false &&
+    Math.abs(pos.radii.A - 87.5) < 1e-5 && Math.abs(pos.radii.B - 140.811429) < 1e-5 &&
+    Math.abs(pos.tangentPoint.x - 238.081155) < 1e-4 &&
+    Math.abs(pos.tangentPoint.y - 350.068478) < 1e-4 &&
+    Math.abs(pos.tangentMeetsABAt.x - 264) < 1e-4 && Math.abs(pos.tangentMeetsABAt.y - 458) < 1e-4 &&
+    Math.abs(pos.distanceAB - 222) < 1e-5 &&
+    pos.lengths.OA === 111 && pos.lengths.OT === 111 && pos.lengths.OB === 111 && pos.lengths.MT === 111 &&
+    pos.circlesTouch.agrees === true && /OA = 111\.0, OT = 111\.0, OB = 111\.0/.test(pos.says));
+
+  const opening = describePosition(slug, {
+    ...saved,
+    A: { x: 150, y: 458 }, B: { x: 375, y: 458 },
+    C: { x: 150, y: 370.5 }, D: { x: 375, y: 313.3571428571429 },
+    showHint: false, tracePoints: false,
+  }, 1);
+  check(`${slug}: the opening picture is recognised`,
+    opening.openingPicture === true && opening.hintShown === undefined &&
+    opening.radii.A === 87.5 && Math.abs(opening.radii.B - 144.642857) < 1e-5 &&
+    opening.distanceAB === 225 && Math.abs(opening.locus.radius - 112.5) < 1e-5);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 3 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const picture = runGameLogic(slug, "picture", { A: { x: 153, y: 458 } });
+  check(`${slug}/picture: the saved figure is rebuilt from the opening one`,
+    picture.radii.A === 87.5 && Math.abs(picture.radii.B - 140.811429) < 1e-5 &&
+    Math.abs(picture.locus.radius - 111) < 1e-5 && picture.tangentMeetsABAt.x === 264 &&
+    picture.says === pos.says);
+
+  const equal = runGameLogic(slug, "equal_lengths", { handle: "A", values: [153, 225, 300] });
+  check(`${slug}/equal_lengths: OA = OT = OB = MT = AB/2 at every slide`,
+    equal.allHold === true && equal.samples.length === 3 &&
+    equal.samples.map((v) => v.lengths.OA).join(",") === "111,75,37.5" &&
+    equal.samples.every((v) => v.lengths.OA === v.lengths.OT && v.lengths.OT === v.lengths.OB &&
+      v.lengths.OB === v.lengths.MT && v.lengths.OA === v.distanceAB / 2));
+
+  const slide = runGameLogic(slug, "slide", { handle: "B", to: { x: 400, y: 458 } });
+  check(`${slug}/slide: B moves and the other radius is restored`,
+    slide.moved === true && slide.placedAt.x === 400 && slide.placedAt.y === 458 &&
+    slide.before.distanceAB === 225 && slide.after.distanceAB === 250 &&
+    Math.abs(slide.after.radii.A - 108.024691) < 1e-5 &&
+    Math.abs(slide.after.radii.B - 144.642857) < 1e-5 &&
+    Math.abs(slide.after.tangentPoint.x - 256.884216) < 1e-4 &&
+    Math.abs(slide.after.tangentPoint.y - 334.319693) < 1e-4 &&
+    slide.after.tangentMeetsABAt.x === 275 && slide.after.tangentMeetsABAt.y === 458 &&
+    slide.after.lengths.OA === 125 && slide.after.lengths.OT === 125 &&
+    slide.after.lengths.OB === 125 && slide.after.lengths.MT === 125 &&
+    slide.after.circlesTouch.agrees === true);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, A: { x: "153", y: 458 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: 5, y: 458 } }, 1),
+    () => describePosition(slug, { ...saved, B: { x: 375, y: 457 } }, 1),
+    () => describePosition(slug, { ...saved, C: { x: 152, y: 370.5 } }, 1),
+    () => describePosition(slug, { ...saved, C: { x: 153, y: 360 } }, 1),
+    () => describePosition(slug, { ...saved, D: { x: 374, y: saved.D.y } }, 1),
+    () => describePosition(slug, { ...saved, trace: [3] }, 1),
+    () => describePosition(slug, { ...saved, trace: new Array(201).fill(saved.A) }, 1),
+    () => describePosition(slug, { ...saved, showNames: 1 }, 1),
+    () => describePosition(slug, { ...saved, showHint: "no" }, 1),
+    () => describePosition(slug, { ...saved, tracePoints: "yes" }, 1),
+    () => describePosition(slug, { ...saved, extra: true }, 1),
+    () => runGameLogic(slug, "picture", { A: { x: 1000, y: 458 } }),
+    () => runGameLogic(slug, "equal_lengths", { handle: "E" }),
+    () => runGameLogic(slug, "equal_lengths", { values: [300, "x"] }),
+    () => runGameLogic(slug, "slide", { handle: "B", to: { x: 1000, y: 458 } }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Tangent Triangle to Ellipse: the saved figure, the centre line, a second
+// pair of tangents, the page's drags, and forged states.
+{
+  const slug = "tangent-triangle-to-ellipse";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved figure is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false && pos.showNames === false &&
+    pos.ellipse.center.x === 200 && pos.ellipse.center.y === 150 &&
+    pos.ellipse.halfWidth === 80 && pos.ellipse.halfHeight === 60 &&
+    pos.tangentsMeetAtS !== null &&
+    Math.abs(pos.tangentsMeetAtS.x - 173.086955) < 1e-5 &&
+    Math.abs(pos.tangentsMeetAtS.y - 86.480873) < 1e-5 &&
+    Math.abs(pos.midpointOfAB.x - 178.188953) < 1e-5 &&
+    Math.abs(pos.midpointOfAB.y - 98.522411) < 1e-5 &&
+    pos.lineThroughCentre === true && pos.distanceFromCentreToSM === 0 &&
+    /passes through the centre O \(off by 0\.00 units\)/.test(pos.says));
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 3 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const figure = runGameLogic(slug, "figure", {});
+  check(`${slug}/figure: the opening figure has SM through O`,
+    figure.ellipse.halfWidth === 80 && figure.ellipse.halfHeight === 60 &&
+    figure.ellipse.center.x === 200 && figure.ellipse.center.y === 150 &&
+    Math.abs(figure.tangentsMeetAtS.x - 171.747648) < 1e-5 &&
+    Math.abs(figure.tangentsMeetAtS.y - 86.33645) < 1e-5 &&
+    figure.lineThroughCentre === true && figure.distanceFromCentreToSM === 0 &&
+    /passes through the centre O/.test(figure.says));
+
+  const pairs = runGameLogic(slug, "two_pairs", {});
+  check(`${slug}/two_pairs: two SM lines meet at the centre`,
+    pairs.matchesCentre === true && pairs.meetOfTheTwoSMLines.x === 200 &&
+    pairs.meetOfTheTwoSMLines.y === 150 &&
+    Math.abs(pairs.first.S.x - 171.747648) < 1e-5 &&
+    Math.abs(pairs.second.S.x - 272.603729) < 1e-5 &&
+    Math.abs(pairs.second.S.y - 116.614706) < 1e-5 &&
+    pairs.first.lineThroughCentre === true && pairs.second.lineThroughCentre === true);
+
+  const dragged = runGameLogic(slug, "drag", { point: "A", to: { x: 250, y: 100 } });
+  check(`${slug}/drag: A is projected onto the ellipse`,
+    dragged.pointA.x === 248 && dragged.pointA.y === 102 &&
+    Math.abs(dragged.tangentsMeetAtS.x - 231.634205) < 1e-5 &&
+    Math.abs(dragged.tangentsMeetAtS.y - 92.79424) < 1e-5 &&
+    dragged.lineThroughCentre === true);
+
+  const reshaped = runGameLogic(slug, "drag", { corner: "V0", to: { x: 100, y: 230 } });
+  check(`${slug}/drag: moving a corner rescales the ellipse`,
+    reshaped.ellipse.halfWidth === 100 && reshaped.ellipse.halfHeight === 80 &&
+    Math.abs(reshaped.tangentsMeetAtS.x - 163.081052) < 1e-5 &&
+    Math.abs(reshaped.tangentsMeetAtS.y - 64.535038) < 1e-5 &&
+    reshaped.lineThroughCentre === true);
+
+  const collapsed = runGameLogic(slug, "drag", { corner: "V1", to: { x: 200, y: 90 } });
+  check(`${slug}/drag: a collapsed rectangle is described`,
+    collapsed.ellipse.halfWidth === 0 && collapsed.tangentsMeetAtS === null &&
+    /has collapsed/.test(collapsed.says));
+
+  const flat = describePosition(slug, {
+    ...saved,
+    V: [{ x: 200, y: 90 }, { x: 200, y: 90 }, { x: 200, y: 210 }, { x: 200, y: 210 }],
+    A: { x: 200, y: 150 }, B: { x: 200, y: 150 },
+  }, 1);
+  check(`${slug}: a collapsed ellipse from the page is read`,
+    flat.ellipse.halfWidth === 0 && flat.tangentsMeetAtS === null && /has collapsed/.test(flat.says));
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, V: [] }, 1),
+    () => describePosition(slug, { ...saved, V: saved.V.slice(0, 3) }, 1),
+    () => describePosition(slug, { ...saved, V: [{ x: 205, y: 155 }, ...saved.V.slice(1)] }, 1),
+    () => describePosition(slug, { ...saved, V: [{ x: 5, y: 210 }, ...saved.V.slice(1)] }, 1),
+    () => describePosition(slug, { ...saved, V: [saved.V[0], saved.V[1], { x: 279, y: 90 }, saved.V[3]] }, 1),
+    () => describePosition(slug, { ...saved, A: { x: "144", y: 106 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: NaN, y: 106 } }, 1),
+    () => describePosition(slug, { ...saved, B: { x: 150, y: 150 } }, 1),
+    () => describePosition(slug, { ...saved, A: undefined }, 1),
+    () => describePosition(slug, { ...saved, showNames: "yes" }, 1),
+    () => describePosition(slug, { V: saved.V, A: saved.A, B: saved.B }, 1),
+    () => describePosition(slug, { ...saved, extra: true }, 1),
+    () => runGameLogic(slug, "figure", { V0: { x: 205, y: 155 } }),
+    () => runGameLogic(slug, "figure", { V0: { x: 2, y: 100 } }),
+    () => runGameLogic(slug, "figure", { A: { x: "1", y: 2 } }),
+    () => runGameLogic(slug, "figure", { showNames: "yes" }),
+    () => runGameLogic(slug, "drag", { corner: "V9", to: { x: 100, y: 230 } }),
+    () => runGameLogic(slug, "drag", { point: "A", to: { x: NaN, y: 100 } }),
+    () => runGameLogic(slug, "two_pairs", { t3: "a" }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Tangent to Two Circles I: the saved drawing, all five tangent counts, the
+// helper-circle construction, a clamped drag and forged states.
+{
+  const slug = "tangent-two-circles-i";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved figure is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false && pos.showNames === true &&
+    pos.centres.O.x === 93 && pos.centres.Q.x === 310 &&
+    pos.radii.O === 57 && pos.radii.Q === 30 && pos.centreDistance === 217 &&
+    pos.tangentFamily === "outer" && pos.auxiliaryCircle.radius === 27 &&
+    pos.thalesCircle.centre.x === 201.5 && pos.thalesCircle.radius === 108.5 &&
+    Math.abs(pos.helperPoints.U.x - 96.359447) < 1e-5 &&
+    Math.abs(pos.helperPoints.U.y - 153.209813) < 1e-5 &&
+    pos.commonTangents.length === 2 && pos.contactPointK === null &&
+    pos.tangentCount === 4 && /4 lines just touch both circles/.test(pos.says));
+
+  check(`${slug}: count, gaps and drawn lines`, pos.count?.tangentCount === 4 &&
+    pos.count.situation === "separate circles" && pos.count.gapOutside === 130 &&
+    pos.count.gapInside === 190 && pos.count.drawnPairs === 2 && pos.count.noDraw === false);
+
+  check(`${slug}: the saved construction checks out`, pos.checks?.found === true &&
+    pos.checks.holds === true && pos.checks.lines.length === 2 &&
+    pos.checks.lines.every((l) => l.errorAtO === 0 && l.errorAtQ === 0 && l.touchesBoth) &&
+    pos.checks.helper.auxiliaryResidual === 0 && pos.checks.helper.thalesResidual === 0 &&
+    pos.checks.helper.rightAngleDot === 0);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const picture = runGameLogic(slug, "picture", {});
+  check(`${slug}/picture: the opening figure`, picture.tangentCount === 4 &&
+    picture.radii.O === 60 && picture.radii.Q === 30 && picture.centreDistance === 220 &&
+    Math.abs(picture.helperPoints.U.x - 94.090909) < 1e-5 &&
+    Math.abs(picture.helperPoints.U.y - 150.280234) < 1e-5 &&
+    picture.commonTangents.length === 2);
+
+  const counts = [
+    {},
+    { Qm: { x: 180, y: 180 }, R: { x: 210, y: 180 } },
+    { Qm: { x: 140, y: 180 }, R: { x: 170, y: 180 } },
+    { Qm: { x: 120, y: 180 }, R: { x: 150, y: 180 } },
+    { Qm: { x: 110, y: 180 }, R: { x: 130, y: 180 } },
+  ].map((a) => runGameLogic(slug, "tangent_count", a));
+  check(`${slug}/tangent_count: 4, 3, 2, 1, 0`, counts.map((c) => c.tangentCount).join(",") === "4,3,2,1,0" &&
+    counts[1].contactPointK.x === 150 && counts[1].gapOutside === 0 &&
+    counts[2].gapOutside === -40 && counts[3].gapInside === 0 &&
+    counts[3].drawnPairs === 0 && counts[4].noDraw === true &&
+    /circles touch/.test(counts[1].says));
+
+  const inner = runGameLogic(slug, "check_tangents", { P: { x: 60, y: 180 } });
+  check(`${slug}/check_tangents: crossing inner tangents`, inner.found === true &&
+    inner.tangentFamily === "inner" && inner.holds === true &&
+    Math.abs(inner.helper.U.x - 293.636364) < 1e-5 &&
+    inner.lines.every((l) => l.errorAtO === 0 && l.errorAtQ === 0) &&
+    /cross between/.test(inner.says));
+
+  const nested = runGameLogic(slug, "check_tangents", { Qm: { x: 110, y: 180 }, R: { x: 130, y: 180 } });
+  check(`${slug}/check_tangents: nested circles have nothing to check`,
+    nested.found === false && nested.trueTangentCount === 0 && /inside/.test(nested.says));
+
+  const drag = runGameLogic(slug, "move_handle", { handle: "Om", to: { x: 5, y: 95 } });
+  check(`${slug}/move_handle: clamped to the board, whole line moved`,
+    drag.placedAt.x === 14 && drag.placedAt.y === 95 && drag.clamped === true &&
+    drag.centreLineY === 95 && drag.before.radii.O === 60 &&
+    drag.after.radii.O === 136 && drag.after.centreDistance === 296 &&
+    drag.after.handles.P.y === 95 && drag.after.tangentCount === 4);
+
+  const noFlag = { ...saved }; delete noFlag.showNames;
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, null, 1),
+    () => describePosition(slug, { ...saved, extra: true }, 1),
+    () => describePosition(slug, { ...saved, R: undefined }, 1),
+    () => describePosition(slug, noFlag, 1),
+    () => describePosition(slug, { ...saved, showNames: "yes" }, 1),
+    () => describePosition(slug, { ...saved, P: { x: "150", y: 180 } }, 1),
+    () => describePosition(slug, { ...saved, Om: { x: NaN, y: 180 } }, 1),
+    () => describePosition(slug, { ...saved, Qm: { x: Infinity, y: 180 } }, 1),
+    () => describePosition(slug, { ...saved, Om: { x: 5, y: 180 } }, 1),
+    () => describePosition(slug, { ...saved, P: { x: 150, y: 400 } }, 1),
+    () => describePosition(slug, { ...saved, R: { x: 340, y: 180, z: 1 } }, 1),
+    () => describePosition(slug, { ...saved, Qm: [310, 180] }, 1),
+    () => describePosition(slug, { ...saved, P: { x: 150, y: 181 } }, 1),
+    () => runGameLogic(slug, "picture", { P: { x: "150", y: 180 } }),
+    () => runGameLogic(slug, "picture", { showNames: "yes" }),
+    () => runGameLogic(slug, "move_handle", { to: { x: 5, y: 95 } }),
+    () => runGameLogic(slug, "move_handle", { handle: "X", to: { x: 5, y: 95 } }),
+    () => runGameLogic(slug, "move_handle", { handle: "Om", to: "5,95" }),
+    () => runGameLogic(slug, "move_handle", { handle: "Om", to: { x: NaN, y: 95 } }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Tangent to Two Circles II: the figure saved by the page, the tangent
+// distances, M-N-C alignment, a parallel-tangent case, drags and forged states.
+{
+  const slug = "tangent-two-circles-ii";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved figure is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false && pos.figureDrawn === true &&
+    pos.showNames === true && pos.externalTangents === true && pos.tangentCount === 4 &&
+    pos.circles.O.center.x === 93 && pos.circles.O.radius === 57 &&
+    pos.circles.Q.center.x === 310 && pos.circles.Q.radius === 30 &&
+    pos.centreDistance === 217 && pos.auxiliaryCircle.radius === 27 &&
+    Math.abs(pos.similitudeCentreC.x - 551.111111) < 1e-5 &&
+    Math.abs(pos.matchingPointN.x - 293.916784) < 1e-5 &&
+    Math.abs(pos.tangencyPoints.T1.y - 123.442939) < 1e-5 &&
+    pos.alignment.holds === true && pos.alignment.radiusRatio === 1.9 &&
+    pos.alignment.distanceFromMToLineCN === 0 && /4 lines just touch both circles/.test(pos.says));
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const figure = runGameLogic(slug, "figure", JSON.parse(specs.figure.args));
+  check(`${slug}/figure: a base drag keeps the centre line horizontal and moves M`,
+    figure.handles.Om.y === 210 && figure.handles.R.y === 210 &&
+    Math.abs(figure.handles.M.x - 69.376574) < 1e-5 &&
+    Math.abs(figure.similitudeCentreC.y - 210) < 1e-5 && figure.tangentCount === 4);
+
+  const tangent = runGameLogic(slug, "tangent_check", JSON.parse(specs.tangent_check.args));
+  check(`${slug}/tangent_check: crossing tangents are one radius from both centres`,
+    tangent.holds === true && tangent.externalTangents === false && tangent.lines.length === 2 &&
+    tangent.lines.every((l) => l.errorO === 0 && l.errorQ === 0 &&
+      l.distanceFromO === 30 && l.distanceFromQ === 30));
+
+  const sim = runGameLogic(slug, "similitude", JSON.parse(specs.similitude.args));
+  check(`${slug}/similitude: OM : ON is 60 : 30 and M, N, C line up`,
+    sim.found === true && sim.holds === true && sim.OM === 60 && sim.ON === 30 &&
+    sim.radiusRatio === 2 && sim.distanceRatio === 2 && sim.distanceFromMToLineCN === 0 &&
+    sim.matchingPointN.x === 340 && sim.similitudeCentreC.x === 530);
+
+  const parallel = runGameLogic(slug, "similitude", { R: { x: 370, y: 180 } });
+  check(`${slug}/similitude: equal radii send C to infinity and MN runs parallel`,
+    parallel.holds === true && parallel.CIsAtInfinity === true && parallel.similitudeCentreC === null &&
+    parallel.radiusRatio === 1 && parallel.distanceRatio === 1 &&
+    Math.abs(parallel.matchingPointN.y - 128.038476) < 1e-5 &&
+    /are parallel/.test(parallel.says));
+
+  const drag = runGameLogic(slug, "drag", JSON.parse(specs.drag.args));
+  check(`${slug}/drag: M slides around circle O, not to the pointer`,
+    drag.moved === true && drag.was.x === 60 && drag.placedAt.x === 150 && drag.placedAt.y === 180 &&
+    drag.after.circles.O.radius === 60);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, extra: true }, 1),
+    () => describePosition(slug, { ...saved, Om: { x: "93", y: 180 } }, 1),
+    () => describePosition(slug, { ...saved, P: { x: 150 } }, 1),
+    () => describePosition(slug, { ...saved, R: { x: 340, y: 400 } }, 1),
+    () => describePosition(slug, { ...saved, M: [62, 132] }, 1),
+    () => describePosition(slug, { ...saved, M: { x: 93, y: 180 } }, 1),
+    () => describePosition(slug, { ...saved, Qm: { x: 310, y: 170 } }, 1),
+    () => describePosition(slug, { ...saved, showNames: 1 }, 1),
+    () => describePosition(slug, { ...saved, P: undefined }, 1),
+    () => runGameLogic(slug, "figure", { M: { x: 5, y: 180 } }),
+    () => runGameLogic(slug, "figure", { showNames: "yes" }),
+    () => runGameLogic(slug, "drag", { handle: "N", to: { x: 120, y: 180 } }),
+    () => runGameLogic(slug, "drag", { handle: "M", to: { x: -1, y: 180 } }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Thebault 3: the saved figure, the fitted circles, a clamped drag, the two
+// claims in the math section, bail-outs and forged states.
+{
+  const slug = "thebault-3";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false && pos.bothCirclesDrawn === true &&
+    pos.degenerate === false && pos.areaOverPQ2 === 0 && pos.centresCollinear === true &&
+    pos.circumcircle.centre.x === 210 && pos.circumcircle.centre.y === 151.121429 &&
+    pos.circumcircle.radius === 141.419237 &&
+    pos.incircle.centre.x === 177.343296 && pos.incircle.radius === 64.907456 &&
+    pos.circleP.centre.x === 141.039352 && pos.circleP.radius === 69.892807 &&
+    pos.circleP.halfAngle === 0.509969 &&
+    pos.circleQ.centre.x === 293.390685 && pos.circleQ.radius === 48.971531 &&
+    pos.circleQ.halfAngle === 1.060827 &&
+    pos.points.M.x === 266 && /lie on one straight line/.test(pos.says));
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 3 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const figure = runGameLogic(slug, "figure", JSON.parse(specs.figure.args));
+  check(`${slug}/figure: both circles fit and the three checkboxes show`,
+    figure.shown.showCircles === true && figure.shown.showLine === true &&
+    figure.shown.showNames === true && figure.points.M.x === 230 &&
+    figure.circleP.radius === 61.216761 && figure.circleP.halfAngle === 0.569043 &&
+    figure.circleQ.radius === 73.306461 && figure.circleQ.halfAngle === 1.001753 &&
+    figure.areaOverPQ2 === 0 && figure.centresCollinear === true &&
+    /Showing circles, the line through P and Q, names\./.test(figure.says));
+
+  const drag = runGameLogic(slug, "drag", JSON.parse(specs.drag.args));
+  check(`${slug}/drag: A is clamped to the corner and the figure follows`,
+    drag.handle === "A" && drag.requested.x === 500 && drag.requested.y === -20 &&
+    drag.placedAt.x === 394 && drag.placedAt.y === 6 &&
+    drag.before.points.A.x === 133 && drag.after.points.A.x === 394 &&
+    drag.after.circumcircle.radius === 197.048364 &&
+    drag.after.circleP.radius === 158.677766 &&
+    drag.after.circleQ.radius === 26.942295 && drag.after.centresCollinear === true);
+
+  const inv = runGameLogic(slug, "invariant", JSON.parse(specs.invariant.args));
+  check(`${slug}/invariant: tangencies, collinearity and IQ/IP hold, the radius sum does not`,
+    inv.found === true && inv.allThreeTangenciesHold === true &&
+    inv.tangencies.P.toCevian === 0 && inv.tangencies.P.toBase === 0 &&
+    inv.tangencies.P.toCircumcircle === 0 && inv.tangencies.Q.toCevian === 0 &&
+    inv.tangencies.Q.toBase === 0 && inv.tangencies.Q.toCircumcircle === 0 &&
+    inv.halfAngleAMC === 1.001753 && inv.IQoverIP === 2.444311 &&
+    inv.tanSquaredOfHalfAngleAMC === 2.444311 && inv.ratioHolds === true &&
+    inv.radii.P === 61.216761 && inv.radii.Q === 73.306461 &&
+    inv.radii.sum === 134.523221 && inv.inradius === 64.72681 &&
+    inv.claimedRadiusSum === 222.939247 && inv.radiusSumClaimHolds === false &&
+    inv.holds === true);
+
+  const opening = runGameLogic(slug, "invariant", {});
+  check(`${slug}/invariant: the opening figure also disproves the printed sum`,
+    opening.holds === true && opening.radii.sum === 118.914652 &&
+    opening.claimedRadiusSum === 278.426065 && opening.radiusSumClaimHolds === false);
+
+  const flat = describePosition(slug, { ...saved, A: { x: 200, y: 240 } }, 1);
+  check(`${slug}: collinear corners are reported as degenerate`,
+    flat.degenerate === true && flat.circumcircle === null && flat.incircle.radius === 0 &&
+    flat.circleP === null && flat.circleQ === null && flat.areaOverPQ2 === null &&
+    flat.centresCollinear === false && /one line/.test(flat.says));
+
+  const missing = describePosition(slug, { ...saved, M: { x: 100, y: 240 } }, 1);
+  check(`${slug}: M at B leaves one circle unfitted`,
+    missing.degenerate === false && missing.bothCirclesDrawn === false &&
+    missing.circleP === null && missing.centresCollinear === false &&
+    /cannot fit/.test(missing.says));
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, extra: true }, 1),
+    () => describePosition(slug, { ...saved, M: undefined }, 1),
+    () => describePosition(slug, { ...saved, A: { x: "137", y: 30 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: NaN, y: 30 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: 2, y: 30 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: 137, y: 300 } }, 1),
+    () => describePosition(slug, { ...saved, B: { x: 50, y: 240 } }, 1),
+    () => describePosition(slug, { ...saved, C: { x: 320, y: 239 } }, 1),
+    () => describePosition(slug, { ...saved, M: [266, 240] }, 1),
+    () => describePosition(slug, { ...saved, M: { x: 266, y: 240, z: 0 } }, 1),
+    () => describePosition(slug, { ...saved, showCircles: "yes" }, 1),
+    () => describePosition(slug, { ...saved, showLine: 1 }, 1),
+    () => runGameLogic(slug, "figure", { M: { x: 500, y: 240 } }),
+    () => runGameLogic(slug, "figure", { showNames: "yes" }),
+    () => runGameLogic(slug, "drag", { handle: "Z", to: { x: 100, y: 100 } }),
+    () => runGameLogic(slug, "drag", { handle: "E" }),
+    () => runGameLogic(slug, "drag", { handle: "E", to: "100,100" }),
+    () => runGameLogic(slug, "drag", { handle: "E", to: { x: NaN, y: 100 } }),
+    () => runGameLogic(slug, "invariant", { B: { x: 50, y: 240 } }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Thebault 4: the saved picture, the Euler-line crossing, the nine-point
+// circle and the longest distance, plus degenerate pictures and forged states.
+{
+  const slug = "thebault-4";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false &&
+    pos.corners.A.x === 44 && pos.corners.B.x === 360 && pos.corners.C.y === 30 &&
+    pos.shown.showNames === false && pos.shown.showCircle === false &&
+    Math.abs(pos.meetingPointP.x - 97.00293) < 1e-5 &&
+    Math.abs(pos.meetingPointP.y - 164.164923) < 1e-5 &&
+    Math.abs(pos.altitudeFeet.Aprime.x - 230.491803) < 1e-5 &&
+    Math.abs(pos.altitudeFeet.Bprime.y - 146.190047) < 1e-5 &&
+    Math.abs(pos.ninePointCircle.center.x - 181) < 1e-5 &&
+    Math.abs(pos.ninePointCircle.radius - 86.746918) < 1e-5 &&
+    Math.abs(pos.distancesToFeet["PA'"] - 142.397107) < 1e-5 &&
+    Math.abs(pos.distancesToFeet["PB'"] - 19.231793) < 1e-5 &&
+    Math.abs(pos.distancesToFeet["PC'"] - 123.165313) < 1e-5 &&
+    pos.longestDistance === "PA'" && pos.longestEqualsSumOfOtherTwo === true &&
+    pos.eulerLinesCheck.concurrent === true && pos.ninePointCheck.allOnCircle === true &&
+    pos.lengthsCheck.holds === true && /same core the page draws with/.test(pos.note));
+
+  const opening = cores[slug].Thebault4Core.start();
+  const fresh = describePosition(slug, opening, 1);
+  check(`${slug}: the opening picture and its 152 = 40 + 112 are recognised`,
+    fresh.openingPicture === true && fresh.meetingPointP.x === 92.8 &&
+    fresh.meetingPointP.y === 180.4 && fresh.longestDistance === "PA'" &&
+    fresh.distancesToFeet["PA'"] === 152 && fresh.distancesToFeet["PB'"] === 40 &&
+    fresh.distancesToFeet["PC'"] === 112 && fresh.ninePointCheck.allOnCircle === true);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const picture = runGameLogic(slug, "picture", { A: { x: 44, y: 270 } });
+  check(`${slug}/picture: the saved triangle is rebuilt with all overlays reported`,
+    picture.corners.A.x === 44 && picture.altitudeFeet.Cprime.y === 270 &&
+    Math.abs(picture.meetingPointP.x - 97.00293) < 1e-5 &&
+    picture.orthocenters.length === 3 && picture.circumcenters.length === 3 &&
+    picture.eulerLines.every((l) => l !== null) && picture.shown.showNames === false);
+
+  const euler = runGameLogic(slug, "euler_concurrence", { C: { x: 200, y: 170 } });
+  check(`${slug}/euler_concurrence: the three crossings agree and P lies on each line`,
+    euler.found === true && euler.concurrent === true &&
+    euler.meetingPointP.x === 200 && euler.meetingPointP.y === 270 &&
+    euler.maxGapBetweenIntersections === 0 &&
+    euler.offsetsFromPToEulerLines.every((d) => d === 0));
+
+  const circle = runGameLogic(slug, "nine_point_circle", {});
+  check(`${slug}/nine_point_circle: A', B', C' and P are all at the same radius`,
+    circle.found === true && circle.allOnCircle === true &&
+    circle.ninePointCircle.center.x === 180 && circle.ninePointCircle.center.y === 185 &&
+    Math.abs(circle.ninePointCircle.radius - 87.321246) < 1e-5 &&
+    circle.distancesFromCenterToFeet.every((d) => Math.abs(d - 87.321246) < 1e-5) &&
+    Math.abs(circle.distanceFromCenterToP - 87.321246) < 1e-5);
+
+  const lengths = runGameLogic(slug, "foot_lengths", {});
+  check(`${slug}/foot_lengths: PA' is 152 = 40 + 112`,
+    lengths.found === true && lengths.holds === true && lengths.longestDistance === "PA'" &&
+    lengths.longestValue === 152 && lengths.sumOfOtherTwo === 152 && lengths.difference === 0);
+
+  const right = describePosition(slug,
+    { ...saved, V: [{ x: 40, y: 270 }, { x: 360, y: 270 }, { x: 40, y: 30 }] }, 1);
+  const flat = describePosition(slug,
+    { ...saved, V: [{ x: 40, y: 270 }, { x: 360, y: 270 }, { x: 200, y: 270 }] }, 1);
+  check(`${slug}: right and flat triangles report nothing that the core cannot draw`,
+    right.meetingPointP === null && right.ninePointCircle === null &&
+    right.eulerLinesCheck.found === false && right.ninePointCheck.found === false &&
+    right.lengthsCheck.found === false && flat.circumcenters.every((o) => o === null));
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, V: saved.V.slice(0, 2) }, 1),
+    () => describePosition(slug, { ...saved, V: [...saved.V, { x: 10, y: 10 }] }, 1),
+    () => describePosition(slug, { ...saved, V: [{ x: "44", y: 270 }, saved.V[1], saved.V[2]] }, 1),
+    () => describePosition(slug, { ...saved, V: [{ x: NaN, y: 270 }, saved.V[1], saved.V[2]] }, 1),
+    () => describePosition(slug, { ...saved, V: [{ x: 2, y: 270 }, saved.V[1], saved.V[2]] }, 1),
+    () => describePosition(slug, { ...saved, V: [{ x: 44, y: 300 }, saved.V[1], saved.V[2]] }, 1),
+    () => describePosition(slug, { ...saved, V: [{ x: 44, y: 270, extra: 1 }, saved.V[1], saved.V[2]] }, 1),
+    () => describePosition(slug, { ...saved, V: null }, 1),
+    () => describePosition(slug, { V: saved.V }, 1),
+    () => describePosition(slug, { ...saved, showNames: 1 }, 1),
+    () => describePosition(slug, { ...saved, showCircle: "no" }, 1),
+    () => describePosition(slug, { ...saved, extra: true }, 1),
+    () => runGameLogic(slug, "picture", { A: { x: 44 } }),
+    () => runGameLogic(slug, "picture", { C: "160,30" }),
+    () => runGameLogic(slug, "euler_concurrence", { showNames: "yes" }),
+    () => runGameLogic(slug, "nine_point_circle", { unknown: true }),
+    () => runGameLogic(slug, "foot_lengths", { B: { x: 900, y: 270 } }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Thebault 2: the one-slider linkage, the eyes' two windows and the exact case.
+{
+  const opening = runGameLogic("thebault-2", "figure", {});
+  check("thebault-2/figure: the opening square has side 120 and shut eyes",
+    opening.board.W === 400 && opening.board.H === 300 && opening.opening === true &&
+    opening.squareSide === 120 && opening.handles.E.x === 90 && opening.handles.E.y === 90 &&
+    opening.handles.F.x === 210 && opening.handles.F.y === 210 &&
+    opening.angleDegrees === 53.130102 && opening.sides.CE === 189.73666 &&
+    opening.sides.EF === 169.705627 && opening.eyesOpen === false &&
+    opening.equilateralExactly === false && opening.result === null);
+
+  const dragged = runGameLogic("thebault-2", "move_handle", { handle: "E", target: { x: 90, y: 100 } });
+  check("thebault-2/move_handle: E down ten moves F left ten",
+    dragged.clamped === false && dragged.applied.x === 90 && dragged.applied.y === 100 &&
+    dragged.linkage.EYDelta === 10 && dragged.linkage.FXDelta === -10 &&
+    dragged.linkage.EXDelta === 0 && dragged.linkage.FYDelta === 0 &&
+    dragged.linkage.sumBefore === 300 && dragged.linkage.sumAfter === 300 &&
+    dragged.after.handles.F.x === 200 && dragged.after.angleDegrees === 51.11993 &&
+    dragged.after.eyesOpen === false && dragged.before.angleDegrees === 53.130102);
+
+  const exact = runGameLogic("thebault-2", "exact_equilateral", {});
+  check("thebault-2/exact_equilateral: the outward tips make all three sides equal",
+    exact.squareSide === 120 && exact.outwardEy === 46.076952 &&
+    exact.outwardFx === 253.923048 && exact.bothHandlesAgree === true &&
+    exact.outward.handles.E.y === 46.076952 && exact.outward.handles.F.x === 253.923048 &&
+    exact.outward.sides.CE === 231.822198 && exact.outward.sides.CF === 231.822198 &&
+    exact.outward.sides.EF === 231.822198 && exact.outward.angleDegrees === 60 &&
+    exact.outward.eyesOpen === true && exact.outward.equilateralExactly === true);
+  check("thebault-2/exact_equilateral: the inward tips make a smaller equilateral triangle",
+    exact.inwardEy === 253.923048 && exact.inwardFx === 46.076952 &&
+    exact.inward.sides.CE === 62.116571 && exact.inward.sides.EF === 62.116571 &&
+    exact.inward.angleDegrees === 60 && exact.inward.equilateralExactly === true);
+
+  const eyes = runGameLogic("thebault-2", "eye_windows", { step: 0.5 });
+  check("thebault-2/eye_windows: the tolerance opens two wide, off-centre windows",
+    eyes.exactOutsideEy === 46.076952 && eyes.exactInsideEy === 253.923048 &&
+    eyes.windows.length === 2 &&
+    eyes.windows[0].fromEy === 41.513294 && eyes.windows[0].toEy === 50.47341 &&
+    eyes.windows[0].angleDegrees === 60.010692 &&
+    eyes.windows[0].sides.CE !== eyes.windows[0].sides.EF &&
+    eyes.windows[1].fromEy === 253.601075 && eyes.windows[1].toEy === 254.24416 &&
+    eyes.windows.every((w) => w.eyesOpen === true));
+
+  const fixture = read["thebault-2"];
+  check("thebault-2: the page's saved picture is re-measured by the core",
+    fixture?.stateVersion === 1 && fixture.kind === "demo" && fixture.opening === false &&
+    fixture.squareSide === 122 && fixture.saved.E.x === 91 && fixture.saved.F.y === 209 &&
+    fixture.angleDegrees === 52.558103 && fixture.sides.CE === 190.055255 &&
+    fixture.eyesOpen === false && fixture.equilateralExactly === false &&
+    fixture.invariants.sliderLinked === true && fixture.result === null);
+
+  const rejects = (f) => { try { f(); return false; } catch { return true; } };
+  check("thebault-2: bad handles and off-grid moves are rejected",
+    rejects(() => runGameLogic("thebault-2", "move_handle", { handle: "C", target: { x: 90, y: 100 } })) &&
+    rejects(() => runGameLogic("thebault-2", "figure", { width: 20 })) &&
+    rejects(() => runGameLogic("thebault-2", "eye_windows", { step: 0 })));
+  const saved = JSON.parse(readFileSync(new URL("../../porting/live-fixtures/thebault-2.json", import.meta.url), "utf8"));
+  check("thebault-2: a wrong slider sum, a moved corner and a bad version are rejected",
+    rejects(() => describePosition("thebault-2", { ...saved.state, E: { x: 91, y: 91 } }, 1)) &&
+    rejects(() => describePosition("thebault-2", { ...saved.state, A: { x: 153, y: 148 } }, 1)) &&
+    rejects(() => describePosition("thebault-2", { ...saved.state, C: { x: 31, y: 270 } }, 1)) &&
+    rejects(() => describePosition("thebault-2", { ...saved.state, nonsense: 1 }, 1)) &&
+    rejects(() => describePosition("thebault-2", saved.state, 2)));
+}
+
+// Thebault 1: the saved parallelogram, both families of centres, drags and
+// forged states.
+{
+  const slug = "thebault-1";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false &&
+    pos.options.side === "out" && pos.options.both === false && pos.options.showNames === false &&
+    pos.figureDrawn === true && pos.parallelogramArea === 12000 &&
+    Math.abs(pos.squaresOnTwoSidesArea - 52043.567901) < 1e-5 &&
+    pos.centreOfParallelogram.x === 201.5 && pos.centreOfParallelogram.y === 150 &&
+    pos.outside.centres.E.y === 20 && Math.abs(pos.outside.centres.G.y - 280) < 1e-6 &&
+    Math.abs(pos.outside.sides[0] - 194.991754) < 1e-5 &&
+    Math.abs(pos.outside.diagonals[0] - 275.759982) < 1e-5 &&
+    Math.abs(pos.outside.area - 38021.783951) < 1e-5 &&
+    Math.abs(pos.inside.area - 14021.783951) < 1e-5 &&
+    pos.inside.isSquare === true && pos.outside.isSquare === true &&
+    /Outside squares: their four centres still make a square/.test(pos.says));
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const fig = runGameLogic(slug, "figure", { A: { x: 120, y: 140 }, side: "in", both: true });
+  check(`${slug}/figure: both families of centres are reported`,
+    fig.options.side === "in" && fig.options.both === true && fig.parallelogramArea === 8000 &&
+    fig.corners.B.x === 320 && fig.centreOfParallelogram.x === 187.777778 &&
+    Math.abs(fig.outside.centres.E.y - 40) < 1e-6 &&
+    Math.abs(fig.outside.area - 30876.543210) < 1e-5 &&
+    Math.abs(fig.inside.area - 14876.543210) < 1e-5 &&
+    fig.inside.isSquare === true && fig.outside.isSquare === true &&
+    /Both sets of centres make a square/.test(fig.says));
+
+  const drag = runGameLogic(slug, "drag_corner", { handle: "A", to: { x: 120, y: 140 } });
+  check(`${slug}/drag_corner: dragging A moves B by the same vector`,
+    drag.placedAt.x === 120 && drag.placedAt.y === 140 &&
+    drag.followingCorner === "B" && drag.followingCornerAt.x === 320 && drag.followingCornerAt.y === 140 &&
+    Math.abs(drag.before.inside.area - 13750.617284) < 1e-5 &&
+    Math.abs(drag.after.inside.area - 14876.543210) < 1e-5 &&
+    drag.after.inside.isSquare === true && drag.after.outside.isSquare === true);
+
+  const cs = runGameLogic(slug, "centres_square", { which: "out", C: { x: 260, y: 190 } });
+  check(`${slug}/centres_square: the outside centres still make a square`,
+    cs.which === "out" && cs.equalSides === true && cs.equalDiagonals === true && cs.isSquare === true &&
+    cs.centres.centres.E.x === 244.444444 && cs.centres.centres.E.y === 20 &&
+    Math.abs(cs.centres.centres.F.x - 337.222222) < 1e-5 &&
+    Math.abs(cs.centres.centres.G.y - 290) < 1e-6 &&
+    Math.abs(cs.centres.sides[0] - 200.038577) < 1e-5 &&
+    Math.abs(cs.centres.area - 40015.432099) < 1e-5);
+
+  const both = runGameLogic(slug, "both_cases", { A: { x: 120, y: 140 }, D: { x: 40, y: 210 } });
+  check(`${slug}/both_cases: the two areas add to the squares on two sides`,
+    both.areasAddUp === true && Math.abs(both.sumOfEFGHAreas - 53117.283951) < 1e-5 &&
+    Math.abs(both.areaOfSquaresOnTwoSides - 53117.283951) < 1e-5 &&
+    Math.abs(both.outside.centres.G.y - 302.777778) < 1e-5 &&
+    /Both sets of centres make a square/.test(both.says));
+
+  const flat = describePosition(slug,
+    { ...saved, A: { x: 100, y: 120 }, B: { x: 286, y: 120 }, C: { x: 200, y: 120 }, D: { x: 14, y: 120 } }, 1);
+  check(`${slug}: a collapsed parallelogram is described, not drawn`,
+    flat.figureDrawn === false && flat.parallelogramArea === 0 &&
+    /four corners lie in a straight line/.test(flat.says));
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, A: { x: "120", y: 140 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: NaN, y: 140 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: 5, y: 140 } }, 1),
+    () => describePosition(slug, { ...saved, B: { x: 390, y: 140 } }, 1),
+    () => describePosition(slug, { ...saved, C: { x: 200, y: 300 } }, 1),
+    () => describePosition(slug, { ...saved, D: [55.55555555555556, 180] }, 1),
+    () => describePosition(slug, { ...saved, A: { x: 120, y: 140, z: 1 } }, 1),
+    () => describePosition(slug, { ...saved, A: undefined }, 1),
+    () => describePosition(slug, { ...saved, D: { x: saved.D.x + 1, y: saved.D.y } }, 1),
+    () => describePosition(slug, { ...saved, side: "middle" }, 1),
+    () => describePosition(slug, { ...saved, both: 1 }, 1),
+    () => describePosition(slug, { ...saved, showNames: "yes" }, 1),
+    () => describePosition(slug, { ...saved, extra: true }, 1),
+    () => runGameLogic(slug, "figure", { side: "middle" }),
+    () => runGameLogic(slug, "figure", { A: { x: 400, y: 140 } }),
+    () => runGameLogic(slug, "drag_corner", { handle: "Z", to: { x: 120, y: 140 } }),
+    () => runGameLogic(slug, "drag_corner", { handle: "A", to: { x: 5, y: 140 } }),
+    () => runGameLogic(slug, "centres_square", { which: "middle" }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Thebault 3 Proof: the saved figure, the core's tangency and proof residuals,
+// a clamped drag, degenerate/outside pictures and forged states.
+{
+  const slug = "thebault-3proof";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false && pos.explored === false &&
+    pos.shown.showNames === true && pos.shown.showStatement === false && pos.result === null &&
+    pos.points.A.x === 136 && pos.points.A.y === 40 && pos.points.D.x === 266 &&
+    Math.abs(pos.circumcircle.radius - 124.965955) < 1e-5 &&
+    Math.abs(pos.incircle.centre.x - 170.081995) < 1e-5 &&
+    Math.abs(pos.circleP.centre.x - 287.874158) < 1e-4 &&
+    Math.abs(pos.circleP.radius - 45.956961) < 1e-5 &&
+    Math.abs(pos.touchOnDA.F.x - 252.206317) < 1e-4 &&
+    pos.figureValid === true && pos.dOnBaseBetweenBC === true &&
+    pos.proof?.tangenciesHold === true && pos.proof.claimsHold === true &&
+    pos.proof.halfAngleRadians === 1.126556 && /Lines EF and GH both pass through I/.test(pos.says));
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const figure = runGameLogic(slug, "figure", { D: { x: 250, y: 200 }, showStatement: true });
+  check(`${slug}/figure: revealing the statement draws the line through P, I, Q`,
+    figure.figureValid === true && figure.shown.showStatement === true && figure.result === "done" &&
+    Math.abs(figure.circleP.centre.x - 278.796646) < 1e-4 &&
+    Math.abs(figure.circleQ.radius - 55.710261) < 1e-5 &&
+    /63\.1° and 26\.9°/.test(figure.says));
+
+  const drag = runGameLogic(slug, "drag", { handle: "A", to: { x: 500, y: -20 } });
+  check(`${slug}/drag: an off-board A is clamped to the board edge`,
+    drag.placedAt.x === 392 && drag.placedAt.y === 8 &&
+    drag.before.points.A.x === 133 && drag.after.points.A.x === 392 && drag.after.points.A.y === 8 &&
+    Math.abs(drag.after.circumcircle.radius - 186.616083) < 1e-5);
+
+  const tangencies = runGameLogic(slug, "tangencies", { D: { x: 250, y: 200 } });
+  check(`${slug}/tangencies: both circles touch all three objects`,
+    tangencies.found === true && tangencies.holds === true &&
+    Object.values(tangencies.tangencies.P).every((v) => v === 0) &&
+    Object.values(tangencies.tangencies.Q).every((v) => v === 0));
+
+  const proof = runGameLogic(slug, "proof", { D: { x: 250, y: 200 }, showStatement: true });
+  check(`${slug}/proof: EF, GH and PQ all pass through I`,
+    proof.found === true && proof.holds === true &&
+    proof.claims.EFthroughI === 0 && proof.claims.GHthroughI === 0 &&
+    proof.claims.PIQcollinear === 0 && proof.claims.barycentric === 0 &&
+    proof.halfAngleRadians === 1.101095 && proof.measuredAngleRadians === 1.101095);
+
+  const flat = describePosition(slug, { ...saved, D: { x: 100, y: 200 } }, 1);
+  const outside = describePosition(slug, { ...saved, D: { x: 30, y: 200 } }, 1);
+  check(`${slug}: flat and outside-BC pictures are described`,
+    flat.figureValid === false && flat.proof === null && /flat or tangled/.test(flat.says) &&
+    outside.figureValid === true && outside.dOnBaseBetweenBC === false &&
+    outside.proof?.tangenciesHold === true && outside.proof.claimsHold === false &&
+    /outside BC/.test(outside.says));
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, A: { x: "136", y: 40 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: NaN, y: 40 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: 5, y: 40 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: 136, y: 250 } }, 1),
+    () => describePosition(slug, { ...saved, B: { x: 100, y: 150 } }, 1),
+    () => describePosition(slug, { ...saved, D: { x: 400, y: 200 } }, 1),
+    () => describePosition(slug, { ...saved, D: [266, 200] }, 1),
+    () => describePosition(slug, { ...saved, C: undefined }, 1),
+    () => describePosition(slug, { ...saved, showNames: 1 }, 1),
+    () => describePosition(slug, { ...saved, showStatement: "yes" }, 1),
+    () => describePosition(slug, { ...saved, extra: true }, 1),
+    () => runGameLogic(slug, "figure", { A: { x: 1000, y: 40 } }),
+    () => runGameLogic(slug, "figure", { D: { x: 266 } }),
+    () => runGameLogic(slug, "drag", { handle: "I", to: { x: 100, y: 100 } }),
+    () => runGameLogic(slug, "drag", { handle: "A", to: { x: "392", y: 8 } }),
+    () => runGameLogic(slug, "tangencies", { showStatement: "yes" }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);
