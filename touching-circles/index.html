@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Touching Circles &mdash; coolmaths</title>
+<meta name="description" content="Center a circle at each corner of an n-gon so every pair of neighbors touches. Why does an odd polygon always have one unique chain, while an even polygon usually has none — or infinitely many?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/touching-circles/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Touching Circles">
+<meta property="og:description" content="Center a circle at each corner of an n-gon so every pair of neighbors touches. Why does an odd polygon always have one unique chain, while an even polygon usually has none — or infinitely many?">
+<meta property="og:url" content="https://coolmaths.ai/touching-circles/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; margin: 0 auto; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .poly-edge { stroke: var(--ink); stroke-width: 1.6; opacity: 0.72; }
+  #board .poly-edge.is-gap { stroke: var(--bad); stroke-width: 1.8; stroke-dasharray: 5 4; opacity: 0.85; }
+  #board .poly-edge.is-closed { stroke: var(--good); stroke-width: 2; opacity: 0.9; }
+  #board .touch-circle { fill: none; stroke: var(--accent); stroke-width: 1.9; opacity: 0.88; }
+  #board .touch-circle.is-internal { stroke: var(--bad); stroke-dasharray: 5 4; opacity: 0.9; }
+  #board .touch-dot { fill: var(--ink); stroke: var(--stage); stroke-width: 1.2; opacity: 0.8; }
+  #board .touch-dot.is-internal { fill: var(--bad); }
+  #board .touch-dot.is-closed { fill: var(--good); opacity: 1; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.2; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 4.5; }
+  .controls { justify-content: center; align-items: center; gap: 0.6rem 1rem; }
+  .stepper { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .stepper label { font-weight: 600; }
+  .stepper input[type="number"] {
+    width: 4.2rem;
+    padding: 0.35rem 0.45rem;
+    border: 1px solid var(--border);
+    border-radius: 0.45rem;
+    background: var(--stage);
+    color: var(--text);
+    font: inherit;
+    text-align: center;
+  }
+  .stepper button { min-width: 2.4rem; padding: 0.35rem 0.65rem; }
+  .slider-wrap { display: inline-flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; justify-content: center; }
+  .slider-wrap input[type="range"] { width: 9rem; max-width: 100%; accent-color: var(--accent); }
+  .slider-wrap.is-disabled { opacity: 0.5; }
+  #xVal { min-width: 2.2rem; text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body data-game="touching-circles" data-kind="demo">
+<main id="main">
+  <h1>Touching Circles</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#parity">Parity</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag the corners of the shape to see circles centered at each corner try to touch their neighbors all the way around. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag any corner, or focus it and use the arrow keys. Change <code>N</code> to pick 3 to 40 corners, slide <code>r₁</code> when <code>N</code> is even, or press Reset for a fresh shape.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Polygon with touching circles centered at each vertex. Drag the vertices or use the arrow keys to reshape the polygon."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="stepper">
+      <label for="nInput">N</label>
+      <button id="nDecBtn" type="button" aria-label="Decrease number of corners">&minus;</button>
+      <input id="nInput" type="number" min="3" max="40" step="1" value="3" aria-label="Number of corners N, from 3 to 40">
+      <button id="nIncBtn" type="button" aria-label="Increase number of corners">+</button>
+    </div>
+    <label id="xWrap" class="slider-wrap">
+      <span>r<sub>1</sub></span>
+      <input id="xRange" type="range" min="0" max="200" step="1" value="50" aria-label="Radius of the first circle when N is even">
+      <span id="xVal">50</span>
+    </label>
+    <button id="resetBtn" type="button" class="primary" aria-label="Generate a new polygon with the same number of corners">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Place a circle at every corner of an <code>n</code>-gon so that each circle is <a class="wiki-term" data-wiki="Tangent_circles" href="https://en.wikipedia.org/wiki/Tangent_circles" target="_blank" rel="noopener">tangent</a> to its two immediate neighbors. Whether this is possible depends completely on the <a class="wiki-term" data-wiki="Parity_(mathematics)" href="https://en.wikipedia.org/wiki/Parity_(mathematics)" target="_blank" rel="noopener">parity</a> of <code>n</code>, a result discussed by T. Beardon as the Mid-Edges Theorem.</p>
+
+      <h2>Why odd and even polygons split</h2>
+      <p>Let <code>a₁, a₂, …, aₙ</code> be the side lengths of the polygon and <code>r₁, r₂, …, rₙ</code> be the signed radii of the circles. Pairwise tangency along every side gives the cyclic linear system:</p>
+      <blockquote><code>r₁ + r₂ = a₁, &nbsp; r₂ + r₃ = a₂, &nbsp; …, &nbsp; rₙ + r₁ = aₙ</code></blockquote>
+      <p>Starting from <code>r₁</code>, the first <code>n &minus; 1</code> equations determine every other radius in turn: <code>r₂ = a₁ &minus; r₁</code>, <code>r₃ = a₂ &minus; a₁ + r₁</code>, and so on. Substituting <code>rₙ</code> into the final equation yields:</p>
+      <blockquote><code>r₁ = aₙ &minus; aₙ₋₁ + aₙ₋₂ &minus; … + (&minus;1)ⁿ⁻¹ a₁ + (&minus;1)ⁿ r₁</code></blockquote>
+      <p>When <code>n</code> is <strong>odd</strong>, <code>(&minus;1)ⁿ = &minus;1</code>, so the two <code>r₁</code> terms add up (the system matrix has determinant 2) and give one unique solution:</p>
+      <blockquote><code>r₁ = (a₁ &minus; a₂ + a₃ &minus; … + aₙ) / 2</code></blockquote>
+      <p>When <code>n</code> is <strong>even</strong>, <code>(&minus;1)ⁿ = +1</code>, so <code>r₁</code> cancels completely (determinant 0). The chain closes if and only if the alternating sum of side lengths is zero:</p>
+      <blockquote><code>a₁ &minus; a₂ + a₃ &minus; … &minus; aₙ = 0</code></blockquote>
+      <p>Whenever that condition fails, the last circle misses the first by that exact alternating sum, no matter how you move the <code>r₁</code> slider. Whenever it holds, shifting <code>(r₁, r₂, r₃, …)</code> to <code>(r₁ + s, r₂ &minus; s, r₃ + s, …)</code> gives another solution for every real number <code>s</code>.</p>
+
+      <h2>Negative radii and internal tangency</h2>
+      <p>Even when the equations have a solution, some <code>rᵢ</code> can turn out negative (for example, when one side of an odd polygon is much longer than the others, or when you push the even-<code>n</code> slider past a side length). Replacing a negative <code>rᵢ</code> with its absolute value <code>|rᵢ|</code> still produces a circle that touches both neighbors, because <code>|rⱼ| &minus; |rᵢ| = rⱼ + rᵢ = a</code> — the smaller circle simply sits inside the larger one and touches it <strong>internally</strong>. Dashed red circles mark these negative-radius cases.</p>
+
+      <h2>Edge midpoints and Pitot quadrilaterals</h2>
+      <p>Exactly the same cyclic equations govern reconstructing a polygon from the midpoints of its sides (<code>vᵢ + vᵢ₊₁ = 2Mᵢ</code>): an odd polygon is uniquely determined by its edge midpoints, whereas an even polygon exists only if the alternating sum of its midpoints is zero, in which case there are infinitely many.</p>
+      <p>For <code>n = 4</code>, the closing condition <code>a₁ + a₃ = a₂ + a₄</code> is <a class="wiki-term" data-wiki="Pitot_theorem" href="https://en.wikipedia.org/wiki/Pitot_theorem" target="_blank" rel="noopener">Pitot's theorem</a> for a <a class="wiki-term" data-wiki="Tangential_quadrilateral" href="https://en.wikipedia.org/wiki/Tangential_quadrilateral" target="_blank" rel="noopener">tangential quadrilateral</a>: opposite sides have equal sums. Whenever a convex 4-gon satisfies this condition, all four points where consecutive circles touch lie on one circle centered at the quadrilateral's incenter — not just for one choice of <code>r₁</code>, but for every value on the slider, even when radii turn negative.</p>
+
+      <p class="tip">Set <code>N = 4</code> and drag one corner until the alternating side sum reaches 0 and the dashed closing edge turns green. Then drag the <code>r₁</code> slider back and forth to watch the entire one-parameter family of touching circles breathe in and out.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TouchingCircles.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="touching-circles-core.js"></script>
+<script src="touching-circles.js"></script>
+</body>
+</html>
