@@ -1699,6 +1699,23 @@ const GAMES = {
   "star-and-circle": (page) => dragFirstHandle(page),
   "steiner-chain": (page) => dragFirstHandle(page),
   "steiner-porism": (page) => dragFirstHandle(page),
+  stereo: (page) => page.locator("#newBtn").click(),
+  "stereographic-projection": (page) =>
+    page.locator("#dist").evaluate((el) => {
+      el.value = String(Number(el.value) + 1);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    }),
+  "straight-edge-polar": (page) => dragFirstHandle(page),
+  "straight-lines-in-circle": (page) => dragFirstHandle(page),
+  "string-fsm": (page) => page.locator("#plusBtn").click(),
+  "structural-constellation": (page) => page.locator("#truthful").click(),
+  "sum-of-arctangents": async (page) => {
+    await page.locator("#board").focus();
+    await page.keyboard.press("ArrowRight");
+  },
+  "sym-2antiparallel": (page) => dragFirstHandle(page),
+  "sym-antiparallel": (page) => dragFirstHandle(page),
+  symmedian: (page) => dragFirstHandle(page),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */

@@ -1158,6 +1158,16 @@ const CORE_GLOBALS = {
   "star-and-circle/star-and-circle-core.js": ["StarAndCircleCore"],
   "steiner-chain/steiner-chain-core.js": ["SteinerChainCore"],
   "steiner-porism/steiner-porism-core.js": ["SteinerPorismCore"],
+  "stereo/stereo-core.js": ["StereoCore"],
+  "stereographic-projection/stereographic-projection-core.js": ["StereographicProjectionCore"],
+  "straight-edge-polar/straight-edge-polar-core.js": ["StraightEdgePolarCore"],
+  "straight-lines-in-circle/straight-lines-in-circle-core.js": ["StraightLinesInCircleCore"],
+  "string-fsm/string-fsm-core.js": ["StringFsmCore"],
+  "structural-constellation/structural-constellation-core.js": ["StructuralConstellationCore"],
+  "sum-of-arctangents/sum-of-arctangents-core.js": ["SumOfArctangentsCore"],
+  "sym-2antiparallel/sym-2antiparallel-core.js": ["Sym2antiparallelCore"],
+  "sym-antiparallel/sym-antiparallel-core.js": ["SymAntiparallelCore"],
+  "symmedian/symmedian-core.js": ["SymmedianCore"],
 };
 
 const games = [];
