@@ -1746,6 +1746,20 @@ const GAMES = {
   "three-isosceles-triangles": (page) => dragFirstHandle(page),
   "three-orthogonal-circles": (page) => dragFirstHandle(page),
   "three-parabola-tangents": (page) => dragFirstHandle(page),
+  "three-parallels-in-triangle": (page) => dragFirstHandle(page),
+  "three-peg-invariant": (page) => dragFirstHandle(page),
+  "three-pieces-dissection": (page) => dragFirstHandle(page),
+  "three-point-iterations-on-circle": (page) => dragFirstHandle(page),
+  "three-polars": (page) => dragFirstHandle(page),
+  "three-pyramids": (page) => dragFirstHandle(page),
+  "three-reflections": (page) => dragFirstHandle(page),
+  "three-similar-polygons": (page) => dragFirstHandle(page),
+  "three-similar-triangles": (page) => dragFirstHandle(page),
+  "three-squares": async (page) => {
+    await page.check("#nameBox");
+    await page.check("#angleBox");
+    await page.check("#hintBox");
+  },
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */

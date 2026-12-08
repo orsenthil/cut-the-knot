@@ -1198,6 +1198,16 @@ const CORE_GLOBALS = {
   "three-isosceles-triangles/three-isosceles-triangles-core.js": ["ThreeIsoscelesTrianglesCore"],
   "three-orthogonal-circles/three-orthogonal-circles-core.js": ["ThreeOrthogonalCirclesCore"],
   "three-parabola-tangents/three-parabola-tangents-core.js": ["ThreeParabolaTangentsCore"],
+  "three-parallels-in-triangle/three-parallels-in-triangle-core.js": ["ThreeParallelsInTriangleCore"],
+  "three-peg-invariant/three-peg-invariant-core.js": ["ThreePegInvariantCore"],
+  "three-pieces-dissection/three-pieces-dissection-core.js": ["ThreePiecesDissectionCore"],
+  "three-point-iterations-on-circle/three-point-iterations-on-circle-core.js": ["ThreePointIterationsOnCircleCore"],
+  "three-polars/three-polars-core.js": ["ThreePolarsCore"],
+  "three-pyramids/three-pyramids-core.js": ["ThreePyramidsCore"],
+  "three-reflections/three-reflections-core.js": ["ThreeReflectionsCore"],
+  "three-similar-polygons/three-similar-polygons-core.js": ["ThreeSimilarPolygonsCore"],
+  "three-similar-triangles/three-similar-triangles-core.js": ["ThreeSimilarTrianglesCore"],
+  "three-squares/three-squares-core.js": ["ThreeSquaresCore"],
 };
 
 const games = [];
