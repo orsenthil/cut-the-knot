@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Through Circumcenter &mdash; coolmaths</title>
+<meta name="description" content="Draw any line through a triangle's circumcenter O to meet two sides at M and N, then mark the midpoints R of BN and S of CM. Why does angle ROS always match angle BAC?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/through-circumcenter/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Through Circumcenter">
+<meta property="og:description" content="Draw any line through a triangle's circumcenter O to meet two sides at M and N, then mark the midpoints R of BN and S of CM. Why does angle ROS always match angle BAC?">
+<meta property="og:url" content="https://coolmaths.ai/through-circumcenter/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; margin: 0 auto; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .circum-circle { fill: none; stroke: var(--muted); stroke-width: 1.6; opacity: 0.8; }
+  #board .triangle-edge { fill: none; stroke: var(--ink); stroke-width: 2.1; stroke-linecap: round; }
+  #board .through-line { stroke: var(--accent); stroke-width: 1.8; }
+  #board .chord-seg { stroke: var(--muted); stroke-width: 1.4; opacity: 0.85; }
+  #board .ray-seg { stroke: var(--good); stroke-width: 2.2; stroke-linecap: round; }
+  #board .ext-seg { stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 4 4; opacity: 0.75; }
+  #board .premise-seg { stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 5 5; opacity: 0.8; }
+  #board .hint-seg { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 4 4; opacity: 0.85; }
+  #board .angle-arc { fill: none; stroke: var(--good); stroke-width: 2; }
+  #board .tick-mark { stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
+  #board .dot { stroke: var(--stage); stroke-width: 1.4; }
+  #board .dot-center { fill: var(--ink); }
+  #board .dot-mid { fill: var(--good); }
+  #board .dot-premise { fill: var(--accent); }
+  #board .dot-hint { fill: var(--bad); opacity: 0.85; }
+  #board .dot-pascal { fill: var(--bad); }
+  #board .pt-label { font-size: 13px; font-weight: 650; text-anchor: middle; pointer-events: none; }
+  #board .vertex-label { fill: var(--text); }
+  #board .center-label { fill: var(--text); }
+  #board .line-label { fill: var(--accent); }
+  #board .mid-label { fill: var(--good); }
+  #board .premise-label { fill: var(--accent); }
+  #board .hint-label { fill: var(--bad); }
+  #board .pascal-label { fill: var(--bad); }
+  #board .geom-handle { stroke: var(--stage); stroke-width: 2.4; cursor: grab; }
+  #board .vertex-handle { fill: var(--accent); }
+  #board .line-handle { fill: var(--good); }
+  #board .geom-handle:focus:not(:focus-visible) { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 5; }
+  .check-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 0.9rem; }
+  .check-row label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .check-row input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
+  .controls { justify-content: center; }
+</style>
+</head>
+<body data-game="through-circumcenter" data-kind="demo">
+<main id="main">
+  <h1>Through Circumcenter</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag the triangle corners or slide <code>M</code> and <code>N</code> to spin the line through the circle's center <code>O</code>, and watch the green angle at <code>O</code> match the green angle at <code>A</code>. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag any coloured dot, or focus it and use the arrow keys. Tick the boxes to show the premises, equal angles, hint lines, or names, or press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Triangle ABC with its circumcircle centered at O, a line through O meeting AB at M and AC at N, midpoints R of BN and S of CM, and highlighted angles BAC and ROS. Drag A, B, C, M, or N to explore."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="check-row">
+      <label><input id="premiseBox" type="checkbox"> premises</label>
+      <label><input id="statementBox" type="checkbox"> statement</label>
+      <label><input id="hintBox" type="checkbox"> hint</label>
+      <label><input id="nameBox" type="checkbox"> names</label>
+    </div>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the triangle, line, and checkboxes">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Let <code>O</code> be the <a class="wiki-term" data-wiki="Circumcircle" href="https://en.wikipedia.org/wiki/Circumcircle" target="_blank" rel="noopener">circumcenter</a> of triangle <code>ABC</code>, and draw any line through <code>O</code> meeting sides <code>AB</code> and <code>AC</code> at <code>M</code> and <code>N</code>. Mark the midpoints <code>R</code> of <code>BN</code> and <code>S</code> of <code>CM</code>. No matter how you reshape the triangle or rotate the line through <code>O</code>, the angle <code>&ang;ROS</code> matches <code>&ang;BAC</code>.</p>
+
+      <h2>Scaling by 2 from B and C</h2>
+      <p>Draw the two diameters <code>BB<sub>t</sub></code> and <code>CC<sub>t</sub></code> of the circumcircle (tick <strong>hint</strong> to see them). A <a class="wiki-term" data-wiki="Homothety" href="https://en.wikipedia.org/wiki/Homothety" target="_blank" rel="noopener">homothety</a> centered at <code>B</code> with scale factor <code>2</code> sends <code>O</code> to <code>B<sub>t</sub></code> and sends the midpoint <code>R</code> of <code>BN</code> to <code>N</code>. Therefore <code>OR</code> is parallel to <code>NB<sub>t</sub></code> and half as long:</p>
+      <blockquote><code>R &minus; O = &frac12;(N &minus; B<sub>t</sub>)</code> &nbsp; and &nbsp; <code>S &minus; O = &frac12;(M &minus; C<sub>t</sub>)</code></blockquote>
+      <p>The same scaling centered at <code>C</code> sends <code>O</code> to <code>C<sub>t</sub></code> and <code>S</code> to <code>M</code>, so <code>OS</code> is parallel to <code>MC<sub>t</sub></code>. (Note: the original cut-the-knot page's opening sentence accidentally swapped the letters <code>S</code> and <code>R</code>, writing "midpoints of <code>BN</code> and <code>CM</code>", while both the applet and the page's own proof use <code>R</code> on <code>BN</code> and <code>S</code> on <code>CM</code>.)</p>
+
+      <h2>Why K always lies on the circumcircle</h2>
+      <p>Let <code>K</code> be the intersection of lines <code>NB<sub>t</sub></code> and <code>MC<sub>t</sub></code> (the original page's proof text briefly omitted the <code>N</code> in <code>NB<sub>t</sub></code>). Look at the hexagon <code>A &minus; B &minus; B<sub>t</sub> &minus; K &minus; C<sub>t</sub> &minus; C</code>: its three pairs of opposite sides meet at:</p>
+      <blockquote><code>AB &cap; KC<sub>t</sub> = M</code>, &nbsp; <code>BB<sub>t</sub> &cap; C<sub>t</sub>C = O</code>, &nbsp; <code>B<sub>t</sub>K &cap; CA = N</code></blockquote>
+      <p>Because <code>M</code>, <code>O</code>, and <code>N</code> are collinear by construction, the converse of <a class="wiki-term" data-wiki="Pascal%27s_theorem" href="https://en.wikipedia.org/wiki/Pascal%27s_theorem" target="_blank" rel="noopener">Pascal's theorem</a> forces <code>K</code> to lie on the circumcircle of <code>ABC</code> every single time.</p>
+
+      <h2>Chasing the inscribed angle</h2>
+      <p>Since <code>OR &parallel; KB<sub>t</sub></code> and <code>OS &parallel; KC<sub>t</sub></code>, the angle between lines <code>OR</code> and <code>OS</code> equals the <a class="wiki-term" data-wiki="Inscribed_angle" href="https://en.wikipedia.org/wiki/Inscribed_angle" target="_blank" rel="noopener">inscribed angle</a> <code>&ang;B<sub>t</sub>KC<sub>t</sub></code>. Because <code>B<sub>t</sub>C<sub>t</sub></code> is the reflection of chord <code>BC</code> across <code>O</code>, both chords subtend the same arc size, so the inscribed angle at <code>K</code> matches <code>&ang;BAC</code>. Equivalently, when <code>M</code> and <code>N</code> lie on segments <code>AB</code> and <code>AC</code> (so <code>&ang;BAC &lt; 90&deg;</code>), <code>&ang;BOC = 2&ang;BAC</code> and <code>&ang;BOR + &ang;COS = &ang;BAC</code>, giving:</p>
+      <blockquote><code>&ang;ROS = &ang;BOC &minus; (&ang;BOR + &ang;COS) = 2&ang;BAC &minus; &ang;BAC = &ang;BAC</code></blockquote>
+      <p>If you drag <code>A</code> so that <code>&ang;BAC &gt; 90&deg;</code>, or slide <code>M</code> or <code>N</code> past <code>A</code> onto an extended side, <code>K</code> still stays on the circumcircle and lines <code>OR</code> and <code>OS</code> still meet at angle <code>&ang;BAC</code>, though the ray angle <code>&ang;ROS</code> flips to the supplement <code>180&deg; &minus; &ang;BAC</code>.</p>
+
+      <p class="tip">Tick <strong>hint</strong> and drag <code>M</code> up and down along <code>AB</code>: watch <code>K</code> glide smoothly around the circumcircle without ever leaving it.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ThroughCircumcenter.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="through-circumcenter-core.js"></script>
+<script src="through-circumcenter.js"></script>
+</body>
+</html>
