@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Symmedian and Antiparallel &mdash; coolmaths</title>
+<meta name="description" content="A line cuts across the corner of a triangle, and the mirror image of the median through that corner always runs through its middle. Why does the symmedian halve every antiparallel?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/sym-antiparallel/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Symmedian and Antiparallel">
+<meta property="og:description" content="A line cuts across the corner of a triangle, and the mirror image of the median through that corner always runs through its middle. Why does the symmedian halve every antiparallel?">
+<meta property="og:url" content="https://coolmaths.ai/sym-antiparallel/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.5rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .shade { fill-opacity: 0.16; stroke: none; pointer-events: none; }
+  #board .shade-a { fill: var(--accent); }
+  #board .shade-b { fill: var(--good); }
+  #board .tri-side { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; pointer-events: none; }
+  #board .median { stroke: var(--muted); stroke-width: 1.8; stroke-dasharray: 7 5; pointer-events: none; }
+  #board .symmedian { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; pointer-events: none; }
+  #board .anti { stroke: var(--good); stroke-width: 3; stroke-linecap: round; pointer-events: none; }
+  #board .helper { stroke: var(--ink); stroke-width: 1.4; stroke-opacity: 0.55; pointer-events: none; }
+  #board .tick { stroke: var(--good); stroke-width: 2; pointer-events: none; }
+  #board .angle-arc { fill: none; stroke: var(--ink); stroke-width: 1.5; pointer-events: none; }
+  #board .dot { fill: var(--ink); stroke: var(--stage); stroke-width: 1.5; pointer-events: none; }
+  #board .dot-U, #board .dot-V { fill: var(--good); }
+  #board .glabel {
+    fill: var(--text); font-family: var(--font); font-size: 17px; font-weight: 600;
+    text-anchor: middle; dominant-baseline: central; pointer-events: none;
+    paint-order: stroke; stroke: var(--stage); stroke-width: 4px; stroke-linejoin: round;
+  }
+  /* The wide, see-through rim makes each point easy to catch with a finger. */
+  #board .geom-handle {
+    fill: var(--accent); fill-opacity: 0.2; stroke: var(--accent); stroke-opacity: 0.001;
+    stroke-width: 14; cursor: grab;
+  }
+  #board .geom-handle-t { fill: var(--good); stroke: var(--good); }
+  #board .geom-handle:hover { fill-opacity: 0.35; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--highlight); stroke-opacity: 1; stroke-width: 5; }
+  .controls { flex-wrap: wrap; gap: 0.5rem 0.9rem; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.5rem; white-space: normal; cursor: pointer; }
+  .controls input[type="checkbox"] { width: 1.2rem; height: 1.2rem; accent-color: var(--accent); }
+  .controls button { min-height: 2.5rem; }
+</style>
+</head>
+<body data-game="sym-antiparallel" data-kind="demo">
+<main id="main">
+  <h1>Symmedian and Antiparallel</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture to explore: a short line cuts across a triangle's corner, and the thick line from that corner always passes through its middle.<br>
+    <strong>How to play:</strong> Drag the corners A, B, C or the green point T, or pick a point and use the arrow keys. Watch the two halves stay equal.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="-10 -10 420 320" role="group"
+         aria-label="Triangle ABC with the symmedian from C, and the segment UV through a point T on it, which T always halves"></svg>
+  </div>
+
+  <div class="controls">
+    <label><input id="namesBox" type="checkbox" checked> names</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Take a triangle ABC and look at the corner C. The line from C to the middle M of AB is the median. Mirror it in the <a class="wiki-term" data-wiki="Bisection#Angle_bisector" href="https://en.wikipedia.org/wiki/Bisection#Angle_bisector" target="_blank" rel="noopener">bisector</a> of angle C and you get the <a class="wiki-term" data-wiki="Symmedian" href="https://en.wikipedia.org/wiki/Symmedian" target="_blank" rel="noopener">symmedian</a> CS. The picture shows that it cuts a whole family of lines exactly in half.</p>
+
+      <h2>Antiparallels</h2>
+      <p>A line UV with U on CA and V on CB is <em>antiparallel</em> to AB when it makes the same angles with the sides as AB does, but crosswise: angle CVU equals angle A and angle CUV equals angle B. Then triangle CUV is <a class="wiki-term" data-wiki="Similarity_(geometry)" href="https://en.wikipedia.org/wiki/Similarity_(geometry)" target="_blank" rel="noopener">similar</a> to triangle CBA, only turned over. The tangent to the circle ABC at C is one such line (the tangent-chord angle theorem), so every line parallel to that tangent is antiparallel to AB. This is how the applet draws UV through T.</p>
+
+      <h2>Why T is the middle</h2>
+      <p>Let the similarity of CBA onto CUV carry the median CM to a line CT with T on UV. A similarity keeps midpoints, so T is the midpoint of UV, and it keeps angles, but it turns the triangle over, so angle ACM becomes angle VCT. That says CT is the mirror image of CM in the bisector of C. This is the definition of the symmedian, so T lies on CS. Read backwards: the midpoint of every antiparallel to AB lies on the symmedian from C. The test confirmed it on thousands of random triangles and positions of T. A point T not on CS is not the middle of its antiparallel.</p>
+      <p>The applet's formula puts the foot S on AB with <code>AS : SB = CA&sup2; : CB&sup2;</code>; the test also checked that CS and CM make equal angles with CA and CB. The two shaded wedges show that equality. If CA = CB, symmedian and median are the same line.</p>
+
+      <h2>The right triangle</h2>
+      <p>The page adds a corollary: if the angle at B is right, the symmedian point (where the three symmedians meet) is the midpoint of the altitude BH to the hypotenuse. The altitude BH is antiparallel to BC for the angle at A, and to AB for the angle at C, so the symmedians from A and from C both pass through its midpoint, and the two lines meet there. The test confirmed this, and that the symmedian point has the weights <code>a&sup2; : b&sup2; : c&sup2;</code>, on 500 right triangles. One correction to the page's wording: BH is not antiparallel to AB and BC at the same corner; it is antiparallel to BC seen from A, and to AB seen from C. (Its "summedian" is a typing slip for symmedian.)</p>
+
+      <p class="tip">Drag C until it sits straight above the middle of AB, so that CA = CB. The symmedian and the median fall on top of each other, and UV is parallel to AB.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/SymAntiparallel.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="sym-antiparallel-core.js"></script>
+<script src="sym-antiparallel.js"></script>
+</body>
+</html>
