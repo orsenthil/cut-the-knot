@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Touching Circles and Concurrency &mdash; coolmaths</title>
+<meta name="description" content="Through each pair of altitude feet of an acute triangle, draw a circle tangent to the circumcircle. Why do the three lines from the vertices to the touchpoints always meet at one point — and why do the altitude feet to the touchpoints meet on the Euler line?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/touching-circles-and-concurrency/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Touching Circles and Concurrency">
+<meta property="og:description" content="Through each pair of altitude feet of an acute triangle, draw a circle tangent to the circumcircle. Why do the three lines from the vertices to the touchpoints always meet at one point — and why do the altitude feet to the touchpoints meet on the Euler line?">
+<meta property="og:url" content="https://coolmaths.ai/touching-circles-and-concurrency/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; margin: 0 auto; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .circum-circle { fill: none; stroke: var(--ink); stroke-width: 1.6; opacity: 0.85; }
+  #board .nine-point-circle { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; opacity: 0.7; }
+  #board .touch-circle { fill: none; stroke: var(--accent); stroke-width: 1.6; opacity: 0.85; }
+  #board .touch-circle.is-touching { stroke: var(--good); stroke-width: 2; opacity: 0.95; }
+  #board .bisector-line { stroke: var(--muted); stroke-width: 1.1; stroke-dasharray: 3 4; opacity: 0.55; }
+  #board .side-ext { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 3; opacity: 0.75; }
+  #board .altitude-seg { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 6 4; opacity: 0.85; }
+  #board .orthic-edge { stroke: var(--muted); stroke-width: 1.3; opacity: 0.85; }
+  #board .triangle-edge { stroke: var(--ink); stroke-width: 2.1; stroke-linecap: round; }
+  #board .cevian-seg { stroke: var(--good); stroke-width: 2.2; stroke-linecap: round; }
+  #board .extra-line { stroke: var(--bad); stroke-width: 1.8; opacity: 0.9; }
+  #board .euler-line { stroke: var(--bad); stroke-width: 2.4; stroke-dasharray: 6 3; }
+  #board .dot { stroke: var(--stage); stroke-width: 1.3; }
+  #board .dot-foot { fill: var(--muted); }
+  #board .dot-touch { fill: var(--good); }
+  #board .dot-concurrency { fill: var(--good); }
+  #board .dot-euler { fill: var(--ink); opacity: 0.75; }
+  #board .dot-extra { fill: var(--bad); }
+  #board .pt-label { font-size: 13px; font-weight: 650; text-anchor: middle; pointer-events: none; }
+  #board .vertex-label { fill: var(--text); }
+  #board .touch-label { fill: var(--good); }
+  #board .foot-label { fill: var(--muted); font-size: 12px; }
+  #board .concurrency-label { fill: var(--good); }
+  #board .extra-label { fill: var(--bad); }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.2; cursor: grab; }
+  #board .center-handle { fill: var(--accent); opacity: 0.85; }
+  #board .center-handle.is-touching { fill: var(--good); }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 4.5; }
+  .check-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 0.9rem; }
+  .check-row label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .check-row input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
+  .controls { justify-content: center; }
+</style>
+</head>
+<body data-game="touching-circles-and-concurrency" data-kind="demo">
+<main id="main">
+  <h1>Touching Circles and Concurrency</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Slide the three small circle centers until every circle touches the outer circumcircle, and watch the three lines <code>AA'</code>, <code>BB'</code>, and <code>CC'</code> meet at one point <code>P</code>. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag the corners of triangle <code>ABC</code> or the three circle centers along their dashed lines (or use the arrow keys when focused). Press <strong>Snap circles</strong> to jump straight to tangency, then tick <strong>extra</strong> to see the Euler line.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Triangle ABC in its circumcircle, its altitude feet Ha, Hb, Hc, three adjustable circles through pairs of altitude feet, and the concurrency point when all three circles touch the circumcircle."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="check-row">
+      <label><input id="nameBox" type="checkbox"> names</label>
+      <label><input id="premisesBox" type="checkbox"> premises</label>
+      <label><input id="extraBox" type="checkbox" disabled> extra</label>
+    </div>
+    <button id="snapBtn" type="button" class="primary">Snap circles</button>
+    <button id="resetBtn" type="button">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This problem was sent to cut-the-knot by Ionut Onisor (Bucharest, Romania). Start with an acute triangle <code>ABC</code> and the feet <code>H<sub>a</sub></code>, <code>H<sub>b</sub></code>, <code>H<sub>c</sub></code> of its three <a class="wiki-term" data-wiki="Altitude_(triangle)" href="https://en.wikipedia.org/wiki/Altitude_(triangle)" target="_blank" rel="noopener">altitudes</a>. Through each pair of altitude feet, draw a circle internally tangent to the <a class="wiki-term" data-wiki="Circumcircle" href="https://en.wikipedia.org/wiki/Circumcircle" target="_blank" rel="noopener">circumcircle</a> at <code>A'</code>, <code>B'</code>, and <code>C'</code>.</p>
+
+      <h2>Why the triangle must be acute</h2>
+      <p>Because vertices <code>B</code> and <code>C</code> lie on the circumcircle, a point on line <code>BC</code> sits strictly inside the circumcircle if and only if it lies strictly between <code>B</code> and <code>C</code>. In an acute triangle, all three altitude feet <code>H<sub>a</sub></code>, <code>H<sub>b</sub></code>, <code>H<sub>c</sub></code> fall inside their sides and hence inside the circumcircle. Any two points strictly inside a circle have <strong>two</strong> circles through them that are internally tangent to the outer circle, found by solving a quadratic along their perpendicular bisector.</p>
+      <p>In an obtuse triangle (say obtuse at <code>B</code>), <code>H<sub>b</sub></code> still lies inside the circumcircle, but <code>H<sub>a</sub></code> and <code>H<sub>c</sub></code> fall outside on the extended sides. A circle through one interior point and one exterior point must cross the circumcircle twice, so no tangent circle exists for two of the three pairs.</p>
+
+      <h2>Which choice of circles makes <code>AA'</code>, <code>BB'</code>, <code>CC'</code> concur</h2>
+      <p>For each side of an acute triangle, one tangent circle puts <code>A'</code> on the opposite side of <code>H<sub>b</sub>H<sub>c</sub></code> (and equivalently the opposite side of <code>BC</code>) from <code>A</code>, while the other puts <code>A'</code> on the same side as <code>A</code>. Remarkably, both touchpoints <code>A'<sub>1</sub></code> and <code>A'<sub>2</sub></code> keep the exact same distance ratio <code>BA'/CA'</code>, and across the three sides the unsigned ratios always multiply to 1:</p>
+      <blockquote><code>(BA' / CA') &middot; (CB' / AB') &middot; (AC' / BC') = 1</code></blockquote>
+      <p>Since <code>A'</code>, <code>B'</code>, <code>C'</code> lie on the circumcircle, <code>sin(&ang;BAA') / sin(&ang;CAA') = BA' / CA'</code> up to sign. By the trigonometric form of <a class="wiki-term" data-wiki="Ceva%27s_theorem" href="https://en.wikipedia.org/wiki/Ceva%27s_theorem" target="_blank" rel="noopener">Ceva's theorem</a>, lines <code>AA'</code>, <code>BB'</code>, and <code>CC'</code> concur whenever an <strong>odd</strong> number of the three touchpoints are separated from their opposite vertex: all three separated (the symmetric case checked by the applet), or any one separated and the other two on the same side. (The original cut-the-knot page stated that concurrency holds only when all three are separated, which misses the three asymmetric 1-separated, 2-same-side combinations.)</p>
+
+      <h2>Why <code>H<sub>a</sub>A'</code>, <code>H<sub>b</sub>B'</code>, <code>H<sub>c</sub>C'</code> meet on the Euler line</h2>
+      <p>The three altitude feet <code>H<sub>a</sub></code>, <code>H<sub>b</sub></code>, <code>H<sub>c</sub></code> lie on the <a class="wiki-term" data-wiki="Nine-point_circle" href="https://en.wikipedia.org/wiki/Nine-point_circle" target="_blank" rel="noopener">nine-point circle</a> <code>(N, R/2)</code>, whose center <code>N</code> sits on the <a class="wiki-term" data-wiki="Euler_line" href="https://en.wikipedia.org/wiki/Euler_line" target="_blank" rel="noopener">Euler line</a> halfway between the circumcenter <code>O</code> and the orthocenter <code>H</code>. Take any touching circle through <code>H<sub>b</sub></code> and <code>H<sub>c</sub></code> tangent to the circumcircle <code>(O, R)</code> at <code>A'</code>. The pairwise <a class="wiki-term" data-wiki="Radical_axis" href="https://en.wikipedia.org/wiki/Radical_axis" target="_blank" rel="noopener">radical axes</a> of these three circles — line <code>H<sub>b</sub>H<sub>c</sub></code>, the tangent to <code>(O, R)</code> at <code>A'</code>, and the radical axis <code>L</code> of <code>(O, R)</code> and <code>(N, R/2)</code> — meet at one radical center <code>R<sub>a</sub></code>.</p>
+      <p>Therefore the chord joining the two touchpoints <code>A'<sub>1</sub></code> and <code>A'<sub>2</sub></code> is the polar of <code>R<sub>a</sub></code> with respect to <code>(O, R)</code>. Because <code>R<sub>a</sub></code> lies on <code>L</code>, its polar must pass through <code>K</code>, the pole of <code>L</code> with respect to <code>(O, R)</code>. Since <code>L</code> is perpendicular to the line of centers <code>ON</code>, point <code>K</code> lies on the Euler line at exact position:</p>
+      <blockquote><code>K = O + [R&sup2; / (ON&sup2; + &frac34;R&sup2;)] &middot; (H &minus; O)</code></blockquote>
+      <p>Even better, <code>H<sub>a</sub></code> also lies on that polar chord <code>A'<sub>1</sub>A'<sub>2</sub></code>, so <code>H<sub>a</sub>A'</code>, <code>H<sub>b</sub>B'</code>, and <code>H<sub>c</sub>C'</code> all pass through the exact same Euler-line point <code>K</code> — regardless of which of the two tangent circles you choose on each side.</p>
+
+      <p class="tip">Press <strong>Snap circles</strong> and tick <strong>extra</strong> to see <code>K</code> on the dashed red Euler line through <code>O</code>, <code>G</code>, <code>N</code>, and <code>H</code>. Then drag one corner of triangle <code>ABC</code> past a right angle to watch two altitude feet leave the circumcircle.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TouchingCirclesAndConcurrency.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="touching-circles-and-concurrency-core.js"></script>
+<script src="touching-circles-and-concurrency.js"></script>
+</body>
+</html>
