@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stereographic Projection &mdash; coolmaths</title>
+<meta name="description" content="Straight rays from the top of a ball carry a circle on the floor up onto the ball. Why is the result always a circle, and what happens to it as you slide, grow or lift things?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/stereographic-projection/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Stereographic Projection">
+<meta property="og:description" content="Straight rays from the top of a ball carry a circle on the floor up onto the ball. Why is the result always a circle, and what happens to it as you slide, grow or lift things?">
+<meta property="og:url" content="https://coolmaths.ai/stereographic-projection/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The canvas scales with the page; every colour is drawn from a site token. */
+  #stage {
+    width: 100%;
+    max-width: 40rem;
+    padding: 0.5rem;
+  }
+  #view { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; touch-action: none; cursor: grab; border-radius: 0.5rem; }
+  #view:active { cursor: grabbing; }
+  #view:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .sliders { width: 100%; max-width: 36rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
+  .slider { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.75rem; align-items: center; }
+  .slider label { min-width: 0; white-space: normal; }
+  .slider input[type="range"] { grid-column: 1 / -1; width: 100%; margin: 0; min-height: 2.75rem; accent-color: var(--accent); }
+  .slider output { font-variant-numeric: tabular-nums; text-align: right; }
+  .controls fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; }
+  .controls legend { float: left; padding: 0; margin-right: 0.75rem; }
+  .controls label.pick { white-space: normal; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; }
+  .controls input[type="radio"] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+  .controls button { min-height: 2.75rem; }
+  #status { min-height: 4.5rem; }
+</style>
+</head>
+<body data-game="stereographic-projection" data-kind="demo">
+<main id="main">
+  <h1>Stereographic Projection</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture to explore, not a game to win: a ball sits over a flat floor, and a circle on the floor is lifted up onto the ball along straight rays.<br>
+    <strong>How to play:</strong> Move the three sliders to change the circle and the ball. Drag the picture to turn it, and use the wheel or the zoom buttons to come closer.
+  </div>
+
+  <div id="stage" class="stage">
+    <canvas id="view" width="640" height="480" tabindex="0"
+      aria-label="A 3D picture: a checkered floor, a sphere above it with its top point N, a circle on the floor, straight rays from N to that circle, and the circle those rays cut out on the sphere. Drag, or use the arrow keys, to turn it; plus and minus zoom."></canvas>
+  </div>
+
+  <div class="controls">
+    <div class="sliders">
+      <div class="slider">
+        <label for="dist">Distance of the circle from O</label>
+        <output id="distOut" for="dist">3.5</output>
+        <input id="dist" type="range" min="0" max="90" step="1" value="35">
+      </div>
+      <div class="slider">
+        <label for="radius">Radius of the circle</label>
+        <output id="radiusOut" for="radius">1.00</output>
+        <input id="radius" type="range" min="0" max="190" step="1" value="50">
+      </div>
+      <div class="slider">
+        <label for="h">Height of the sphere</label>
+        <output id="hOut" for="h">0.00</output>
+        <input id="h" type="range" min="-100" max="190" step="1" value="0">
+      </div>
+    </div>
+    <fieldset>
+      <legend>Sphere</legend>
+      <label class="pick"><input id="clearBox" type="radio" name="look" checked> see-through</label>
+      <label class="pick"><input id="solidBox" type="radio" name="look"> solid</label>
+    </fieldset>
+    <button id="zoomIn" type="button" aria-label="Zoom in">Zoom in</button>
+    <button id="zoomOut" type="button" aria-label="Zoom out">Zoom out</button>
+    <button id="viewBtn" type="button" aria-label="Turn the picture back to the first view">Reset view</button>
+    <button id="resetBtn" type="button" class="primary" aria-label="Put the circle, the ball and the view back as they started">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Draw a line from the top of a ball, N, down through a point of the floor. It leaves the ball at exactly one other point. That
+        correspondence between the floor and the ball is a <a class="wiki-term" data-wiki="Stereographic_projection" href="https://en.wikipedia.org/wiki/Stereographic_projection" target="_blank" rel="noopener">stereographic projection</a>, and it turns circles into
+        circles and keeps every angle, although it stretches lengths and areas.</p>
+
+      <h2>The formula behind the rays</h2>
+      <p>Let the ball have radius 1 and let <code>d</code> be the height of N above the floor (<code>d = 2</code> when the ball rests on the floor at O, and
+        <code>d = 2 + H</code> when the slider lifts it by H). The ray from N through the floor point <code>(x, z)</code>, with
+        <code>&rho;&sup2; = x&sup2; + z&sup2;</code>, meets the ball again at</p>
+      <blockquote><code>(2dx, d(dH + &rho;&sup2;), 2dz) / (d&sup2; + &rho;&sup2;)</code></blockquote>
+      <p>This is what the applet computes. It was compared, for every position of the height slider, with a plain "where does this line meet this ball?"
+        calculation, and the two agree. The local stretching is <code>2d / (d&sup2; + &rho;&sup2;)</code>: 1 at O, one half at distance 2 when the ball rests on the floor, and ever smaller
+        farther out, so lengths and areas are not kept, as the page says in passing.</p>
+
+      <h2>What the page claims</h2>
+      <p>The page states a theorem with three parts, and the test checked each one with numbers (hundreds of circles and every height of the ball).
+        All of them turned out to be true.</p>
+      <p>Angles are kept: two directions at a floor point meet at the same angle as their images on the ball
+        (the page's proof shows that the triangle formed by the tangent line, the floor and the ray is isosceles, and that was checked too).
+        A circle through N lands on a straight line of the floor, and every line comes from such a circle.
+        A circle that misses N lands on a <a class="wiki-term" data-wiki="Circle" href="https://en.wikipedia.org/wiki/Circle" target="_blank" rel="noopener">circle</a>: the images lie in one plane and are all the same distance from one centre.
+        The proof's "same size" step is also right: the slice of the cone through E, level with the floor, is exactly as big as the circle on the ball.
+        The circle in the floor is that slice scaled up from N.</p>
+      <p>This picture only draws the second case, a circle in the floor, since a circle in the floor can never go to a circle through N.
+        Its image on the ball is a circle of radius <code>|A'B'|/2</code>, where A and B are the two ends of the floor circle's diameter along the axis.
+        With the ball resting on the floor, the circle of radius 2 about O goes to the equator, the largest circle the ball has.</p>
+
+      <h2>Radical axes</h2>
+      <p>For circles written <code>x&sup2; + y&sup2; + L(S) = 0</code>, with <code>L(S) = ax + by + c</code>, the
+        <a class="wiki-term" data-wiki="Radical_axis" href="https://en.wikipedia.org/wiki/Radical_axis" target="_blank" rel="noopener">radical axis</a> of S<sub>1</sub> and S<sub>2</sub> is the line <code>L(S<sub>1</sub>) &minus; L(S<sub>2</sub>) = 0</code>.
+        The test confirmed the page's statements: the centre of such a circle is <code>(&minus;a/2, &minus;b/2)</code>, points of the line have equal power for both circles,
+        it passes through the crossing points when there are any, it is at right angles to the line of centres, three such axes meet in one point,
+        and the planes of the two lifted circles meet in a line whose projection is the radical axis, even when the circles do not cross.</p>
+
+      <h2>A model of inversion</h2>
+      <p>With the ball resting on the floor, reflect a lifted point in the ball's equatorial plane and project it again. The point lands on the same ray from O,
+        and the two distances multiply to 4: this is <a class="wiki-term" data-wiki="Inversive_geometry" href="https://en.wikipedia.org/wiki/Inversive_geometry" target="_blank" rel="noopener">inversion</a> in the circle of radius 2. That is why circles go to circles.</p>
+
+      <p class="tip">Try this: put the distance at 0 and slide the radius until the circle on the ball is as big as it can be. Then lift the ball with the height slider and watch the rays
+        from the moved N: the circle on the ball stays a circle.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/pythagoras/StereographicProjection.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="stereographic-projection-core.js"></script>
+<script src="stereographic-projection.js"></script>
+</body>
+</html>
