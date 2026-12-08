@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>String FSM &mdash; coolmaths</title>
+<meta name="description" content="Name every piece of a triangle that is cut again and again, then punch out the pieces whose name ends in your word. With the word 0 you get Sierpinski's gasket; what do longer words and turned or flipped pieces give?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/string-fsm/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="String FSM">
+<meta property="og:description" content="Name every piece of a triangle that is cut again and again, then punch out the pieces whose name ends in your word. With the word 0 you get Sierpinski's gasket; what do longer words and turned or flipped pieces give?">
+<meta property="og:url" content="https://coolmaths.ai/string-fsm/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    margin: 0 auto;
+    padding: 0.6rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .root-fill { fill: var(--accent); stroke: none; pointer-events: none; }
+  #board .root-grab { fill: transparent; stroke: none; cursor: move; }
+  #board .root-side { fill: none; stroke: var(--ink); stroke-width: 2; pointer-events: none; }
+  #board .holes path { vector-effect: non-scaling-stroke; }
+  #board .holes .hole { fill: var(--stage); stroke: none; }
+  #board .holes .line { fill: none; stroke: var(--accent); stroke-width: 1; stroke-linejoin: round; }
+  #board.is-fill .holes .line { stroke: none; }
+  #board .holes .c0 { --c: #e53935; } #board .holes .c1 { --c: #f48fb1; }
+  #board .holes .c2 { --c: #1e66f5; } #board .holes .c3 { --c: #fb8c00; }
+  #board .holes .c4 { --c: #1b7f3a; } #board .holes .c5 { --c: #d81b9a; }
+  #board .holes .c6 { --c: #00acc1; } #board .holes .c7 { --c: #8a8f98; }
+  #board .holes .c8 { --c: #bf7fbf; }
+  #board.is-color .holes .hole { fill: var(--c); }
+  #board.is-color .holes .line { stroke: var(--c); }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .panel { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; justify-content: center; margin-top: 1rem; }
+  .panel fieldset { margin: 0; min-width: 0; }
+  .panel label { display: inline-flex; align-items: center; gap: 0.35rem; margin-right: 0.6rem; white-space: nowrap; }
+  .panel .opts { display: flex; flex-wrap: wrap; gap: 0.2rem 0.4rem; }
+  #word { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  #word button {
+    min-width: 2.75rem; min-height: 2.75rem; font-size: 1.4rem; font-weight: 700;
+    font-family: var(--mono, monospace);
+  }
+  #word button[hidden] { display: none; }
+  .pieces { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin-top: 0.8rem; }
+  .piece { flex: 0 1 8.5rem; min-width: 0; text-align: center; border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 0.4rem; }
+  .piece svg { display: block; width: 100%; height: auto; }
+  .piece .parent { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
+  .piece .shape { fill: color-mix(in srgb, var(--accent) 22%, var(--stage)); stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+  .piece .corner { fill: var(--text); font-size: 13px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+  .piece .corner.two { fill: var(--accent); }
+  .piece .name { font-size: 0.8rem; color: var(--muted); }
+  .piece .row { display: flex; gap: 0.3rem; justify-content: center; margin-top: 0.3rem; }
+  .piece button { min-height: 2.5rem; min-width: 2.5rem; padding: 0.2rem 0.5rem; font-size: 0.85rem; }
+  .controls { align-items: center; }
+  .controls button { min-height: 2.5rem; min-width: 2.5rem; }
+  #itersInput { width: 3.5rem; max-width: 100%; min-height: 2.5rem; text-align: center; }
+  #splitFs input, #modeFs input, #lenFs input { width: 1.15rem; height: 1.15rem; }
+  .panel input[type="checkbox"] { width: 1.15rem; height: 1.15rem; }
+  #reshuffleBtn[hidden] { display: none; }
+</style>
+</head>
+<body data-game="string-fsm" data-kind="demo">
+<main id="main">
+  <h1>String FSM</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#permutations">Permutations</a><a class="tag" href="../index.html#series">Infinite Series</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Pick a short secret word of digits and cut a triangle into little triangles again and again; every little triangle whose name ends with your word is punched out.<br>
+    <strong>How to play:</strong> Press the digits to change the word, choose how many cuts, and turn or flip the pieces to see how the picture changes. Drag the dots to reshape the triangle.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 420 320" role="group"
+         aria-label="A triangle cut into pieces over and over, with the pieces whose names end in the chosen word punched out; three corners can be dragged"></svg>
+  </div>
+
+  <div class="panel">
+    <fieldset id="wordFs">
+      <legend>The word (press a digit to change it)</legend>
+      <div id="word" role="group" aria-label="The word"></div>
+    </fieldset>
+    <fieldset id="lenFs">
+      <legend>String length</legend>
+      <div class="opts" role="radiogroup" aria-label="String length">
+        <label><input type="radio" name="len" value="1" checked>1</label>
+        <label><input type="radio" name="len" value="2">2</label>
+        <label><input type="radio" name="len" value="3">3</label>
+        <label><input type="radio" name="len" value="4">4</label>
+        <label><input type="radio" name="len" value="5">5</label>
+      </div>
+    </fieldset>
+    <fieldset id="splitFs">
+      <legend>Cut each triangle into</legend>
+      <div class="opts" role="radiogroup" aria-label="How each triangle is cut">
+        <label><input type="radio" name="split" value="2">2-split</label>
+        <label><input type="radio" name="split" value="3a">3a-split</label>
+        <label><input type="radio" name="split" value="3b">3b-split</label>
+        <label><input type="radio" name="split" value="4" checked>4-split</label>
+      </div>
+    </fieldset>
+    <fieldset id="modeFs">
+      <legend>Show the holes as</legend>
+      <div class="opts" role="radiogroup" aria-label="How the holes are shown">
+        <label><input type="radio" name="mode" value="fill">Fill</label>
+        <label><input type="radio" name="mode" value="draw" checked>Draw</label>
+        <label><input type="radio" name="mode" value="rich">Rich draw</label>
+      </div>
+    </fieldset>
+  </div>
+
+  <div class="controls">
+    <button id="minusBtn" type="button" aria-label="One fewer iteration">&minus;</button>
+    <label for="itersInput">Iterations</label>
+    <input id="itersInput" type="number" min="0" max="8" step="1" value="5" aria-label="Number of iterations">
+    <button id="plusBtn" type="button" aria-label="One more iteration">+</button>
+    <label><input id="longestBox" type="checkbox">Show longest only</label>
+    <label><input id="colorBox" type="checkbox">Colorful</label>
+    <label><input id="randomBox" type="checkbox">Randomize</label>
+    <button id="reshuffleBtn" type="button" hidden aria-label="Draw new random symmetries">Reshuffle</button>
+    <button id="newBtn" type="button" class="primary" aria-label="Back to the starting picture">Reset</button>
+  </div>
+
+  <div id="pieces" class="pieces" role="group" aria-label="How each piece is turned and flipped"></div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Cut a triangle into pieces, name the pieces with digits, and cut the pieces again: every little triangle gets an address, a string of digits. Punching out every piece whose address ends with a chosen word shows how much a few digits can say about a picture.</p>
+
+      <h2>Holes are the addresses that contain the word</h2>
+      <p>A piece is stopped the first time its address ends with the word, and the pieces below it are never cut. So the holes are exactly the pieces whose address <em>contains</em> the word somewhere, and no two holes overlap. The logic test checks this for every word of up to three digits in every kind of cut. With the four-way cut and the word <code>0</code> you get the <a class="wiki-term" data-wiki="Sierpinski_triangle" href="https://en.wikipedia.org/wiki/Sierpinski_triangle" target="_blank" rel="noopener">Sierpinski triangle</a>: after <code>n</code> rounds exactly <code>3^n</code> little triangles are left (27 after three rounds, as the page says), each with <code>1/4^n</code> of the area, so the area left is <code>(3/4)^n</code>, which tends to 0.</p>
+
+      <h2>Counting what is left</h2>
+      <p>Every cut here makes equal pieces: halves, thirds or quarters. So after <code>n</code> rounds each piece has <code>1/M^n</code> of the area, and the number left is the number of strings of length <code>n</code> that avoid the word. For a one-digit word that is <code>(M&minus;1)^n</code>. For the two-way cut a one-digit word leaves a single piece every time, which is the page's trivial case; the words 01 and 10 leave <code>n+1</code>; the words 00 and 11 leave a <a class="wiki-term" data-wiki="Fibonacci_sequence" href="https://en.wikipedia.org/wiki/Fibonacci_sequence" target="_blank" rel="noopener">Fibonacci number</a>. The line under the picture counts them with a small <a class="wiki-term" data-wiki="Finite-state_machine" href="https://en.wikipedia.org/wiki/Finite-state_machine" target="_blank" rel="noopener">finite-state machine</a> that reads the word one digit at a time, which is where the applet gets its name.</p>
+
+      <h2>Turning and flipping the pieces</h2>
+      <p>Each piece also remembers which of its corners is called 0, 1 and 2. The six ways to name the corners are the six <a class="wiki-term" data-wiki="Permutation" href="https://en.wikipedia.org/wiki/Permutation" target="_blank" rel="noopener">permutations</a> of three things, the symmetries of a triangle (turns and flips), and the Turn and Flip buttons reach all six. The page says the ordering of the remaining triangles does not matter for the Sierpinski word <code>0</code> and does for longer words. Both are true, and tested: for the word <code>0</code> all 1,296 ways to choose the four pieces' symmetries leave the same set of triangles (they only rename them), while for the word <code>10</code> some choices give a different figure. The reason: a symmetry only changes which corner sub-piece gets which digit, and for the word <code>0</code> the middle piece, always the middle one whatever the corners are called, is the only one removed.</p>
+
+      <h2>Show longest only</h2>
+      <p>With this box ticked only holes with the longest possible address are shown, and a shorter match is neither shown nor cut further. For the gasket and five rounds that is <code>81</code> holes covering <code>81/1024</code> of the triangle, instead of the whole <code>1 &minus; (3/4)^5</code>, so a filled picture looks bland: nearly all of it stays filled. Draw mode looks like the usual gasket.</p>
+
+      <p class="tip">Try the two-way cut with the word 01 and then 0, then turn and flip one piece at a time. Try the four-way cut with the two-digit word 10 and compare it with 01.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/StringFSM.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="string-fsm-core.js"></script>
+<script src="string-fsm.js"></script>
+</body>
+</html>
