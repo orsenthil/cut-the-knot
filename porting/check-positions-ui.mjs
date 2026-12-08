@@ -1736,6 +1736,16 @@ const GAMES = {
   "thebault-3": (page) => dragFirstHandle(page),
   "thebault-3proof": (page) => dragFirstHandle(page),
   "thebault-4": (page) => dragFirstHandle(page),
+  "three-circles-in-circular-segment": (page) => dragFirstHandle(page),
+  "three-circles-through-incenter": (page) => dragFirstHandle(page),
+  "three-concurrent-circles": (page) => dragFirstHandle(page),
+  "three-concurrent-perpendiculars": (page) => dragFirstHandle(page),
+  "three-equal-circles": (page) => dragFirstHandle(page),
+  "three-homologous-lines": (page) => dragFirstHandle(page),
+  "three-incircles-in-right-triangle": (page) => dragFirstHandle(page),
+  "three-isosceles-triangles": (page) => dragFirstHandle(page),
+  "three-orthogonal-circles": (page) => dragFirstHandle(page),
+  "three-parabola-tangents": (page) => dragFirstHandle(page),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */

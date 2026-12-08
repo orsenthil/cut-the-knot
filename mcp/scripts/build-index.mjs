@@ -1188,6 +1188,16 @@ const CORE_GLOBALS = {
   "thebault-3/thebault-3-core.js": ["Thebault3Core"],
   "thebault-3proof/thebault-3proof-core.js": ["Thebault3ProofCore"],
   "thebault-4/thebault-4-core.js": ["Thebault4Core"],
+  "three-circles-in-circular-segment/three-circles-in-circular-segment-core.js": ["ThreeCirclesInCircularSegmentCore"],
+  "three-circles-through-incenter/three-circles-through-incenter-core.js": ["ThreeCirclesThroughIncenterCore"],
+  "three-concurrent-circles/three-concurrent-circles-core.js": ["ThreeConcurrentCirclesCore"],
+  "three-concurrent-perpendiculars/three-concurrent-perpendiculars-core.js": ["ThreeConcurrentPerpendicularsCore"],
+  "three-equal-circles/three-equal-circles-core.js": ["ThreeEqualCirclesCore"],
+  "three-homologous-lines/three-homologous-lines-core.js": ["ThreeHomologousLinesCore"],
+  "three-incircles-in-right-triangle/three-incircles-in-right-triangle-core.js": ["ThreeIncirclesInRightTriangleCore"],
+  "three-isosceles-triangles/three-isosceles-triangles-core.js": ["ThreeIsoscelesTrianglesCore"],
+  "three-orthogonal-circles/three-orthogonal-circles-core.js": ["ThreeOrthogonalCirclesCore"],
+  "three-parabola-tangents/three-parabola-tangents-core.js": ["ThreeParabolaTangentsCore"],
 };
 
 const games = [];

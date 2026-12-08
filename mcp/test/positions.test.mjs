@@ -15786,6 +15786,927 @@ for (const slug of shadowToSimpson) {
   ].every((f) => { try { f(); return false; } catch { return true; } }));
 }
 
+// Three Circles in a Circular Segment: the saved figure, sangaku identities,
+// tangency residuals, horizontal-chord mirroring, degenerate/outside cases and
+// forged states.
+{
+  const slug = "three-circles-in-circular-segment";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === true && pos.degenerate === false &&
+    pos.shown.showNames === false && pos.shown.showHint === false &&
+    pos.vertices.A.x === 100 && pos.vertices.A.y === 150 && pos.vertices.B.x === 300 &&
+    Math.abs(pos.incircle.radius - 38.703985) < 1e-5 &&
+    Math.abs(pos.circleP.radius - 49.38239) < 1e-5 &&
+    Math.abs(pos.circleQ.radius - 28.025579) < 1e-5 &&
+    pos.kInsideAB === true && pos.bothInternal === true && pos.iIsMidpointOfPQ === true &&
+    pos.midpointError === 0 &&
+    pos.sangakuCheck.unsignedSumEquals2r === true && pos.sangakuCheck.iIsMidpointOfPQ === true &&
+    pos.tangenciesCheck.allTangent === true && pos.tangenciesCheck.maxResidual === 0 &&
+    /r1 \+ r2 = 77\.4 = 2r/.test(pos.says));
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const pic = runGameLogic(slug, "picture", { C: { x: 160, y: 58 }, showHint: true });
+  check(`${slug}/picture: C projects onto O(R) and hint points are reported`,
+    pic.degenerate === false && pic.shown.showHint === true && pic.hintPoints !== null &&
+    Math.abs(pic.vertices.C.x - 160.127389) < 1e-5 && Math.abs(pic.vertices.C.y - 58.292994) < 1e-5 &&
+    Math.abs(pic.incircle.radius - 38.458299) < 1e-5 &&
+    Math.abs(pic.sumOfRadii - 76.916598) < 1e-5 && pic.iIsMidpointOfPQ === true);
+
+  const drag = runGameLogic(slug, "drag", { handle: "A", to: { x: 120, y: 210 } });
+  check(`${slug}/drag: dragging A mirrors B horizontally`,
+    drag.placedAt.x === 120 && drag.placedAt.y === 210 &&
+    drag.mirroredHandle === "B" && drag.mirroredAt.x === 280 && drag.mirroredAt.y === 210 &&
+    Math.abs(drag.after.incircle.radius - 47.724102) < 1e-5 &&
+    Math.abs(drag.after.sumOfRadii - 95.448205) < 1e-5 && drag.after.iIsMidpointOfPQ === true);
+
+  const sg = runGameLogic(slug, "sangaku_check", { A: { x: 140, y: 230 }, C: { x: 105, y: 120 } });
+  check(`${slug}/sangaku_check: outside AB the signed sum still equals 2r and I is midpoint(PQ)`,
+    sg.found === true && sg.kInsideAB === false && sg.bothInternal === false &&
+    sg.signedR1 < 0 && sg.signedR2 > 0 &&
+    sg.unsignedSumEquals2r === false && sg.signedSumEquals2r === true && sg.iIsMidpointOfPQ === true &&
+    Math.abs(sg.signedSumOfRadii - 62.024757) < 1e-5);
+
+  const tg = runGameLogic(slug, "tangencies", { A: { x: 140, y: 230 }, C: { x: 105, y: 120 } });
+  check(`${slug}/tangencies: all three circles stay tangent even when P is external`,
+    tg.found === true && tg.allTangent === true && tg.maxResidual === 0 &&
+    tg.circleP.internal === false && tg.circleQ.internal === true);
+
+  const flat = describePosition(slug, { ...saved, C: { x: 100, y: 150 } }, 1);
+  const notMid = describePosition(slug,
+    { ...saved, A: { x: 140, y: 230 }, B: { x: 260, y: 230 }, C: { x: 120, y: 210 } }, 1);
+  check(`${slug}: degenerate and C-between-AB-and-diameter configurations are described`,
+    flat.degenerate === true && flat.incircle === null &&
+    flat.sangakuCheck.found === false && flat.tangenciesCheck.found === false &&
+    /flat triangle/.test(flat.says) &&
+    notMid.degenerate === false && notMid.kInsideAB === false &&
+    notMid.sameSideOfDiameter === true && notMid.iIsMidpointOfPQ === false &&
+    /not the midpoint of PQ/.test(notMid.says));
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, A: { x: "100", y: 150 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: NaN, y: 150 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: -1, y: 150 } }, 1),
+    () => describePosition(slug, { ...saved, C: { x: 200, y: 150 } }, 1),
+    () => describePosition(slug, { ...saved, B: { x: 280, y: 210 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: 100, y: 150, z: 0 } }, 1),
+    () => describePosition(slug, { ...saved, C: undefined }, 1),
+    () => describePosition(slug, { ...saved, showNames: 1 }, 1),
+    () => describePosition(slug, { ...saved, showHint: "yes" }, 1),
+    () => describePosition(slug, { ...saved, extra: true }, 1),
+    () => runGameLogic(slug, "picture", { C: { x: 500, y: 150 } }),
+    () => runGameLogic(slug, "picture", { A: { x: 100, y: 150 }, B: { x: 280, y: 210 } }),
+    () => runGameLogic(slug, "drag", { handle: "K", to: { x: 200, y: 150 } }),
+    () => runGameLogic(slug, "drag", { handle: "A", to: { x: 120, y: 400 } }),
+    () => runGameLogic(slug, "sangaku_check", { showHint: "yes" }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Three Circles Through the Incenter: the saved picture, AX = BY, the IIc
+// diameter check and reflection symmetry across CI, plus flat and forged states.
+{
+  const slug = "three-circles-through-incenter";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false && pos.degenerate === false &&
+    Math.abs(pos.corners.A.x - 202.053365) < 1e-5 &&
+    Math.abs(pos.corners.B.y - 200.4535) < 1e-5 &&
+    Math.abs(pos.corners.C.x - 261.404066) < 1e-5 &&
+    pos.shown.showStatement === false && pos.shown.showPremises === false &&
+    pos.shown.showHint === false && pos.shown.showNames === false &&
+    Math.abs(pos.incenter.x - 214.80382) < 1e-5 &&
+    Math.abs(pos.incenter.y - 124.699755) < 1e-5 &&
+    Math.abs(pos.circles.circleC.center.x - 137.880684) < 1e-5 &&
+    Math.abs(pos.circles.circleC.radius - 76.930874) < 1e-5 &&
+    Math.abs(pos.intersections.X.x - 154.298693) < 1e-5 &&
+    Math.abs(pos.intersections.Y.y - 166.382753) < 1e-5 &&
+    Math.abs(pos.excenters.Ic.x - 60.957548) < 1e-5 &&
+    Math.abs(pos.segments.AX - 57.894106) < 1e-5 &&
+    Math.abs(pos.segments.BY - 57.894106) < 1e-5 &&
+    pos.equalAXBY === true && pos.isosceles === false &&
+    pos.segmentsCheck.holds === true && pos.diameterCheck.holds === true &&
+    pos.symmetryCheck.holds === true && /same core the page draws with/.test(pos.note));
+
+  const opening = cores[slug].ThreeCirclesThroughIncenterCore.start();
+  const fresh = describePosition(slug, opening, 1);
+  check(`${slug}: the opening picture is recognised`,
+    fresh.openingPicture === true && fresh.degenerate === false &&
+    Math.abs(fresh.corners.A.x - 198.053365) < 1e-5 &&
+    Math.abs(fresh.incenter.x - 212.438739) < 1e-5 &&
+    Math.abs(fresh.segments.AX - 54.560688) < 1e-5 &&
+    Math.abs(fresh.segments.BY - 54.560688) < 1e-5 &&
+    fresh.equalAXBY === true && fresh.diameterCheck.allThreeDiametersHold === true &&
+    fresh.symmetryCheck.holds === true);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const picture = runGameLogic(slug, "picture", {
+    A: { x: 202.05336517991407, y: 83.36175979723299 },
+  });
+  check(`${slug}/picture: the saved triangle is rebuilt with all circles and excenters`,
+    picture.degenerate === false && Math.abs(picture.corners.A.x - 202.053365) < 1e-5 &&
+    Math.abs(picture.incenter.x - 214.80382) < 1e-5 &&
+    picture.circles.circleA !== null && picture.circles.circleB !== null &&
+    picture.circles.circleC !== null && picture.excenters.Ia !== null &&
+    picture.excenters.Ib !== null && picture.excenters.Ic !== null &&
+    picture.equalAXBY === true && picture.shown.showNames === false);
+
+  const seg = runGameLogic(slug, "segment_equality", {
+    A: { x: 120, y: 220 }, B: { x: 280, y: 220 }, C: { x: 200, y: 80 },
+  });
+  check(`${slug}/segment_equality: isosceles AC = BC makes CircleC tangent with AX = BY = 0`,
+    seg.found === true && seg.holds === true && seg.equalAXBY === true &&
+    seg.isosceles === true && seg.AX < 1e-4 && seg.BY < 1e-4 &&
+    Math.abs(seg.AC - 161.245155) < 1e-5 && Math.abs(seg.BC - 161.245155) < 1e-5);
+
+  const diam = runGameLogic(slug, "diameter_check", {});
+  check(`${slug}/diameter_check: IIa, IIb, IIc are diameters and CircleC's centre lies on CI`,
+    diam.found === true && diam.holds === true && diam.allThreeDiametersHold === true &&
+    Math.abs(diam.diameterLength - 150.571326) < 1e-5 &&
+    Math.abs(diam.twiceRadiusC - 150.571326) < 1e-5 &&
+    diam.centerOffsetFromCI === 0 &&
+    diam.rightAngleCosines.atA < 1e-6 && diam.rightAngleCosines.atB < 1e-6);
+
+  const sym = runGameLogic(slug, "symmetry_check", {});
+  check(`${slug}/symmetry_check: reflecting across CI sends A to Y, B to X and fixes CircleC`,
+    sym.found === true && sym.holds === true &&
+    sym.errors.AtoY === 0 && sym.errors.BtoX === 0 && sym.errors.centerFixed === 0 &&
+    Math.abs(sym.reflectedA.x - 200.535878) < 1e-5 &&
+    Math.abs(sym.reflectedB.x - 152.14213) < 1e-5);
+
+  const flat = describePosition(slug,
+    { ...saved, V: [{ x: 40, y: 150 }, { x: 200, y: 150 }, { x: 360, y: 150 }] }, 1);
+  check(`${slug}: a collinear triangle reports nothing that the core cannot draw`,
+    flat.degenerate === true && flat.incenter === null &&
+    flat.circles.circleC === null && flat.intersections.X === null &&
+    flat.segmentsCheck.found === false && flat.diameterCheck.found === false &&
+    flat.symmetryCheck.found === false);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, V: saved.V.slice(0, 2) }, 1),
+    () => describePosition(slug, { ...saved, V: [...saved.V, { x: 10, y: 10 }] }, 1),
+    () => describePosition(slug, { ...saved, V: [{ x: "202", y: 83 }, saved.V[1], saved.V[2]] }, 1),
+    () => describePosition(slug, { ...saved, V: [{ x: NaN, y: 83 }, saved.V[1], saved.V[2]] }, 1),
+    () => describePosition(slug, { ...saved, V: [{ x: 2, y: 83 }, saved.V[1], saved.V[2]] }, 1),
+    () => describePosition(slug, { ...saved, V: [{ x: 202, y: 300 }, saved.V[1], saved.V[2]] }, 1),
+    () => describePosition(slug, { ...saved, V: [{ x: 202, y: 83, extra: 1 }, saved.V[1], saved.V[2]] }, 1),
+    () => describePosition(slug, { ...saved, V: null }, 1),
+    () => describePosition(slug, { V: saved.V }, 1),
+    () => describePosition(slug, { ...saved, showNames: 1 }, 1),
+    () => describePosition(slug, { ...saved, showHint: "no" }, 1),
+    () => describePosition(slug, { ...saved, extra: true }, 1),
+    () => runGameLogic(slug, "picture", { A: { x: 202 } }),
+    () => runGameLogic(slug, "picture", { C: "261,124" }),
+    () => runGameLogic(slug, "segment_equality", { showNames: "yes" }),
+    () => runGameLogic(slug, "diameter_check", { unknown: true }),
+    () => runGameLogic(slug, "symmetry_check", { B: { x: 900, y: 200 } }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Three Concurrent Circles: the saved picture, the concyclic center circle,
+// Nathan Bowler's Simson-Wallace midpoint line, the hint angle chase, plus
+// degenerate configurations and forged states.
+{
+  const slug = "three-concurrent-circles";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false && pos.valid === true &&
+    pos.points.A.x === 164 && pos.points.A.y === 60 && pos.lineY === 240 &&
+    pos.shown.showNames === false && pos.shown.showHint === false && pos.shown.showMidpoints === false &&
+    pos.centers.O1.x === 140 && pos.centers.O1.y === 158.4 &&
+    pos.centers.O2.x === 200 && pos.centers.O2.y === 186.4 &&
+    pos.centers.O3.x === 260 && pos.centers.O3.y === 134.4 &&
+    pos.centerCircle.center.x === 194.64 && pos.centerCircle.center.y === 119.6 &&
+    Math.abs(pos.centerCircle.radius - 67.014697) < 1e-5 &&
+    pos.midpoints.Mb.x === 122 && pos.midpoints.Mb.y === 150 &&
+    pos.midpoints.Mc.x === 182 && pos.midpoints.Md.x === 242 &&
+    pos.concyclicError === 0 && pos.concyclicCheck.allOnCircle === true &&
+    pos.simsonLineCheck.holds === true && pos.angleChaseCheck.holds === true &&
+    /same core the page draws with/.test(pos.note));
+
+  const opening = cores[slug].ThreeConcurrentCirclesCore.start();
+  const fresh = describePosition(slug, opening, 1);
+  check(`${slug}: the opening picture is recognised`,
+    fresh.openingPicture === true && fresh.valid === true &&
+    fresh.points.A.x === 160 && fresh.points.A.y === 60 &&
+    fresh.centers.O1.x === 140 && Math.abs(fresh.centers.O1.y - 158.888889) < 1e-5 &&
+    Math.abs(fresh.centerCircle.center.x - 193.950617) < 1e-5 &&
+    Math.abs(fresh.centerCircle.radius - 67.493868) < 1e-5 &&
+    fresh.midpoints.Mb.x === 120 && fresh.midpoints.Mb.y === 150 &&
+    fresh.concyclicCheck.allOnCircle === true && fresh.simsonLineCheck.holds === true);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const picture = runGameLogic(slug, "picture", { A: { x: 164, y: 60 } });
+  check(`${slug}/picture: the saved configuration is rebuilt with all circles and spans`,
+    picture.valid === true && picture.points.A.x === 164 &&
+    picture.centers.O1.y === 158.4 && picture.centerCircle.center.x === 194.64 &&
+    picture.hintSpans !== null && Math.abs(picture.anglesDegrees.ADB - 49.085617) < 1e-5 &&
+    picture.shown.showHint === false);
+
+  const concyclic = runGameLogic(slug, "concyclic_check", {});
+  check(`${slug}/concyclic_check: A, O1, O2 and O3 all lie on the center circle`,
+    concyclic.found === true && concyclic.allOnCircle === true &&
+    concyclic.concyclicError === 0 &&
+    Math.abs(concyclic.centerCircle.radius - 67.493868) < 1e-5 &&
+    Math.abs(concyclic.distancesFromCenter.A - 67.493868) < 1e-5 &&
+    Math.abs(concyclic.distancesFromCenter.O1 - 67.493868) < 1e-5);
+
+  const simson = runGameLogic(slug, "simson_line",
+    { A: { x: 260, y: 100 }, B: { x: 60, y: 220 }, showHint: true, showMidpoints: true });
+  check(`${slug}/simson_line: the feet from A to O1O2, O1O3, O2O3 land on Mb, Mc, Md`,
+    simson.found === true && simson.holds === true && simson.parallelToBCD === true &&
+    simson.feetMatchMidpoints === true && simson.midpointLineY === 160 &&
+    simson.midpoints.Mb.x === 160 && simson.midpoints.Mc.x === 230 && simson.midpoints.Md.x === 290 &&
+    simson.footToMidpointErrors.Mb === 0 && simson.footToMidpointErrors.Mc === 0 &&
+    simson.footToMidpointErrors.Md === 0);
+
+  const chase = runGameLogic(slug, "angle_chase", { C: { x: 360, y: 240 } });
+  check(`${slug}/angle_chase: moving C outside BD makes ∠AO2O1 supplementary to ∠ADB`,
+    chase.found === true && chase.holds === true &&
+    Math.abs(chase.anglesDegrees.ADB - 48.366461) < 1e-5 &&
+    Math.abs(chase.anglesDegrees.AO2O1 - 131.633539) < 1e-5 &&
+    Math.abs(chase.anglesDegrees.AO3O1 - 48.366461) < 1e-5 &&
+    chase.relations.AO2O1ToADB === "supplementary" &&
+    chase.relations.AO3O1ToADB === "equal" &&
+    chase.relations.AO2O1ToAO3O1 === "supplementary");
+
+  const onLine = describePosition(slug, { ...saved, A: { x: 164, y: 240 } }, 1);
+  const coincident = describePosition(slug, { ...saved, C: { x: 80, y: 240 } }, 1);
+  check(`${slug}: A on line BCD or coincident line points collapse the circles`,
+    onLine.valid === false && onLine.centerCircle === null &&
+    onLine.concyclicCheck.found === false && onLine.simsonLineCheck.found === false &&
+    onLine.angleChaseCheck.found === false &&
+    coincident.valid === false && coincident.centerCircle === null);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, A: { x: "164", y: 60 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: NaN, y: 60 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: 2, y: 60 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: 164, y: 300 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: 164, y: 60, extra: 1 } }, 1),
+    () => describePosition(slug, { ...saved, B: { x: 80, y: 200 } }, 1),
+    () => describePosition(slug, { ...saved, C: null }, 1),
+    () => describePosition(slug, { A: saved.A, B: saved.B, C: saved.C, D: saved.D }, 1),
+    () => describePosition(slug, { ...saved, showNames: 1 }, 1),
+    () => describePosition(slug, { ...saved, showHint: "no" }, 1),
+    () => describePosition(slug, { ...saved, showHint: false, showMidpoints: true }, 1),
+    () => describePosition(slug, { ...saved, extra: true }, 1),
+    () => runGameLogic(slug, "picture", { A: { x: 164 } }),
+    () => runGameLogic(slug, "picture", { B: { x: 80, y: 200 }, C: { x: 200, y: 240 } }),
+    () => runGameLogic(slug, "concyclic_check", { showMidpoints: true }),
+    () => runGameLogic(slug, "simson_line", { unknown: true }),
+    () => runGameLogic(slug, "angle_chase", { D: { x: 900, y: 240 } }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Three Concurrent Perpendiculars: the saved picture, EFG collinearity,
+// the Simson line on A'B'C', the Maxwell point D', degenerate/parallel cases
+// and forged states.
+{
+  const slug = "three-concurrent-perpendiculars";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false &&
+    pos.points.A.x === 245 && pos.points.B.x === 150 && pos.points.C.x === 300 && pos.points.D.y === 300 &&
+    pos.shown.showNames === false && pos.shown.showHint === false &&
+    Math.abs(pos.intersections.E.x - 537.141217) < 1e-5 &&
+    Math.abs(pos.intersections.F.y - 345.190506) < 1e-5 &&
+    Math.abs(pos.intersections.G.x - 167.622146) < 1e-5 &&
+    Math.abs(pos.centers.Aprime.x - 231.645998) < 1e-5 &&
+    Math.abs(pos.outerCircle.center.x - 425.396339) < 1e-5 &&
+    Math.abs(pos.outerCircle.radius - 197.298309) < 1e-5 &&
+    Math.abs(pos.maxwellPoint.x - 331.760828) < 1e-5 &&
+    pos.degenerate === false &&
+    pos.collinearityCheck.holds === true && pos.simsonCheck.holds === true &&
+    pos.maxwellCheck.holds === true && /same core the page draws with/.test(pos.note));
+
+  const opening = cores[slug].ThreeConcurrentPerpendicularsCore.start();
+  const fresh = describePosition(slug, opening, 1);
+  check(`${slug}: the opening picture is recognised`,
+    fresh.openingPicture === true &&
+    Math.abs(fresh.intersections.E.x - 566.080402) < 1e-5 &&
+    Math.abs(fresh.outerCircle.radius - 216.025818) < 1e-5 &&
+    Math.abs(fresh.maxwellPoint.x - 341.658174) < 1e-5 &&
+    fresh.collinearityCheck.holds === true && fresh.simsonCheck.holds === true &&
+    fresh.maxwellCheck.holds === true);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const picture = runGameLogic(slug, "picture", { A: { x: 245, y: 110 } });
+  check(`${slug}/picture: the saved configuration is rebuilt with all overlays reported`,
+    picture.points.A.x === 245 &&
+    Math.abs(picture.intersections.E.x - 537.141217) < 1e-5 &&
+    Math.abs(picture.midpoints.Em.x - 383.570608) < 1e-5 &&
+    Math.abs(picture.maxwellPoint.x - 331.760828) < 1e-5 &&
+    picture.efgSpan !== null && picture.simsonSpan !== null &&
+    picture.shown.showNames === false);
+
+  const col = runGameLogic(slug, "collinearity", { D: { x: 260, y: 240 } });
+  check(`${slug}/collinearity: three right angles at D and E, F, G collinear`,
+    col.found === true && col.holds === true &&
+    col.rightAnglesHold === true && col.onSidesHold === true && col.collinear === true &&
+    Math.abs(col.intersections.E.x - 2279.577465) < 1e-5 &&
+    col.maxOffsetFromEFG === 0);
+
+  const simson = runGameLogic(slug, "simson_line", {});
+  check(`${slug}/simson_line: D lies on circle A'B'C' and Em, Fm, Gm are its Simson line`,
+    simson.found === true && simson.holds === true &&
+    simson.dOnOuterCircle === true && simson.midpointsAreFeet === true &&
+    simson.simsonCollinear === true &&
+    Math.abs(simson.outerCircle.radius - 216.025818) < 1e-5 &&
+    Math.abs(simson.distanceFromOuterCenterToD - 216.025818) < 1e-5 &&
+    simson.dCircleError === 0 && simson.simsonLineError === 0);
+
+  const maxwell = runGameLogic(slug, "maxwell_point", {});
+  check(`${slug}/maxwell_point: the three parallel cevians meet at D' on line EFG`,
+    maxwell.found === true && maxwell.holds === true &&
+    maxwell.ceviansConcurrent === true && maxwell.onEFGLine === true &&
+    Math.abs(maxwell.maxwellPoint.x - 341.658174) < 1e-5 &&
+    Math.abs(maxwell.maxwellPoint.y - 339.824953) < 1e-5 &&
+    maxwell.offsetFromEFGLine === 0);
+
+  const flat = describePosition(slug,
+    { ...saved, A: { x: 100, y: 200 }, B: { x: 300, y: 200 }, C: { x: 500, y: 200 } }, 1);
+  const parallel = describePosition(slug,
+    { ...opening, D: { x: 274, y: 260 } }, 1);
+  check(`${slug}: flat triangles and parallel perpendiculars report null where undefined`,
+    flat.degenerate === true && flat.intersections.E === null && flat.outerCircle === null &&
+    flat.collinearityCheck.found === false && flat.simsonCheck.found === false &&
+    flat.maxwellCheck.found === false &&
+    parallel.degenerate === false && parallel.intersections.E === null &&
+    parallel.intersections.F !== null && parallel.outerCircle === null &&
+    parallel.collinearityCheck.found === false && parallel.simsonCheck.found === false &&
+    parallel.maxwellCheck.found === false);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, A: { x: "245", y: 110 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: NaN, y: 110 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: 5, y: 110 } }, 1),
+    () => describePosition(slug, { ...saved, B: { x: 595, y: 412 } }, 1),
+    () => describePosition(slug, { ...saved, C: { x: 300, y: 545 } }, 1),
+    () => describePosition(slug, { ...saved, D: { x: 230, y: 300, extra: 1 } }, 1),
+    () => describePosition(slug, { ...saved, D: [230, 300] }, 1),
+    () => describePosition(slug, { ...saved, D: undefined }, 1),
+    () => describePosition(slug, { A: saved.A, B: saved.B, C: saved.C, D: saved.D }, 1),
+    () => describePosition(slug, { ...saved, showNames: 1 }, 1),
+    () => describePosition(slug, { ...saved, showHint: "yes" }, 1),
+    () => describePosition(slug, { ...saved, extra: true }, 1),
+    () => runGameLogic(slug, "picture", { A: { x: 245 } }),
+    () => runGameLogic(slug, "picture", { D: "230,300" }),
+    () => runGameLogic(slug, "collinearity", { showPremise: "yes" }),
+    () => runGameLogic(slug, "simson_line", { unknown: true }),
+    () => runGameLogic(slug, "maxwell_point", { B: { x: 900, y: 412 } }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Three Equal Circles: the saved picture, the four equal radii r/2, the vertex
+// inverses as intouch midpoints, Euler's formula, flat triangles and forged states.
+{
+  const slug = "three-equal-circles";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false && pos.valid === true &&
+    Math.abs(pos.corners.A.x - 201.080048) < 1e-5 &&
+    pos.shown.showNames === true && pos.shown.showSideInversion === true &&
+    pos.shown.showCircleInversion === true &&
+    Math.abs(pos.incircle.center.x - 220.665228) < 1e-5 &&
+    Math.abs(pos.incircle.radius - 44.443892) < 1e-5 &&
+    Math.abs(pos.circumcircle.radius - 99.989928) < 1e-5 &&
+    Math.abs(pos.circumInverse.center.x - 225.25441) < 1e-5 &&
+    Math.abs(pos.circumInverse.radius - 22.221946) < 1e-5 &&
+    Math.abs(pos.halfInradius - 22.221946) < 1e-5 &&
+    pos.equalRadiiCheck.allEqualHalfInradius === true &&
+    pos.vertexInversesCheck.inversesAreMidpoints === true &&
+    pos.vertexInversesCheck.allOnCircumInverse === true &&
+    pos.eulerCheck.holds === true && /same core the page draws with/.test(pos.note));
+
+  const opening = cores[slug].ThreeEqualCirclesCore.start();
+  const fresh = describePosition(slug, opening, 1);
+  check(`${slug}: the opening picture on the radius-100 circumcircle is recognised`,
+    fresh.openingPicture === true && fresh.circumcircle.center.x === 200 &&
+    fresh.circumcircle.center.y === 150 && fresh.circumcircle.radius === 100 &&
+    Math.abs(fresh.incircle.radius - 45.048951) < 1e-5 &&
+    Math.abs(fresh.halfInradius - 22.524475) < 1e-5 &&
+    fresh.equalRadiiCheck.allEqualHalfInradius === true);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const picture = runGameLogic(slug, "picture", { A: { x: 120, y: 40 } });
+  check(`${slug}/picture: moving A rebuilds all four equal inverted circles`,
+    picture.valid === true && picture.corners.A.x === 120 && picture.corners.A.y === 40 &&
+    Math.abs(picture.incircle.radius - 55.184135) < 1e-5 &&
+    Math.abs(picture.circumcircle.radius - 110.821511) < 1e-5 &&
+    Math.abs(picture.sideCircles.AB.radius - 27.592067) < 1e-5 &&
+    Math.abs(picture.circumInverse.radius - 27.592067) < 1e-5);
+
+  const radii = runGameLogic(slug, "equal_radii", {});
+  check(`${slug}/equal_radii: all four inverted circles have radius r/2`,
+    radii.found === true && radii.allEqualHalfInradius === true &&
+    Math.abs(radii.expectedRadius - 22.524475) < 1e-5 && radii.maxDifference === 0 &&
+    Math.abs(radii.sideCircleRadii.AB - 22.524475) < 1e-5 &&
+    Math.abs(radii.circumInverseRadius - 22.524475) < 1e-5);
+
+  const vi = runGameLogic(slug, "vertex_inverses", { A: { x: 120, y: 40 } });
+  check(`${slug}/vertex_inverses: A*, B*, C* are the intouch midpoints on the inverted circumcircle`,
+    vi.found === true && vi.inversesAreMidpoints === true && vi.allOnCircumInverse === true &&
+    Math.abs(vi.vertexInverses.Astar.x - 167.692256) < 1e-5 &&
+    vi.midpointGaps.Astar === 0 && vi.midpointGaps.Bstar === 0 && vi.midpointGaps.Cstar === 0);
+
+  const euler = runGameLogic(slug, "euler_formula", {});
+  check(`${slug}/euler_formula: OI^2 equals R^2 - 2Rr`,
+    euler.found === true && euler.holds === true && euler.circumradiusR === 100 &&
+    Math.abs(euler.OI - 31.4676) < 1e-5 &&
+    Math.abs(euler.OI2 - 990.209828) < 1e-5 &&
+    Math.abs(euler.R2Minus2Rr - 990.209828) < 1e-5 && euler.difference === 0);
+
+  const flat = describePosition(slug,
+    { ...saved, V: [{ x: 40, y: 150 }, { x: 200, y: 150 }, { x: 360, y: 150 }] }, 1);
+  check(`${slug}: a flat triangle reports nothing that the core cannot draw`,
+    flat.valid === false && flat.incircle === null && flat.circumcircle === null &&
+    flat.circumInverse === null && flat.equalRadiiCheck.found === false &&
+    flat.vertexInversesCheck.found === false && flat.eulerCheck.found === false);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, V: saved.V.slice(0, 2) }, 1),
+    () => describePosition(slug, { ...saved, V: [...saved.V, { x: 10, y: 10 }] }, 1),
+    () => describePosition(slug, { ...saved, V: [{ x: "200", y: 50 }, saved.V[1], saved.V[2]] }, 1),
+    () => describePosition(slug, { ...saved, V: [{ x: NaN, y: 50 }, saved.V[1], saved.V[2]] }, 1),
+    () => describePosition(slug, { ...saved, V: [{ x: 2, y: 50 }, saved.V[1], saved.V[2]] }, 1),
+    () => describePosition(slug, { ...saved, V: [{ x: 200, y: 300 }, saved.V[1], saved.V[2]] }, 1),
+    () => describePosition(slug, { ...saved, V: [{ x: 200, y: 50, z: 1 }, saved.V[1], saved.V[2]] }, 1),
+    () => describePosition(slug, { ...saved, showNames: 1 }, 1),
+    () => describePosition(slug, { ...saved, showSideInversion: "yes" }, 1),
+    () => describePosition(slug, { ...saved, showCircleInversion: null }, 1),
+    () => describePosition(slug, { ...saved, extra: true }, 1),
+    () => runGameLogic(slug, "picture", { D: { x: 100, y: 100 } }),
+    () => runGameLogic(slug, "picture", { A: { x: 400, y: 100 } }),
+    () => runGameLogic(slug, "equal_radii", { showNames: "yes" }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Three Homologous Lines: the saved picture, perspective concurrence at U,
+// the circle of similitude through O1, O2, O3, U, V, W and the Miquel points,
+// plus degenerate pictures and forged states.
+{
+  const slug = "three-homologous-lines";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false &&
+    pos.segments.A1.x === 204 && pos.segments.A1.y === 110 && pos.segments.B1.x === 250 &&
+    pos.shown.showNames === false && pos.shown.showCircle === false &&
+    Math.abs(pos.perspectiveCenterU.x - 232.994417) < 1e-5 &&
+    Math.abs(pos.perspectiveCenterU.y - 193.849188) < 1e-5 &&
+    Math.abs(pos.miquelPointV.x - 284.082636) < 1e-5 &&
+    Math.abs(pos.miquelPointW.y - 195.61229) < 1e-5 &&
+    Math.abs(pos.circleOfSimilitude.center.x - 247.617653) < 1e-5 &&
+    Math.abs(pos.circleOfSimilitude.radius - 60.756368) < 1e-5 &&
+    pos.perspectiveCheck.concurrent === true &&
+    pos.similitudeCircleCheck.allSixOnCircle === true &&
+    pos.miquelCheck.bothHold === true &&
+    /same core the page draws with/.test(pos.note));
+
+  const opening = cores[slug].ThreeHomologousLinesCore.start();
+  const fresh = describePosition(slug, opening, 1);
+  check(`${slug}: the opening picture is recognised`,
+    fresh.openingPicture === true && fresh.segments.A1.x === 200 && fresh.segments.A1.y === 110 &&
+    Math.abs(fresh.perspectiveCenterU.x - 233.154964) < 1e-5 &&
+    Math.abs(fresh.circleOfSimilitude.radius - 60.035874) < 1e-5 &&
+    fresh.perspectiveCheck.concurrent === true &&
+    fresh.similitudeCircleCheck.allSixOnCircle === true &&
+    fresh.miquelCheck.bothHold === true);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const picture = runGameLogic(slug, "picture", { A1: { x: 204, y: 110 } });
+  check(`${slug}/picture: the saved configuration is rebuilt with all overlays reported`,
+    picture.segments.A1.x === 204 && picture.midpoints.M1.x === 227 &&
+    Math.abs(picture.perspectiveCenterU.x - 232.994417) < 1e-5 &&
+    picture.cevians.every((l) => l !== null) && picture.shown.showNames === false);
+
+  const persp = runGameLogic(slug, "perspective_concurrence", { M1: { x: 220, y: 160 } });
+  check(`${slug}/perspective_concurrence: D1O1, D2O2 and D3O3 concur at U`,
+    persp.found === true && persp.concurrent === true &&
+    Math.abs(persp.perspectiveCenterU.x - 235.058595) < 1e-5 &&
+    Math.abs(persp.perspectiveCenterU.y - 201.407968) < 1e-5 &&
+    persp.maxGapBetweenIntersections === 0 &&
+    persp.offsetsFromUToCevians.every((d) => d === 0));
+
+  const circ = runGameLogic(slug, "similitude_circle", {});
+  check(`${slug}/similitude_circle: O1, O2, O3, U, V and W all lie on the circle`,
+    circ.found === true && circ.allSixOnCircle === true &&
+    Math.abs(circ.circleOfSimilitude.center.x - 245.683327) < 1e-5 &&
+    Math.abs(circ.circleOfSimilitude.center.y - 135.722987) < 1e-5 &&
+    Math.abs(circ.circleOfSimilitude.radius - 60.035874) < 1e-5 &&
+    Object.values(circ.distancesFromCenter).every((d) => Math.abs(d - 60.035874) < 1e-5) &&
+    circ.maxRadialError === 0);
+
+  const miq = runGameLogic(slug, "miquel_points", {});
+  check(`${slug}/miquel_points: the A-circles meet at V and the B-circles meet at W`,
+    miq.found === true && miq.vHolds === true && miq.wHolds === true && miq.bothHold === true &&
+    Math.abs(miq.miquelPointV.x - 253.530644) < 1e-5 &&
+    Math.abs(miq.miquelPointW.x - 249.264448) < 1e-5 &&
+    miq.maxGapV === 0 && miq.maxGapW === 0 &&
+    miq.maxCircleErrorV === 0 && miq.maxCircleErrorW === 0);
+
+  const parallel = describePosition(slug, {
+    ...saved,
+    A: [{ x: 50, y: 100 }, { x: 60, y: 200 }, saved.A[2]],
+    B: [{ x: 150, y: 100 }, { x: 160, y: 200 }, saved.B[2]],
+  }, 1);
+  const collapsed = describePosition(slug, {
+    ...saved,
+    B: [saved.A[0], saved.B[1], saved.B[2]],
+  }, 1);
+  check(`${slug}: parallel and collapsed segments report nothing the core cannot draw`,
+    parallel.perspectiveCenterU === null && parallel.circleOfSimilitude === null &&
+    parallel.perspectiveCheck.found === false && parallel.similitudeCircleCheck.found === false &&
+    parallel.miquelCheck.found === false &&
+    collapsed.perspectiveCenterU === null && collapsed.miquelPointV === null &&
+    collapsed.miquelPointW === null && collapsed.circleOfSimilitude === null);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, A: saved.A.slice(0, 2) }, 1),
+    () => describePosition(slug, { ...saved, B: [...saved.B, { x: 10, y: 10 }] }, 1),
+    () => describePosition(slug, { ...saved, A: [{ x: "204", y: 110 }, saved.A[1], saved.A[2]] }, 1),
+    () => describePosition(slug, { ...saved, A: [{ x: NaN, y: 110 }, saved.A[1], saved.A[2]] }, 1),
+    () => describePosition(slug, { ...saved, A: [{ x: 2, y: 110 }, saved.A[1], saved.A[2]] }, 1),
+    () => describePosition(slug, { ...saved, B: [{ x: 250, y: 300 }, saved.B[1], saved.B[2]] }, 1),
+    () => describePosition(slug, { ...saved, A: [{ x: 204, y: 110, z: 1 }, saved.A[1], saved.A[2]] }, 1),
+    () => describePosition(slug, { ...saved, showNames: "yes" }, 1),
+    () => describePosition(slug, { ...saved, showHintB: 1 }, 1),
+    () => describePosition(slug, { ...saved, extra: true }, 1),
+    () => runGameLogic(slug, "picture", { A4: { x: 100, y: 100 } }),
+    () => runGameLogic(slug, "picture", { A1: { x: 400, y: 110 } }),
+    () => runGameLogic(slug, "perspective_concurrence", { M1: { x: 220 } }),
+    () => runGameLogic(slug, "similitude_circle", { showCircle: "yes" }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Three Incircles in a Right Triangle: the saved figure, the Sangaku identity
+// r1 + r2 + r3 = CD, incircle tangencies, dragging C on the semicircle, and
+// forged states.
+{
+  const slug = "three-incircles-in-right-triangle";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false && pos.valid === true &&
+    pos.angleRadians === 1.82688 && Math.abs(pos.angleDegrees - 104.67249) < 1e-5 &&
+    pos.shown.showNames === false &&
+    Math.abs(pos.points.C.x - 166.227535) < 1e-5 && Math.abs(pos.points.C.y - 79.348069) < 1e-5 &&
+    Math.abs(pos.lengths.altitudeCD - 128.985264) < 1e-5 &&
+    Math.abs(pos.inradii.r1 - 53.684882) < 1e-5 &&
+    Math.abs(pos.inradii.r2 - 32.80288) < 1e-5 &&
+    Math.abs(pos.inradii.r3 - 42.497502) < 1e-5 &&
+    Math.abs(pos.inradii.sum - pos.lengths.altitudeCD) < 1e-5 &&
+    pos.identityCheck?.holds === true && pos.identityCheck.difference === 0 &&
+    pos.identityCheck.barTopDifference === 0 &&
+    pos.tangenciesCheck?.holds === true && pos.tangenciesCheck.mainABC.maxError === 0 &&
+    /r₁ = 53\.7/.test(pos.says));
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const pic = runGameLogic(slug, "picture", { angleDegrees: 60, showNames: true });
+  check(`${slug}/picture: 60-degree right triangle matches the core`,
+    pic.valid === true && pic.shown.showNames === true && pic.angleDegrees === 60 &&
+    Math.abs(pic.lengths.altitudeCD - 115.470054) < 1e-5 &&
+    Math.abs(pic.inradii.r1 - 48.803387) < 1e-5 &&
+    Math.abs(pic.inradii.r2 - 42.264973) < 1e-5 &&
+    Math.abs(pic.inradii.r3 - 24.401694) < 1e-5);
+
+  const id = runGameLogic(slug, "sangaku_identity", { angleDegrees: 90 });
+  check(`${slug}/sangaku_identity: symmetric right triangle has r2 = r3 and r1 + r2 + r3 = CD`,
+    id.found === true && id.holds === true && id.difference === 0 && id.barTopDifference === 0 &&
+    Math.abs(id.r2 - id.r3) < 1e-6 && Math.abs(id.altitudeCD - 133.333333) < 1e-5);
+
+  const tan = runGameLogic(slug, "incircle_tangencies", { angleDegrees: 120 });
+  check(`${slug}/incircle_tangencies: all three incircles touch their three sides`,
+    tan.found === true && tan.holds === true &&
+    tan.mainABC.maxError === 0 && tan.leftADC.maxError === 0 && tan.rightBDC.maxError === 0);
+
+  const drag = runGameLogic(slug, "drag_c", { to: { x: 280, y: 90 } });
+  const clamped = runGameLogic(slug, "drag_c", { to: { x: 400, y: 250 } });
+  check(`${slug}/drag_c: projects onto the semicircle and clamps near A and B`,
+    drag.angleRadians === 0.976321 &&
+    Math.abs(drag.placedAt.x - 274.67652) < 1e-5 &&
+    Math.abs(drag.after.lengths.altitudeCD - 110.45902) < 1e-5 &&
+    clamped.angleRadians === 0.05 && Math.abs(clamped.placedAt.x - 333.166701) < 1e-5);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, angle: 0 }, 1),
+    () => describePosition(slug, { ...saved, angle: Math.PI }, 1),
+    () => describePosition(slug, { ...saved, angle: NaN }, 1),
+    () => describePosition(slug, { ...saved, angle: "1.5" }, 1),
+    () => describePosition(slug, { ...saved, showNames: 1 }, 1),
+    () => describePosition(slug, { ...saved, extra: true }, 1),
+    () => describePosition(slug, { angle: saved.angle }, 1),
+    () => runGameLogic(slug, "picture", { angle: 1.5, angleDegrees: 90 }),
+    () => runGameLogic(slug, "picture", { angleDegrees: 0 }),
+    () => runGameLogic(slug, "picture", { point: { x: 450, y: 100 } }),
+    () => runGameLogic(slug, "picture", { point: { x: 200 } }),
+    () => runGameLogic(slug, "picture", { showNames: "yes" }),
+    () => runGameLogic(slug, "drag_c", {}),
+    () => runGameLogic(slug, "drag_c", { to: { x: -1, y: 100 } }),
+    () => runGameLogic(slug, "drag_c", { to: { x: "200", y: 100 } }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Three Isosceles Triangles: the saved figure, collinearity & similarity checks,
+// a clamped drag, degenerate figures and forged states.
+{
+  const slug = "three-isosceles-triangles";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false &&
+    pos.shown.showNames === false && pos.shown.showHint === false &&
+    pos.points.A.x === 70 && pos.points.A.y === 214 &&
+    pos.points.X.x === 118 && Math.abs(pos.points.X.y - 142.666667) < 1e-5 &&
+    pos.points.Y.x === 233 && Math.abs(pos.points.Y.y - 114.430556) < 1e-5 &&
+    Math.abs(pos.points.Z.x - 196.480999) < 1e-5 && pos.points.Z.y === 214 &&
+    Math.abs(pos.apexAngleDeg - 67.872999) < 1e-5 &&
+    pos.zOnBaseLine === true && pos.zInView === true && pos.trianglesDrawn === true &&
+    pos.collinearityCheck?.found === true && pos.collinearityCheck.formulaAgrees === true &&
+    pos.similarityCheck?.found === true && pos.similarityCheck.allIsosceles === true &&
+    pos.similarityCheck.allSameApexAngle === true &&
+    /Shared apex angle 67\.9°/.test(pos.says));
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const pic = runGameLogic(slug, "picture", { X: { x: 116, y: 240 }, showHint: true });
+  check(`${slug}/picture: placing X below the line keeps Z on the base line`,
+    pic.trianglesDrawn === true && pic.shown.showHint === true &&
+    pic.points.Y.x === 233 && pic.points.Y.y === 248.84 &&
+    pic.points.Z.x === 176.7984 && pic.points.Z.y === 214 &&
+    Math.abs(pic.apexAngleDeg - 125.051137) < 1e-5 &&
+    pic.slopeRatioK === 0.26 && pic.zOnBaseLine === true &&
+    /Matching tick marks/.test(pic.says));
+
+  const col = runGameLogic(slug, "collinearity_check", { X: { x: 116, y: 240 } });
+  check(`${slug}/collinearity_check: Z matches the real affine formula`,
+    col.found === true && col.zOnBaseLine === true && col.formulaAgrees === true &&
+    col.collinearError === 0 && col.formulaError === 0 &&
+    col.affineWeights.A === 0.3176 && col.affineWeights.B === 0.3648 && col.affineWeights.C === 0.3176 &&
+    col.affineZ.x === 176.7984 && col.affineZ.y === 214);
+
+  const sim = runGameLogic(slug, "similarity_check", {});
+  check(`${slug}/similarity_check: all three triangles are isosceles with the same apex angle`,
+    sim.found === true && sim.allIsosceles === true && sim.allSameApexAngle === true &&
+    sim.maxApexAngleDiffDeg === 0 &&
+    Math.abs(sim.triangles.ABX.leg1 - 87.111678) < 1e-5 &&
+    Math.abs(sim.triangles.BCY.leg1 - 116.729649) < 1e-5 &&
+    Math.abs(sim.triangles.XYZ.leg1 - 104.087426) < 1e-5 &&
+    Math.abs(sim.triangles.ABX.apexAngleDeg - 70.055885) < 1e-5);
+
+  const drag = runGameLogic(slug, "drag", { handle: "A", to: { x: 500, y: 180 } });
+  check(`${slug}/drag: an off-board A is clamped and shifts the base line and X.x`,
+    drag.placedAt.x === 392 && drag.placedAt.y === 180 &&
+    drag.before.points.A.x === 66 && drag.after.points.A.x === 392 &&
+    drag.after.baseY === 180 && drag.after.points.B.y === 180 && drag.after.points.C.y === 180 &&
+    drag.after.points.X.x === 279 && Math.abs(drag.after.points.Z.x - 265.823792) < 1e-5 &&
+    drag.after.points.Z.y === 180 && drag.after.zOnBaseLine === true);
+
+  const flat = describePosition(slug, { ...saved, X: { x: 118, y: 214 } }, 1);
+  const collapsed = describePosition(slug, { ...saved, A: { x: 166, y: 214 }, X: { x: 166, y: saved.X.y } }, 1);
+  check(`${slug}: flat and collapsed pictures are described`,
+    flat.trianglesDrawn === false && flat.collinearityCheck.found === false &&
+    flat.similarityCheck.found === false && /triangles are flat/.test(flat.says) &&
+    collapsed.trianglesDrawn === false && collapsed.collinearityCheck.found === false &&
+    /A and B are on top of each other/.test(collapsed.says));
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, A: { x: "70", y: 214 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: NaN, y: 214 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: 5, y: 214 } }, 1),
+    () => describePosition(slug, { ...saved, C: { x: 395, y: 214 } }, 1),
+    () => describePosition(slug, { ...saved, X: { x: 118, y: 245 } }, 1),
+    () => describePosition(slug, { ...saved, B: { x: 166, y: 200 } }, 1),
+    () => describePosition(slug, { ...saved, X: { x: 120, y: saved.X.y } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: 70, y: 214, z: 1 } }, 1),
+    () => describePosition(slug, { ...saved, C: undefined }, 1),
+    () => describePosition(slug, { ...saved, showNames: 1 }, 1),
+    () => describePosition(slug, { ...saved, showHint: "yes" }, 1),
+    () => describePosition(slug, { ...saved, extra: true }, 1),
+    () => runGameLogic(slug, "picture", { A: { x: 70, y: 214 }, B: { x: 166, y: 200 } }),
+    () => runGameLogic(slug, "picture", { A: { x: 400, y: 214 } }),
+    () => runGameLogic(slug, "drag", { handle: "Z", to: { x: 100, y: 100 } }),
+    () => runGameLogic(slug, "drag", { handle: "A", to: { x: "100", y: 180 } }),
+    () => runGameLogic(slug, "collinearity_check", { showHint: "yes" }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Three Orthogonal Circles: saved position, Mobius fixed points, involution,
+// orthogonal circles & perspector concurrence, degenerate triangle, and bad inputs.
+{
+  const slug = "three-orthogonal-circles";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved position is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false && pos.valid === true &&
+    pos.mode === "perp" && pos.angleDeg === 90 && pos.coefA === 1.05 &&
+    pos.corners.A.x === 137 && pos.corners.A.y === 75 &&
+    pos.pass1.Ap.x === 283 && pos.pass1.Ap.y === 203 &&
+    Math.abs(pos.pass1.Aq.x - 212.451289) < 1e-5 &&
+    Math.abs(pos.gap - 86.795306) < 1e-5 &&
+    pos.involutionErr === 0 && pos.finished === false && pos.circles === null &&
+    pos.fixedPoints.count === 2 &&
+    Math.abs(pos.fixedPoints.solutions[0].coefA - 0.841558) < 1e-5 &&
+    Math.abs(pos.fixedPoints.solutions[1].coefA - 1.015779) < 1e-5 &&
+    pos.involutionCheck.isInvolution === true && pos.circlesCheck.found === false);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const fp = runGameLogic(slug, "fixed_points", { mode: "perp", angleDeg: 90 });
+  check(`${slug}/fixed_points: opening triangle has two exact fixed points`,
+    fp.valid === true && fp.count === 2 &&
+    Math.abs(fp.solutions[1].coefA - 1.014711) < 1e-5 &&
+    fp.solutions[1].finished === true && fp.solutions[1].gap === 0 &&
+    Math.abs(fp.solutions[1].circles[0].radius - 76.946021) < 1e-5 &&
+    Math.abs(fp.solutions[1].circles[1].radius - 81.113883) < 1e-5 &&
+    Math.abs(fp.solutions[1].circles[2].radius - 68.431783) < 1e-5);
+
+  const cc = runGameLogic(slug, "circles_check", { mode: "perp", angleDeg: 90, coefA: 1.0147109268920176 });
+  check(`${slug}/circles_check: at the fixed point the three circles are orthogonal and AA', BB', CC' concur`,
+    cc.found === true && cc.finished === true && cc.orthogonal === true &&
+    cc.maxAngleErrDeg === 0 && cc.linesConcurrent === true && cc.perspectorOffsetFromCCp === 0 &&
+    Math.abs(cc.perspector.x - 193.519465) < 1e-5 &&
+    Math.abs(cc.perspector.y - 129.89679) < 1e-5);
+
+  const snapped = runGameLogic(slug, "picture", { Ap: { x: 240, y: 174 } });
+  check(`${slug}/picture: dragging A' near the fixed point snaps and closes the loop`,
+    snapped.valid === true && snapped.snapped === true && snapped.finished === true && snapped.gap === 0);
+
+  const inv = runGameLogic(slug, "involution_check", { mode: "median", angleDeg: 60 });
+  check(`${slug}/involution_check: medians at 60 degrees is not an involution`,
+    inv.found === true && inv.isInvolution === false && Math.abs(inv.involutionErr - 0.02369) < 1e-5);
+
+  const flat = describePosition(slug,
+    { ...saved, V: [{ x: 100, y: 100 }, { x: 200, y: 100 }, { x: 300, y: 100 }] }, 1);
+  check(`${slug}: a collinear triangle is reported as invalid`,
+    flat.valid === false && flat.pass1 === null && flat.fixedPoints.count === 0 &&
+    flat.involutionCheck.found === false && flat.circlesCheck.found === false);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, V: saved.V.slice(0, 2) }, 1),
+    () => describePosition(slug, { ...saved, V: [{ x: 5, y: 75 }, saved.V[1], saved.V[2]] }, 1),
+    () => describePosition(slug, { ...saved, V: [{ x: 395, y: 75 }, saved.V[1], saved.V[2]] }, 1),
+    () => describePosition(slug, { ...saved, V: [{ x: 137, y: 5 }, saved.V[1], saved.V[2]] }, 1),
+    () => describePosition(slug, { ...saved, V: [{ x: 137, y: 295 }, saved.V[1], saved.V[2]] }, 1),
+    () => describePosition(slug, { ...saved, V: [{ x: NaN, y: 75 }, saved.V[1], saved.V[2]] }, 1),
+    () => describePosition(slug, { ...saved, V: [{ x: 137, y: 75, z: 1 }, saved.V[1], saved.V[2]] }, 1),
+    () => describePosition(slug, { ...saved, mode: "bisector" }, 1),
+    () => describePosition(slug, { ...saved, angleDeg: 4 }, 1),
+    () => describePosition(slug, { ...saved, angleDeg: 181 }, 1),
+    () => describePosition(slug, { ...saved, angleDeg: 90.5 }, 1),
+    () => describePosition(slug, { ...saved, coefA: Infinity }, 1),
+    () => describePosition(slug, { ...saved, showNames: 1 }, 1),
+    () => describePosition(slug, { ...saved, extra: true }, 1),
+    () => runGameLogic(slug, "picture", { unknown: 1 }),
+    () => runGameLogic(slug, "picture", { coefA: 1.0, Ap: { x: 200, y: 150 } }),
+    () => runGameLogic(slug, "picture", { A: { x: 5, y: 75 } }),
+    () => runGameLogic(slug, "circles_check", { mode: "bad" }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Three Parabola Tangents: Lambert's circumcircle through the focus, the two
+// triples of equal angles, the Simson line / directrix, a collapsed tangent
+// triangle and forged states.
+{
+  const slug = "three-parabola-tangents";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false &&
+    pos.offsets.A === 185 && pos.offsets.B === -130 && pos.offsets.C === 40 &&
+    pos.focus.x === 260 && pos.focus.y === 220 &&
+    pos.vertexY === 280 && pos.directrixY === 340 &&
+    pos.points.A.x === 445 && Math.abs(pos.points.A.y - 137.395833) < 1e-5 &&
+    pos.tangentVertices.S.x === 287.5 && Math.abs(pos.tangentVertices.S.y - 380.208333) < 1e-5 &&
+    pos.degenerate === false &&
+    Math.abs(pos.circumcircle.center.x - 300.451389) < 1e-5 &&
+    Math.abs(pos.circumcircle.radius - 85.672114) < 1e-5 &&
+    pos.focusOnCircleError === 0 &&
+    pos.lambertCheck?.found === true && pos.lambertCheck.passesThroughFocus === true &&
+    pos.anglesCheck?.found === true && pos.anglesCheck.triplesEqual === true &&
+    Math.abs(pos.anglesCheck.group2.FAS - 32.969404) < 1e-5 &&
+    Math.abs(pos.anglesCheck.group3.FSU - 42.70939) < 1e-5 &&
+    pos.simsonDirectrixCheck?.found === true &&
+    pos.simsonDirectrixCheck.feetOnVertexTangent === true &&
+    pos.simsonDirectrixCheck.reflectionsOnDirectrix === true &&
+    pos.shown.showNames === false && pos.shown.showCircle === false && pos.shown.showAngles === false);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const pic = runGameLogic(slug, "picture", { A: 120, B: -120, C: 0, showCircle: true, showAngles: true });
+  check(`${slug}/picture: symmetric offsets give radius 60 and 45-degree angles`,
+    pic.degenerate === false && pic.circumcircle.center.x === 260 && pic.circumcircle.center.y === 280 &&
+    pic.circumcircle.radius === 60 && pic.focusOnCircleError === 0 &&
+    pic.equalAngles.group2.FAS === 45 && pic.equalAngles.group3.FSU === 45 &&
+    pic.shown.showCircle === true && pic.shown.showAngles === true);
+
+  const lambert = runGameLogic(slug, "lambert_circle", {});
+  check(`${slug}/lambert_circle: opening circumcircle passes through F`,
+    lambert.found === true && lambert.passesThroughFocus === true &&
+    lambert.focusOnCircleError === 0 &&
+    Math.abs(lambert.circumcircle.center.x - 298.75) < 1e-6 &&
+    Math.abs(lambert.circumcircle.radius - 84.04901) < 1e-5);
+
+  const angles = runGameLogic(slug, "equal_angles", { showAngles: true });
+  check(`${slug}/equal_angles: both triples agree on the opening parabola`,
+    angles.found === true && angles.triplesEqual === true &&
+    Math.abs(angles.group2.FAS - 33.690068) < 1e-5 &&
+    Math.abs(angles.group3.FSU - 42.70939) < 1e-5);
+
+  const simson = runGameLogic(slug, "simson_directrix", {});
+  check(`${slug}/simson_directrix: pedal feet lie on vertexY and reflections on directrixY`,
+    simson.found === true && simson.feetOnVertexTangent === true &&
+    simson.reflectionsOnDirectrix === true &&
+    simson.pedalFeet.A.x === 350 && simson.pedalFeet.A.y === 280 &&
+    simson.focusReflections.A.x === 440 && simson.focusReflections.A.y === 340);
+
+  const collapsed = describePosition(slug, { ...saved, t: [185, -130, -130] }, 1);
+  check(`${slug}: coinciding points collapse SVU cleanly`,
+    collapsed.degenerate === true && collapsed.circumcircle === null &&
+    collapsed.lambertCheck?.found === false && collapsed.anglesCheck?.found === false &&
+    collapsed.simsonDirectrixCheck?.found === true &&
+    collapsed.simsonDirectrixCheck.feetOnVertexTangent === true);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, t: [185, -130] }, 1),
+    () => describePosition(slug, { ...saved, t: [185.5, -130, 40] }, 1),
+    () => describePosition(slug, { ...saved, t: [300, -130, 40] }, 1),
+    () => describePosition(slug, { ...saved, t: [185, -300, 40] }, 1),
+    () => describePosition(slug, { ...saved, t: [40, -130, 185] }, 1),
+    () => describePosition(slug, { ...saved, t: [NaN, -130, 40] }, 1),
+    () => describePosition(slug, { ...saved, showNames: 1 }, 1),
+    () => describePosition(slug, { ...saved, showCircle: "yes" }, 1),
+    () => describePosition(slug, { ...saved, extra: true }, 1),
+    () => runGameLogic(slug, "picture", { A: 251 }),
+    () => runGameLogic(slug, "picture", { A: 10, C: 40 }),
+    () => runGameLogic(slug, "picture", { A: 180.5 }),
+    () => runGameLogic(slug, "picture", { showAngles: "yes" }),
+    () => runGameLogic(slug, "lambert_circle", { unknown: 1 }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);
