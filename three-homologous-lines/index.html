@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Three Homologous Lines &mdash; coolmaths</title>
+<meta name="description" content="Three line segments determine three spiral similarities and a triangle of centers. Why do the lines joining matching corners always meet on the circle through those centers?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/three-homologous-lines/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Three Homologous Lines">
+<meta property="og:description" content="Three line segments determine three spiral similarities and a triangle of centers. Why do the lines joining matching corners always meet on the circle through those centers?">
+<meta property="og:url" content="https://coolmaths.ai/three-homologous-lines/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; margin: 0 auto; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .seg-line { fill: none; stroke-width: 3; stroke-linecap: round; }
+  #board .seg-0 { stroke: var(--accent); }
+  #board .seg-1 { stroke: var(--bad); }
+  #board .seg-2 { stroke: var(--good); }
+  #board .side-line { fill: none; stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 5 5; }
+  #board .cevian-line { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 7 4; opacity: 0.85; }
+  #board .o-triangle-edge { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+  #board .d-triangle-edge { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-linejoin: round; }
+  #board .sim-circle { fill: none; stroke: var(--accent); stroke-width: 2.2; }
+  #board .const-circle { fill: none; stroke-width: 1.1; stroke-dasharray: 3 4; opacity: 0.7; }
+  #board .const-circle-0 { stroke: var(--accent); }
+  #board .const-circle-1 { stroke: var(--bad); }
+  #board .const-circle-2 { stroke: var(--good); }
+  #board .hint-a-circle { fill: none; stroke: var(--accent); stroke-width: 1.3; stroke-dasharray: 2 4; opacity: 0.85; }
+  #board .hint-b-circle { fill: none; stroke: var(--bad); stroke-width: 1.3; stroke-dasharray: 2 4; opacity: 0.85; }
+  #board .dot { stroke: var(--stage); stroke-width: 1.5; }
+  #board .dot-o { fill: var(--ink); }
+  #board .dot-o-0 { fill: var(--accent); }
+  #board .dot-o-1 { fill: var(--bad); }
+  #board .dot-o-2 { fill: var(--good); }
+  #board .dot-d { fill: var(--muted); }
+  #board .dot-u { fill: var(--ink); stroke: var(--stage); stroke-width: 2; }
+  #board .dot-v { fill: var(--accent); stroke: var(--ink); stroke-width: 1.5; }
+  #board .dot-w { fill: var(--bad); stroke: var(--ink); stroke-width: 1.5; }
+  #board .pt-label { font-size: 13px; font-weight: 650; pointer-events: none; text-anchor: middle; }
+  #board .seg-label-0 { fill: var(--accent); }
+  #board .seg-label-1 { fill: var(--bad); }
+  #board .seg-label-2 { fill: var(--good); }
+  #board .o-label { fill: var(--text); }
+  #board .d-label { fill: var(--muted); }
+  #board .u-label { fill: var(--text); }
+  #board .v-label { fill: var(--accent); }
+  #board .w-label { fill: var(--bad); }
+  #board .geom-handle { cursor: grab; }
+  #board .end-handle { stroke: var(--stage); stroke-width: 2; }
+  #board .mid-handle { fill: var(--stage); stroke-width: 2.2; }
+  #board .end-handle.seg-handle-0 { fill: var(--accent); }
+  #board .end-handle.seg-handle-1 { fill: var(--bad); }
+  #board .end-handle.seg-handle-2 { fill: var(--good); }
+  #board .mid-handle.seg-handle-0 { stroke: var(--accent); }
+  #board .mid-handle.seg-handle-1 { stroke: var(--bad); }
+  #board .mid-handle.seg-handle-2 { stroke: var(--good); }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 4; }
+  .check-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 0.85rem; }
+  .check-row label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .check-row input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
+  .controls { justify-content: center; }
+</style>
+</head>
+<body data-game="three-homologous-lines" data-kind="demo">
+<main id="main">
+  <h1>Three Homologous Lines</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag three colored sticks around the board and watch three dashed lines keep meeting at a single point on one special circle. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag either end of a stick to turn or stretch it, or drag its hollow middle dot to slide it (focus any dot to use the arrow keys). Tick the boxes to show the circle, triangles, and construction hints, then press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Three draggable line segments with their three centers of similitude, circle of similitude, and perspective lines meeting at a point U. Drag any endpoint or midpoint to reshape or move a segment."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="check-row">
+      <label><input id="nameBox" type="checkbox"> names</label>
+      <label><input id="triangleBox" type="checkbox"> triangle</label>
+      <label><input id="circleBox" type="checkbox"> circle</label>
+      <label><input id="perspectiveBox" type="checkbox"> perspective</label>
+      <label><input id="linesBox" type="checkbox"> lines</label>
+      <label><input id="centersBox" type="checkbox"> constructions</label>
+      <label><input id="hintABox" type="checkbox"> hint A</label>
+      <label><input id="hintBBox" type="checkbox"> hint B</label>
+    </div>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the three segments and turn all show boxes off">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Take any three directly similar figures in the plane — here represented by three directed segments <code>A₁B₁</code>, <code>A₂B₂</code> and <code>A₃B₃</code>. Each pair is linked by a <a class="wiki-term" data-wiki="Spiral_similarity" href="https://en.wikipedia.org/wiki/Spiral_similarity" target="_blank" rel="noopener">spiral similarity</a>, a rotation and scaling about one fixed center. Those three centers form a triangle with a remarkable property.</p>
+
+      <h2>Spiral similarities and the triangle of similitude</h2>
+      <p>Let <code>O₁</code> be the center of the spiral similarity sending <code>A₂B₂</code> to <code>A₃B₃</code>, and cyclically <code>O₂</code> (<code>A₃B₃ → A₁B₁</code>) and <code>O₃</code> (<code>A₁B₁ → A₂B₂</code>). Extend the three segments into lines; they meet pairwise at <code>D₁</code>, <code>D₂</code> and <code>D₃</code>. Tick <em>constructions</em> to see how each center is found: the circles through <code>D₁A₂A₃</code> and <code>D₁B₂B₃</code> already cross at <code>D₁</code>, and their second intersection is <code>O₁</code>. The logic test checked this circle construction against the exact complex-number formula <code>(a₂b₃ - a₃b₂) / ((a₂ - b₂) - (a₃ - b₃))</code> across hundreds of configurations and found complete agreement.</p>
+
+      <h2>Perspective triangles on the circle of similitude</h2>
+      <p>Triangle <code>O₁O₂O₃</code> is the <em>triangle of similitude</em>, and its <a class="wiki-term" data-wiki="Circumcircle" href="https://en.wikipedia.org/wiki/Circumcircle" target="_blank" rel="noopener">circumcircle</a> is the <em>circle of similitude</em>. Tick <em>triangle</em>, <em>circle</em> and <em>perspective</em>: the two triangles <code>D₁D₂D₃</code> and <code>O₁O₂O₃</code> are always in <a class="wiki-term" data-wiki="Perspectivity" href="https://en.wikipedia.org/wiki/Perspectivity" target="_blank" rel="noopener">perspective</a>, meaning the three lines <code>D₁O₁</code>, <code>D₂O₂</code> and <code>D₃O₃</code> concur at a single point <code>U</code>, and <code>U</code> always lies on the circle of similitude. Fixing the three similar figures and sweeping homologous lines through all directions moves <code>U</code> all the way around that circle.</p>
+
+      <h2>Six points on one circle</h2>
+      <p>By <a class="wiki-term" data-wiki="Miquel%27s_theorem" href="https://en.wikipedia.org/wiki/Miquel%27s_theorem" target="_blank" rel="noopener">Miquel's pivot theorem</a>, the three circles <code>D₁A₂A₃</code>, <code>A₁A₂D₃</code> and <code>A₁D₂A₃</code> concur at a single point <code>V</code> (tick <em>hint A</em>), and the matching three <code>B</code>-circles concur at <code>W</code> (tick <em>hint B</em>). Because each circle also passes through the corresponding center <code>Oᵢ</code>, angle chasing proves that all six points <code>O₁, O₂, O₃, U, V, W</code> lie on the same circle of similitude. The original page also notes in passing that any two triplets of homologous lines produce directly similar triangles <code>D₁D₂D₃</code> whose own spiral similarity center lies on the circle of similitude; the logic test confirmed this too.</p>
+
+      <h2>Proof caveats and parallel segments</h2>
+      <p>The original page writes its angle-chasing proof using undirected angles assuming quadrilateral <code>O₂VO₃U</code> is convex, and honestly points out that the quadrilateral need not be convex — in fact it is non-convex in a large share of random configurations, where <a class="wiki-term" data-wiki="Directed_angle" href="https://en.wikipedia.org/wiki/Directed_angle" target="_blank" rel="noopener">directed angles</a> modulo 180° keep the proof valid without case splits. Also, the theorem assumes no two homologous lines are parallel: when two segments are parallel and equal (a pure translation), their center <code>Oᵢ</code> moves to infinity; when they are parallel with different lengths (a pure <a class="wiki-term" data-wiki="Homothety" href="https://en.wikipedia.org/wiki/Homothety" target="_blank" rel="noopener">homothety</a>), the algebraic center still exists, but <code>Dᵢ</code> is at infinity so the applet's circle-intersection construction cannot draw it.</p>
+
+      <p class="tip">Tick <em>names</em>, <em>triangle</em>, <em>circle</em>, <em>perspective</em>, <em>hint A</em> and <em>hint B</em>, then drag a segment's hollow midpoint to slide it: watch <code>U</code>, <code>V</code> and <code>W</code> glide around the circle of similitude alongside <code>O₁</code>, <code>O₂</code> and <code>O₃</code>.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ThreeHomologousLines.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="three-homologous-lines-core.js"></script>
+<script src="three-homologous-lines.js"></script>
+</body>
+</html>
