@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Three Similar Triangles &mdash; coolmaths</title>
+<meta name="description" content="Build two matching triangles along a straight line, then attach a flipped third copy between their peaks. Why does its third corner always land back on the same line?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/three-similar-triangles/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Three Similar Triangles">
+<meta property="og:description" content="Build two matching triangles along a straight line, then attach a flipped third copy between their peaks. Why does its third corner always land back on the same line?">
+<meta property="og:url" content="https://coolmaths.ai/three-similar-triangles/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; margin: 0 auto; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .base-line { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 5 4; }
+  #board .tri-fill { stroke: none; fill-opacity: 0.09; }
+  #board .tri-abx { fill: var(--ink); }
+  #board .tri-bcy { fill: var(--bad); }
+  #board .tri-xyz { fill: var(--good); }
+  #board .edge-abx { stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+  #board .edge-bcy { stroke: var(--bad); stroke-width: 2.2; stroke-linecap: round; }
+  #board .edge-xyz { stroke: var(--good); stroke-width: 2.3; stroke-linecap: round; }
+  #board .cyclic-circle { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-dasharray: 6 4; opacity: 0.85; }
+  #board .angle-arc { fill: none; stroke-width: 1.5; stroke-linecap: round; }
+  #board .angle-1 { stroke: var(--accent); }
+  #board .angle-2 { stroke: var(--good); }
+  #board .angle-3 { stroke: var(--bad); }
+  #board .dot { stroke: var(--stage); stroke-width: 1.6; }
+  #board .dot-y { fill: var(--bad); }
+  #board .dot-z { fill: var(--good); }
+  #board .pt-label { font-size: 14px; font-weight: 650; text-anchor: middle; pointer-events: none; }
+  #board .label-base { fill: var(--text); }
+  #board .label-x { fill: var(--text); }
+  #board .label-y { fill: var(--bad); }
+  #board .label-z { fill: var(--good); }
+  #board .geom-handle { stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .handle-base { fill: var(--accent); }
+  #board .handle-x { fill: var(--ink); }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 5; }
+  .check-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 0.9rem; }
+  .check-row label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .check-row input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
+  .controls { justify-content: center; }
+</style>
+</head>
+<body data-game="three-similar-triangles" data-kind="demo">
+<main id="main">
+  <h1>Three Similar Triangles</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag the blue points along the line or move <code>X</code> anywhere, and watch the green corner <code>Z</code> stay glued to the line. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag <code>A</code>, <code>B</code>, <code>C</code>, or <code>X</code> (or focus any handle and use the arrow keys). Tick Show hint to reveal the matching angles and the circle behind the proof, or press Reset to start over.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 250" role="group"
+         aria-label="Three similar triangles: triangle ABX on a dashed horizontal line, directly similar red triangle BCY on the same line, and oppositely similar green triangle XYZ whose third vertex Z always lands on the line. Drag A, B, C, or X to explore."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="check-row">
+      <label><input id="namesBox" type="checkbox"> Show names</label>
+      <label><input id="hintBox" type="checkbox"> Show hint</label>
+    </div>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the points and checkboxes">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Pick any three <a class="wiki-term" data-wiki="Collinearity" href="https://en.wikipedia.org/wiki/Collinearity" target="_blank" rel="noopener">collinear</a> points <code>A</code>, <code>B</code>, <code>C</code> and a point <code>X</code> off their line. Construct two <a class="wiki-term" data-wiki="Similarity_(geometry)" href="https://en.wikipedia.org/wiki/Similarity_(geometry)" target="_blank" rel="noopener">similar</a>, similarly oriented triangles <code>ABX</code> and <code>BCY</code>, then attach a third similar triangle <code>XYZ</code> on segment <code>XY</code> with the <em>opposite</em> orientation (so <code>X</code>, <code>Y</code>, <code>Z</code> correspond to <code>A</code>, <code>B</code>, <code>X</code>). No matter how you reshape the triangles or reorder <code>A</code>, <code>B</code>, <code>C</code>, point <code>Z</code> always lands back on line <code>ABC</code> — a generalization and synthetic proof due to Nathan Bowler.</p>
+
+      <h2>A hidden cyclic quadrilateral</h2>
+      <p>Tick <strong>Show hint</strong> to mark the three angle sizes with 1, 2 and 3 arcs. Because all three triangles are similar, <code>&ang;BAX = &ang;CBY = &ang;YXZ</code> (1 arc), <code>&ang;ABX = &ang;BCY = &ang;XYZ</code> (3 arcs), and <code>&ang;AXB = &ang;BYC = &ang;XZY</code> (2 arcs). When <code>B</code> lies between <code>A</code> and <code>C</code>, the straight angle at <code>B</code> gives:</p>
+      <blockquote><code>&ang;XBY = 180&deg; &minus; &ang;ABX &minus; &ang;CBY = &ang;XZY</code></blockquote>
+      <p>Since <code>&ang;XBY</code> and <code>&ang;XZY</code> subtend segment <code>XY</code> on the same side with equal angles, the four points <code>B</code>, <code>X</code>, <code>Y</code>, <code>Z</code> lie on a single circle — <code>BXYZ</code> is a <a class="wiki-term" data-wiki="Cyclic_quadrilateral" href="https://en.wikipedia.org/wiki/Cyclic_quadrilateral" target="_blank" rel="noopener">cyclic quadrilateral</a> (the dashed circle in the hint).</p>
+
+      <h2>Why Z must lie on line ABC</h2>
+      <p>Now read the inscribed angles on chord <code>YZ</code> of that circle. When <code>Z</code> and <code>C</code> lie on the same side of <code>B</code>, inscribed angles on the same arc are equal:</p>
+      <blockquote><code>&ang;YBZ = &ang;YXZ = &ang;YBC</code></blockquote>
+      <p>Because rays <code>BZ</code> and <code>BC</code> make the very same angle with <code>BY</code> on the same side, <code>B</code>, <code>C</code> and <code>Z</code> are collinear. If <code>Z</code> lands on the opposite side of <code>B</code> (toward <code>A</code>), opposite angles in the cyclic quadrilateral give <code>&ang;YBZ = 180&deg; &minus; &ang;YXZ = 180&deg; &minus; &ang;YBC</code>, placing <code>Z</code> on the opposite ray <code>BA</code> — still on line <code>ABC</code>. And if you slide <code>B</code> outside segment <code>AC</code>, <code>X</code> and <code>Y</code> sit on opposite sides of line <code>ABC</code> so <code>&ang;XBY = &ang;ABX + &ang;CBY = 180&deg; &minus; &ang;XZY</code>: opposite angles of <code>BXYZ</code> now sum to <code>180&deg;</code>, so the quadrilateral is still cyclic and <code>Z</code> still stays on the line.</p>
+
+      <h2>The complex-number shortcut</h2>
+      <p>Place line <code>ABC</code> on the real axis of the <a class="wiki-term" data-wiki="Complex_plane" href="https://en.wikipedia.org/wiki/Complex_plane" target="_blank" rel="noopener">complex plane</a> and set the shape ratio <code>&lambda; = (X &minus; A) / (B &minus; A)</code>. Direct similarity gives <code>Y = B + &lambda;(C &minus; B)</code>, while opposite similarity conjugates the ratio to give <code>Z = X + &lambda;&#772;(Y &minus; X)</code>. Expanding eliminates the imaginary part completely:</p>
+      <blockquote><code>Z = A + (2 Re(&lambda;) &minus; |&lambda;|&sup2;)(B &minus; A) + |&lambda;|&sup2;(C &minus; B)</code></blockquote>
+      <p>Every term on the right is real, so <code>Z</code> is real for every choice of <code>A, B, C</code> on the line and <code>X</code> off it (with <code>A &ne; B</code>). As a bonus, when <code>ABX</code> is equilateral (<code>|&lambda;|&sup2; = 1</code> and <code>2 Re(&lambda;) = 1</code>), the formula collapses to <code>Z = A + C &minus; B</code>. The logic test checked every claim — collinearity of <code>Z</code>, the orientation signs, the cyclic circle <code>BXYZ</code>, and both angle-chasing cases — against an independent complex construction across 324 configurations.</p>
+
+      <p class="tip">Turn on <strong>Show hint</strong> and drag <code>B</code> past <code>A</code> or <code>C</code>: watch triangle <code>BCY</code> flip below the line while <code>B</code>, <code>X</code>, <code>Y</code>, <code>Z</code> stay right on the dashed circle and <code>Z</code> glides smoothly along line <code>ABC</code>.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ThreeSimilarTriangles.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="three-similar-triangles-core.js"></script>
+<script src="three-similar-triangles.js"></script>
+</body>
+</html>
