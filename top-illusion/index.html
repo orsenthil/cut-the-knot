@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rotating Top Illusion &mdash; coolmaths</title>
+<meta name="description" content="Spin a black-and-white disk of arcs and watch faint colored rings appear out of nowhere. How do the arc arrangement, width, and angle change the colors you see?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/top-illusion/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Rotating Top Illusion">
+<meta property="og:description" content="Spin a black-and-white disk of arcs and watch faint colored rings appear out of nowhere. How do the arc arrangement, width, and angle change the colors you see?">
+<meta property="og:url" content="https://coolmaths.ai/top-illusion/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 26rem;
+    margin: 0 auto;
+    padding: 0.75rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+  }
+  #board:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  #board .disk-rim {
+    fill: var(--stage);
+    stroke: var(--border);
+    stroke-width: 1.5;
+  }
+  #board .top-sector {
+    fill: var(--ink);
+  }
+  #board .top-arc {
+    fill: none;
+    stroke: var(--ink);
+    stroke-linecap: butt;
+  }
+  #board .center-pin {
+    fill: var(--stage);
+    stroke: var(--ink);
+    stroke-width: 1.2;
+  }
+  .controls {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .control-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    width: 100%;
+  }
+  .radio-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    padding: 0.3rem 0.65rem;
+    margin: 0;
+  }
+  .radio-group legend {
+    font-size: 0.85rem;
+    color: var(--muted);
+    padding: 0 0.25rem;
+  }
+  .radio-group label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    cursor: pointer;
+  }
+  .radio-group input {
+    accent-color: var(--accent);
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+  .slider-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem 0.6rem;
+  }
+  .slider-group label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .slider-group output {
+    display: inline-block;
+    min-width: 2.4rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  .slider-group input[type="range"] {
+    accent-color: var(--accent);
+    width: 7.5rem;
+    max-width: 100%;
+  }
+</style>
+</head>
+<body data-game="top-illusion" data-kind="demo">
+<main id="main">
+  <h1>Rotating Top Illusion</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#paradoxes">Paradoxes</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Spin a black-and-white patterned disk and watch faint rings of color appear even though no color is painted on it. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Press Start to spin the disk, then switch between Variant 1 and Variant 2, toggle Slow and Fast, or slide the line width and arc angle controls.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 360 360" role="img" tabindex="0"
+         aria-label="Benham's top disk with a solid dark sector and sixteen concentric dark arcs. Press Space or Enter to start or stop spinning, or use Left and Right arrow keys to step the angle when stopped."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="control-row">
+      <button id="actBtn" type="button" class="primary" aria-pressed="false">Start</button>
+      <button id="resetBtn" type="button">Reset</button>
+    </div>
+
+    <div class="control-row">
+      <fieldset class="radio-group">
+        <legend>Variant</legend>
+        <label><input type="radio" name="variant" value="1" checked> 1</label>
+        <label><input type="radio" name="variant" value="2"> 2</label>
+      </fieldset>
+
+      <fieldset class="radio-group">
+        <legend>Speed</legend>
+        <label><input type="radio" name="speed" value="slow" checked> Slow</label>
+        <label><input type="radio" name="speed" value="fast"> Fast</label>
+      </fieldset>
+    </div>
+
+    <div class="control-row">
+      <div class="slider-group">
+        <label for="widthRange">Line width <output id="widthOut" for="widthRange">1</output></label>
+        <input id="widthRange" type="range" min="1" max="8" step="1" value="1">
+      </div>
+      <div class="slider-group">
+        <label for="openingRange">Arc angle <output id="openingOut" for="openingRange">45&deg;</output></label>
+        <input id="openingRange" type="range" min="10" max="90" step="5" value="45">
+      </div>
+    </div>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Spinning a purely black-and-white disk can make your eyes see faint rings of red, green, yellow, and blue. This optical illusion is known as <a class="wiki-term" data-wiki="Benham%27s_top" href="https://en.wikipedia.org/wiki/Benham%27s_top" target="_blank" rel="noopener">Benham's top</a>, after English toymaker Charles Benham, who marketed his &ldquo;Artificial Spectrum Top&rdquo; in 1895. The subjective hues themselves are called <a class="wiki-term" data-wiki="Fechner_color" href="https://en.wikipedia.org/wiki/Fechner_color" target="_blank" rel="noopener">Fechner colors</a>, after Gustav Theodor Fechner, who first reported the effect in 1838.</p>
+
+      <h2>How the disk is built</h2>
+      <p>The disk of radius <code>R</code> is divided radially into 20 equal steps of size <code>s = R / 20</code> (in the original applet, <code>R</code> is rounded down to a multiple of <code>4(N + 1) = 20</code> with <code>N = 4</code>). Sixteen concentric arcs sit at radii <code>s, 2s, &hellip;, 16s</code>, so the outermost arc lies at <code>16/20 = 4/5</code> of the disk's radius and leaves a clean rim. Each arc spans <code>&theta;</code> degrees (the <strong>Arc angle</strong>, from <code>10&deg;</code> to <code>90&deg;</code>), and four angular sectors occupy <code>[0, &theta;]</code>, <code>[&theta;, 2&theta;]</code>, <code>[2&theta;, 3&theta;]</code>, and <code>[3&theta;, 4&theta;]</code>. The remaining angle is filled solid:</p>
+      <blockquote><code>solid sector = 360&deg; &minus; 4&theta;</code></blockquote>
+      <p>At the default <code>&theta; = 45&deg;</code>, the four arc sectors fill exactly half the disk (<code>180&deg;</code>) and the solid sector fills the other half (<code>180&deg;</code>). At <code>&theta; = 90&deg;</code>, the arcs cover all <code>360&deg;</code> and the solid sector disappears completely; at <code>&theta; = 10&deg;</code>, the solid sector covers <code>320&deg;</code>.</p>
+
+      <h2>Variant 1 vs. Variant 2</h2>
+      <p>Both variants place exactly one arc on each of the 16 rings (<code>i, j &isin; {0, 1, 2, 3}</code>), differing only in how the ring index pairs with the angular sector <code>j</code>:</p>
+      <blockquote><code>Variant 1: r = s &middot; (4i + j + 1)</code> &nbsp; | &nbsp; <code>Variant 2: r = s &middot; (4j + i + 1)</code></blockquote>
+      <p><strong>Variant 1</strong> interleaves the four angular sectors radially: sector <code>j = 0</code> holds rings <code>1, 5, 9, 13</code>, sector <code>j = 1</code> holds <code>2, 6, 10, 14</code>, and so on, creating a stair-step spiral that repeats four times. <strong>Variant 2</strong> is the classic Benham's disk: it groups four consecutive rings into each angular sector (<code>1&ndash;4</code>, <code>5&ndash;8</code>, <code>9&ndash;12</code>, <code>13&ndash;16</code>), so each perceived color forms a wider, easier-to-see band.</p>
+
+      <h2>Why timing turns black and white into color</h2>
+      <p>On <strong>Slow</strong>, the applet advances by <code>&pi;/17</code> radians every <code>20 ms</code> (<code>34</code> steps per turn, about <code>1.47</code> revolutions per second). On <strong>Fast</strong>, it advances by <code>&pi;/9</code> radians every <code>10 ms</code> (<code>18</code> steps per turn, about <code>5.56</code> revolutions per second) &mdash; right in the <code>5&ndash;10 Hz</code> range where Fechner colors are strongest. As the disk turns clockwise, a fixed spot on your <a class="wiki-term" data-wiki="Retina" href="https://en.wikipedia.org/wiki/Retina" target="_blank" rel="noopener">retina</a> sees a repeating black-and-white pulse whose phase depends on sector <code>j</code>: sector <code>j = 0</code> flashes right after the solid black half, while sector <code>j = 3</code> flashes just before it. Because the three types of <a class="wiki-term" data-wiki="Cone_cell" href="https://en.wikipedia.org/wiki/Cone_cell" target="_blank" rel="noopener">cone cells</a> in the eye respond and recover at slightly different speeds, different pulse timings create slightly different imbalances among the cones &mdash; and your brain reads those imbalances as distinct rings of color.</p>
+
+      <p class="tip">Try <strong>Variant 2</strong>, press <strong>Start</strong>, switch to <strong>Fast</strong>, and raise <strong>Line width</strong> to <code>2</code> or <code>3</code> under bright, steady light to see the four colored bands most clearly. Then slide <strong>Arc angle</strong> up to <code>90&deg;</code> so the solid half vanishes and notice how the color effect weakens.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TopIllusion.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="top-illusion-core.js"></script>
+<script src="top-illusion.js"></script>
+</body>
+</html>
