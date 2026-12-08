@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Three Orthogonal Circles &mdash; coolmaths</title>
+<meta name="description" content="Given three points, can you draw three circles through each pair so every two circles meet at right angles? Slide A' along its line until the six-step rotation loop closes on itself.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/three-orthogonal-circles/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Three Orthogonal Circles">
+<meta property="og:description" content="Given three points, can you draw three circles through each pair so every two circles meet at right angles? Slide A' along its line until the six-step rotation loop closes on itself.">
+<meta property="og:url" content="https://coolmaths.ai/three-orthogonal-circles/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; margin: 0 auto; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .ortho-circle { fill: none; stroke: var(--good); stroke-width: 1.6; stroke-dasharray: 6 5; opacity: 0.8; }
+  #board .base-line { fill: none; stroke: var(--muted); stroke-width: 1.2; opacity: 0.65; }
+  #board .extra-line { fill: none; stroke: var(--good); stroke-width: 1.6; stroke-dasharray: 3 5; }
+  #board .ray-blue { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+  #board .ray-red { fill: none; stroke: var(--bad); stroke-width: 1.5; }
+  #board .ray-pass2 { opacity: 0.65; }
+  #board .triangle-edge { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+  #board .triangle-edge.dimmed { stroke: var(--muted); opacity: 0.55; }
+  #board .solved-edge { fill: none; stroke: var(--good); stroke-width: 2; stroke-dasharray: 6 3; }
+  #board .chain-edge { fill: none; stroke: var(--ink); stroke-width: 1.3; stroke-dasharray: 5 3; opacity: 0.7; }
+  #board .angle-arc { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+  #board .angle-arc-2 { stroke: var(--muted); }
+  #board .dot { stroke: var(--stage); stroke-width: 1.4; }
+  #board .dot-blue { fill: var(--accent); }
+  #board .dot-red { fill: var(--bad); }
+  #board .dot-aa { fill: var(--bad); stroke: var(--ink); stroke-width: 1; }
+  #board .dot-perspector { fill: var(--good); stroke: var(--ink); stroke-width: 1.4; }
+  #board .pt-label { font-size: 14px; font-weight: 650; pointer-events: none; }
+  #board .vertex-label { fill: var(--text); }
+  #board .accent-label { fill: var(--accent); }
+  #board .red-label { fill: var(--bad); }
+  #board .geom-handle { stroke: var(--stage); stroke-width: 2.2; cursor: grab; }
+  #board .vertex-handle { fill: var(--accent); }
+  #board .ap-handle { fill: var(--good); }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 4.5; }
+  .controls { flex-direction: column; align-items: center; gap: 0.6rem; }
+  .slider-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 0.75rem; width: 100%; max-width: 30rem; }
+  .slider-row input[type="range"] { flex: 1 1 10rem; min-width: 8rem; accent-color: var(--accent); }
+  .option-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.35rem 0.85rem; }
+  .option-row label { display: inline-flex; align-items: center; gap: 0.3rem; }
+  .option-row input { accent-color: var(--accent); width: 1.05rem; height: 1.05rem; }
+  .row-label { font-weight: 600; color: var(--muted); }
+</style>
+</head>
+<body data-game="three-orthogonal-circles" data-kind="demo">
+<main id="main">
+  <h1>Three Orthogonal Circles</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Slide the green dot along its line until the two matching dots meet and the shape closes up. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag the green dot or any blue corner, or focus a dot and use the arrow keys. Use the slider to change the turn angle and the choices below to switch lines or show labels.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Triangle ABC with three concurrent lines, rotated rays from a draggable point A' on L_A, and the resulting chain of points. Drag A, B, C or slide A' along its line."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="slider-row">
+      <label for="angleSlider">Angle &phi;: <strong id="angleVal">90&deg;</strong></label>
+      <input id="angleSlider" type="range" min="5" max="180" step="1" value="90" aria-label="Rotation angle phi in degrees">
+    </div>
+    <div class="option-row" role="radiogroup" aria-label="Lines to use">
+      <span class="row-label">Use:</span>
+      <label><input type="radio" name="lineMode" value="perp" checked> perp bisectors</label>
+      <label><input type="radio" name="lineMode" value="angle"> angle bisectors</label>
+      <label><input type="radio" name="lineMode" value="median"> medians</label>
+      <label><input type="radio" name="lineMode" value="symmedian"> symmedians</label>
+      <label><input type="radio" name="lineMode" value="altitude"> altitudes</label>
+    </div>
+    <div class="option-row">
+      <span class="row-label">Show:</span>
+      <label><input id="nameBox" type="checkbox"> names</label>
+      <label><input id="extraBox" type="checkbox" disabled> extra</label>
+      <label><input id="outlineBox" type="checkbox"> transformation outline</label>
+    </div>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the triangle, angle and options">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Problem 1 of the 1937 Moscow State University Olympiad asks for three pairwise <a class="wiki-term" data-wiki="Orthogonal_circles" href="https://en.wikipedia.org/wiki/Orthogonal_circles" target="_blank" rel="noopener">orthogonal circles</a>, each passing through two of three given points <code>A</code>, <code>B</code>, <code>C</code>. Rewriting the condition in terms of the three centers turns the problem into a three-step rotation map around the triangle.</p>
+
+      <h2>From circles to right angles</h2>
+      <p>Two circles meet at the same angle as their radii at the intersection point. A circle through <code>B</code> and <code>C</code> has its center <code>A'</code> on the <a class="wiki-term" data-wiki="Perpendicular_bisector" href="https://en.wikipedia.org/wiki/Perpendicular_bisector" target="_blank" rel="noopener">perpendicular bisector</a> <code>L_A</code> of <code>BC</code>, and similarly <code>B'</code> lies on <code>L_B</code> and <code>C'</code> on <code>L_C</code>. Requiring the circles to be orthogonal means <code>A'B &perp; C'B</code>, <code>A'C &perp; B'C</code> and <code>B'A &perp; C'A</code>.</p>
+      <p>Let the isosceles triangles <code>CA'B</code>, <code>AB'C</code> and <code>BC'A</code> have signed base angles <code>&alpha;</code>, <code>&beta;</code> and <code>&gamma;</code> (negative when the center falls inside <code>ABC</code>). Then <code>&beta; + A + &gamma; = 90&deg;</code>, <code>&gamma; + B + &alpha; = 90&deg;</code> and <code>&alpha; + C + &beta; = 90&deg;</code>. Adding all three with <code>A + B + C = 180&deg;</code> gives <code>&alpha; + &beta; + &gamma; = 45&deg;</code>, hence <code>&alpha; = A &minus; 45&deg;</code> and</p>
+      <blockquote><code>&ang;CA'B = 180&deg; &minus; 2&alpha; = 270&deg; &minus; 2A</code>.</blockquote>
+      <p>A second solution replaces <code>+90&deg;</code> by <code>&minus;90&deg;</code>, giving <code>&ang;CA'B = 2A &minus; 90&deg;</code>; the two centers on <code>L_A</code> subtend a right angle at <code>B</code> and <code>C</code>. The logic test checked both formulas across acute and obtuse triangles: both hold to rounding error, except when an angle of <code>ABC</code> is <code>45&deg;</code> or <code>135&deg;</code> and one center moves to infinity.</p>
+
+      <h2>When is the round trip an involution?</h2>
+      <p>Start at any point <code>A'</code> on <code>L_A</code>. Rotate <code>BA'</code> by <code>&phi;</code> around <code>B</code> to hit <code>L_C</code> at <code>C'</code>, rotate <code>AC'</code> by <code>&phi;</code> around <code>A</code> to hit <code>L_B</code> at <code>B'</code>, and rotate <code>CB'</code> by <code>&phi;</code> around <code>C</code> to land at <code>A'' = f(A')</code> on <code>L_A</code>. Repeating the three steps from <code>A''</code> gives <code>A''' = f(f(A'))</code>.</p>
+      <p>The original page claims that <code>f</code> is an <a class="wiki-term" data-wiki="Involution_(mathematics)" href="https://en.wikipedia.org/wiki/Involution_(mathematics)" target="_blank" rel="noopener">involution</a> (<code>A''' = A'</code>) for all five choices of lines and every angle <code>&phi;</code>. Testing this directly shows that the claim is too broad:</p>
+      <ul>
+        <li><strong>Perpendicular bisectors:</strong> <code>f(f(A')) = A'</code> holds for every angle <code>&phi;</code> and every triangle.</li>
+        <li><strong>Angle bisectors and altitudes:</strong> <code>f</code> is an involution only at <code>&phi; = 90&deg;</code> (and trivially <code>180&deg;</code>). At other angles <code>A'''</code> drifts away from <code>A'</code>.</li>
+        <li><strong>Medians and symmedians:</strong> <code>f</code> is not an involution in general, not even at <code>&phi; = 90&deg;</code>. On a skewed triangle at <code>90&deg;</code>, <code>A'''</code> misses <code>A'</code> by more than ten pixels. On the applet's nearly equilateral starting triangle the miss is under one pixel, which hid it by eye.</li>
+      </ul>
+
+      <h2>Perspective triangles</h2>
+      <p>When the lines <code>L_A</code>, <code>L_B</code>, <code>L_C</code> pass through the vertices <code>A</code>, <code>B</code>, <code>C</code> (angle bisectors, medians, symmedians or altitudes), the triangles <code>ABC</code> and <code>A'B'C'</code> are automatically <a class="wiki-term" data-wiki="Perspective_(geometry)" href="https://en.wikipedia.org/wiki/Perspective_(geometry)" target="_blank" rel="noopener">perspective</a>, and their center of perspective is the fixed concurrency point of the three lines (incenter, centroid, symmedian point or orthocenter), independent of <code>&phi;</code>.</p>
+      <p>For perpendicular bisectors, the lines do not pass through the vertices, yet whenever <code>A' = A''</code> the triangles <code>ABC</code> and <code>A'B'C'</code> are still perspective, and their center of perspective moves along a curve as <code>&phi;</code> changes. Tick <em>extra</em> once <code>A'</code> snaps onto <code>A''</code> to draw the dashed lines <code>AA'</code>, <code>BB'</code> and <code>CC'</code> meeting at that point.</p>
+
+      <p class="tip">Switch to <em>medians</em>, drag corner <code>A</code> toward the top-left so the triangle is lopsided, and watch the small red dot <code>A'''</code> separate from the green handle <code>A'</code> even at <code>90&deg;</code>.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ThreeOrthogonalCircles.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="three-orthogonal-circles-core.js"></script>
+<script src="three-orthogonal-circles.js"></script>
+</body>
+</html>
