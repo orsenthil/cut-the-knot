@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Three Circles in a Circular Segment &mdash; coolmaths</title>
+<meta name="description" content="Inscribe a triangle in a circle, drop an altitude, and tuck two circles beside it inside the circular segment. How do their radii compare with the triangle's incircle, and how do their centers line up?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/three-circles-in-circular-segment/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Three Circles in a Circular Segment">
+<meta property="og:description" content="Inscribe a triangle in a circle, drop an altitude, and tuck two circles beside it inside the circular segment. How do their radii compare with the triangle's incircle, and how do their centers line up?">
+<meta property="og:url" content="https://coolmaths.ai/three-circles-in-circular-segment/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; margin: 0 auto; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .outer-circle { fill: none; stroke: var(--ink); stroke-width: 2.2; }
+  #board .incircle { fill: none; stroke: var(--good); stroke-width: 2.2; }
+  #board .side-circle { fill: none; stroke: var(--accent); stroke-width: 2; }
+  #board .tri-edge { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+  #board .alt-line { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 5 4; }
+  #board .right-angle { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+  #board .pq-segment { fill: none; stroke: var(--bad); stroke-width: 3; stroke-linecap: round; }
+  #board .hint-line { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 5 5; }
+  #board .hint-uv { stroke: var(--good); stroke-width: 1.6; }
+  #board .dot { stroke: var(--stage); stroke-width: 1.6; }
+  #board .dot-incenter { fill: var(--good); stroke: var(--ink); }
+  #board .dot-side { fill: var(--accent); stroke: var(--ink); }
+  #board .dot-foot { fill: var(--ink); }
+  #board .dot-hint { fill: var(--muted); }
+  #board .pt-label { font-size: 14px; font-weight: 650; fill: var(--text); pointer-events: none; }
+  #board .vertex-label { fill: var(--text); }
+  #board .side-label { fill: var(--accent); }
+  #board .incenter-label { fill: var(--good); }
+  #board .hint-label { fill: var(--muted); font-size: 13px; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 5; }
+  .check-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 0.9rem; }
+  .check-row label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .check-row input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
+  .controls { justify-content: center; }
+</style>
+</head>
+<body data-game="three-circles-in-circular-segment" data-kind="demo">
+<main id="main">
+  <h1>Three Circles in a Circular Segment</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag the three corners around the big circle and watch how the three smaller circles and their centers stay linked. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a corner along the big circle, or focus it and use the arrow keys. Tick <em>names</em> or <em>hint</em> to show labels and guide lines, and press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="A circle containing triangle ABC on a horizontal chord AB, its altitude CK, its incircle I, two circles P and Q tangent to AB, CK and the outer circle, and the segment PQ through I. Drag A, B or C around the circle."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="check-row">
+      <label><input id="nameBox" type="checkbox"> names</label>
+      <label><input id="hintBox" type="checkbox"> hint</label>
+    </div>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the triangle and turn off names and hint">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Draw a horizontal chord <code>AB</code> inside a circle <code>O(R)</code> and pick a third point <code>C</code> on the circle. Drop the straight line <code>CK</code> perpendicular to <code>AB</code>. Three smaller circles fit neatly above <code>AB</code>: the triangle's own <a class="wiki-term" data-wiki="Incircle_and_excircles" href="https://en.wikipedia.org/wiki/Incircle_and_excircles" target="_blank" rel="noopener">incircle</a> <code>I(r)</code>, and two circles <code>P(r₁)</code> and <code>Q(r₂)</code> wedged into the two corners between <code>AB</code>, <code>CK</code> and the outer arc.</p>
+
+      <h2>The 1901 Fukushima sangaku</h2>
+      <p>This figure comes from a surviving 1901 <a class="wiki-term" data-wiki="Sangaku" href="https://en.wikipedia.org/wiki/Sangaku" target="_blank" rel="noopener">sangaku</a> wooden temple tablet from Fukushima Prefecture (recorded as Example 2.4 in Fukagawa and Pedoe's <em>Japanese Temple Geometry Problems</em>). Its challenge is remarkably simple: show that the two corner radii add up to the diameter of the incircle:</p>
+      <blockquote><code>r₁ + r₂ = 2r</code></blockquote>
+      <p>No matter where you slide <code>C</code> along the arc above <code>AB</code>, or how high or low you move the chord <code>AB</code>, as long as the foot <code>K</code> stays on the segment <code>AB</code>, the sum <code>r₁ + r₂</code> stays locked to <code>2r</code>.</p>
+
+      <h2>More than a sum of radii</h2>
+      <p>The thick red segment <code>PQ</code> reveals something stronger than the tablet asked for: the incenter <code>I</code> is not just at the average height of <code>P</code> and <code>Q</code>—it is the exact <strong>midpoint</strong> of <code>PQ</code>. That <code>P</code>, <code>I</code> and <code>Q</code> are collinear is a special case of <a class="wiki-term" data-wiki="Th%C3%A9bault%27s_theorem" href="https://en.wikipedia.org/wiki/Th%C3%A9bault%27s_theorem" target="_blank" rel="noopener">Thébault's theorem</a> (Problem III) for the cevian <code>CK</code>. Since all three circles rest on the line <code>AB</code>, their heights above <code>AB</code> are <code>r₁</code>, <code>r</code> and <code>r₂</code>; putting <code>I</code> halfway between <code>P</code> and <code>Q</code> immediately forces <code>(r₁ + r₂)/2 = r</code>.</p>
+
+      <h2>What the hint lines reveal</h2>
+      <p>Tick <em>hint</em> and <em>names</em> together. The three vertical dashed lines drop from <code>P</code>, <code>I</code> and <code>Q</code> to their touchpoints <code>S</code>, <code>W</code> and <code>T</code> on <code>AB</code>, while <code>UV</code> marks the horizontal diameter of the incircle. Because <code>P</code> and <code>Q</code> also touch the vertical altitude <code>CK</code>, the foot <code>K</code> sits at horizontal distance <code>r₁</code> from <code>S</code> and <code>r₂</code> from <code>T</code>. So when <code>K</code> lies on <code>AB</code>, the span <code>ST = r₁ + r₂ = 2r = UV</code>, and <code>W</code> is the exact midpoint of <code>ST</code>. The logic test checked every one of these identities across hundreds of triangles.</p>
+
+      <h2>When the foot leaves the chord</h2>
+      <p>The original page states <code>r₁ + r₂ = 2r</code> and "<code>I</code> is the midpoint of <code>PQ</code>" without spelling out what happens when you drag <code>C</code> past <code>A</code> or <code>B</code> so that <code>K</code> falls outside the segment <code>AB</code>. Testing the applet's formula across the entire circle reveals two distinct regimes outside <code>AB</code>:</p>
+      <p>First, when <code>C</code> lies on the <em>farther</em> arc from <code>AB</code> (across the horizontal diameter through <code>O</code>), one of the two circles flips to the opposite side of <code>AB</code> and touches <code>O(R)</code> <em>externally</em> instead of internally. In this regime <code>I</code> is still the exact midpoint of <code>PQ</code>, but because one height is now signed negatively, the radii satisfy <code>|r₁ − r₂| = 2r</code> rather than <code>r₁ + r₂ = 2r</code>.</p>
+      <p>Second, when <code>C</code> lies on the <em>nearer</em> arc between <code>AB</code> and the horizontal diameter, the vertical line <code>CK</code> meets the circle at two points on the same side of <code>AB</code>. Because the applet's formula uses only <code>K</code> and which side of <code>AB</code> holds <code>C</code>, it draws the circles belonging to the opposite intersection <code>C'</code> across the diameter—so in this narrow zone <code>I</code> of <code>ABC</code> is <em>not</em> the midpoint of <code>PQ</code> (the midpoint is instead the incenter of <code>ABC'</code>).</p>
+
+      <p class="tip">Tick <em>names</em> and <em>hint</em>, drag <code>A</code> down so <code>AB</code> is a lower chord, and slowly sweep <code>C</code> past <code>B</code>: watch the smaller blue circle shrink to a point at <code>B</code>, then pop through to the underside of <code>AB</code>.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ThreeCirclesInCircularSegment.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="three-circles-in-circular-segment-core.js"></script>
+<script src="three-circles-in-circular-segment.js"></script>
+</body>
+</html>
