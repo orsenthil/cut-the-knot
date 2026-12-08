@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Three Concurrent Circles &mdash; coolmaths</title>
+<meta name="description" content="Three circles meet at one point, and their other three pairwise crossings all sit on a straight line. Where do the centers of the three circles always land?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/three-concurrent-circles/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Three Concurrent Circles">
+<meta property="og:description" content="Three circles meet at one point, and their other three pairwise crossings all sit on a straight line. Where do the centers of the three circles always land?">
+<meta property="og:url" content="https://coolmaths.ai/three-concurrent-circles/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; margin: 0 auto; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .given-circle { fill: none; stroke: var(--ink); stroke-width: 2; opacity: 0.85; }
+  #board .center-circle { fill: none; stroke: var(--accent); stroke-width: 2.6; }
+  #board .base-line { fill: none; stroke: var(--muted); stroke-width: 1.8; }
+  #board .hint-line { fill: none; stroke: #c97a2b; stroke-width: 1.5; stroke-dasharray: 5 4; }
+  #board .hint-bisector { fill: none; stroke: #c97a2b; stroke-width: 1.8; }
+  #board .angle-arc { fill: none; stroke: var(--good); stroke-width: 1.8; }
+  #board .dot { stroke: var(--ink); stroke-width: 1.6; }
+  #board .dot-center { fill: #e6b422; }
+  #board .dot-midpoint { fill: var(--accent); stroke: var(--stage); }
+  #board .pt-label { font-size: 15px; font-weight: 650; pointer-events: none; }
+  #board .point-label { fill: var(--text); }
+  #board .center-label { fill: var(--accent); }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle.handle-a { fill: var(--good); }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 5; }
+  .check-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 0.9rem; }
+  .check-row label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .check-row input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
+  .check-row label:has(input:disabled) { opacity: 0.55; }
+  .controls { justify-content: center; }
+</style>
+</head>
+<body data-game="three-concurrent-circles" data-kind="demo">
+<main id="main">
+  <h1>Three Concurrent Circles</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag the shared point and the three dots on the line, and watch the three circle centers stay on a single circle through the shared point. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag any dot, or focus it and use the arrow keys. Dragging a dot on the line up or down moves the whole line; tick the boxes to show names, the angle hint, and the chord midpoints.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Three circles meeting at point A and crossing in pairs at collinear points B, C and D, with their three centers O1, O2 and O3 lying on a fourth circle through A. Drag A, B, C or D to reshape the figure."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="check-row">
+      <label><input id="nameBox" type="checkbox"> names</label>
+      <label><input id="hintBox" type="checkbox"> hint</label>
+      <label><input id="midpointBox" type="checkbox" disabled> midpoints</label>
+    </div>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the points and turn all the show boxes off">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Draw three circles that all pass through one point <code>A</code>, and require their other three pairwise intersections <code>B</code>, <code>C</code>, <code>D</code> to lie on a straight line. Label their centers <code>O₁</code> (the <a class="wiki-term" data-wiki="Circumcenter" href="https://en.wikipedia.org/wiki/Circumcenter" target="_blank" rel="noopener">circumcenter</a> of <code>ABC</code>), <code>O₂</code> (of <code>ABD</code>) and <code>O₃</code> (of <code>ACD</code>). No matter where you drag the points, <code>A</code>, <code>O₁</code>, <code>O₂</code> and <code>O₃</code> are always <a class="wiki-term" data-wiki="Concyclic_points" href="https://en.wikipedia.org/wiki/Concyclic_points" target="_blank" rel="noopener">concyclic</a>.</p>
+
+      <h2>The angle-chasing proof</h2>
+      <p>Tick <em>names</em> and <em>hint</em> on the starting diagram. The line of centers <code>O₁O₂</code> is the <a class="wiki-term" data-wiki="Perpendicular_bisector" href="https://en.wikipedia.org/wiki/Perpendicular_bisector" target="_blank" rel="noopener">perpendicular bisector</a> of the shared chord <code>AB</code>, so it cuts the central angle <code>∠AO₂B</code> in half. By the <a class="wiki-term" data-wiki="Inscribed_angle" href="https://en.wikipedia.org/wiki/Inscribed_angle" target="_blank" rel="noopener">inscribed angle theorem</a> in circle <code>O₂</code>, that central angle is twice the inscribed angle <code>∠ADB</code>, which gives:</p>
+      <blockquote><code>∠AO₂O₁ = ∠ADB</code> &nbsp;and&nbsp; <code>∠AO₃O₁ = ∠ADB</code></blockquote>
+      <p>Since <code>O₂</code> and <code>O₃</code> see segment <code>AO₁</code> under the same angle, the four points <code>A, O₁, O₂, O₃</code> lie on one circle.</p>
+
+      <h2>Equal or supplementary?</h2>
+      <p>The source page rightly warns that plain unsigned angles change case when you reorder <code>B</code>, <code>C</code> and <code>D</code> along the line. Exhaustive checks across all six orderings pin down what happens: <code>∠AO₃O₁ = ∠ADB</code> in every configuration, whereas <code>∠AO₂O₁</code> equals <code>∠ADB</code> when <code>B</code> and <code>C</code> lie on the same side of <code>D</code>, and flips to its supplement <code>180° − ∠ADB</code> whenever <code>D</code> lies between <code>B</code> and <code>C</code>. In that supplementary case, <code>O₂</code> and <code>O₃</code> sit on opposite sides of chord <code>AO₁</code>, so opposite angles of the quadrilateral add to <code>180°</code> and <code>A, O₁, O₂, O₃</code> are still concyclic. The book's similarity claim from <em>Mathematical Quickies</em> (#184) also holds across all six orderings: triangles <code>ACD</code> and <code>AO₁O₂</code> are always similar (as are <code>ABD ∼ AO₁O₃</code> and <code>ABC ∼ AO₂O₃</code>).</p>
+
+      <h2>The Simson-Wallace converse</h2>
+      <p>With <em>hint</em> checked, tick <em>midpoints</em> to show the midpoints <code>M_b</code>, <code>M_c</code>, <code>M_d</code> of segments <code>AB</code>, <code>AC</code>, <code>AD</code>. Because <code>O₁O₂ ⊥ AB</code>, <code>O₁O₃ ⊥ AC</code> and <code>O₂O₃ ⊥ AD</code>, those three midpoints are the feet of the perpendiculars dropped from <code>A</code> to the three sides of triangle <code>O₁O₂O₃</code>. Scaling the line <code>BCD</code> by half toward <code>A</code> puts all three feet on a single line parallel to <code>BCD</code> — a <a class="wiki-term" data-wiki="Simson_line" href="https://en.wikipedia.org/wiki/Simson_line" target="_blank" rel="noopener">Simson line</a>. By the converse of the Simson-Wallace theorem, collinear feet immediately force <code>A</code> to lie on the circumcircle of <code>△O₁O₂O₃</code>.</p>
+
+      <p class="tip">Turn on <em>names</em>, <em>hint</em> and <em>midpoints</em>, then drag <code>D</code> between <code>B</code> and <code>C</code>: watch <code>∠AO₂O₁</code> jump from equal to supplementary while the three blue midpoints stay lined up horizontally.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ThreeConcurrentCircles.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="three-concurrent-circles-core.js"></script>
+<script src="three-concurrent-circles.js"></script>
+</body>
+</html>
