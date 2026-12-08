@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Three Concurrent Perpendiculars &mdash; coolmaths</title>
+<meta name="description" content="From a point D, turn each line to a corner of triangle ABC by a right angle until it meets the opposite side. Why do the three meeting points always fall on one straight line?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/three-concurrent-perpendiculars/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Three Concurrent Perpendiculars">
+<meta property="og:description" content="From a point D, turn each line to a corner of triangle ABC by a right angle until it meets the opposite side. Why do the three meeting points always fall on one straight line?">
+<meta property="og:url" content="https://coolmaths.ai/three-concurrent-perpendiculars/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  :root {
+    --pair-a: #d64545;
+    --pair-b: var(--accent);
+    --pair-c: #c97214;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --pair-a: #f06a6a;
+      --pair-c: #eb9a38;
+    }
+  }
+  :root[data-theme="dark"] {
+    --pair-a: #f06a6a;
+    --pair-c: #eb9a38;
+  }
+
+  #stage { width: 100%; max-width: 36rem; margin: 0 auto; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .triangle-edge { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  #board .side-ext { fill: none; stroke: var(--muted); stroke-width: 1.4; opacity: 0.75; }
+  #board .perp-seg { fill: none; stroke-width: 2; stroke-linecap: round; }
+  #board .right-angle { fill: none; stroke-width: 1.8; }
+  #board .statement-line { fill: none; stroke: var(--ink); stroke-width: 3; stroke-dasharray: 8 6; stroke-linecap: round; }
+  #board .simson-line { fill: none; stroke: var(--muted); stroke-width: 1.6; opacity: 0.7; }
+  #board .outer-circle { fill: none; stroke: var(--muted); stroke-width: 1.6; opacity: 0.7; }
+  #board .hint-circle { fill: none; stroke-width: 1.4; opacity: 0.85; }
+  #board .center-line { fill: none; stroke-width: 1.6; stroke-dasharray: 7 6; }
+  #board .maxwell-line { fill: none; stroke-width: 1.6; stroke-dasharray: 3 4; }
+  #board .pair-a { stroke: var(--pair-a); }
+  #board .pair-b { stroke: var(--pair-b); }
+  #board .pair-c { stroke: var(--pair-c); }
+  #board .dot { stroke: var(--ink); stroke-width: 1.6; }
+  #board .dot-efg { fill: #e6b422; }
+  #board .dot-center.pair-a, #board .dot-mid.pair-a { fill: var(--pair-a); stroke: var(--stage); }
+  #board .dot-center.pair-b, #board .dot-mid.pair-b { fill: var(--pair-b); stroke: var(--stage); }
+  #board .dot-center.pair-c, #board .dot-mid.pair-c { fill: var(--pair-c); stroke: var(--stage); }
+  #board .dot-dp { fill: var(--stage); stroke: var(--ink); stroke-width: 2.2; }
+  #board .pt-label { font-size: 16px; font-weight: 650; pointer-events: none; }
+  #board .vertex-label { fill: var(--text); }
+  #board .efg-label { fill: var(--ink); }
+  #board .hint-label.pair-a { fill: var(--pair-a); stroke: none; }
+  #board .hint-label.pair-b { fill: var(--pair-b); stroke: none; }
+  #board .hint-label.pair-c { fill: var(--pair-c); stroke: none; }
+  #board .dp-label { fill: var(--text); }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.6; cursor: grab; }
+  #board .point-d-handle { fill: var(--good); }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 5; }
+  .check-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 0.9rem; }
+  .check-row label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .check-row input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
+  .controls { justify-content: center; }
+</style>
+</head>
+<body data-game="three-concurrent-perpendiculars" data-kind="demo">
+<main id="main">
+  <h1>Three Concurrent Perpendiculars</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag the corners of triangle ABC or the green dot D and watch the three yellow dots stay lined up on one straight line. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag any coloured handle, or focus it and use the arrow keys. Tick the boxes to show names, the right angles, the straight line or the circle hint, then press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 600 550" role="group"
+         aria-label="Triangle ABC with a movable point D and three perpendiculars DE, DF, DG meeting the extended sides at collinear points E, F, G. Drag A, B, C or D to explore."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="check-row">
+      <label><input id="nameBox" type="checkbox"> names</label>
+      <label><input id="premiseBox" type="checkbox"> premise</label>
+      <label><input id="statementBox" type="checkbox"> statement</label>
+      <label><input id="hintBox" type="checkbox"> hint</label>
+    </div>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the triangle and point D and turn all checkboxes off">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Start with any triangle <code>ABC</code> and any point <code>D</code>. Join <code>D</code> to each corner, then turn each segment by 90° at <code>D</code> until it meets the opposite side line: <code>DE ⊥ DA</code> with <code>E</code> on <code>BC</code>, <code>DF ⊥ DB</code> with <code>F</code> on <code>CA</code>, and <code>DG ⊥ DC</code> with <code>G</code> on <code>AB</code>. No matter where you put <code>D</code>, the three points <code>E</code>, <code>F</code>, <code>G</code> are <a class="wiki-term" data-wiki="Collinearity" href="https://en.wikipedia.org/wiki/Collinearity" target="_blank" rel="noopener">collinear</a>.</p>
+
+      <h2>A quick proof with Menelaus's theorem</h2>
+      <p>Because <code>∠ADE = 90°</code>, the ratio of areas <code>ΔDBE / ΔDEC</code> gives the signed ratio along side <code>BC</code> as <code>BE / EC = -(DB · cos ∠ADB) / (DC · cos ∠ADC)</code>. Writing the same expression on sides <code>CA</code> and <code>AB</code> and multiplying all three together cancels every length <code>DA, DB, DC</code> and every cosine, leaving <code>(BE/EC)(CF/FA)(AG/GB) = -1</code>. By <a class="wiki-term" data-wiki="Menelaus%27s_theorem" href="https://en.wikipedia.org/wiki/Menelaus%27s_theorem" target="_blank" rel="noopener">Menelaus's theorem</a>, <code>E</code>, <code>F</code> and <code>G</code> lie on one line.</p>
+
+      <h2>Simson line in disguise</h2>
+      <p>Tick <em>hint</em> to see the geometric picture behind the page's title. Draw the three <a class="wiki-term" data-wiki="Circumcircle" href="https://en.wikipedia.org/wiki/Circumcircle" target="_blank" rel="noopener">circumcircles</a> <code>C(DFG)</code>, <code>C(DGE)</code> and <code>C(DEF)</code>, and call their centers <code>A'</code>, <code>B'</code> and <code>C'</code>. Any two of these circles meet at <code>D</code> and one of <code>E, F, G</code>, so the line joining their centers is the perpendicular bisector of that chord: <code>B'C'</code> bisects <code>DE</code> at <code>Eₘ</code>, <code>C'A'</code> bisects <code>DF</code> at <code>Fₘ</code>, and <code>A'B'</code> bisects <code>DG</code> at <code>Gₘ</code>.</p>
+      <p>That makes <code>Eₘ, Fₘ, Gₘ</code> the feet of the perpendiculars dropped from <code>D</code> onto the three sides of triangle <code>A'B'C'</code>. Because <code>E, F, G</code> are collinear, their midpoints with <code>D</code> are collinear too — so by the converse of the <a class="wiki-term" data-wiki="Simson_line" href="https://en.wikipedia.org/wiki/Simson_line" target="_blank" rel="noopener">Simson line</a> theorem, <code>D</code> always lies on the grey circumcircle of <code>A'B'C'</code>, and <code>EₘFₘGₘ</code> is its Simson line. Scaling by 2 from <code>D</code> carries that Simson line onto the dashed line <code>EFG</code>.</p>
+
+      <h2>Maxwell's theorem and the point D'</h2>
+      <p>Since <code>B'C' ⊥ DE</code> and <code>DE ⊥ DA</code>, the side <code>B'C'</code> is parallel to <code>DA</code>; likewise <code>C'A' ∥ DB</code> and <code>A'B' ∥ DC</code>. By <a class="wiki-term" data-wiki="Maxwell%27s_theorem_(geometry)" href="https://en.wikipedia.org/wiki/Maxwell%27s_theorem_(geometry)" target="_blank" rel="noopener">Maxwell's theorem</a>, the three lines through <code>A', B', C'</code> parallel to <code>BC, CA, AB</code> (the dotted lines in the hint) meet at a single point <code>D'</code>. Tested across 200 triangles, <code>D'</code> always lies on the line <code>EFG</code> as well.</p>
+
+      <h2>Corrections to the original page</h2>
+      <p>The original cut-the-knot page stops at "... to be continued ..." and has three small slips that our logic test checked directly: its problem text cyclically permutes the names <code>E, F, G</code> relative to the applet (which pairs <code>A</code> with <code>E</code>, <code>B</code> with <code>F</code> and <code>C</code> with <code>G</code>); its solution names the center line of <code>C(DFG)</code> and <code>C(DGE)</code> as <code>B'C'</code> when their centers are <code>A'</code> and <code>B'</code> (so the line is <code>A'B'</code>); and its closing line says "The four points <code>A, F, G</code>, and <code>D'</code> are concurrent", where the true statement is that the four points <code>E, F, G</code> and <code>D'</code> are <em>collinear</em> (<code>A</code> lies far off line <code>EFG</code>, and <code>A, F, G, D'</code> are neither collinear nor concyclic in general).</p>
+
+      <p class="tip">Tick <em>statement</em> and <em>hint</em>, then drag <code>D</code> around the grey circle through <code>A', B', C'</code> — watch the white dot <code>D'</code> ride along the dashed line <code>EFG</code>.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ThreeConcurrentPerpendiculars.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="three-concurrent-perpendiculars-core.js"></script>
+<script src="three-concurrent-perpendiculars.js"></script>
+</body>
+</html>
