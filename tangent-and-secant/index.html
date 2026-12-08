@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tangent and Secant &mdash; coolmaths</title>
+<meta name="description" content="A tangent touches a circle at A and a secant through T cuts it at B and C. When the bisector of the angle at T meets AB at X and AC at Y, are AX and AY equal?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/tangent-and-secant/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Tangent and Secant">
+<meta property="og:description" content="A tangent touches a circle at A and a secant through T cuts it at B and C. When the bisector of the angle at T meets AB at X and AC at Y, are AX and AY equal?">
+<meta property="og:url" content="https://coolmaths.ai/tangent-and-secant/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+    border-radius: 8px;
+  }
+  #board .circ { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+  #board .secant { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+  #board .tangent { stroke: var(--bad); stroke-width: 1.8; fill: none; }
+  #board .tri-edge { stroke: var(--ink); stroke-width: 2; fill: none; }
+  #board .bisector { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 4; fill: none; }
+  #board .conclusion { stroke: var(--good); stroke-width: 3.5; fill: none; }
+  #board .conclusion-tick { stroke: var(--good); stroke-width: 2.5; fill: none; }
+  #board .premise-arc { stroke: var(--bad); stroke-width: 2; fill: none; }
+  #board .proof-arc { stroke: var(--good); stroke-width: 1.5; fill: none; opacity: 0.75; }
+  #board .aux-dot { fill: var(--muted); }
+  #board .cross-dot { fill: var(--good); }
+  #board .point-label {
+    fill: var(--text);
+    font-size: 0.95rem;
+    font-weight: 600;
+    pointer-events: none;
+  }
+  #board .geom-handle {
+    fill: var(--accent);
+    stroke: var(--stage);
+    stroke-width: 2;
+    cursor: grab;
+  }
+  #board .geom-handle:focus-visible {
+    outline: none;
+    stroke: var(--good);
+    stroke-width: 5;
+  }
+  .legend { color: var(--muted); font-size: 0.9rem; margin: 0.3rem 0 0; }
+  .hint { color: var(--muted); font-size: 0.9rem; margin: 0.4rem 0 0; }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+  }
+</style>
+</head>
+<body data-game="tangent-and-secant" data-kind="demo">
+<main id="main">
+  <h1>Tangent and Secant</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the three corners of a triangle and watch two pieces from A that always come out the same length; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag A, B or C, or focus a corner and use the arrow keys. Tick the boxes to show names, angle marks or the matching pieces.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 -60 400 400" role="group"
+         aria-label="Circle through A, B and C. The tangent at A meets the line BC at T, and the bisector from T meets AB at X and AC at Y."></svg>
+    <p class="legend">Red: the tangent at A and the angles in the premise. Blue: the bisector from T. Green: the matching cuts AX and AY, and the angles of the proof.</p>
+    <p class="hint">Keyboard: Tab to a corner, then use the arrow keys (Shift makes a bigger step).</p>
+  </div>
+
+  <div class="controls">
+    <label><input id="namesBox" type="checkbox" checked> Show names</label>
+    <label><input id="premiseBox" type="checkbox"> Show premise</label>
+    <label><input id="conclusionBox" type="checkbox"> Show conclusion</label>
+    <label><input id="proofBox" type="checkbox"> Show proof</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A line that just touches a circle and a line that cuts it twice can hide an exact equality. Drag the corners and the two pieces cut off from A still match: the test confirmed <code>AX = AY</code> on more than two thousand different triangles.</p>
+
+      <h2>The figure and its claim</h2>
+      <p>The <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangent</a> at <code>A</code> meets the line through <code>B</code> and <code>C</code> at <code>T</code>. The <a class="wiki-term" data-wiki="Angle_bisector" href="https://en.wikipedia.org/wiki/Angle_bisector" target="_blank" rel="noopener">bisector</a> of the angle at <code>T</code> meets <code>AB</code> at <code>X</code> and <code>AC</code> at <code>Y</code>. The applet labels the pieces <code>AX</code> and <code>AY</code> with one tick each when "Show conclusion" is on, and the test found them equal in every usable figure. The page says this makes "triangle XTY is isosceles". That is a slip: it is triangle <code>AXY</code> that is isosceles, with base angles <code>∠AXY = ∠AYX</code>; <code>TX = TY</code> fails in most figures (in the opening one, about 211 units versus 282).</p>
+
+      <h2>The angle that does not change</h2>
+      <p>The key fact is the tangent-chord angle: the angle between <code>AT</code> and the chord <code>AB</code> equals an <a class="wiki-term" data-wiki="Inscribed_angle" href="https://en.wikipedia.org/wiki/Inscribed_angle" target="_blank" rel="noopener">inscribed angle</a> standing on that chord, so <code>∠BAT = ∠ACB</code>. Both are half the angular measure of arc <code>AB</code> that does not contain <code>C</code>. The page states this without a condition; the test found it needs one. When <code>B</code> is the nearer intersection of the secant with the circle, the equality holds exactly. When <code>T</code> lies beyond <code>C</code>, the ray <code>AT</code> gives the supplement, <code>∠BAT + ∠ACB = 180°</code>. The claim <code>∠ADB = ∠ACB</code> needs a similar condition: the two inscribed angles are equal when <code>C</code> and <code>D</code> are on the same arc, supplementary otherwise.</p>
+
+      <h2>Chasing the rest of the angles</h2>
+      <p>The two angles at <code>T</code> in triangles <code>AXT</code> and <code>CYT</code> are equal, so by angle sums <code>∠AXT = ∠CYT</code> exactly when <code>∠XAT = ∠YCT</code> (that is, <code>∠BAT = ∠ACB</code>). This makes the base angles of <code>AXY</code> equal and so <code>AX = AY</code>. The page adds that those base angles are supplementary to <code>∠AXT</code> and <code>∠CYT</code>. That, too, depends on how <code>T</code>, <code>X</code> and <code>Y</code> are ordered: sometimes the angles are supplementary, sometimes they are equal (the rays from <code>X</code> or <code>Y</code> point the same way). Both versions occur, and the test checked the correct one in each case.</p>
+
+      <h2>The diameter argument</h2>
+      <p>Let <code>D</code> be the point opposite <code>A</code> on the circle. Then <code>AD</code> is a diameter, so <code>AD ⟂ AT</code> and triangle <code>ABD</code> is right at <code>B</code>. Hence <code>∠BAD + ∠ADB = 90°</code>, and because <code>∠ADB = ∠ACB</code> on the same arc, <code>∠BAD + ∠ACB = 90°</code>; the test confirmed both. The page's last step, that <code>∠BAD</code> is complementary to <code>∠BAT</code>, holds when the ray <code>AB</code> lies between <code>AD</code> and <code>AT</code>; in the other configurations the two angles are not complementary. When <code>AB = AC</code> the tangent is parallel to <code>BC</code>, so <code>T</code> is at infinity and the applet draws nothing; three collinear corners give no circle at all.</p>
+
+      <p class="tip">Tick "Show premise" and "Show conclusion", then drag <code>B</code> towards the position where <code>AB = AC</code>: <code>T</code> flies off and the figure disappears, just as in the original applet.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TangentAndSecant.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="tangent-and-secant-core.js"></script>
+<script src="tangent-and-secant.js"></script>
+</body>
+</html>
