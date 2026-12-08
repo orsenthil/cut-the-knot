@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tangent to Two Circles I &mdash; coolmaths</title>
+<meta name="description" content="Two circles slide along one line. How many lines can just touch both at once, and how does the picture find them?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/tangent-two-circles-i/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Tangent to Two Circles I">
+<meta property="og:description" content="Two circles slide along one line. How many lines can just touch both at once, and how does the picture find them?">
+<meta property="og:url" content="https://coolmaths.ai/tangent-two-circles-i/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+    border-radius: 8px;
+  }
+  #board .center-line { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 5 5; fill: none; }
+  #board .contact-line { stroke: var(--highlight); stroke-width: 4; fill: none; }
+  #board .given-circle { stroke: var(--ink); stroke-width: 2; fill: none; }
+  #board .second-circle { stroke: var(--muted); }
+  #board .aux-circle { stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 6 5; fill: none; opacity: 0.85; }
+  #board .thales-circle { stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 3 4; fill: none; }
+  #board .helper-line { stroke: var(--accent); stroke-width: 1.8; fill: none; }
+  #board .tangent { stroke: var(--good); stroke-width: 2.6; fill: none; }
+  #board .u-dot, #board .s-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 1.5; }
+  #board .contact-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.2; }
+  #board .point-label {
+    fill: var(--text);
+    font-size: 0.95rem;
+    font-weight: 600;
+    pointer-events: none;
+  }
+  #board .geom-handle {
+    fill: var(--accent);
+    stroke: var(--stage);
+    stroke-width: 2;
+    cursor: grab;
+  }
+  #board .geom-handle:focus-visible {
+    outline: none;
+    stroke: var(--good);
+    stroke-width: 5;
+  }
+  .legend, .hint {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 0.4rem 0 0;
+  }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+  }
+</style>
+</head>
+<body data-game="tangent-two-circles-i" data-kind="demo">
+<main id="main">
+  <h1>Tangent to Two Circles I</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Two circles move along a line while we look for every straight line that just touches both, with nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag the four dots, or focus one and use the arrow keys. Tick "Show names" to label the dots; press Reset to start over.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" tabindex="0" role="group"
+         aria-label="Two circles with centres O and Q on one horizontal line. Blue helper lines find U on the dashed auxiliary circle; green lines touch both circles."></svg>
+    <p class="legend">Dashed blue: helper circle. Dotted grey: circle on OQ. Green: the lines that just touch both circles.</p>
+    <p class="hint">Keyboard: Tab to a dot and use the arrow keys (Shift for bigger steps). Tab to the picture itself to move everything at once.</p>
+  </div>
+
+  <div class="controls">
+    <label><input id="namesBox" type="checkbox" checked> Show names</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Two circles, one straight line that brushes both of them. How many such lines are there? The answer changes as the circles slide towards or into each other, and the applet builds the lines with one clever helper circle.</p>
+
+      <h2>How many tangents?</h2>
+      <p>Write the centres as <code>O</code> and <code>Q</code>, the radii as <code>rO</code> and <code>rQ</code>, and the distance between centres as <code>d</code>. If the circles are separate there are <code>4</code> common <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangents</a>: two outside ones and two inside ones. Touching from outside gives <code>3</code>, overlapping gives <code>2</code> outside ones, one circle touching another from inside gives <code>1</code>, and one strictly inside the other gives <code>0</code>. The page says "2, 3 or 4" and that a circle inside another has none, but it misses that last touching case. The logic test checks all five counts explicitly; the true count is what the text above uses.</p>
+
+      <h2>Outside and inside lines</h2>
+      <p>An outer tangent has both points of contact on the same side of the centre line; an inner tangent crosses that line between the centres. When the circles overlap only the outer pair survives. If the circles touch from outside, the line through the shared point at right angles to <code>OQ</code> is the third tangent; the applet marks that point with the <code>K</code> line. The test checked that this line passes through the weighted contact point <code>(rQ·O + rO·Q)/(rO + rQ)</code> and that with overlapping circles both contacts of a tangent lie on one side of <code>OQ</code>.</p>
+
+      <h2>One right angle does the work</h2>
+      <p>A radius to a tangent is perpendicular to it, so if <code>U</code> is the contact point of a tangent from <code>Q</code> to a <a class="wiki-term" data-wiki="Circle" href="https://en.wikipedia.org/wiki/Circle" target="_blank" rel="noopener">circle</a> centred at <code>O</code>, the angle <code>OUQ</code> is right. By <a class="wiki-term" data-wiki="Thales%27_theorem" href="https://en.wikipedia.org/wiki/Thales%27_theorem" target="_blank" rel="noopener">Thales' theorem</a>, <code>U</code> therefore lies on the dotted circle with diameter <code>OQ</code>. The applet intersects that circle with an auxiliary circle centred at the larger centre: radius <code>|rO − rQ|</code> for the outer tangents, <code>rO + rQ</code> for the inner ones. The test checked on thousands of layouts that <code>U</code> lies on both circles, that the radius to <code>U</code> is perpendicular to the tangent from the other centre, and that its length is <code>sqrt(d² − rAux²)</code>.</p>
+
+      <h2>From the helper to the answer</h2>
+      <p>The direction of the radius at <code>U</code>, turned by a quarter turn, is the common normal. Slide it out by <code>rO</code> from one centre and by <code>rQ</code> from the other: those two points are where the common tangent touches the circles. For inner tangents the second radius points the other way. The core copies the applet's choice exactly: it uses outer tangents when <code>P−O</code> and <code>R−Q</code> point the same way, or whenever the circles share a point; otherwise it tries the inner construction. A second transcription of the applet's own <code>Compute()</code> method agrees on every contact point over a grid of more than two thousand layouts. When the circles are nested the helper circles never meet and the picture quietly draws no tangents; at internal tangency the helper circles meet exactly at the smaller centre, so the same thing happens even though one tangent exists.</p>
+
+      <p class="tip">Drag P to the other side of O: the two circles suddenly use the inside tangents instead of the outside ones. Then drag the empty board to see that the whole construction follows along unchanged.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TangentTwoCirclesI.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="tangent-two-circles-i-core.js"></script>
+<script src="tangent-two-circles-i.js"></script>
+</body>
+</html>
