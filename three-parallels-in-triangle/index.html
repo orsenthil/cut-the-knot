@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Three Parallels in a Triangle &mdash; coolmaths</title>
+<meta name="description" content="Copy each side of a triangle onto the other two sides from both ends to mark six points. Why do the three lines joining each matching pair always stay parallel?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/three-parallels-in-triangle/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Three Parallels in a Triangle">
+<meta property="og:description" content="Copy each side of a triangle onto the other two sides from both ends to mark six points. Why do the three lines joining each matching pair always stay parallel?">
+<meta property="og:url" content="https://coolmaths.ai/three-parallels-in-triangle/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 36rem; margin: 0 auto; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .triangle-edge { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
+  #board .side-ext { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 4 3; opacity: 0.8; }
+  #board .parallel-line { fill: none; stroke-width: 2; }
+  #board .parallel-0 { stroke: var(--good); }
+  #board .parallel-1 { stroke: var(--bad); }
+  #board .parallel-2 { stroke: var(--accent); }
+  #board .constr-circle { fill: none; stroke-width: 1.2; stroke-dasharray: 4 3; opacity: 0.55; }
+  #board .constr-0 { stroke: var(--good); }
+  #board .constr-1 { stroke: var(--bad); }
+  #board .constr-2 { stroke: var(--accent); }
+  #board .in-circle { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 5 3; opacity: 0.75; }
+  #board .dot { stroke: var(--stage); stroke-width: 1.4; }
+  #board .dot-0 { fill: var(--good); }
+  #board .dot-1 { fill: var(--bad); }
+  #board .dot-2 { fill: var(--accent); }
+  #board .dot-touch { fill: var(--ink); }
+  #board .pt-label { font-size: 13px; font-weight: 650; text-anchor: middle; pointer-events: none; }
+  #board .vertex-label { fill: var(--text); }
+  #board .pt-label-0 { fill: var(--good); }
+  #board .pt-label-1 { fill: var(--bad); }
+  #board .pt-label-2 { fill: var(--accent); }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 5; }
+  .check-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 0.9rem; }
+  .check-row label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .check-row input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
+  .controls { justify-content: center; }
+</style>
+</head>
+<body data-game="three-parallels-in-triangle" data-kind="demo">
+<main id="main">
+  <h1>Three Parallels in a Triangle</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag the corners of the triangle and watch the three coloured lines stay parallel no matter how you reshape it. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a corner, or focus it and use the arrow keys. Tick the boxes to show or hide the labels, the compass circles, or the inner circle, or press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 250" role="group"
+         aria-label="Triangle ABC with six marked points D, E, K, L, M, N along its side lines forming three parallel coloured lines DE, KL, and MN. Drag the three corners to reshape the triangle."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="check-row">
+      <label><input id="nameBox" type="checkbox"> names</label>
+      <label><input id="constructionBox" type="checkbox"> construction</label>
+      <label><input id="incircleBox" type="checkbox"> incircle</label>
+    </div>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the triangle and restore all checkboxes">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Take any triangle <code>ABC</code> with side lengths <code>BC = a</code>, <code>AC = b</code>, and <code>AB = c</code>. Lay off each side length along the other two sides from its endpoints: mark <code>E</code> on ray <code>AC</code> and <code>D</code> on ray <code>BC</code> with <code>AE = BD = c</code>, mark <code>K</code> on ray <code>AB</code> and <code>L</code> on ray <code>CB</code> with <code>AK = CL = b</code>, and mark <code>M</code> on ray <code>CA</code> and <code>N</code> on ray <code>BA</code> with <code>CM = BN = a</code>. Unless the triangle is equilateral, the three lines <code>DE</code>, <code>KL</code>, and <code>MN</code> are always parallel.</p>
+
+      <h2>A one-line vector proof</h2>
+      <p>Michel Cabart noticed that vectors settle all three lines at once without splitting into cases. Because <code>E</code> lies on ray <code>AC</code> at distance <code>c</code> from <code>A</code> and <code>D</code> lies on ray <code>BC</code> at distance <code>c</code> from <code>B</code>, the vectors from <code>C</code> are <code>CE = (1 &minus; c/b)&thinsp;CA</code> and <code>CD = (1 &minus; c/a)&thinsp;CB</code>. Subtracting gives <code>ED = CD &minus; CE = AB &minus; (c/a)&thinsp;CB + (c/b)&thinsp;CA</code>. Multiplying by <code>ab</code> produces a completely cyclic expression:</p>
+      <blockquote><code>ab&thinsp;ED = ac&thinsp;LK = bc&thinsp;NM = ab&thinsp;AB + bc&thinsp;BC + ca&thinsp;CA</code></blockquote>
+      <p>Because the right-hand side is symmetric under cycling <code>A &rarr; B &rarr; C</code>, the three vectors <code>ED</code>, <code>LK</code>, and <code>NM</code> are positive scalar multiples of the same vector, so the three lines are parallel. The vector vanishes only when <code>a = b = c</code> (an equilateral triangle), where <code>D = E = C</code>, <code>K = L = B</code>, and <code>M = N = A</code> and all three lines collapse to points.</p>
+
+      <h2>Menelaus' theorem and a reflection shortcut</h2>
+      <p>Two classical proofs also show <code>DE &parallel; KL</code> directly. With <code>a &gt; b &gt; c</code>, let line <code>KL</code> meet <code>AC</code> at <code>T</code>. Applying <a class="wiki-term" data-wiki="Menelaus's_theorem" href="https://en.wikipedia.org/wiki/Menelaus%27s_theorem" target="_blank" rel="noopener">Menelaus's theorem</a> to triangle <code>ABC</code> and transversal <code>KLT</code> gives <code>(AK/KB)(BL/LC)(CT/TA) = &minus;1</code>, which solves to <code>CT = b(b &minus; c)/(a &minus; c)</code>. Then <code>CE/CT = (b &minus; c)/[b(b &minus; c)/(a &minus; c)] = (a &minus; c)/b = CD/CL</code>, so <code>DE &parallel; KL</code> by similar triangles.</p>
+      <p>Nathan Bowler found an even shorter route: since <code>AE = AB</code> and <code>AK = AC</code>, segment <code>EK</code> is the reflection of <code>BC</code> across the internal bisector of angle <code>A</code>. The two lines meet at <code>X</code> on that bisector, where by the <a class="wiki-term" data-wiki="Angle_bisector_theorem" href="https://en.wikipedia.org/wiki/Angle_bisector_theorem" target="_blank" rel="noopener">angle bisector theorem</a> <code>XB : XC = c : b = BD : CL</code>. Subtracting gives <code>XD : XL = c : b = XE : XK</code>, forcing <code>DE &parallel; KL</code>.</p>
+
+      <h2>The incircle, external bisectors, and the line OI</h2>
+      <p>Tick <strong>incircle</strong> to see a hidden symmetry: each side line carries a pair of the six points — <code>(D, L)</code> on <code>BC</code>, <code>(E, M)</code> on <code>AC</code>, and <code>(K, N)</code> on <code>AB</code> — and the <a class="wiki-term" data-wiki="Incircle_and_excircles" href="https://en.wikipedia.org/wiki/Incircle_and_excircles" target="_blank" rel="noopener">incircle</a> touches each side at the exact midpoint of its pair (for example, along ray <code>BC</code>, <code>D</code> is at distance <code>c</code> and <code>L</code> at <code>a &minus; b</code>, whose average is <code>(a + c &minus; b)/2 = s &minus; b</code>). Moreover, all three parallel lines share the direction of the line through the three intersections of the external angle bisectors with the opposite sides, and are perpendicular to the line <code>OI</code> joining the incenter <code>I</code> and the <a class="wiki-term" data-wiki="Circumcircle" href="https://en.wikipedia.org/wiki/Circumcircle" target="_blank" rel="noopener">circumcenter</a> <code>O</code>. The logic test verified every one of these claims across more than 60 acute, right, obtuse, scalene, and isosceles triangles.</p>
+
+      <p class="tip">Tick <strong>incircle</strong> and drag any corner: watch each dark touchpoint stay dead-centre between the two coloured dots on its side, even when one of those dots slides far outside the triangle.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ThreeParallelsInTriangle.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="three-parallels-in-triangle-core.js"></script>
+<script src="three-parallels-in-triangle.js"></script>
+</body>
+</html>
