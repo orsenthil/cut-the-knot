@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Three Isosceles Triangles &mdash; coolmaths</title>
+<meta name="description" content="Build two matching isosceles triangles on a line and a third one upside down on their peaks. Why does the third peak always land back on the same line?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/three-isosceles-triangles/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Three Isosceles Triangles">
+<meta property="og:description" content="Build two matching isosceles triangles on a line and a third one upside down on their peaks. Why does the third peak always land back on the same line?">
+<meta property="og:url" content="https://coolmaths.ai/three-isosceles-triangles/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; margin: 0 auto; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .base-line { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 6 5; }
+  #board .tri-edge { fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  #board .tri-abx { stroke: var(--ink); }
+  #board .tri-bcy { stroke: var(--bad); }
+  #board .tri-xyz { stroke: var(--good); }
+  #board .tri-xyz-base { stroke: var(--good); stroke-width: 1.9; stroke-dasharray: 5 4; }
+  #board .hint-tick { fill: none; stroke-width: 1.8; stroke-linecap: round; }
+  #board .tick-abx { stroke: var(--ink); }
+  #board .tick-bcy { stroke: var(--bad); }
+  #board .tick-xyz { stroke: var(--good); }
+  #board .hint-arc { fill: none; stroke-width: 1.5; }
+  #board .arc-abx { stroke: var(--ink); }
+  #board .arc-bcy { stroke: var(--bad); }
+  #board .arc-xyz { stroke: var(--good); }
+  #board .dot { stroke: var(--stage); stroke-width: 1.8; }
+  #board .dot-y { fill: var(--bad); }
+  #board .dot-z { fill: var(--good); stroke: var(--ink); stroke-width: 2; }
+  #board .pt-label { font-size: 15px; font-weight: 650; pointer-events: none; }
+  #board .lbl-base { fill: var(--text); }
+  #board .lbl-x { fill: var(--accent); }
+  #board .lbl-y { fill: var(--bad); }
+  #board .lbl-z { fill: var(--good); }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.4; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 4.5; }
+  .check-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 0.9rem; }
+  .check-row label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .check-row input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
+  .controls { justify-content: center; }
+</style>
+</head>
+<body data-game="three-isosceles-triangles" data-kind="demo">
+<main id="main">
+  <h1>Three Isosceles Triangles</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#algebra">Algebra</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag the three dots on the line or the peak above them and watch the green triangle's peak stay stuck on the same line. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag any blue dot (or focus it and use the arrow keys) to slide A, B, C, move the whole line up and down, or raise and lower peak X. Tick the boxes to show names or equal-side hints, and press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 250" role="group"
+         aria-label="Three points A, B, C on a horizontal line with two similar isosceles triangles ABX and BCY and a third oppositely oriented isosceles triangle XYZ whose apex Z always lies on the line through A, B, and C."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="check-row">
+      <label><input id="nameBox" type="checkbox"> Show names</label>
+      <label><input id="hintBox" type="checkbox"> Show hint</label>
+    </div>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the points and turn both checkboxes off">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Place any three points <code>A</code>, <code>B</code>, <code>C</code> on a straight line and build two <a class="wiki-term" data-wiki="Isosceles_triangle" href="https://en.wikipedia.org/wiki/Isosceles_triangle" target="_blank" rel="noopener">isosceles triangles</a> <code>ABX</code> and <code>BCY</code> with the same apex angle and the same orientation. Now build a third isosceles triangle <code>XYZ</code> with that same apex angle on base <code>XY</code>, flipped to the opposite orientation. No matter where you put <code>A</code>, <code>B</code>, <code>C</code> or how tall you make <code>X</code>, the point <code>Z</code> always lands back on the line <code>ABC</code>.</p>
+
+      <h2>Writing triangles with complex numbers</h2>
+      <p>Treat every point in the plane as a <a class="wiki-term" data-wiki="Complex_number" href="https://en.wikipedia.org/wiki/Complex_number" target="_blank" rel="noopener">complex number</a>. Because <code>X</code> sits on the perpendicular bisector of <code>AB</code>, it can be written as a single complex linear combination of <code>A</code> and <code>B</code>:</p>
+      <blockquote><code>X = (1 - c)A + cB</code>, where <code>c = 1/2 + k·i</code></blockquote>
+      <p>Here <code>k</code> is real and sets the height-to-base ratio (equivalently, the apex angle). The real part of <code>c</code> is <code>1/2</code> precisely because <code>|AX| = |BX|</code>. By the same construction on <code>BC</code>, and with the reversed order <code>Y, X</code> for the opposite orientation on <code>XY</code>:</p>
+      <blockquote><code>Y = (1 - c)B + cC</code> &nbsp; and &nbsp; <code>Z = (1 - c)Y + cX</code></blockquote>
+
+      <h2>Why Z stays on the line</h2>
+      <p>Substitute the formulas for <code>X</code> and <code>Y</code> into <code>Z</code>:</p>
+      <blockquote><code>Z = c(1 - c)A + (c² + (1 - c)²)B + c(1 - c)C</code></blockquote>
+      <p>Now plug in <code>c = 1/2 + k·i</code> and <code>1 - c = 1/2 - k·i</code>. The imaginary parts cancel out completely:</p>
+      <blockquote><code>c(1 - c) = 1/4 + k²</code> &nbsp; and &nbsp; <code>c² + (1 - c)² = 1/2 - 2k²</code></blockquote>
+      <p>All three weights are purely real, and they add up to <code>(1/4 + k²) + (1/2 - 2k²) + (1/4 + k²) = 1</code>. A real <a class="wiki-term" data-wiki="Affine_combination" href="https://en.wikipedia.org/wiki/Affine_combination" target="_blank" rel="noopener">affine combination</a> of collinear points always lies on the same line, so <code>Z</code> is guaranteed to be <a class="wiki-term" data-wiki="Collinearity" href="https://en.wikipedia.org/wiki/Collinearity" target="_blank" rel="noopener">collinear</a> with <code>A</code>, <code>B</code>, and <code>C</code>. The logic test checked this over 750 configurations covering all orderings of <code>A, B, C</code> (including <code>A = C</code>) and tilted lines.</p>
+
+      <h2>A slip in the original page's remark, and what is true</h2>
+      <p>The original cut-the-knot page remarks that formula (4) stays real even when <code>Re(c) ≠ 1/2</code>, and concludes that the theorem generalizes to arbitrary similar triangles. That algebraic remark is <strong>false</strong>: for <code>c = a + k·i</code>, <code>Im(c(1 - c)) = k(1 - 2a)</code> and <code>Im(c² + (1 - c)²) = 2k(2a - 1)</code>, which are non-zero whenever <code>a ≠ 1/2</code> and <code>k ≠ 0</code> (for instance, with <code>A = 0, B = 1, C = 3, c = 1/4 + i</code>, formula (4) gives <code>Im(Z) = 1/2</code>, off the line).</p>
+      <p>The geometric generalization credited to Nathan Bowler is nevertheless <strong>true</strong>. For a non-isosceles triangle, reversing orientation replaces <code>c</code> by its <a class="wiki-term" data-wiki="Complex_conjugate" href="https://en.wikipedia.org/wiki/Complex_conjugate" target="_blank" rel="noopener">complex conjugate</a> <code>c̄</code>, giving <code>Z = (1 - c̄)X + c̄Y = |1 - c|²A + 2 Re(c̄(1 - c))B + |c|²C</code>. Those three weights are real and sum to 1 for <em>every</em> complex <code>c</code> (and when <code>Re(c) = 1/2</code>, <code>c̄ = 1 - c</code>, recovering the isosceles formula). Even more generally, for any <code>X'</code> on line <code>BX</code> and any <code>Y'</code> on line <code>BY</code>, <code>Z' = (1 - c̄)X' + c̄Y'</code> still lands on line <code>ABC</code> — confirmed by the logic test.</p>
+
+      <p class="tip">Tick <em>Show hint</em> and drag <code>B</code> past <code>A</code> or <code>C</code>: one of the triangles flips to the other side of the line, yet <code>Z</code> stays locked on the dashed line the whole time.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ThreeIsoscelesTriangles.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="three-isosceles-triangles-core.js"></script>
+<script src="three-isosceles-triangles.js"></script>
+</body>
+</html>
