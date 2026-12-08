@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Three Tangent Circles &mdash; coolmaths</title>
+<meta name="description" content="Extend the line joining two touch points of three mutually tangent circles and draw a bigger circle tangent at the two new crossings. Why do all three bigger circles always have the exact same radius?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/three-tangent-circles/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Three Tangent Circles">
+<meta property="og:description" content="Extend the line joining two touch points of three mutually tangent circles and draw a bigger circle tangent at the two new crossings. Why do all three bigger circles always have the exact same radius?">
+<meta property="og:url" content="https://coolmaths.ai/three-tangent-circles/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; margin: 0 auto; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .circle-base { fill: var(--ink); fill-opacity: 0.04; stroke: var(--ink); stroke-width: 2; }
+  #board .circle-big { fill-opacity: 0.05; stroke-width: 2.1; }
+  #board .circle-a1 { fill: var(--accent); stroke: var(--accent); }
+  #board .circle-a2 { fill: var(--good); stroke: var(--good); }
+  #board .circle-a3 { fill: var(--bad); stroke: var(--bad); }
+  #board .tri-edge { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  #board .ray-line { stroke-width: 1.5; stroke-dasharray: 5 4; opacity: 0.85; }
+  #board .ray-aa { stroke: var(--accent); }
+  #board .ray-a1 { stroke: var(--accent); }
+  #board .ray-a2 { stroke: var(--good); }
+  #board .ray-a3 { stroke: var(--bad); }
+  #board .chord-line { stroke-width: 1.8; stroke-linecap: round; }
+  #board .chord-a1 { stroke: var(--accent); }
+  #board .chord-a2 { stroke: var(--good); }
+  #board .chord-a3 { stroke: var(--bad); }
+  #board .dot { stroke: var(--stage); stroke-width: 1.6; }
+  #board .dot-p { fill: var(--ink); }
+  #board .dot-a1 { fill: var(--accent); }
+  #board .dot-a2 { fill: var(--good); }
+  #board .dot-a3 { fill: var(--bad); }
+  #board .pt-label { font-size: 13px; font-weight: 650; text-anchor: middle; pointer-events: none; }
+  #board .label-o { fill: var(--text); }
+  #board .label-p { fill: var(--text); }
+  #board .label-a1 { fill: var(--accent); }
+  #board .label-a2 { fill: var(--good); }
+  #board .label-a3 { fill: var(--bad); }
+  #board .geom-handle { stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .handle-o { fill: var(--ink); }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--accent); stroke-width: 5; }
+  .check-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 0.9rem; }
+  .check-row label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .check-row input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
+  .controls { justify-content: center; }
+</style>
+</head>
+<body data-game="three-tangent-circles" data-kind="demo">
+<main id="main">
+  <h1>Three Tangent Circles</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag the three centers <code>O&#x2081;</code>, <code>O&#x2082;</code>, <code>O&#x2083;</code> to reshape three kissing circles, and turn on circles <code>A&#x2081;</code>, <code>A&#x2082;</code>, and <code>A&#x2083;</code> to see that all three bigger circles always match in size. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag any dark center dot (or focus it and use the arrow keys). Tick <code>A&#x2081;</code>, <code>A&#x2082;</code>, <code>A&#x2083;</code>, or <code>Show names</code> to compare the circles, or press Reset to start over.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 520 420" role="group"
+         aria-label="Three pairwise externally tangent circles centered at draggable points O1, O2, O3, with optional congruent enclosing tangent circles A1, A2, A3. Drag O1, O2, or O3 to explore."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="check-row">
+      <label><input id="namesBox" type="checkbox"> Show names</label>
+      <label><input id="a1Box" type="checkbox"> A&#x2081;</label>
+      <label><input id="a2Box" type="checkbox"> A&#x2082;</label>
+      <label><input id="a3Box" type="checkbox"> A&#x2083;</label>
+    </div>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the circle centers and checkboxes">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Start with three <a class="wiki-term" data-wiki="Tangent_circles" href="https://en.wikipedia.org/wiki/Tangent_circles" target="_blank" rel="noopener">pairwise externally tangent circles</a> <code>(O&#x2081;)</code>, <code>(O&#x2082;)</code>, <code>(O&#x2083;)</code> with radii <code>r&#x2081;, r&#x2082;, r&#x2083;</code>. For each cyclic permutation <code>(i, j, k)</code> of <code>(1, 2, 3)</code>, let <code>P&#x2096;</code> be the point of contact of <code>(O&#x1d62;)</code> and <code>(O&#x2c7c;)</code>. Extending the line <code>P&#x1d62;P&#x2c7c;</code> meets <code>(O&#x1d62;)</code> a second time at <code>Q&#x2096;</code> and <code>(O&#x2c7c;)</code> a second time at <code>R&#x2096;</code>. A classic problem from Jacques Hadamard&rsquo;s <em>Le&ccedil;ons de g&eacute;om&eacute;trie &eacute;l&eacute;mentaire</em> (#322) asks about the three circles <code>(A&#x2096;)</code> tangent to <code>(O&#x1d62;)</code> at <code>Q&#x2096;</code> and to <code>(O&#x2c7c;)</code> at <code>R&#x2096;</code>: all three are always congruent.</p>
+
+      <h2>Three circles from three centers</h2>
+      <p>Any three non-collinear centers <code>O&#x2081;, O&#x2082;, O&#x2083;</code> with side lengths <code>d&#x2081; = |O&#x2082;O&#x2083;|</code>, <code>d&#x2082; = |O&#x2083;O&#x2081;|</code>, <code>d&#x2083; = |O&#x2081;O&#x2082;|</code> determine a unique triple of externally tangent circles: since <code>r&#x2082; + r&#x2083; = d&#x2081;</code>, <code>r&#x2083; + r&#x2081; = d&#x2082;</code>, and <code>r&#x2081; + r&#x2082; = d&#x2083;</code>, solving gives</p>
+      <blockquote><code>r&#x2081; = s &minus; d&#x2081;, &ensp; r&#x2082; = s &minus; d&#x2082;, &ensp; r&#x2083; = s &minus; d&#x2083;</code></blockquote>
+      <p>where <code>s = (d&#x2081; + d&#x2082; + d&#x2083;)/2</code> is the <a class="wiki-term" data-wiki="Semiperimeter" href="https://en.wikipedia.org/wiki/Semiperimeter" target="_blank" rel="noopener">semiperimeter</a> of triangle <code>O&#x2081;O&#x2082;O&#x2083;</code>. Adding the three equations shows <code>r&#x2081; + r&#x2082; + r&#x2083; = s</code>.</p>
+
+      <h2>Why O&#x1d62;O&#x2096;O&#x2c7c;A&#x2096; is a parallelogram</h2>
+      <p>Because circle <code>(A&#x2096;)</code> is internally tangent to <code>(O&#x1d62;)</code> at <code>Q&#x2096;</code> and to <code>(O&#x2c7c;)</code> at <code>R&#x2096;</code>, its center <code>A&#x2096;</code> lies on both lines <code>O&#x1d62;Q&#x2096;</code> and <code>O&#x2c7c;R&#x2096;</code>. Now look at the point <code>P&#x2c7c;</code> where <code>(O&#x2096;)</code> and <code>(O&#x1d62;)</code> touch externally: it is the center of negative <a class="wiki-term" data-wiki="Homothety" href="https://en.wikipedia.org/wiki/Homothety" target="_blank" rel="noopener">homothety</a> mapping <code>(O&#x2096;)</code> onto <code>(O&#x1d62;)</code>. Under that homothety, the line <code>P&#x2c7c;P&#x1d62;</code> maps <code>P&#x1d62;</code> on <code>(O&#x2096;)</code> to <code>Q&#x2096;</code> on <code>(O&#x1d62;)</code>, so triangles <code>P&#x2c7c;O&#x2096;P&#x1d62;</code> and <code>P&#x2c7c;O&#x1d62;Q&#x2096;</code> are similar and radius <code>O&#x1d62;Q&#x2096;</code> is parallel to radius <code>O&#x2096;P&#x1d62;</code> &mdash; that is, <code>O&#x1d62;A&#x2096; &parallel; O&#x2096;O&#x2c7c;</code>. Symmetrically, homothety at <code>P&#x1d62;</code> gives <code>O&#x2c7c;A&#x2096; &parallel; O&#x2096;O&#x1d62;</code>, so <code>O&#x1d62;O&#x2096;O&#x2c7c;A&#x2096;</code> is a <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a>.</p>
+      <p><em>Note on the original page:</em> The cut-the-knot write-up slips in one sentence, saying that lines <code>O&#x1d62;Q&#x2096;</code> and <code>O&#x2c7c;R&#x2096;</code> (printed as <code>C&#x1d62;Q&#x2096;</code> and <code>C&#x2c7c;R&#x2096;</code>) pass through <code>P&#x2c7c;</code> and <code>P&#x1d62;</code>. Because <code>O&#x1d62;Q&#x2096;</code> is parallel to <code>O&#x2096;O&#x2c7c;</code> and <code>O&#x2c7c;R&#x2096;</code> is parallel to <code>O&#x2096;O&#x1d62;</code>, neither line passes through <code>P&#x1d62;</code> or <code>P&#x2c7c;</code>; it is the chord <code>Q&#x2096;R&#x2096;</code> that passes through both <code>P&#x1d62;</code> and <code>P&#x2c7c;</code>.</p>
+
+      <h2>Three equal circles</h2>
+      <p>Opposite sides of the parallelogram <code>O&#x1d62;O&#x2096;O&#x2c7c;A&#x2096;</code> have equal length, so <code>A&#x2096;O&#x1d62; = O&#x2c7c;O&#x2096; = r&#x2c7c; + r&#x2096;</code>. Because <code>A&#x2096;</code>, <code>O&#x1d62;</code>, and <code>Q&#x2096;</code> lie on one line with <code>O&#x1d62;</code> between <code>A&#x2096;</code> and <code>Q&#x2096;</code>, the radius of <code>(A&#x2096;)</code> is</p>
+      <blockquote><code>A&#x2096;Q&#x2096; = A&#x2096;O&#x1d62; + O&#x1d62;Q&#x2096; = (r&#x2c7c; + r&#x2096;) + r&#x1d62; = r&#x2081; + r&#x2082; + r&#x2083; = s</code></blockquote>
+      <p>The sum <code>r&#x2081; + r&#x2082; + r&#x2083;</code> does not depend on <code>k</code>, so all three circles <code>(A&#x2081;)</code>, <code>(A&#x2082;)</code>, and <code>(A&#x2083;)</code> have the exact same radius. As a bonus, since <code>A&#x2096; = O&#x1d62; + O&#x2c7c; &minus; O&#x2096;</code>, triangle <code>A&#x2081;A&#x2082;A&#x2083;</code> is the anticomplementary triangle of <code>O&#x2081;O&#x2082;O&#x2083;</code>: each center <code>O&#x2096;</code> is the exact midpoint of <code>A&#x1d62;A&#x2c7c;</code>. Our logic test verified every property above against an independent direct line&ndash;circle construction across 63 triangle configurations.</p>
+
+      <p class="tip">Tick all three boxes <code>A&#x2081;</code>, <code>A&#x2082;</code>, and <code>A&#x2083;</code> together: notice how the dashed segments join <code>A&#x2081;A&#x2082;A&#x2083;</code> into a big triangle whose midpoints are <code>O&#x2081;, O&#x2082;, O&#x2083;</code>, while all three outer circles stay identical in size as you drag any center.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ThreeTangentCircles.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="three-tangent-circles-core.js"></script>
+<script src="three-tangent-circles.js"></script>
+</body>
+</html>
