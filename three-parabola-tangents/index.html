@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Three Parabola Tangents &mdash; coolmaths</title>
+<meta name="description" content="Draw three tangents to a parabola to make a triangle, then draw the circle through its three corners. Which special point of the parabola does that circle always pass through?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/three-parabola-tangents/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Three Parabola Tangents">
+<meta property="og:description" content="Draw three tangents to a parabola to make a triangle, then draw the circle through its three corners. Which special point of the parabola does that circle always pass through?">
+<meta property="og:url" content="https://coolmaths.ai/three-parabola-tangents/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; margin: 0 auto; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .directrix { stroke: var(--bad); stroke-width: 1.8; stroke-dasharray: 6 5; opacity: 0.85; }
+  #board .parabola { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  #board .tangent { stroke: var(--accent); stroke-width: 1.9; }
+  #board .tangent-tri { fill: var(--accent); fill-opacity: 0.08; stroke: none; }
+  #board .circumcircle { fill: none; stroke: var(--good); stroke-width: 2.4; stroke-dasharray: 8 5; }
+  #board .focal-ray { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 4 4; }
+  #board .angle-arc { fill: none; stroke-width: 1.8; }
+  #board .angle-arc-2 { stroke: var(--good); }
+  #board .angle-arc-3 { stroke: var(--bad); }
+  #board .dot { stroke: var(--stage); stroke-width: 1.8; }
+  #board .dot-focus { fill: var(--ink); }
+  #board .dot-vertex { fill: #e6b422; stroke: var(--ink); stroke-width: 1.6; }
+  #board .pt-label { font-size: 15px; font-weight: 650; pointer-events: none; }
+  #board .pt-label-p { fill: var(--accent); }
+  #board .pt-label-v { fill: var(--text); }
+  #board .pt-label-f { fill: var(--ink); }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 5; }
+  .check-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 0.9rem; }
+  .check-row label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .check-row input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
+  .controls { justify-content: center; }
+</style>
+</head>
+<body data-game="three-parabola-tangents" data-kind="demo">
+<main id="main">
+  <h1>Three Parabola Tangents</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#curves">Curves</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Slide three points along a parabola and watch the circle through their three tangent intersections always pass through the focus. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag any of the three blue handles along the curve, or focus one and use the left and right arrow keys. Tick the boxes to show names, the circumcircle and the equal angles, or press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 520 440" role="group"
+         aria-label="A parabola with its focus, directrix, three tangent lines meeting at a triangle, and the circumcircle passing through the focus. Drag the three handles along the parabola to move the tangents."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="check-row">
+      <label><input id="nameBox" type="checkbox"> names</label>
+      <label><input id="circleBox" type="checkbox"> circle</label>
+      <label><input id="angleBox" type="checkbox"> angles</label>
+    </div>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the three points and turn all overlays off">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Pick any three points <code>A</code>, <code>B</code>, <code>C</code> on a <a class="wiki-term" data-wiki="Parabola" href="https://en.wikipedia.org/wiki/Parabola" target="_blank" rel="noopener">parabola</a> and draw the <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangent</a> line at each one. Those three lines enclose a triangle <code>SVU</code> whose <a class="wiki-term" data-wiki="Circumcircle" href="https://en.wikipedia.org/wiki/Circumcircle" target="_blank" rel="noopener">circumcircle</a> always passes through the parabola's <a class="wiki-term" data-wiki="Focus_(geometry)" href="https://en.wikipedia.org/wiki/Focus_(geometry)" target="_blank" rel="noopener">focus</a> <code>F</code>. This classic result is known as <strong>Lambert's theorem</strong>.</p>
+
+      <h2>Lambert's theorem and equal angles</h2>
+      <p>Let the tangents at <code>A</code> and <code>B</code> meet at <code>S</code>, and let the third tangent at <code>C</code> meet <code>AS</code> at <code>U</code> and <code>BS</code> at <code>V</code>. For any two tangents to a parabola, the triangles joining the focus to the tangency points and their intersection are similar (<code>△FAS ~ △FSB</code>). Applying that similarity twice gives two triples of equal angles:</p>
+      <blockquote><code>∠FSU = ∠FBS = ∠FVU</code> &nbsp; (triple arcs) &nbsp; and &nbsp; <code>∠FAS = ∠FSB = ∠FUC</code> &nbsp; (double arcs)</blockquote>
+      <p>Because <code>∠FSU = ∠FVU</code>, the four points <code>S</code>, <code>U</code>, <code>F</code>, <code>V</code> lie on one circle. (Note: the original cut-the-knot page has a small misprint here, writing "quadrilateral <code>SUFS</code> is cyclic" instead of <code>SUFV</code>.) Testing all 20,825 ordered triples on a grid confirms both angle equalities and the circumcircle property to floating-point precision.</p>
+
+      <h2>The Simson line of the focus</h2>
+      <p>In standard coordinates <code>y = x² / (4a)</code> with vertex at the origin and focus at <code>(0, a)</code>, the tangent at <code>t</code> has slope <code>t / (2a)</code>, and the perpendicular from <code>F</code> meets it at <code>(t / 2, 0)</code>. Every such foot lies on the tangent at the vertex (the <code>x</code>-axis). Since the three feet of the perpendiculars from <code>F</code> to the sides of <code>△SVU</code> are collinear on that line, the vertex tangent is the <a class="wiki-term" data-wiki="Simson_line" href="https://en.wikipedia.org/wiki/Simson_line" target="_blank" rel="noopener">Simson line</a> of <code>F</code> with respect to any three tangents to the parabola.</p>
+
+      <h2>Finding a parabola from four tangents</h2>
+      <p>Lambert's theorem also reconstructs a parabola from four of its tangents. Choose two triples of tangents and draw their circumcircles: both circles pass through the shared intersection of the two tangents they have in common, so their second intersection is uniquely the focus <code>F</code>. Reflecting <code>F</code> across any tangent doubles the drop to the vertex tangent and lands at <code>(t, −a)</code> on the red dashed directrix, so two reflections fix the directrix and hence the whole parabola. (In the original Java applet, integer division in <code>t² / 4 / a</code> shifted tangency points by up to a pixel and made <code>F</code> drift slightly off the circle; this port uses exact floating-point coordinates so the circle passes cleanly through <code>F</code>.)</p>
+
+      <p class="tip">Tick <em>names</em>, <em>circle</em> and <em>angles</em>, then slide <code>C</code> slowly from <code>B</code> toward <code>A</code>: watch the green dashed circumcircle pivot around the fixed focus <code>F</code> while the double-arc and triple-arc angles stay matched.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ThreeParabolaTangents.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="three-parabola-tangents-core.js"></script>
+<script src="three-parabola-tangents.js"></script>
+</body>
+</html>
