@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Three Similar Polygons &mdash; coolmaths</title>
+<meta name="description" content="Build two similar polygons on a straight line, then attach a flipped third copy across their peaks. Why does the third polygon's corner always land right back on the original line?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/three-similar-polygons/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Three Similar Polygons">
+<meta property="og:description" content="Build two similar polygons on a straight line, then attach a flipped third copy across their peaks. Why does the third polygon's corner always land right back on the original line?">
+<meta property="og:url" content="https://coolmaths.ai/three-similar-polygons/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 36rem;
+    margin: 0 auto;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .guide-line { stroke-width: 1.5; }
+  #board .base-line { stroke: var(--muted); opacity: 0.7; }
+  #board .x0y0-line { stroke: var(--muted); stroke-dasharray: 6 5; opacity: 0.65; }
+  #board .poly { stroke-width: 2.2; stroke-linejoin: round; }
+  #board .poly-x { stroke: var(--ink); fill: var(--ink); fill-opacity: 0.06; }
+  #board .poly-y { stroke: var(--bad); fill: var(--bad); fill-opacity: 0.08; }
+  #board .poly-z { stroke: var(--good); fill: var(--good); fill-opacity: 0.10; }
+  #board .dot { stroke: var(--stage); stroke-width: 1.5; }
+  #board .dot-y { fill: var(--bad); }
+  #board .dot-z { fill: var(--good); }
+  #board .pt-label { font-size: 14px; font-weight: 650; pointer-events: none; }
+  #board .pt-label-base { fill: var(--ink); }
+  #board .pt-label-x { fill: var(--accent); }
+  #board .pt-label-y { fill: var(--bad); }
+  #board .pt-label-z { fill: var(--good); }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.4; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 4.5; }
+  .controls { justify-content: center; gap: 0.5rem 0.9rem; }
+  .stepper { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .stepper label { font-size: 0.95rem; }
+  .stepper input[type="number"] {
+    width: 3.6rem;
+    text-align: center;
+    font: inherit;
+    color: var(--text);
+    background: var(--stage);
+    border: 1px solid var(--border);
+    border-radius: 0.45rem;
+    padding: 0.3rem 0.25rem;
+  }
+  .stepper button { min-width: 2.2rem; padding: 0.35rem 0.55rem; }
+  .check-label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .check-label input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
+</style>
+</head>
+<body data-game="three-similar-polygons" data-kind="demo">
+<main id="main">
+  <h1>Three Similar Polygons</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag the corners of a polygon built on a straight line and watch two matching copies follow it, with the green copy's tip always landing back on the line. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag any blue dot (or focus it and use the arrow keys) to reshape the figure. Use the Sides buttons to pick anywhere from 3 to 20 sides, tick Show names for labels, or press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 560 380" role="group"
+         aria-label="Three similar polygons: one dark polygon on base AB, a red directly similar copy on base BC, and a green oppositely similar copy on base X0 Y0 whose corner Z0 lies on line AB."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="stepper">
+      <label for="nInput">Sides:</label>
+      <button id="nDown" type="button" aria-label="Fewer sides">&minus;</button>
+      <input id="nInput" type="number" min="3" max="20" value="3" aria-label="Number of sides">
+      <button id="nUp" type="button" aria-label="More sides">+</button>
+    </div>
+    <label class="check-label"><input id="nameBox" type="checkbox"> Show names</label>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the polygons and labels">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Start with three <a class="wiki-term" data-wiki="Collinearity" href="https://en.wikipedia.org/wiki/Collinearity" target="_blank" rel="noopener">collinear</a> points <code>A</code>, <code>B</code>, <code>C</code> and build an <code>N</code>-gon <code>A X₀ … X_{N−3} B</code> on segment <code>AB</code>. Construct a directly <a class="wiki-term" data-wiki="Similarity_(geometry)" href="https://en.wikipedia.org/wiki/Similarity_(geometry)" target="_blank" rel="noopener">similar</a> copy <code>B Y₀ … Y_{N−3} C</code> on <code>BC</code>, and an oppositely oriented similar copy <code>X₀ Z₀ … Z_{N−3} Y₀</code> on <code>X₀Y₀</code>. No matter how you drag the vertices, <code>Z₀</code> never leaves the line <code>AB</code>.</p>
+
+      <h2>Why the first copy is a homothety</h2>
+      <p>Place the line <code>AB</code> along the real axis of the <a class="wiki-term" data-wiki="Complex_plane" href="https://en.wikipedia.org/wiki/Complex_plane" target="_blank" rel="noopener">complex plane</a>. Because <code>A</code>, <code>B</code>, <code>C</code> are all real, the ratio <code>λ = (C − B) / (B − A)</code> is a real number, and the direct similarity sending <code>(A, B)</code> to <code>(B, C)</code> is simply:</p>
+      <blockquote><code>f(z) = B + λ(z − A)</code></blockquote>
+      <p>When <code>λ ≠ 1</code>, this map is a <a class="wiki-term" data-wiki="Homothety" href="https://en.wikipedia.org/wiki/Homothety" target="_blank" rel="noopener">homothety</a> centered at the real point <code>O = (B − λA) / (1 − λ)</code>, which is where the line <code>X₀Y₀</code> meets <code>AB</code>. When <code>λ = 1</code> (<code>B</code> is the midpoint of <code>AC</code>), <code>f</code> is a pure translation parallel to <code>AB</code>, and <code>X₀Y₀</code> is parallel to <code>AB</code>. In both cases, <code>f</code> maps line <code>AB</code> to itself and line <code>X₀Y₀</code> to itself, so <code>Xᵢ</code> and <code>Yᵢ = f(Xᵢ)</code> are always on the same line: either both lie on <code>AB</code> or both lie on <code>X₀Y₀</code>.</p>
+
+      <h2>Why the flipped copy swaps the two lines</h2>
+      <p>The oppositely oriented similarity sending <code>(A, B)</code> to <code>(X₀, Y₀)</code> uses complex conjugation:</p>
+      <blockquote><code>g(z) = X₀ + ((Y₀ − X₀) / (B − A)) · conj(z − A)</code></blockquote>
+      <p>Substituting <code>z = X₀</code> and using <code>Y₀ − X₀ = (B − A) + (λ − 1)(X₀ − A)</code> gives:</p>
+      <blockquote><code>Z₀ = g(X₀) = X₀ + conj(X₀ − A) + ((λ − 1) / (B − A)) · |X₀ − A|²</code></blockquote>
+      <p>The imaginary parts of <code>X₀</code> and <code>conj(X₀ − A)</code> cancel identically, and the third term is real, so <code>Im(Z₀) = 0</code>: <code>Z₀</code> always lies on line <code>AB</code>. Moreover, for any point <code>z = X₀ + t(Y₀ − X₀)</code> on line <code>X₀Y₀</code> (<code>t ∈ ℝ</code>), the difference <code>g(z) − Z₀ = (t / (B − A)) · |Y₀ − X₀|²</code> is purely real, so <code>g</code> maps the entire line <code>X₀Y₀</code> onto <code>AB</code>. Conversely, since <code>g(A) = X₀</code> and <code>g(B) = Y₀</code>, <code>g</code> maps line <code>AB</code> onto <code>X₀Y₀</code>. Thus <code>g</code> is a dilative reflection (or glide reflection when <code>λ = 1</code>) that swaps the two lines.</p>
+
+      <h2>Verified claims</h2>
+      <p>The automated test suite checks all five claims from the original page across <code>N = 3</code> through <code>20</code> (including <code>B</code> between <code>A</code> and <code>C</code>, <code>B</code> outside <code>AC</code>, and the parallel midpoint case <code>λ = 1</code>): <code>Z₀</code> stays on <code>AB</code>, every edge ratio and polygon orientation matches, placing any <code>Xᵢ</code> (<code>i &gt; 0</code>) on <code>X₀Y₀</code> puts <code>Zᵢ</code> on <code>AB</code> while <code>Yᵢ</code> stays on <code>X₀Y₀</code>, and placing <code>Xᵢ</code> on <code>AB</code> puts <code>Zᵢ</code> on <code>X₀Y₀</code> while <code>Yᵢ</code> stays on <code>AB</code>. Unlike the Java applet's angle-and-intersection construction, which drops vertices when consecutive points of <code>X</code> become collinear, this port evaluates the exact similarity maps directly so the polygons stay smooth everywhere.</p>
+
+      <p class="tip">Set <strong>Sides</strong> to <code>4</code>, tick <em>Show names</em>, and drag <code>X₁</code> onto the dashed line <code>X₀Y₀</code> (then onto line <code>AB</code>): watch <code>Y₁</code> stay on the same line while <code>Z₁</code> jumps cleanly onto the other line.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ThreeSimilarPolygons.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="three-similar-polygons-core.js"></script>
+<script src="three-similar-polygons.js"></script>
+</body>
+</html>
