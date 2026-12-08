@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Three Pyramids &mdash; coolmaths</title>
+<meta name="description" content="Glue a regular tetrahedron onto a square pyramid of the same edge length. You might count 5 + 4 - 2 = 7 faces — why does the new solid actually have only 5?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/three-pyramids/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Three Pyramids">
+<meta property="og:description" content="Glue a regular tetrahedron onto a square pyramid of the same edge length. You might count 5 + 4 - 2 = 7 faces — why does the new solid actually have only 5?">
+<meta property="og:url" content="https://coolmaths.ai/three-pyramids/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.75rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+    cursor: grab;
+  }
+  #board:active { cursor: grabbing; }
+
+  /* Distinct solid colours for the three pyramids (applet: green, blue, red). */
+  #board .pyr-face {
+    stroke: none;
+    fill-opacity: 0.88;
+  }
+  #board .face-left { fill: #2f9e66; }
+  #board .face-middle { fill: #4678e6; }
+  #board .face-right { fill: #d9534f; }
+
+  #board .shade-0 { fill-opacity: 0.66; }
+  #board .shade-1 { fill-opacity: 0.82; }
+  #board .shade-2 { fill-opacity: 0.94; }
+
+  #board.is-transparent .pyr-face { fill-opacity: 0.24; }
+  #board.is-transparent .face-shared { fill-opacity: 0.14; }
+
+  #board .pyr-edge {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.7;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    stroke-opacity: 0.85;
+  }
+  #board .edge-seam {
+    stroke-dasharray: 4 4;
+    stroke-opacity: 0.45;
+  }
+  #board .edge-back {
+    stroke-opacity: 0.35;
+  }
+  #board.is-transparent .edge-back {
+    stroke-dasharray: 4 4;
+    stroke-opacity: 0.45;
+  }
+
+  #board .handle-label {
+    fill: var(--text);
+    font: 600 0.8rem var(--font);
+    pointer-events: none;
+  }
+  #board .geom-handle {
+    fill: var(--accent);
+    stroke: var(--stage);
+    stroke-width: 2;
+    cursor: grab;
+  }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 4.5; }
+
+  .controls button[aria-pressed="true"] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+</style>
+</head>
+<body data-game="three-pyramids" data-kind="demo">
+<main id="main">
+  <h1>Three Pyramids</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#counting">Counting</a><a class="tag" href="../index.html#paradoxes">Paradoxes</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a 3-D puzzle picture: glue a regular tetrahedron onto a square pyramid and count how many flat faces the combined shape really has.<br>
+    <strong>How to play:</strong> Drag the picture or the Turn dot to spin the shape, drag the Slide dot to pull the pyramids apart, and use the buttons to add the third pyramid or turn the faces transparent.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 420 320" role="group"
+         aria-label="Interactive 3D view of a square pyramid glued to a regular tetrahedron, with an optional second square pyramid"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="twoBtn" type="button" aria-pressed="true" aria-label="Show 2 pyramids: one square pyramid and one tetrahedron">2 pyramids</button>
+    <button id="threeBtn" type="button" aria-pressed="false" aria-label="Show 3 pyramids: two square pyramids with the tetrahedron between them">3 pyramids</button>
+    <button id="combineBtn" type="button" aria-pressed="true" aria-label="Combine the pyramids flush together">Combine</button>
+    <button id="separateBtn" type="button" aria-pressed="false" aria-label="Separate the pyramids to inspect their faces">Separate</button>
+    <button id="opaqueBtn" type="button" aria-pressed="true" aria-label="Make the pyramid faces opaque">Opaque</button>
+    <button id="transparentBtn" type="button" aria-pressed="false" aria-label="Make the pyramid faces transparent">Transparent</button>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the pyramids and view">Reset</button>
+    <button id="turnLeft" type="button" aria-label="Turn the view to the left">&larr; turn</button>
+    <button id="turnRight" type="button" aria-label="Turn the view to the right">turn &rarr;</button>
+    <button id="tiltUp" type="button" aria-label="Tilt the view upwards">&uarr; tilt</button>
+    <button id="tiltDown" type="button" aria-label="Tilt the view downwards">&darr; tilt</button>
+    <button id="zoomIn" type="button" aria-label="Zoom in">Zoom in</button>
+    <button id="zoomOut" type="button" aria-label="Zoom out">Zoom out</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This problem famously appeared on the 1980 Preliminary Scholastic Aptitude Test (PSAT): take a <a class="wiki-term" data-wiki="Square_pyramid" href="https://en.wikipedia.org/wiki/Square_pyramid" target="_blank" rel="noopener">square pyramid</a> and a <a class="wiki-term" data-wiki="Regular_tetrahedron" href="https://en.wikipedia.org/wiki/Regular_tetrahedron" target="_blank" rel="noopener">regular tetrahedron</a> whose edges are all equal, and glue a triangular face of one onto a triangular face of the other. How many faces does the resulting solid have?</p>
+
+      <h2>Why 5 + 4 &minus; 2 = 7 is wrong</h2>
+      <p>A square pyramid has 5 faces and a tetrahedron has 4 faces. Gluing two triangles together hides 2 faces inside the solid, so the test makers marked <code>5 + 4 &minus; 2 = 7</code> as the answer. A high-school student noticed that two pairs of neighbouring triangles—one pair on the front and one pair on the back—become <a class="wiki-term" data-wiki="Coplanarity" href="https://en.wikipedia.org/wiki/Coplanarity" target="_blank" rel="noopener">coplanar</a>. Each pair merges into a single flat rhombus, cutting the face count by 2 more: <strong>5 faces in all</strong> (1 square, 2 equilateral triangles, and 2 rhombi).</p>
+
+      <h2>Why three pyramids make it obvious</h2>
+      <p>Press <strong>3 pyramids</strong> to place a second identical square pyramid on the other side of the tetrahedron. The two square bases sit side by side on the floor as a <code>2a &times; a</code> rectangle, and their two apices sit at the same height <code>a/&radic;2</code>, exactly distance <code>a</code> apart. The tetrahedron fills the V-shaped gap between them with zero room to spare: all three front triangles lie on the single plane <code>&radic;2&thinsp;y + 2z = a</code>, and all three back triangles lie on <code>&radic;2&thinsp;y &minus; 2z = a</code>. The logic test checks every vertex and confirms both planes to machine precision, giving 5 distinct faces for both the 2-pyramid and 3-pyramid solids.</p>
+
+      <h2>The dihedral angle proof</h2>
+      <p>You can also check the coplanarity with <a class="wiki-term" data-wiki="Dihedral_angle" href="https://en.wikipedia.org/wiki/Dihedral_angle" target="_blank" rel="noopener">dihedral angles</a>. Between two neighbouring triangular faces of an equilateral square pyramid, the interior dihedral angle is <code>&gamma; = arccos(&minus;1/3) &approx; 109.47&deg;</code>. Inside a regular tetrahedron, the dihedral angle between any two faces is <code>&beta; = arccos(1/3) &approx; 70.53&deg;</code>. Because <code>&gamma; + &beta; = 180&deg;</code>, the front faces (and the back faces) meet completely flat with no crease. Likewise, the base-to-side angle of a square pyramid is <code>&alpha; = arccos(1/&radic;3) &approx; 54.74&deg;</code>, and <code>2&alpha; + &beta; = 180&deg;</code>, which is why the tetrahedron fits snugly between two square pyramids resting on the same table.</p>
+
+      <h2>The volume ratio</h2>
+      <p>The original page also asks how the volumes of the square pyramid and the tetrahedron compare. For edge length <code>a</code>, the square pyramid has base area <code>a&sup2;</code> and height <code>a/&radic;2</code>, giving volume <code>V<sub>sq</sub> = (1/3)a&sup2;(a/&radic;2) = a&sup3;&radic;2/6</code>. The regular tetrahedron has base area <code>a&sup2;&radic;3/4</code> and height <code>a&radic;(2/3)</code>, giving <code>V<sub>tet</sub> = a&sup3;&radic;2/12</code>. So the square pyramid has <strong>exactly twice</strong> the volume of the tetrahedron (<code>V<sub>sq</sub> = 2V<sub>tet</sub></code>), which the logic test verifies across multiple edge lengths.</p>
+
+      <p class="tip">Switch to <strong>3 pyramids</strong>, turn the shape until you look nearly edge-on along the front slope, and press <strong>Transparent</strong> to see the hidden glued triangles inside.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ThreePyramids.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="three-pyramids-core.js"></script>
+<script src="three-pyramids.js"></script>
+</body>
+</html>
