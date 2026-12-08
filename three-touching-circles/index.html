@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Three Touching Circles &mdash; coolmaths</title>
+<meta name="description" content="Three circles touch pairwise at A, B, and C. Draw lines AC and BC across the third circle to meet it again at D and E. Why does DE always pass straight through the third circle's center?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/three-touching-circles/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Three Touching Circles">
+<meta property="og:description" content="Three circles touch pairwise at A, B, and C. Draw lines AC and BC across the third circle to meet it again at D and E. Why does DE always pass straight through the third circle's center?">
+<meta property="og:url" content="https://coolmaths.ai/three-touching-circles/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; margin: 0 auto; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .circle-s1,
+  #board .circle-s2 { fill: none; stroke: var(--ink); stroke-width: 1.9; }
+  #board .circle-s3 { fill: none; stroke: var(--accent); stroke-width: 2.2; }
+  #board .secant-seg { stroke: var(--ink); stroke-width: 1.6; opacity: 0.85; }
+  #board .diameter-seg { stroke: var(--good); stroke-width: 2.3; }
+  #board .statement-line { stroke: var(--good); stroke-width: 1.8; stroke-dasharray: 6 4; opacity: 0.85; }
+  #board .hint-seg { stroke: var(--bad); stroke-width: 1.8; stroke-dasharray: 5 3; }
+  #board .angle-arc { fill: none; stroke-width: 1.6; }
+  #board .arc-pair-1 { stroke: var(--accent); }
+  #board .arc-pair-2 { stroke: var(--bad); }
+  #board .statement-ring { fill: none; stroke: var(--good); stroke-width: 2.6; }
+  #board .dot { stroke: var(--stage); stroke-width: 1.4; }
+  #board .dot-tangent { fill: var(--accent); }
+  #board .dot-end { fill: var(--good); }
+  #board .pt-label { font-size: 13px; font-weight: 650; text-anchor: middle; pointer-events: none; }
+  #board .center-label { fill: var(--text); }
+  #board .pt-tangent-label { fill: var(--muted); }
+  #board .pt-end-label { fill: var(--good); }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.4; cursor: grab; }
+  #board .geom-handle.handle-q { fill: var(--good); }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 4.5; }
+  .option-group { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.4rem 0.9rem; }
+  .option-group .group-label { color: var(--muted); font-size: 0.95rem; font-weight: 600; }
+  .option-group label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .option-group input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
+  .controls { justify-content: center; flex-direction: column; align-items: center; gap: 0.6rem; }
+  .controls-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem 1.2rem; }
+</style>
+</head>
+<body data-game="three-touching-circles" data-kind="demo">
+<main id="main">
+  <h1>Three Touching Circles</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag the three circle centers <code>O</code>, <code>P</code>, and <code>Q</code> and watch the green segment <code>DE</code> stay a diameter of the third circle. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a center, or focus it and use the arrow keys. Switch between externally and internally tangent circles, or tick the boxes to show the labels, the full diameter line, or the angle hint.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 340" role="group"
+         aria-label="Three pairwise tangent circles centered at O, P, and Q touching at A, B, and C, with lines AC and BC meeting the third circle again at D and E so that DE is a diameter. Drag O, P, or Q to reshape the circles."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="controls-row">
+      <div class="option-group" role="radiogroup" aria-label="Tangency mode">
+        <span class="group-label">Tangent:</span>
+        <label><input id="intRadio" type="radio" name="tangency" value="internally"> internally</label>
+        <label><input id="extRadio" type="radio" name="tangency" value="externally" checked> externally</label>
+      </div>
+      <div class="option-group" aria-label="Display options">
+        <span class="group-label">Show:</span>
+        <label><input id="nameBox" type="checkbox" checked> names</label>
+        <label><input id="statementBox" type="checkbox"> statement</label>
+        <label><input id="hintBox" type="checkbox"> hint</label>
+      </div>
+      <button id="resetBtn" type="button" class="primary" aria-label="Reset the circle centers and display options">Reset</button>
+    </div>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Whenever three circles <code>S1</code>, <code>S2</code>, and <code>S3</code> touch pairwise at three distinct points <code>A</code>, <code>B</code>, and <code>C</code>, the two lines from one tangency point <code>C</code> through the other two tangency points <code>A</code> and <code>B</code> always cut <code>S3</code> again at two antipodal points <code>D</code> and <code>E</code> &mdash; the ends of a <a class="wiki-term" data-wiki="Diameter" href="https://en.wikipedia.org/wiki/Diameter" target="_blank" rel="noopener">diameter</a> of <code>S3</code>.</p>
+
+      <h2>Two pairs of isosceles triangles</h2>
+      <p>Let <code>O</code>, <code>P</code>, and <code>Q</code> be the centers of <code>S1</code>, <code>S2</code>, and <code>S3</code>. Because two tangent circles share a common tangent line at their touchpoint, the centers and the touchpoint are always <a class="wiki-term" data-wiki="Collinearity" href="https://en.wikipedia.org/wiki/Collinearity" target="_blank" rel="noopener">collinear</a>: <code>O, C, P</code> lie on one line, <code>O, B, Q</code> on another, and <code>P, A, Q</code> on a third.</p>
+      <p>Now look at triangles <code>OBC</code> and <code>QBE</code>. Both are isosceles (<code>OB = OC = r1</code> and <code>QB = QE = r3</code>). Because <code>O, B, Q</code> lie on one line and <code>C, B, E</code> lie on another, the base angles at <code>B</code> are equal (vertical angles when the circles touch externally, or the very same angle when they touch internally). Therefore the other base angles match too:</p>
+      <blockquote><code>&ang;OCB = &ang;OBC = &ang;QBE = &ang;QEB</code></blockquote>
+      <p>Equal alternate interior (or corresponding) angles along transversal <code>CBE</code> mean the radii <code>CO</code> and <code>EQ</code> are parallel: <code>CO &parallel; EQ</code>. By the exact same argument on isosceles triangles <code>PAC</code> and <code>QAD</code>, <code>&ang;PCA = &ang;QDA</code>, so <code>CP &parallel; DQ</code>.</p>
+
+      <h2>Why D, Q, and E line up</h2>
+      <p>Because <code>O</code>, <code>C</code>, and <code>P</code> are collinear, <code>CO</code> and <code>CP</code> are parts of the single line <code>OP</code>. Both <code>EQ</code> and <code>DQ</code> pass through the same point <code>Q</code> and are parallel to that same line <code>OP</code>. By Euclid's parallel postulate, there is only one line through <code>Q</code> parallel to <code>OP</code>, so <code>D</code>, <code>Q</code>, and <code>E</code> must all lie on it. That makes <code>DE</code> a diameter of <code>S3</code>, and it is always parallel to <code>OP</code>.</p>
+
+      <h2>External and internal tangency</h2>
+      <p>The same proof works without changing a single step when <code>S1</code> and <code>S2</code> sit inside <code>S3</code> and touch it internally &mdash; a configuration closely related to Lemma 1 of <a class="wiki-term" data-wiki="Book_of_Lemmas" href="https://en.wikipedia.org/wiki/Book_of_Lemmas" target="_blank" rel="noopener">Archimedes' Book of Lemmas</a>. You can also see both cases at once through <a class="wiki-term" data-wiki="Homothety" href="https://en.wikipedia.org/wiki/Homothety" target="_blank" rel="noopener">homothety</a>: the central dilation at <code>B</code> taking <code>S1</code> to <code>S3</code> sends radius <code>OC</code> to parallel radius <code>QE</code>, and the dilation at <code>A</code> taking <code>S2</code> to <code>S3</code> sends <code>PC</code> to <code>QD</code>.</p>
+
+      <p class="tip">Tick <strong>hint</strong> to see the dashed red segment <code>OP</code> and the matching double and triple angle arcs (<code>&ang;OCB = &ang;QEB</code> and <code>&ang;PCA = &ang;QDA</code>). Then switch between <strong>externally</strong> and <strong>internally</strong> while dragging <code>Q</code> to watch <code>DE</code> stay parallel to <code>OP</code>.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Outline/Geometry/ThreeTouchingCircles.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="three-touching-circles-core.js"></script>
+<script src="three-touching-circles.js"></script>
+</body>
+</html>
