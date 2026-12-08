@@ -1208,6 +1208,16 @@ const CORE_GLOBALS = {
   "three-similar-polygons/three-similar-polygons-core.js": ["ThreeSimilarPolygonsCore"],
   "three-similar-triangles/three-similar-triangles-core.js": ["ThreeSimilarTrianglesCore"],
   "three-squares/three-squares-core.js": ["ThreeSquaresCore"],
+  "three-tangent-circles/three-tangent-circles-core.js": ["ThreeTangentCirclesCore"],
+  "three-tangents-2/three-tangents-2-core.js": ["ThreeTangents2Core"],
+  "three-tangents-ptolemy/three-tangents-ptolemy-core.js": ["ThreeTangentsPtolemyCore"],
+  "three-touching-circles/three-touching-circles-core.js": ["ThreeTouchingCirclesCore"],
+  "through-circumcenter/through-circumcenter-core.js": ["ThroughCircumcenterCore"],
+  "through-orthocenter/through-orthocenter-core.js": ["ThroughOrthocenterCore"],
+  "toothpick-construction/toothpick-construction-core.js": ["ToothpickConstructionCore"],
+  "top-illusion/top-illusion-core.js": ["TopIllusionCore"],
+  "touching-circles/touching-circles-core.js": ["TouchingCirclesCore"],
+  "touching-circles-and-concurrency/touching-circles-and-concurrency-core.js": ["TouchingCirclesAndConcurrencyCore"],
 };
 
 const games = [];

@@ -17748,6 +17748,460 @@ for (const slug of shadowToSimpson) {
   ].every((f) => { try { f(); return false; } catch { return true; } }));
 }
 
+// Three Tangent Circles: three mutually externally tangent circles C1, C2, C3,
+// congruent outer circles A1, A2, A3 of radius s = r1 + r2 + r3, parallelograms,
+// anticomplementary property, and degenerate/forged states.
+{
+  const slug = "three-tangent-circles";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false && pos.valid === true && pos.reason === null &&
+    pos.semiperimeter > 0 && pos.outerCircles?.A1?.radius === pos.semiperimeter &&
+    pos.outerCircles?.A2?.radius === pos.semiperimeter && pos.outerCircles?.A3?.radius === pos.semiperimeter);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const tang = runGameLogic(slug, "tangency_check", {});
+  check(`${slug}/tangency_check: external and internal tangencies hold`,
+    tang.found === true && tang.external.every((e) => e.tangent === true));
+
+  const para = runGameLogic(slug, "parallelogram_check", {});
+  check(`${slug}/parallelogram_check: three outer circles share semiperimeter radius`,
+    para.found === true && para.radiusSpread === 0 && para.maxVertexError < 1e-6 && para.maxRadiusError < 1e-6);
+
+  const anti = runGameLogic(slug, "anticomplementary_check", {});
+  check(`${slug}/anticomplementary_check: O_k is midpoint of A_i A_j with ratio 2`,
+    anti.found === true && anti.edges.length === 3 &&
+    anti.edges.every((e) => e.midpointError < 1e-6 && Math.abs(e.sideRatio - 2) < 1e-6));
+
+  const deg = runGameLogic(slug, "picture", {
+    O1: { x: 100, y: 200 }, O2: { x: 200, y: 200 }, O3: { x: 300, y: 200 },
+  });
+  check(`${slug}: collinear centers report valid = false`, deg.valid === false);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, showNames: "yes" }, 1),
+    () => describePosition(slug, { ...saved, extra: 1 }, 1),
+    () => runGameLogic(slug, "picture", { unknown: 1 }),
+    () => runGameLogic(slug, "picture", { O1: { x: 0, y: 200 } }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Three Tangents Theorem II: circumcircle through A, B, X, tangent triangle EFW,
+// concurrency of AF, BE, WX at G (incircle, excircle, See-Saw parallel limit),
+// Ceva's theorem, collinear degeneracy and forged states.
+{
+  const slug = "three-tangents-2";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false &&
+    pos.valid === true && pos.role === "excircle" &&
+    pos.points.A.x === 148 && pos.points.A.y === 158 &&
+    pos.points.B.x === 261 && pos.points.B.y === 168 &&
+    pos.points.X.x === 217 && pos.points.X.y === 127 &&
+    pos.circle?.radius > 0 && pos.vertices?.E && pos.vertices?.F && pos.vertices?.W &&
+    pos.concurrencyPoint && pos.parallelPair === null && pos.concurrencyError < 1e-6 &&
+    pos.concurrencyCheck?.found === true && pos.concurrencyCheck.concurrent === true &&
+    pos.concurrencyCheck.seeSawLimit === false &&
+    pos.cevaCheck?.found === true && pos.cevaCheck.finiteTriangle === true &&
+    pos.cevaCheck.allTangentsEqual === true && pos.cevaCheck.internalTouchpoints === 1 &&
+    pos.cevaCheck.cevaHolds === true && Math.abs(pos.cevaCheck.signedProduct - 1) < 1e-6 &&
+    pos.roleCheck?.found === true && pos.roleCheck.role === "excircle" &&
+    pos.roleCheck.allArcsUnder180 === false && pos.roleCheck.allTangentsOrthogonal === true &&
+    pos.shown.showNames === true);
+
+  const opening = describePosition(slug, {
+    A: { x: 144, y: 158 }, B: { x: 261, y: 168 }, X: { x: 217, y: 127 }, showNames: true,
+  }, 1);
+  check(`${slug}: opening configuration is recognized`,
+    opening.openingPicture === true && opening.role === "excircle" &&
+    opening.concurrencyCheck.concurrent === true && opening.cevaCheck.cevaHolds === true);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const incArgs = { A: { x: 140, y: 120 }, B: { x: 260, y: 120 }, X: { x: 200, y: 240 } };
+  const incPic = runGameLogic(slug, "picture", incArgs);
+  const incCeva = runGameLogic(slug, "ceva_check", incArgs);
+  const incRole = runGameLogic(slug, "role_check", incArgs);
+  check(`${slug}: incircle configuration gives 3 internal touchpoints, Ceva +1 and G inside circle`,
+    incPic.valid === true && incPic.role === "incircle" && incPic.concurrencyError < 1e-6 &&
+    incCeva.finiteTriangle === true && incCeva.allTangentsEqual === true &&
+    incCeva.internalTouchpoints === 3 && incCeva.cevaHolds === true &&
+    incCeva.cevaRatios.EX_over_XF > 0 && incCeva.cevaRatios.FB_over_BW > 0 && incCeva.cevaRatios.WA_over_AE > 0 &&
+    incRole.role === "incircle" && incRole.allArcsUnder180 === true &&
+    incRole.gInsideCircle === true && incRole.allTangentsOrthogonal === true);
+
+  const parArgs = { A: { x: 130, y: 150 }, B: { x: 270, y: 150 }, X: { x: 200, y: 80 } };
+  const parConc = runGameLogic(slug, "concurrency_check", parArgs);
+  const parCeva = runGameLogic(slug, "ceva_check", parArgs);
+  check(`${slug}: See-Saw parallel limit keeps AF, BE, WX concurrent at G`,
+    parConc.found === true && parConc.role === "parallel" && parConc.parallelPair === "AB" &&
+    parConc.seeSawLimit === true && parConc.concurrent === true && parConc.maxError < 1e-6 &&
+    parCeva.found === true && parCeva.finiteTriangle === false && parCeva.parallelPair === "AB" &&
+    parCeva.allTangentsEqual === true && parCeva.tangentPairs.W === null && parCeva.cevaRatios === null);
+
+  const degArgs = { A: { x: 100, y: 150 }, B: { x: 200, y: 150 }, X: { x: 300, y: 150 } };
+  const degPic = runGameLogic(slug, "picture", degArgs);
+  const degConc = runGameLogic(slug, "concurrency_check", degArgs);
+  const degCeva = runGameLogic(slug, "ceva_check", degArgs);
+  const degRole = runGameLogic(slug, "role_check", degArgs);
+  check(`${slug}: collinear A, B, X report degenerate with nothing found`,
+    degPic.valid === false && degPic.role === "degenerate" &&
+    degPic.circle === null && degPic.concurrencyPoint === null &&
+    degConc.found === false && degCeva.found === false && degRole.found === false);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { A: saved.A, B: saved.B, showNames: true }, 1),
+    () => describePosition(slug, { ...saved, extra: 1 }, 1),
+    () => describePosition(slug, { ...saved, showNames: "yes" }, 1),
+    () => describePosition(slug, { ...saved, A: { x: 7, y: 158 } }, 1),
+    () => describePosition(slug, { ...saved, B: { x: 393, y: 168 } }, 1),
+    () => describePosition(slug, { ...saved, X: { x: 217, y: 293 } }, 1),
+    () => describePosition(slug, { ...saved, A: { x: 148, y: 158, z: 0 } }, 1),
+    () => runGameLogic(slug, "picture", { unknown: 1 }),
+    () => runGameLogic(slug, "picture", { A: { x: 0, y: 150 } }),
+    () => runGameLogic(slug, "concurrency_check", { showNames: 1 }),
+    () => runGameLogic(slug, "ceva_check", { X: "bad" }),
+    () => runGameLogic(slug, "role_check", { B: { x: 200, y: NaN } }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Three Tangents Ptolemy (Three Points Casey's Theorem): tangency at M,
+// Casey and Ptolemy identities, homothety/similitude, Power of a Point,
+// internal/external/point-circle and degenerate cases, and forged states.
+{
+  const slug = "three-tangents-ptolemy";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false && pos.valid === true && pos.reason === null &&
+    pos.tangency === "external" && pos.arc === "CA" && pos.opposite === "B" &&
+    pos.casey?.formula === "AB·CTc + BC·ATa = AC·BTb" &&
+    pos.caseyCheck?.bothHold === true && pos.caseyCheck.pointCircleCase === false &&
+    pos.similitudeCheck?.allValid === true && pos.similitudeCheck.sign === "+" &&
+    pos.powerOfPointCheck?.powerHolds === true && pos.powerOfPointCheck.ratiosLocked === true &&
+    pos.shown.showNames === true && pos.shown.showExtra === false);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const internal = runGameLogic(slug, "picture", { S: { x: 310, y: 210 }, showExtra: true });
+  check(`${slug}/picture: S inside (ABC) gives internal tangency and secant ratio < 1`,
+    internal.valid === true && internal.tangency === "internal" && internal.arc === "CA" &&
+    internal.ratios.secant < 1 && internal.ratios.tangent > 1 && internal.shown.showExtra === true);
+
+  const arcAB = runGameLogic(slug, "casey_check", { S: { x: 280, y: 420 } });
+  check(`${slug}/casey_check: dragging S across to arc AB switches the active identity`,
+    arcAB.found === true && arcAB.tangency === "external" && arcAB.arc === "AB" && arcAB.opposite === "C" &&
+    arcAB.casey.formula === "BC·ATa + AC·BTb = AB·CTc" && arcAB.bothHold === true);
+
+  const ptCircle = runGameLogic(slug, "casey_check", {
+    A: { x: 200, y: 150 }, B: { x: 360, y: 150 }, C: { x: 200, y: 310 }, S: { x: 360, y: 310 },
+  });
+  check(`${slug}/casey_check: S on (ABC) collapses (S) to point M and matches Ptolemy`,
+    ptCircle.found === true && ptCircle.tangency === "point" && ptCircle.pointCircleCase === true &&
+    ptCircle.bothHold === true && Math.abs(ptCircle.casey.lhs - ptCircle.ptolemy.lhs) < 1e-6);
+
+  const sim = runGameLogic(slug, "similitude_check", { S: { x: 310, y: 210 }, showExtra: true });
+  check(`${slug}/similitude_check: homothety at M holds for internal tangency`,
+    sim.found === true && sim.tangency === "internal" && sim.sign === "-" && sim.allValid === true);
+
+  const pop = runGameLogic(slug, "power_of_point_check", {});
+  check(`${slug}/power_of_point_check: AM·AA' = ATa^2 and locked chord-to-tangent ratio hold`,
+    pop.found === true && pop.powerHolds === true && pop.ratiosLocked === true &&
+    Math.abs(pop.expectedTangentRatio - Math.sqrt(pop.r / (pop.r + pop.rho))) < 1e-5);
+
+  const concentric = runGameLogic(slug, "casey_check", {
+    A: { x: 200, y: 150 }, B: { x: 360, y: 150 }, C: { x: 200, y: 310 }, S: { x: 280, y: 230 },
+  });
+  check(`${slug}: S at circumcenter O is reported as concentric`,
+    concentric.found === false && concentric.reason === "concentric");
+
+  const collinear = runGameLogic(slug, "similitude_check", {
+    A: { x: 100, y: 200 }, B: { x: 200, y: 200 }, C: { x: 300, y: 200 },
+  });
+  check(`${slug}: collinear A, B, C is reported as collinear`,
+    collinear.found === false && collinear.reason === "collinear");
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { A: saved.A, B: saved.B, C: saved.C }, 1),
+    () => describePosition(slug, { ...saved, S: { x: 0, y: 200 } }, 1),
+    () => describePosition(slug, { ...saved, showNames: "yes" }, 1),
+    () => describePosition(slug, { ...saved, showExtra: 1 }, 1),
+    () => describePosition(slug, { ...saved, extraField: true }, 1),
+    () => runGameLogic(slug, "picture", { unknown: 1 }),
+    () => runGameLogic(slug, "picture", { S: { x: 600, y: 200 } }),
+    () => runGameLogic(slug, "casey_check", { showExtra: "yes" }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Three Touching Circles: pairwise external or internal tangency, diameter DE || OP,
+// isosceles angle-chase proof, and forged states.
+{
+  const slug = "three-touching-circles";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false && pos.valid === true &&
+    pos.mode === "externally" && pos.externally === true);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const extDiam = runGameLogic(slug, "diameter_check", {});
+  const intDiam = runGameLogic(slug, "diameter_check", { externally: false });
+  check(`${slug}/diameter_check: DE is a diameter of S3 parallel to OP in both modes`,
+    extDiam.found === true && extDiam.errors.distQtoDE < 1e-6 && extDiam.errors.parallelDeg < 1e-5 &&
+    intDiam.found === true && intDiam.mode === "internally" && intDiam.errors.distQtoDE < 1e-6 && intDiam.errors.parallelDeg < 1e-5);
+
+  const iso = runGameLogic(slug, "isosceles_proof_check", {});
+  check(`${slug}/isosceles_proof_check: both isosceles angle pairs hold`,
+    iso.found === true && iso.pair1_OBC_QBE.holds === true && iso.pair2_PAC_QAD.holds === true);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, externally: "yes" }, 1),
+    () => describePosition(slug, { ...saved, extra: 1 }, 1),
+    () => runGameLogic(slug, "picture", { unknown: 1 }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Through Circumcenter: line MN through circumcenter O, midpoints R of BN and S of CM,
+// angle ROS = angle BAC (or supplement), factor-2 homotheties, Pascal point K, and forged states.
+{
+  const slug = "through-circumcenter";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false && pos.valid === true && pos.lineValid === true);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const ang = runGameLogic(slug, "angle_check", {});
+  check(`${slug}/angle_check: angle ROS equals angle BAC on opening acute triangle`,
+    ang.found === true && ang.equalAngles === true && ang.holds === true && ang.angleDiffDeg < 1e-5);
+
+  const hom = runGameLogic(slug, "homothety_check", {});
+  check(`${slug}/homothety_check: OR = NBt/2 and OS = MCt/2`,
+    hom.found === true && Math.abs(hom.lengths.NBt - 2 * hom.lengths.OR) < 1e-5 &&
+    Math.abs(hom.lengths.MCt - 2 * hom.lengths.OS) < 1e-5);
+
+  const pas = runGameLogic(slug, "pascal_check", {});
+  check(`${slug}/pascal_check: Pascal point K lies on the circumcircle`,
+    pas.found === true && pas.kOnCircumcircle === true && pas.kOnCircleError < 1e-5);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, showNames: 1 }, 1),
+    () => describePosition(slug, { ...saved, extra: true }, 1),
+    () => runGameLogic(slug, "picture", { unknown: 1 }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Through Orthocenter: reflections Pa, Pb, Pc of circumcircle point P across triangle sides
+// pass through orthocenter H; Simson line bisects PH; proof angles and forged states.
+{
+  const slug = "through-orthocenter";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false && pos.valid === true &&
+    pos.circle?.radius === 60);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const col = runGameLogic(slug, "collinearity_check", {});
+  check(`${slug}/collinearity_check: Simson and reflection lines are collinear and parallel`,
+    col.found === true && col.simsonLine.collinear === true && col.reflectionLine.collinear === true && col.parallel === true);
+
+  const ang = runGameLogic(slug, "proof_angles_check", {});
+  check(`${slug}/proof_angles_check: all four directed proof angles match`,
+    ang.found === true && ang.allFourEqual === true && ang.kbOnCircumcircle === true);
+
+  const half = runGameLogic(slug, "halved_segment_check", {});
+  check(`${slug}/halved_segment_check: Simson line bisects PH at T`,
+    half.found === true && half.bisected === true && half.halfDiff < 1e-5);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, showSimson: "yes" }, 1),
+    () => describePosition(slug, { ...saved, extra: 1 }, 1),
+    () => runGameLogic(slug, "picture", { unknown: 1 }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Toothpick Construction of a Square: 16 equal toothpicks, mirror symmetry across perpendicular
+// at A giving right angle BAJ = BAK = 90 degrees, square BAKL, and forged states.
+{
+  const slug = "toothpick-construction";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false && pos.valid === true && pos.onSegmentAB === true);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const sym = runGameLogic(slug, "symmetry_check", { coefC: 0.7 });
+  check(`${slug}/symmetry_check: angle BAJ = BAK = 90 while BAI != 90`,
+    sym.found === true && sym.anglesDeg.BAJ === 90 && sym.anglesDeg.BAK === 90 &&
+    sym.anglesDeg.EAH === 180 && sym.anglesDeg.BAI > 120);
+
+  const tp = runGameLogic(slug, "toothpicks_check", {});
+  check(`${slug}/toothpicks_check: all 16 toothpicks have equal length 120 and BAKL is a square`,
+    tp.found === true && tp.toothpickCount === 16 && tp.allEqualLength === true && tp.squareBAKL.isSquare === true);
+
+  const sp = runGameLogic(slug, "special_positions", {});
+  check(`${slug}/special_positions: special positions list covers opening and midpoint`,
+    sp.radius === 120 && Array.isArray(sp.cases) && sp.cases.length >= 2);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, showNames: 1 }, 1),
+    () => describePosition(slug, { ...saved, extra: true }, 1),
+    () => runGameLogic(slug, "picture", { unknown: 1 }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Rotating Top Illusion (Benham's top): quantized radius, Variant 1 vs Variant 2 ring layouts,
+// Slow/Fast angular velocity, complementary solid sector 360 - 4*opening, and forged states.
+{
+  const slug = "top-illusion";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false &&
+    pos.state?.variant === 2 && pos.geometry?.arcCount === 16 && pos.geometry?.radius === 160);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const cmp = runGameLogic(slug, "compare_variants", { opening: 45 });
+  check(`${slug}/compare_variants: both variants cover all 16 rings once`,
+    cmp.variant1.allSixteenRingsCoveredOnce === true && cmp.variant2.allSixteenRingsCoveredOnce === true);
+
+  const tim = runGameLogic(slug, "timing", { fast: true });
+  check(`${slug}/timing: Fast speed is pi/9 per 10 ms (~5.56 Hz)`,
+    tim.selected.fast === true && tim.selected.periodMs === 10 && Math.abs(tim.selected.hz - 50 / 9) < 1e-4);
+
+  const eff = runGameLogic(slug, "opening_effect", { opening: 90 });
+  check(`${slug}/opening_effect: 90-degree opening eliminates solid sector`,
+    eff.current.solidSectorDeg === 0 && eff.current.solidSectorVisible === false);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, variant: 3 }, 1),
+    () => describePosition(slug, { ...saved, extra: 1 }, 1),
+    () => runGameLogic(slug, "picture", { unknown: 1 }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Touching Circles: cyclic linear system r_i + r_{i+1} = a_i, odd/even parity split,
+// 1-parameter family shift, Pitot quadrilateral concyclicity, and forged states.
+{
+  const slug = "touching-circles";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false && pos.n === 3 && pos.parity === "odd");
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const tang = runGameLogic(slug, "tangency_check", {});
+  check(`${slug}/tangency_check: odd N=3 closes with zero gap`,
+    tang.n === 3 && tang.allEdgesExact === true && tang.closingError < 1e-6);
+
+  const fam = runGameLogic(slug, "parity_family", { n: 4, x: 30, x2: 80 });
+  check(`${slug}/parity_family: even N=4 shifts radii by +delta/-delta`,
+    fam.n === 4 && fam.systemDeterminant === 0 && fam.alternatingShiftHolds === true);
+
+  const pitot = runGameLogic(slug, "pitot_check", {
+    V: [{ x: 140, y: 90 }, { x: 260, y: 90 }, { x: 260, y: 210 }, { x: 140, y: 210 }], x: 45,
+  });
+  check(`${slug}/pitot_check: Pitot square has concyclic touchpoints`,
+    pitot.applicable === true && pitot.isPitot === true && pitot.touchpointsCircle.concyclic === true);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, n: 2 }, 1),
+    () => describePosition(slug, { ...saved, extra: 1 }, 1),
+    () => runGameLogic(slug, "picture", { unknown: 1 }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Touching Circles and Concurrency: circles through altitude-foot pairs internally tangent
+// to circumcircle at A', B', C', concurrency of AA', BB', CC' at P and HaA', HbB', HcC' at K
+// on the Euler line, and forged states.
+{
+  const slug = "touching-circles-and-concurrency";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false && pos.valid === true && pos.isAcute === true);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const tang = runGameLogic(slug, "tangency_check", { snap: true });
+  check(`${slug}/tangency_check: snapped acute triangle has all three circles touching`,
+    tang.found === true && tang.isAcute === true && tang.allTouching === true && tang.touchCount === 3);
+
+  const ceva = runGameLogic(slug, "ceva_concurrency_check", { snap: true });
+  check(`${slug}/ceva_concurrency_check: AA', BB', CC' concur at P`,
+    ceva.found === true && ceva.exactConcurrent === true && ceva.exactConcurrencyP.spread < 1e-6);
+
+  const eul = runGameLogic(slug, "euler_line_check", { snap: true });
+  check(`${slug}/euler_line_check: HaA', HbB', HcC' concur at K on the Euler line`,
+    eul.found === true && eul.kConcurrent === true && eul.exactConcurrencyK.spread < 1e-6);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, showNames: "yes" }, 1),
+    () => describePosition(slug, { ...saved, extra: 1 }, 1),
+    () => runGameLogic(slug, "picture", { unknown: 1 }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);

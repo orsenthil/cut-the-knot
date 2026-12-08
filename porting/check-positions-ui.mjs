@@ -1760,6 +1760,20 @@ const GAMES = {
     await page.check("#angleBox");
     await page.check("#hintBox");
   },
+  "three-tangent-circles": (page) => dragFirstHandle(page),
+  "three-tangents-2": (page) => dragFirstHandle(page),
+  "three-tangents-ptolemy": (page) => dragFirstHandle(page),
+  "three-touching-circles": (page) => dragFirstHandle(page),
+  "through-circumcenter": (page) => dragFirstHandle(page),
+  "through-orthocenter": (page) => dragFirstHandle(page),
+  "toothpick-construction": (page) => dragFirstHandle(page),
+  "top-illusion": async (page) => {
+    await page.check('input[name="variant"][value="2"]');
+    await page.locator("#board").focus();
+    await page.keyboard.press("ArrowRight");
+  },
+  "touching-circles": (page) => dragFirstHandle(page),
+  "touching-circles-and-concurrency": (page) => dragFirstHandle(page),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */
