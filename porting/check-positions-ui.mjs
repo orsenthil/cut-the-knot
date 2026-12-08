@@ -1716,6 +1716,16 @@ const GAMES = {
   "sym-2antiparallel": (page) => dragFirstHandle(page),
   "sym-antiparallel": (page) => dragFirstHandle(page),
   symmedian: (page) => dragFirstHandle(page),
+  "symmedian-altitude": (page) => dragFirstHandle(page),
+  "symmetry-in-circle": (page) => dragFirstHandle(page),
+  "tangent-and-chord": (page) => dragFirstHandle(page),
+  "tangent-and-equilateral-triangle": (page) => dragFirstHandle(page),
+  "tangent-and-secant": (page) => dragFirstHandle(page),
+  "tangent-cups": (page) => dragFirstHandle(page),
+  "tangent-geo-mean": (page) => dragFirstHandle(page),
+  "tangent-lines-and-circles": (page) => dragFirstHandle(page),
+  "tangents-and-diagonals": (page) => dragFirstHandle(page),
+  "tangent-to-ellipse": (page) => dragFirstHandle(page),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */

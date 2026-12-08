@@ -1168,6 +1168,16 @@ const CORE_GLOBALS = {
   "sym-2antiparallel/sym-2antiparallel-core.js": ["Sym2antiparallelCore"],
   "sym-antiparallel/sym-antiparallel-core.js": ["SymAntiparallelCore"],
   "symmedian/symmedian-core.js": ["SymmedianCore"],
+  "symmedian-altitude/symmedian-altitude-core.js": ["SymmedianAltitudeCore"],
+  "symmetry-in-circle/symmetry-in-circle-core.js": ["SymmetryInCircleCore"],
+  "tangent-and-chord/tangent-and-chord-core.js": ["TangentAndChordCore"],
+  "tangent-and-equilateral-triangle/tangent-and-equilateral-triangle-core.js": ["TangentAndEquilateralTriangleCore"],
+  "tangent-and-secant/tangent-and-secant-core.js": ["TangentAndSecantCore"],
+  "tangent-cups/tangent-cups-core.js": ["TangentCupsCore"],
+  "tangent-geo-mean/tangent-geo-mean-core.js": ["TangentGeoMeanCore"],
+  "tangent-lines-and-circles/tangent-lines-and-circles-core.js": ["TangentLinesAndCirclesCore"],
+  "tangent-to-ellipse/tangent-to-ellipse-core.js": ["TangentToEllipseCore"],
+  "tangents-and-diagonals/tangents-and-diagonals-core.js": ["TangentsAndDiagonalsCore"],
 };
 
 const games = [];
