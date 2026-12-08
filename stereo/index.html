@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stereo &mdash; coolmaths</title>
+<meta name="description" content="A square of random dots hides a shape in depth. Relax your eyes, as if looking far behind the screen: what floats out, and how do two copies of each dot do it?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/stereo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Stereo">
+<meta property="og:description" content="A square of random dots hides a shape in depth. Relax your eyes, as if looking far behind the screen: what floats out, and how do two copies of each dot do it?">
+<meta property="og:url" content="https://coolmaths.ai/stereo/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 22rem; padding: 0.5rem; }
+  #canvas { display: block; width: 100%; height: auto; }
+  .controls { align-items: center; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.5rem; }
+  .controls select { min-height: 2.5rem; font: inherit; }
+  .controls fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.6rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+  .controls legend { padding: 0; margin-right: 0.2rem; }
+  .controls select { max-width: 100%; }
+</style>
+</head>
+<body data-game="stereo" data-kind="demo">
+<main id="main">
+  <h1>Stereo</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#algorithms">Algorithms</a><a class="tag" href="../index.html#coordinates">Coordinates</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture to explore: a square of random dots hides a shape that floats out of the page if you look at it the right way.<br>
+    <strong>How to play:</strong> Look at the two guide dots above the picture and let your eyes drift apart, as if gazing far behind the screen, until a third dot appears between them. Keep that gaze and look down at the dots.
+  </div>
+
+  <div id="stage" class="stage">
+    <canvas id="canvas" width="300" height="340"
+            aria-label="A square of random black dots. Looked at with the eyes relaxed so that they point straight ahead, it shows a hidden shape in depth. Two blue guide dots sit above it."></canvas>
+  </div>
+
+  <div class="controls">
+    <label>Shape
+      <select id="shapeSel">
+        <option value="circle">Circle</option><option value="square">Square</option>
+        <option value="rombus">Rombus</option><option value="disks">Disks</option>
+        <option value="shear">Shear</option><option value="house">House</option>
+        <option value="28">28</option><option value="USA">USA</option>
+      </select>
+    </label>
+    <label>Pixel size
+      <select id="sizeSel">
+        <option>1</option><option>2</option><option>3</option><option>4</option>
+        <option>5</option><option>6</option><option>7</option>
+      </select>
+    </label>
+    <fieldset>
+      <legend>Pixel shape</legend>
+      <label><input type="radio" name="dotShape" value="square"> Square</label>
+      <label><input type="radio" name="dotShape" value="circle" checked> Circle</label>
+    </fieldset>
+    <label><input id="mapBox" type="checkbox"> Show the hidden shape</label>
+    <button id="newBtn" type="button" class="primary">New dots</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The picture contains no shape at all: it is only dots, with no outline anywhere. Yet two eyes find a shape in it. The trick is that the dots repeat, and how far apart the repeats are depends on how far away the shape should look.</p>
+
+      <h2>Two lines of sight</h2>
+      <p>Put the eyes <code>E</code> apart and the page a distance <code>D</code> in front of them. A point a distance <code>d</code> behind the page is seen along two lines, one from each eye. By <a class="wiki-term" data-wiki="Similar_triangles" href="https://en.wikipedia.org/wiki/Similar_triangles" target="_blank" rel="noopener">similar triangles</a> these lines cut the page <code>s = E &middot; d / (D + d)</code> apart. So to make you see a point at depth <code>d</code>, draw the same dot twice, <code>s</code> apart: the left eye picks one copy and the right eye the other.</p>
+
+      <h2>The applet's depth rule</h2>
+      <p>The applet gives every spot of the hidden picture a depth <code>z</code> from 0 (far) to 1 (near) and puts that spot <code>(1 &minus; z/3)&middot;D</code> behind the page. The two copies of a dot are then</p>
+      <blockquote><code>s(z) = (1 &minus; z/3) E / (2 &minus; z/3)</code>, with <code>E</code> = 2.5 &times; 72 = 180 pixels</blockquote>
+      <p>apart: 90 pixels for the far background (<code>z</code> = 0) and 72 for the shape (<code>z</code> = 1). Nearer things get closer copies, which is why the guide dots are 90 pixels apart. The logic test draws the two lines of sight and confirms the formula.</p>
+
+      <h2>Making the dots agree</h2>
+      <p>Each row is made on its own. Every spot says &ldquo;the dot at <code>x &minus; s/2</code> must equal the dot at <code>x + s/2</code>&rdquo;. These demands can chain (a dot may have to match two others), so the program links them into groups of dots that must all look alike. Then it goes from right to left: a dot that is not in anyone's group gets a random colour, and every other dot copies the one it is linked to. The test checks that every demand is met in every row of every shape and pixel size, and that a flat picture repeats exactly every <code>round(90 / pixel size)</code> cells.</p>
+      <p>The applet leaves out the test for parts of the scene that hide one another, which fuller versions of the method include; the shapes here are simple enough that it is not missed.</p>
+
+      <h2>What was changed</h2>
+      <p>The applet drew &ldquo;28&rdquo; and &ldquo;USA&rdquo; with the computer's own Arial letters and read the picture back, so they looked different on each machine; here they are drawn from strokes. Its dots were new at every redraw; here they change when you press New dots. The picture size is fixed at 300 pixels. &ldquo;Show the hidden shape&rdquo; and the guide dots are new. The cut-the-knot page itself says only &ldquo;Single Image Stereograms&rdquo; and points to an explanation, so it makes no claim to check.</p>
+
+      <p class="tip">Try pixel size 1, then 7, with the same shape. Which is easier to see, and why? Then show the hidden shape and look at the dots again.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Stereo.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="stereo-core.js"></script>
+<script src="stereo.js"></script>
+</body>
+</html>
