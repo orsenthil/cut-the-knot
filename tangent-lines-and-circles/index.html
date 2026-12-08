@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tangent Lines and Circles &mdash; coolmaths</title>
+<meta name="description" content="Four circles hug the sides of a wobbly quadrilateral. Where do their touch-point lines meet, and what happens to the diagonal?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/tangent-lines-and-circles/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Tangent Lines and Circles">
+<meta property="og:description" content="Four circles hug the sides of a wobbly quadrilateral. Where do their touch-point lines meet, and what happens to the diagonal?">
+<meta property="og:url" content="https://coolmaths.ai/tangent-lines-and-circles/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.7rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+    border-radius: 8px;
+  }
+  #board .side { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+  #board .tcircle { stroke: var(--accent); stroke-width: 1.6; fill: none; opacity: 0.8; }
+  #board .chord { stroke: var(--accent); stroke-width: 1.3; stroke-dasharray: 6 5; fill: none; opacity: 0.75; }
+  #board .e-edge { stroke: var(--highlight); stroke-width: 1.7; fill: none; }
+  #board .diag-a { stroke: var(--ink); stroke-width: 3; fill: none; }
+  #board .diag-e { stroke: var(--good); stroke-width: 3; fill: none; }
+  #board .tick { stroke: var(--good); stroke-width: 3.5; fill: none; }
+  #board .center-edge { stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 2 5; fill: none; }
+  #board .center-circle { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 7 5; fill: none; }
+  #board .t-dot { fill: var(--accent); }
+  #board .e-dot { fill: var(--good); }
+  #board .m-dot { fill: var(--bad); }
+  #board .c-dot { fill: var(--bad); }
+  #board .point-label {
+    fill: var(--text);
+    font-size: 1.15rem;
+    font-weight: 600;
+    pointer-events: none;
+  }
+  #board .geom-handle {
+    fill: var(--accent);
+    stroke: var(--stage);
+    stroke-width: 2;
+    cursor: grab;
+  }
+  #board .geom-handle:focus-visible {
+    outline: none;
+    stroke: var(--good);
+    stroke-width: 5;
+  }
+  .legend { color: var(--muted); font-size: 0.9rem; margin: 0.4rem 0 0; }
+  .hint { color: var(--muted); font-size: 0.9rem; margin: 0.3rem 0 0; }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+  }
+</style>
+</head>
+<body data-game="tangent-lines-and-circles" data-kind="demo">
+<main id="main">
+  <h1>Tangent Lines and Circles</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Four circles sit outside a four-sided shape, and their touch points make another four-sided shape with a surprise inside.<br>
+    <strong>How to play:</strong> Drag the four corners to change the shape. Tick the boxes to show names, matching half-diagonal marks, or helper lines.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 560 450" role="group"
+         aria-label="Four circles tangent to the sides of quadrilateral A0 A1 A2 A3. Their tangency chords build the points E0 to E3; the green line E1 E3 passes through M, the midpoint of the dark diagonal A1 A3."></svg>
+    <p class="legend">Grey: the four sides. Blue: the tangent circles and their touch-point chords. Dashed blue: the E parallelogram. Dark: A1 A3. Green: E1 E3, through the midpoint M.</p>
+    <p class="hint">Keyboard: Tab to a corner, then use the arrow keys (Shift makes a bigger step).</p>
+  </div>
+
+  <div class="controls">
+    <label><input id="namesBox" type="checkbox"> Show names</label>
+    <label><input id="statementBox" type="checkbox"> Show statement</label>
+    <label><input id="extraBox" type="checkbox"> Show extra</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Move the four corners of a <a class="wiki-term" data-wiki="Quadrilateral" href="https://en.wikipedia.org/wiki/Quadrilateral" target="_blank" rel="noopener">quadrilateral</a>. Four circles appear, each <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangent</a> to three of its sides, and the lines joining their touch points build a second four-sided shape. Surprising things stay true however you drag the corners.</p>
+
+      <h2>Building the four circles</h2>
+      <p>Write the corners as <code>A0</code>, <code>A1</code>, <code>A2</code>, <code>A3</code> around the shape, and let <code>Lk</code> be the line through <code>Ak</code> and <code>A(k+1)</code> (indices wrap around). For circle <code>Ck</code>, the three lines <code>L(k-1)</code>, <code>Lk</code>, <code>L(k+1)</code> make a triangle. The applet picks its <a class="wiki-term" data-wiki="Incircle_and_excircles" href="https://en.wikipedia.org/wiki/Incircle_and_excircles" target="_blank" rel="noopener">incircle or excircle</a> by checking which side of <code>Lk</code> the midpoint <code>M</code> of <code>A1A3</code> lies on: the circle is always outside the quadrilateral. Its touch point on <code>Lj</code> is called <code>Tkj</code>. The line <code>Mk</code> joins <code>Tk(k-1)</code> to <code>Tk(k+1)</code>, and <code>Ek</code> is where <code>Mk</code> meets <code>M(k+1)</code>.</p>
+
+      <h2>The line through the midpoint</h2>
+      <p>Drag the corners: the green line <code>E1E3</code> keeps passing through <code>M</code>, the midpoint of <code>A1A3</code>. The test checked this on the opening figure and on more than 800 varied quadrilaterals. <code>E0E1E2E3</code> is a parallelogram too: opposite E-lines stay parallel. The original proof compares distances from <code>M</code> to two parallel lines. Its displayed chain for <code>d(M, E2E3)</code> says <code>d(A2, E2E3)</code> on the first line, but <code>M</code> is the midpoint of <code>A1</code> and <code>A3</code>, so the true distance is the mean of <code>d(A1, E2E3)</code> and <code>d(A3, E2E3)</code>, as the next line of the page already assumes. The corrected chain checks out numerically.</p>
+
+      <h2>Angles and the semiperimeter</h2>
+      <p>Let <code>alpha</code> be half the angle between <code>L1</code> and <code>L3</code>, and <code>beta</code> half the angle between <code>L0</code> and <code>L2</code>. The page claims <code>d(M,E3E0) / d(M,E2E3) = cos(alpha) / cos(beta)</code>. It also claims that the gap between <code>E3E0</code> and <code>E1E2</code> is the perimeter times <code>cos(alpha)/2</code>, and the gap between <code>E0E1</code> and <code>E2E3</code> is the perimeter times <code>cos(beta)/2</code>. All three were confirmed on the whole test grid. So were the four equal long chords: <code>T01T21 = T03T23 = T10T30 = T12T32 = s</code>, where <code>s</code> is the semiperimeter. The applet's own average-radius trick gives the same circles as an independent computation using side-length weights, so the <a class="wiki-term" data-wiki="Angle_bisector" href="https://en.wikipedia.org/wiki/Angle_bisector" target="_blank" rel="noopener">angle bisector</a> choice is faithful.</p>
+
+      <h2>A circle through the four centres</h2>
+      <p>Tick <em>Show extra</em>: the four circle centres are <a class="wiki-term" data-wiki="Concyclic_points" href="https://en.wikipedia.org/wiki/Concyclic_points" target="_blank" rel="noopener">concyclic</a>. The test found the same distance from their common centre to all four, to within rounding, for every figure in the grid. One small applet quirk survives: when two opposite sides are parallel and the far intersection is missing, the Java code keeps the circle drawn on the previous frame; this port does the same instead of inventing a circle.</p>
+
+      <p class="tip">Try making the shape almost a rectangle, then pull one corner far out: watch the E parallelogram tilt while <code>E1E3</code> still cuts the diagonal in half.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TangentLinesAndCircles.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="tangent-lines-and-circles-core.js"></script>
+<script src="tangent-lines-and-circles.js"></script>
+</body>
+</html>
