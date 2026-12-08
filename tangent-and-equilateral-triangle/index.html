@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tangent and Equilateral Triangle &mdash; coolmaths</title>
+<meta name="description" content="Two circles fit against an equilateral triangle and a line through its top corner. Does their combined size stay the same as you swing the line?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/tangent-and-equilateral-triangle/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Tangent and Equilateral Triangle">
+<meta property="og:description" content="Two circles fit against an equilateral triangle and a line through its top corner. Does their combined size stay the same as you swing the line?">
+<meta property="og:url" content="https://coolmaths.ai/tangent-and-equilateral-triangle/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+    border-radius: 8px;
+  }
+  #board .tri-edge { stroke: var(--ink); stroke-width: 2; fill: none; }
+  #board .base-line { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+  #board .moving-line { stroke: var(--ink); stroke-width: 1.8; stroke-dasharray: 7 4; fill: none; }
+  #board .circle-a { stroke: var(--accent); stroke-width: 2.2; fill: none; }
+  #board .circle-b { stroke: var(--good); stroke-width: 2.2; fill: none; }
+  #board .stmt-line { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; fill: none; }
+  #board .stmt-marker { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+  #board .hint-thin-a { stroke: var(--accent); stroke-width: 1.2; fill: none; }
+  #board .hint-thin-b { stroke: var(--good); stroke-width: 1.2; fill: none; }
+  #board .hint-thick-a { stroke: var(--accent); stroke-width: 3.2; fill: none; }
+  #board .hint-thick-b { stroke: var(--good); stroke-width: 3.2; fill: none; }
+  #board .hint-side-a { stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 3 3; fill: none; }
+  #board .hint-side-b { stroke: var(--good); stroke-width: 1.6; stroke-dasharray: 3 3; fill: none; }
+  #board .hint-base { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 3 3; fill: none; }
+  #board .vertex-dot { fill: var(--ink); }
+  #board .dot-a { fill: var(--accent); }
+  #board .dot-b { fill: var(--good); }
+  #board .point-label {
+    fill: var(--text);
+    font-size: 0.95rem;
+    font-weight: 600;
+    pointer-events: none;
+  }
+  #board .geom-handle {
+    fill: var(--accent);
+    stroke: var(--stage);
+    stroke-width: 2;
+    cursor: grab;
+  }
+  #board .geom-handle:focus-visible {
+    outline: none;
+    stroke: var(--good);
+    stroke-width: 5;
+  }
+  .legend, .hint {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 0.4rem 0 0;
+  }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+  }
+</style>
+</head>
+<body data-game="tangent-and-equilateral-triangle" data-kind="demo">
+<main id="main">
+  <h1>Tangent and Equilateral Triangle</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> A triangle with three equal sides, a line through its top corner and two circles that touch the line; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag the grey dot to swing the line around the top corner. Tick the boxes to show names, helper lines or radii.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 500 300" role="group"
+         aria-label="An equilateral triangle ABC with a dashed line through C and a draggable point P. A blue circle touches the line, AC and the base; a green circle touches the line, BC and the base."></svg>
+    <p class="legend">Blue belongs to the circle by A, green to the circle by B. The dashed guides and the marks at the left appear when you ask for the statement.</p>
+    <p class="hint">Keyboard: Tab to the grey dot, then use the arrow keys (Shift makes a bigger step).</p>
+  </div>
+
+  <div class="controls">
+    <label><input id="namesBox" type="checkbox" checked> Show names</label>
+    <label><input id="hintBox" type="checkbox" checked> Show hint</label>
+    <label><input id="stmtBox" type="checkbox"> Show statement</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This is an old <a class="wiki-term" data-wiki="Sangaku" href="https://en.wikipedia.org/wiki/Sangaku" target="_blank" rel="noopener">sangaku</a> from 1885. An <a class="wiki-term" data-wiki="Equilateral_triangle" href="https://en.wikipedia.org/wiki/Equilateral_triangle" target="_blank" rel="noopener">equilateral triangle</a> sits above a straight line; another line can swing about its top corner. Two circles fit into the corners. What could stay the same as the line turns?</p>
+
+      <h2>Equal lengths from one point</h2>
+      <p>Let every side of the triangle have length <code>s</code>. The blue circle touches the base at <code>K</code> and the side <code>AC</code> at <code>M</code>; put <code>x = AK = AM</code>. Two <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangent</a> segments drawn from the same point have equal lengths, which is why those two pieces match. The green circle gives <code>y = BL = BN</code>. The angle at <code>A</code> is 60°, so the centre of the blue circle, <code>A</code> and <code>K</code> form a 30-60-90 triangle: <code>r_a = &radic;3 · x</code>. The same at <code>B</code> gives <code>r_b = &radic;3 · y</code>. The logic test checked both formulas at thousands of positions, including lines that cut the base.</p>
+
+      <h2>Why the sum is the height</h2>
+      <p>The base and the swinging line are two common tangent lines to the circles, so the stretches between their points of contact are equal: <code>KL = ST</code>. The page then reads them two ways: <code>ST = (s - x) + (s - y)</code> and <code>KL = x + s + y</code>. Setting them equal gives <code>x + y = s/2</code>, and therefore</p>
+      <blockquote><code>r_a + r_b = &radic;3 (x + y) = &radic;3/2 · s = h</code></blockquote>
+      <p>Here <code>h</code> is the height of the triangle. The test swept a full turn of the line and confirmed every step of this chain whenever the line meets the base <em>outside</em> the triangle: <code>x + y = s/2</code>, <code>r_a + r_b = h</code>, <code>CM = CS = s - x</code> and <code>CN = CT = s - y</code>.</p>
+
+      <h2>A sentence the page should have added</h2>
+      <p>The page says <code>l</code> is "any line through <code>C</code>". That is too broad. Swing the line so it cuts the base <em>between</em> <code>A</code> and <code>B</code>: one of <code>K</code> and <code>L</code> now lands on the base itself rather than on its extension. <code>KL = ST</code> is still true, but <code>KL = x + s + y</code> is not, so <code>x + y</code> and <code>r_a + r_b</code> change. For instance, a vertical line through <code>C</code> gives a sum of about 155.9 when the height is 90. The test checked that the sum equals the height for every line meeting the base outside, and differs when the line cuts it. This port keeps the applet's own choice of circles in both cases; it only makes the exception explicit in the status line.</p>
+
+      <p class="tip">Tick "Show statement" and drag the grey dot across the middle of the base: watch one of the two height marks jump as a tangency point crosses an end of the base.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TangentAndEquilateralTriangle.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="tangent-and-equilateral-triangle-core.js"></script>
+<script src="tangent-and-equilateral-triangle.js"></script>
+</body>
+</html>
