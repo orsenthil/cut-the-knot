@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Through Orthocenter &mdash; coolmaths</title>
+<meta name="description" content="Reflect a point on a triangle's circumcircle across all three sides. Why do the three reflected points always line up right through the orthocenter?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/through-orthocenter/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Through Orthocenter">
+<meta property="og:description" content="Reflect a point on a triangle's circumcircle across all three sides. Why do the three reflected points always line up right through the orthocenter?">
+<meta property="og:url" content="https://coolmaths.ai/through-orthocenter/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; margin: 0 auto; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .circumcircle { fill: none; stroke: var(--muted); stroke-width: 1.5; opacity: 0.75; }
+  #board .triangle-edge { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
+  #board .ext-seg { stroke: var(--muted); stroke-width: 1.1; stroke-dasharray: 3 3; opacity: 0.6; }
+  #board .perp-seg { stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 4 3; opacity: 0.8; }
+  #board .altitude-seg { stroke: var(--accent); stroke-width: 1.3; stroke-dasharray: 5 3; opacity: 0.75; }
+  #board .reflection-line { stroke: var(--good); stroke-width: 2.4; stroke-linecap: round; }
+  #board .simson-line { stroke: var(--accent); stroke-width: 2.1; stroke-linecap: round; }
+  #board .halved-seg { stroke: var(--bad); stroke-width: 1.9; }
+  #board .tick-mark { stroke: var(--bad); stroke-width: 1.8; stroke-linecap: round; }
+  #board .hint-seg { stroke: var(--bad); stroke-width: 1.5; opacity: 0.85; }
+  #board .hint-arc { fill: none; stroke: var(--bad); stroke-width: 1.5; opacity: 0.9; }
+  #board .dot { stroke: var(--stage); stroke-width: 1.3; }
+  #board .dot-foot { fill: var(--accent); }
+  #board .dot-refl { fill: var(--good); }
+  #board .dot-ortho { fill: var(--bad); }
+  #board .dot-mid { fill: var(--accent); }
+  #board .dot-hint { fill: var(--bad); }
+  #board .pt-label { font-size: 12px; font-weight: 650; text-anchor: middle; pointer-events: none; }
+  #board .vertex-label { fill: var(--text); }
+  #board .p-label { fill: var(--bad); }
+  #board .ortho-label { fill: var(--bad); }
+  #board .mid-label { fill: var(--accent); }
+  #board .aux-label { fill: var(--muted); }
+  #board .refl-label { fill: var(--good); }
+  #board .hint-label { fill: var(--bad); }
+  #board .geom-handle { stroke: var(--stage); stroke-width: 2.4; cursor: grab; }
+  #board .vertex-handle { fill: var(--accent); }
+  #board .p-handle { fill: var(--bad); }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 4.5; }
+  .check-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 0.9rem; }
+  .check-row label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .check-row input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
+  .controls { justify-content: center; }
+</style>
+</head>
+<body data-game="through-orthocenter" data-kind="demo">
+<main id="main">
+  <h1>Through Orthocenter</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag the three blue triangle corners or the red point around the circle and watch the three reflected green dots stay on one straight line through the triangle's height meeting point. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag any coloured dot around the circle, or focus it and use the arrow keys. Tick the boxes to show the labels, altitudes, Simson line, halved segment, or proof hint, or press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Triangle ABC and point P on a circle, with the reflections of P across the three sides lying on a green line through the orthocenter H. Drag A, B, C, or P around the circle."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="check-row">
+      <label><input id="nameBox" type="checkbox"> names</label>
+      <label><input id="altitudesBox" type="checkbox"> altitudes</label>
+      <label><input id="simsonBox" type="checkbox"> simson</label>
+      <label><input id="halvedBox" type="checkbox"> halved segment</label>
+      <label><input id="hintBox" type="checkbox"> hint</label>
+    </div>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset all points and checkboxes">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Pick any point <code>P</code> on the <a class="wiki-term" data-wiki="Circumcircle" href="https://en.wikipedia.org/wiki/Circumcircle" target="_blank" rel="noopener">circumcircle</a> of triangle <code>ABC</code> and reflect <code>P</code> across all three side lines to get <code>Pa</code>, <code>Pb</code>, and <code>Pc</code>. Those three reflections always lie on a single straight line &mdash; and that line always passes through the <a class="wiki-term" data-wiki="Orthocenter" href="https://en.wikipedia.org/wiki/Orthocenter" target="_blank" rel="noopener">orthocenter</a> <code>H</code> of triangle <code>ABC</code>. (The original cut-the-knot page calls this <em>Reflections of a Point on the Circumcircle</em>, citing Coxeter &amp; Greitzer and Honsberger; it has a minor typo saying &ldquo;circumcenter&rdquo; where it means &ldquo;circumcircle&rdquo;.)</p>
+
+      <h2>From the Simson line by doubling</h2>
+      <p>Drop perpendiculars from <code>P</code> to the three side lines <code>BC</code>, <code>AC</code>, and <code>AB</code>, landing at feet <code>Ta</code>, <code>Tb</code>, and <code>Tc</code>. Because <code>P</code> lies on the circumcircle of <code>ABC</code>, those three feet are always collinear on the <a class="wiki-term" data-wiki="Simson_line" href="https://en.wikipedia.org/wiki/Simson_line" target="_blank" rel="noopener">Simson line</a> of <code>P</code>.</p>
+      <p>Each reflection simply doubles the perpendicular step from <code>P</code>: <code>Pa = P + 2(Ta &minus; P)</code>, and similarly for <code>Pb</code> and <code>Pc</code>. That is a <a class="wiki-term" data-wiki="Homothety" href="https://en.wikipedia.org/wiki/Homothety" target="_blank" rel="noopener">homothety</a> (scaling) centered at <code>P</code> with ratio <code>2</code>. Scaling a straight line produces a parallel straight line, so <code>Pa</code>, <code>Pb</code>, and <code>Pc</code> immediately lie on one line parallel to <code>TaTbTc</code>.</p>
+
+      <h2>Why the orthocenter lies on the same line</h2>
+      <p>To prove <code>H</code> lies on line <code>PaPbPc</code>, it is enough to show that <code>HPb &parallel; TaTb</code>. Let <code>Hb</code> be the foot of the altitude from <code>B</code> to <code>AC</code>, and let <code>Kb</code> be the reflection of <code>H</code> across <code>AC</code> (a classic fact puts <code>Kb</code> right on the circumcircle of <code>ABC</code>). Tick <strong>hint</strong> to highlight the four equal angles (in directed angles modulo <code>180&deg;</code>, they stay equal no matter which arc <code>P</code> sits on):</p>
+      <blockquote><code>&ang;TaTbP = &ang;TaCP</code> &nbsp;(cyclic quad <code>PTaTbC</code>, diameter <code>PC</code>)<br>
+      <code>&ang;BKbP = &ang;KbHPb</code> &nbsp;(<code>HPb</code> is the reflection of <code>KbP</code> in <code>AC</code>)<br>
+      <code>&ang;BKbP = &ang;BCP</code> &nbsp;(inscribed angles on arc <code>BP</code>)</blockquote>
+      <p>Chaining the three equalities gives <code>&ang;TaTbP = &ang;PbHHb</code>. Because <code>PTb</code> and <code>HHb</code> are both perpendicular to <code>AC</code> (hence parallel), the other pair of sides must be parallel too: <code>HPb &parallel; TaTb</code>. Thus <code>H</code> sits on the reflection line <code>PaPbPc</code> for every triangle and every point <code>P</code> on its circumcircle.</p>
+
+      <h2>The halved-segment corollary</h2>
+      <p>Now run the homothety in reverse, scaling by <code>1/2</code> from center <code>P</code>. Every point on line <code>PaPbPcH</code> lands on the Simson line <code>TaTbTc</code>. In particular, the orthocenter <code>H</code> maps to the midpoint <code>T = (P + H) / 2</code>, so the Simson line of <code>P</code> always bisects the segment <code>PH</code>. Our logic test verifies all four angle identities, the collinearity of <code>Pa, Pb, Pc, H</code>, and the bisection of <code>PH</code> across 120 acute, right, obtuse, and boundary configurations.</p>
+
+      <p class="tip">Tick <strong>altitudes</strong>, <strong>simson</strong>, and <strong>halved segment</strong> together, then drag <code>P</code> all the way around the circle: watch the red segment <code>PH</code> sweep while its midpoint <code>T</code> stays glued to the blue Simson line and <code>H</code> stays glued to the green reflection line.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ThroughOrthocenter.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="through-orthocenter-core.js"></script>
+<script src="through-orthocenter.js"></script>
+</body>
+</html>
