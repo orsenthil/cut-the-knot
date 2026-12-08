@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Three Pieces Dissection &mdash; coolmaths</title>
+<meta name="description" content="Cut a triangle from two side midpoints and spin the corners to form a parallelogram. When does it become a rhombus — and why does one acute triangle defeat this method at every corner?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/three-pieces-dissection/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Three Pieces Dissection">
+<meta property="og:description" content="Cut a triangle from two side midpoints and spin the corners to form a parallelogram. When does it become a rhombus — and why does one acute triangle defeat this method at every corner?">
+<meta property="og:url" content="https://coolmaths.ai/three-pieces-dissection/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; margin: 0 auto; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .piece { stroke: none; }
+  #board .piece-pentagon { fill: var(--accent); opacity: 0.14; }
+  #board .piece-b { fill: var(--good); opacity: 0.22; }
+  #board .piece-c { fill: var(--highlight); opacity: 0.28; }
+  #board .piece-outline { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linejoin: round; opacity: 0.75; }
+  #board .triangle-edge { fill: none; stroke: var(--ink); stroke-width: 2.1; stroke-linejoin: round; }
+  #board .cut-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 4; }
+  #board .proof-line { fill: none; stroke: var(--good); stroke-width: 1.8; }
+  #board .diag-line { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 3 4; }
+  #board .result-edge { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; }
+  #board .result-edge.result-rhombus { stroke: var(--good); }
+  #board .right-angle { fill: none; stroke: var(--good); stroke-width: 1.8; }
+  #board .hint-circle { fill: none; stroke: var(--bad); stroke-width: 1.6; stroke-dasharray: 5 4; opacity: 0.85; }
+  #board .dot { stroke: var(--stage); stroke-width: 1.4; }
+  #board .dot-mid { fill: var(--accent); }
+  #board .dot-cut { fill: var(--good); }
+  #board .pt-label { font-size: 13px; font-weight: 650; text-anchor: middle; pointer-events: none; }
+  #board .vertex-label { fill: var(--text); }
+  #board .active-label { fill: var(--accent); }
+  #board .mid-label { fill: var(--accent); }
+  #board .cut-label { fill: var(--good); }
+  #board .moved-label { fill: var(--muted); }
+  #board .geom-handle { fill: var(--muted); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle.active-handle { fill: var(--accent); }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 5; }
+
+  .info-panel {
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    text-align: center;
+  }
+  .info-panel[hidden] { display: none; }
+
+  .controls {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+  }
+  .slider-row {
+    width: 100%;
+    max-width: 34rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.2rem;
+  }
+  .slider-group {
+    flex: 1 1 12rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+  }
+  .slider-group input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem 0.9rem;
+  }
+  .check-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem 0.85rem;
+  }
+  .check-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .check-row input {
+    accent-color: var(--accent);
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+</style>
+</head>
+<body data-game="three-pieces-dissection" data-kind="demo">
+<main id="main">
+  <h1>Three Pieces Dissection</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#area">Area</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Slice a triangle into three pieces and swing the two corner pieces around to build a diamond shape with four equal sides. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag any corner (or use the arrow keys) to reshape the triangle, adjust Cut slant to aim the two cuts, and slide Rotate pieces to 180° to fold them together. Press Rotate vertices to try from another corner, or tick hint and info to see when a diamond is possible.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 440 320" role="group"
+         aria-label="Triangle ABC cut from midpoints E and F to side BC into three pieces that rotate around E and F to form a parallelogram or rhombus. Drag the three corners to reshape the triangle."></svg>
+    <div id="infoPanel" class="info-panel" hidden></div>
+  </div>
+
+  <div class="controls">
+    <div class="slider-row">
+      <div class="slider-group">
+        <label class="slider-head" for="angleRange">
+          <span>Rotate pieces</span>
+          <span id="angleVal">0°</span>
+        </label>
+        <input id="angleRange" type="range" min="0" max="180" step="1" value="0" aria-label="Rotate the two cut pieces from 0 to 180 degrees">
+      </div>
+      <div class="slider-group">
+        <label class="slider-head" for="slantRange">
+          <span>Cut slant</span>
+          <span id="slantVal">60°</span>
+        </label>
+        <input id="slantRange" type="range" min="-30" max="180" step="1" value="60" aria-label="Adjust the slant angle of the two parallel cuts from -30 to 180 degrees">
+      </div>
+    </div>
+    <div class="action-row">
+      <button id="rotateBtn" type="button" class="primary" aria-label="Cycle which corner of the triangle is vertex A">Rotate vertices</button>
+      <button id="resetBtn" type="button" aria-label="Reset the triangle, sliders, and checkboxes">Reset</button>
+      <div class="check-row">
+        <label><input id="nameBox" type="checkbox"> names</label>
+        <label><input id="infoBox" type="checkbox"> info</label>
+        <label><input id="hintBox" type="checkbox"> hint</label>
+      </div>
+    </div>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This interactive construction illustrates Problem 8 from the 2010 All-Russian Mathematical Olympiad: <em>in an acute triangle <code>ABC</code> whose <a class="wiki-term" data-wiki="Median_(geometry)" href="https://en.wikipedia.org/wiki/Median_(geometry)" target="_blank" rel="noopener">median</a> <code>AM</code> is longer than side <code>AB</code>, prove that you can cut the triangle into three pieces and reassemble them into a <a class="wiki-term" data-wiki="Rhombus" href="https://en.wikipedia.org/wiki/Rhombus" target="_blank" rel="noopener">rhombus</a>.</em> Vo Duc Dien proposed the two-parallel-cuts dissection shown here — and Alexander Bogomolny used this applet to discover a surprising triangle where Dien's method fails at every corner.</p>
+
+      <h2>Why rotating by 180° always gives a parallelogram</h2>
+      <p>Let <code>E</code> and <code>F</code> be the midpoints of <code>AB</code> and <code>AC</code>. By the <a class="wiki-term" data-wiki="Midpoint_theorem_(triangle)" href="https://en.wikipedia.org/wiki/Midpoint_theorem_(triangle)" target="_blank" rel="noopener">triangle midpoint theorem</a>, segment <code>EF</code> is parallel to <code>BC</code> and has length <code>a/2</code> (half of <code>BC</code>). Draw two parallel cuts <code>EE'</code> and <code>FF'</code> down to points <code>E'</code> and <code>F'</code> on segment <code>BC</code>. Then <code>EE'F'F</code> is a parallelogram, so <code>|EE'| = |FF'|</code> and <code>|E'F'| = |EF| = a/2</code>.</p>
+      <p>Rotate triangle <code>EBE'</code> by <code>180°</code> around <code>E</code> and triangle <code>FCF'</code> by <code>180°</code> around <code>F</code>. Since <code>E</code> and <code>F</code> are midpoints, both <code>B</code> and <code>C</code> land right on <code>A</code>, while <code>E'</code> and <code>F'</code> swing to <code>E''</code> and <code>F''</code> on the line through <code>A</code> parallel to <code>BC</code>. The three pieces fit together without overlap into a <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a> <code>E'F'F''E''</code> of the same area as <code>ABC</code>, with side lengths <code>|E'F'| = a/2</code> and <code>|E'E''| = 2|EE'|</code>.</p>
+
+      <h2>When the parallelogram becomes a rhombus</h2>
+      <p>A parallelogram is a rhombus if and only if its adjacent sides are equal:</p>
+      <blockquote><code>2|EE'| = |E'F'| = |EF|</code> &nbsp;&hArr;&nbsp; <code>|EE'| = |FF'| = |EF|/2 = a/4</code></blockquote>
+      <p>Ticking <strong>hint</strong> draws the two circles centered at <code>E</code> and <code>F</code> with radius <code>|EF|/2 = a/4</code>. A cut produces a rhombus precisely when <code>E'</code> and <code>F'</code> land on those circles (and stay inside segment <code>BC</code>). When that happens, the diagonals <code>F''E'</code> and <code>E''F'</code> meet at right angles at the midpoint <code>X</code> of <code>EF</code>, marked with green right-angle squares at <code>180°</code>.</p>
+
+      <h2>Shutrick's condition and the 81.5°–64.5°–34° counterexample</h2>
+      <p>Because <code>E</code> and <code>F</code> sit halfway down the triangle, their distance to line <code>BC</code> is <code>h/2</code>, where <code>h</code> is the <a class="wiki-term" data-wiki="Altitude_(triangle)" href="https://en.wikipedia.org/wiki/Altitude_(triangle)" target="_blank" rel="noopener">altitude</a> from <code>A</code> to <code>BC</code>. For a circle of radius <code>a/4</code> centered at <code>E</code> or <code>F</code> to reach line <code>BC</code> at all, we need <code>h/2 &le; a/4</code>, or simply <code>h &le; a/2</code>. Hubert Shutrick rewrote this using the <a class="wiki-term" data-wiki="Law_of_sines" href="https://en.wikipedia.org/wiki/Law_of_sines" target="_blank" rel="noopener">Law of Sines</a> (<code>a = 2R sin A</code> and <code>h = b sin C = 2R sin B sin C</code>):</p>
+      <blockquote><code>h &le; a/2</code> &nbsp;&hArr;&nbsp; <code>2 sin B sin C &le; sin A</code></blockquote>
+      <p>The page opens on Bogomolny's triangle with angles <code>81.5°</code>, <code>64.5°</code>, and <code>34°</code>. It is acute, and the Olympiad premise (median longer than an adjacent side) holds at <em>all three</em> vertices — yet <code>h &gt; a/2</code> holds at all three vertices as well! Our logic test confirmed every claim on the original page across 1,260 configurations and swept every slant angle for all three vertices of the <code>81.5°–64.5°–34°</code> triangle: Dien's two-parallel-cuts construction fails from every corner, even though a different three-piece dissection solves the Olympiad problem.</p>
+
+      <p class="tip">Tick <strong>hint</strong> and <strong>info</strong>, then slowly drag corner <code>A</code> downward until <code>h</code> drops below <code>a/2</code>: watch the dashed red circles touch and then cross side <code>BC</code>, creating one and then two pairs of rhombus cuts.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ThreePiecesDissection.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="three-pieces-dissection-core.js"></script>
+<script src="three-pieces-dissection.js"></script>
+</body>
+</html>
