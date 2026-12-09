@@ -1228,6 +1228,16 @@ const CORE_GLOBALS = {
   "triangles/triangles-core.js": ["TrianglesCore"],
   "triangulation-dual/triangulation-dual-core.js": ["TriangulationDualCore"],
   "tri-billiard/tri-billiard-core.js": ["TriBilliardCore"],
+  "tricky/tricky-core.js": ["TrickyCore"],
+  "tricky-quickie/tricky-quickie-core.js": ["TrickyQuickieCore"],
+  "tri-count/tri-count-core.js": ["TriCountCore"],
+  "tri-diagram/tri-diagram-core.js": ["TriDiagramCore"],
+  "trig-ceva/trig-ceva-core.js": ["TrigCevaCore"],
+  "trig-functions/trig-functions-core.js": ["TrigFunctionsCore"],
+  "tripolar-optimization/tripolar-optimization-core.js": ["TripolarOptimizationCore"],
+  "ttts/ttts-core.js": ["TttsCore"],
+  "ttts-in-ellipse/ttts-in-ellipse-core.js": ["TttsInEllipseCore"],
+  "twisted-cord/twisted-cord-core.js": ["TwistedCordCore"],
 };
 
 const games = [];

@@ -1784,6 +1784,23 @@ const GAMES = {
   "tri-billiard": (page) => dragFirstHandle(page),
   tremas: (page) => page.locator("#nextBtn").click(),
   triangle: (page) => page.locator("#less").click(),
+  // Ten more ports.
+  tricky: (page) => dragFirstHandle(page),
+  "tricky-quickie": (page) => dragFirstHandle(page),
+  "tri-count": async (page) => {
+    await page.locator('#board [data-i="0"]').click();
+    await page.locator('#board [data-i="1"]').click();
+  },
+  "tri-diagram": async (page) => {
+    await page.locator("#board .chip").first().focus();
+    await page.keyboard.press("ArrowRight");
+  },
+  "trig-ceva": (page) => dragFirstHandle(page),
+  "trig-functions": (page) => dragFirstHandle(page),
+  "tripolar-optimization": (page) => dragFirstHandle(page),
+  ttts: (page) => dragFirstHandle(page),
+  "ttts-in-ellipse": (page) => dragFirstHandle(page),
+  "twisted-cord": (page) => dragFirstHandle(page),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */

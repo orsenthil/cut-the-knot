@@ -18738,6 +18738,135 @@ for (const slug of shadowToSimpson) {
   ].every((f) => { try { f(); return false; } catch { return true; } }));
 }
 
+/* ------------------------------------------- the Tricky to Twisted Cord batch */
+
+// Tricky: one pixel right on the fixture is not fitted; dx=21, dy=-21 at n=10 is the one fitting drag.
+{
+  check("tricky: the fixture is one pixel right, not fitted, with a 2-pixel stretch", read.tricky?.n === 10 && read.tricky.dx === 1 && read.tricky.fitted === false && read.tricky.finished === false && read.tricky.hiddenStretchPerColumn === 2 && read.tricky.honestArea === 99);
+  const fitted = at("tricky", { n: 10, dx: 21, dy: -21, fitted: true });
+  check("tricky: one cell right and one up fits, with the stretch off", fitted.finished === true && fitted.result === "done" && fitted.stillToFit.rightPixels === 0 && fitted.stillToFit.upPixels === 0 && fitted.hiddenStretchPerColumn === 0 && fitted.honestArea === 99);
+  const rest = at("tricky", { n: 10, dx: 0, dy: 0, fitted: false });
+  check("tricky: at rest the pieces honestly cover 99 of the claimed 100", rest.finished === false && rest.honestArea === 99 && rest.squareItClaimsToFill === 100 && rest.hiddenStretchPerColumn === 2);
+  check("tricky: a wrong state version throws", (() => {
+    try {
+      describePosition("tricky", { n: 10, dx: 0, dy: 0, fitted: false }, 2);
+      return false;
+    } catch {
+      return true;
+    }
+  })());
+}
+
+check("tricky-quickie: the saved pentagon comes home with five equal gaps", read["tricky-quickie"]?.n === 5 && read["tricky-quickie"].parity === "odd" && read["tricky-quickie"].valid === true && read["tricky-quickie"].inRegularRegime === true && read["tricky-quickie"].equalGaps === true && read["tricky-quickie"].returnsToStart === true && read["tricky-quickie"].gaps.length === 5 && Math.abs(read["tricky-quickie"].gap - 50.433272) < 1e-5 && read["tricky-quickie"].midpoints.length === 5);
+
+check("tri-count: a fresh pentagon with two inside dots needs eight segments for seven triangles", read["tri-count"]?.n === 5 && read["tri-count"].m === 2 && read["tri-count"].points.length === 7 && read["tri-count"].segmentsDrawn === 0 && read["tri-count"].segmentsNeeded === 8 && read["tri-count"].segmentsRemaining === 8 && read["tri-count"].trianglesWhenFull === 7 && read["tri-count"].finished === false && read["tri-count"].legalMoveCount === 16);
+
+// Tri Count: a quadrilateral finishes with its one diagonal.
+{
+  const quad = at("tri-count", {
+    n: 4,
+    m: 0,
+    seed: 9,
+    points: [
+      { x: 100, y: 100 },
+      { x: 380, y: 100 },
+      { x: 380, y: 260 },
+      { x: 100, y: 260 },
+    ],
+    segments: [[0, 2]],
+  });
+  check("tri-count: a quadrilateral is done after one diagonal, with two triangles", quad.finished === true && quad.segmentsDrawn === 1 && quad.segmentsNeeded === 1 && quad.trianglesWhenFull === 2 && quad.legalMoveCount === 0);
+}
+
+check("tri-diagram: the empty board reads nothing and is not finished", read["tri-diagram"]?.finished === false && read["tri-diagram"].result === null && read["tri-diagram"].headline === "" && read["tri-diagram"].counts.empty === 16 && read["tri-diagram"].collapsed.join(",") === "0,0,0,0");
+
+// Trilateral Diagrams: Euler's example collapses to All x are y' via Some x y' exist.
+{
+  const euler = at("tri-diagram", { tri: [2, 0, 2, 0, 0, 0, 0, 0, 2, 1, 1, 0, 0, 0, 2, 0], messages: [], ok: true, changed: true, last: { cell: 10, color: 1, accepted: true } });
+  check("tri-diagram: Euler's example is finished with collapsed 2,1,0,0", euler.finished === true && euler.result === "done" && euler.collapsed.join(",") === "2,1,0,0" && euler.headline === "Some x y' exist" && euler.conclusions.includes("All x are y'"));
+  const empty = at("tri-diagram", { tri: new Array(16).fill(0), messages: [], ok: true, changed: false, last: null });
+  check("tri-diagram: the empty board reads nothing yet", empty.finished === false && empty.counts.empty === 16 && empty.triReadings.length === 0 && empty.conclusions.length === 0);
+}
+
+check("trig-ceva: A one mark on from the classic start, product about 0.879 and not concurrent", read["trig-ceva"]?.n === 18 && read["trig-ceva"]?.idx.join() === "15,9,6,12,2,11" && Math.abs(read["trig-ceva"]?.cevaProduct - 0.879385) < 1e-6 && read["trig-ceva"]?.concurrent === false && read["trig-ceva"]?.anglesDegrees.BAD === 30 && read["trig-ceva"]?.letters.length === 6);
+
+check("trig-functions: the page saved 19 degrees with no function ticked yet", read["trig-functions"]?.angleDegrees === 19 && read["trig-functions"].shown.length === 0 && read["trig-functions"].result === null && read["trig-functions"].board.radius === 60 && read["trig-functions"].values.sin > 0.325 && read["trig-functions"].values.sin < 0.326);
+
+// Tripolar Optimization: the saved mid-drag picture, the tangency test at one
+// vertex, all three bisectors at the incenter position, one drag in each mode,
+// and forged states.
+{
+  const slug = "tripolar-optimization";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.mode === "move" && pos.circle === "A" && pos.active === "A" &&
+    pos.trackedVertex === "A" && pos.finished === false && pos.result === null &&
+    pos.allThreeWithinTolerance === false && pos.degenerate === false);
+  check(`${slug}: the saved perimeter and tracked angles are the core's`,
+    Math.abs(pos.perimeter - 410.405911) < 1e-5 &&
+    Math.abs(pos.tangency.angle1Degrees - 31.500474) < 1e-5 &&
+    Math.abs(pos.tangency.angle2Degrees - 26.56596) < 1e-5 &&
+    Math.abs(pos.tangency.differenceDegrees - 4.934513) < 1e-5 &&
+    Math.abs(pos.radii.A - 80.448696) < 1e-5 &&
+    Math.abs(pos.circumradius - 79.269167) < 1e-5);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 3 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const m = runGameLogic(slug, "measure", { track: "A", P: [200, 180], A: [200, 80], B: [300, 230], C: [100, 230] });
+  check(`${slug}/measure: at A the segment to P bisects and the ellipse is tangent`,
+    m.trackedVertex === "A" && m.tangency.finished === true && m.tangency.differenceDegrees === 0 &&
+    m.result === "done" && Math.abs(m.perimeter - 560.555128) < 1e-5 &&
+    Math.abs(m.tangency.ellipse.majorSemiAxis - 180.277564) < 1e-5);
+
+  const b = runGameLogic(slug, "bisector_check", { P: [200, 170], A: [200, 70], B: [286.60254, 220], C: [113.39746, 220] });
+  check(`${slug}/bisector_check: the equilateral figure passes all three bisectors`,
+    b.allThreeWithinTolerance === true && b.vertices.length === 3 &&
+    b.vertices.every((v) => v.withinTolerance === true) &&
+    Math.abs(b.perimeter - 519.615241) < 1e-5);
+
+  const d = runGameLogic(slug, "drag", { point: "A", to: [380, 275] });
+  check(`${slug}/drag: in Move points mode A stays on its circle about P`,
+    d.trackedVertex === "A" && Math.abs(d.radiusOfDraggedPointBefore - 80.448696) < 1e-5 &&
+    d.radiusOfDraggedPointAfter === d.radiusOfDraggedPointBefore &&
+    Math.abs(d.after.point.x - 266.26364) < 1e-5 && Math.abs(d.after.point.y - 229.743169) < 1e-5);
+  const adj = runGameLogic(slug, "drag", { point: "A", to: [380, 275], mode: "adjust" });
+  check(`${slug}/drag: in Adjust circles mode A's radius changes and nothing is tracked`,
+    adj.trackedVertex === null && adj.after.point.x === 380 && adj.after.point.y === 275 &&
+    Math.abs(adj.radiusOfDraggedPointAfter - 202.858419) < 1e-5);
+  const movedP = runGameLogic(slug, "drag", { point: "P", to: [100, 100] });
+  check(`${slug}/drag: dragging P recomputes all radii and untracks`,
+    movedP.trackedVertex === null && Math.abs(movedP.after.radii.A - 101.98039) < 1e-5 &&
+    Math.abs(movedP.after.radii.C - 141.421356) < 1e-5);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, extra: 1 }, 1),
+    () => describePosition(slug, { A: saved.A, B: saved.B, C: saved.C, P: saved.P, radii: saved.radii, mode: saved.mode, showNames: saved.showNames, showHint: saved.showHint, active: saved.active, circle: saved.circle }, 1),
+    () => describePosition(slug, { ...saved, radii: { A: 1, B: saved.radii.B, C: saved.radii.C } }, 1),
+    () => describePosition(slug, { ...saved, mode: "adjust" }, 1),
+    () => describePosition(slug, { ...saved, circle: "P" }, 1),
+    () => describePosition(slug, { ...saved, active: "Q" }, 1),
+    () => describePosition(slug, { ...saved, A: { x: 401, y: 120 } }, 1),
+    () => runGameLogic(slug, "measure", { nope: 1 }),
+    () => runGameLogic(slug, "measure", { track: "P" }),
+    () => runGameLogic(slug, "measure", { mode: "spin" }),
+    () => runGameLogic(slug, "bisector_check", { P: [200, 170], A: [200, 170] }),
+    () => runGameLogic(slug, "drag", { point: "A" }),
+    () => runGameLogic(slug, "drag", { point: "Q", to: [1, 2] }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+check("ttts: the saved picture has C' as the midpoint, both halves 103.09", read.ttts?.ok === true && read.ttts.halves?.holds === true && Math.abs(read.ttts.halves.difference) < 1e-6);
+
+check("ttts-in-ellipse: the saved ellipse's three crossings are collinear and the cevians concur at G", read["ttts-in-ellipse"]?.valid === true && read["ttts-in-ellipse"].collinear === true && read["ttts-in-ellipse"].concurrent === true && read["ttts-in-ellipse"].crossings.length === 3 && read["ttts-in-ellipse"].explored === false && read["ttts-in-ellipse"].savedMatchesCore.crossings === true);
+
+check("twisted-cord: the default picture's 300 strokes are all vertical", read["twisted-cord"]?.linesParallel === true && read["twisted-cord"].stripCount === 10 && read["twisted-cord"].lineCount === 300 && read["twisted-cord"].cheatLines === 0);
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);
