@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two Circles In Third Sangaku &mdash; coolmaths</title>
+<meta name="description" content="A point slides along a chord and two circles grow and shrink inside a big circle: why does their ratio never change?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/two-circles-in-third-sangaku/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Two Circles In Third Sangaku">
+<meta property="og:description" content="A point slides along a chord and two circles grow and shrink inside a big circle: why does their ratio never change?">
+<meta property="og:url" content="https://coolmaths.ai/two-circles-in-third-sangaku/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 1rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .big-circle { fill: none; stroke: var(--ink); stroke-width: 3; }
+  #board .small-circle-a { fill: none; stroke: var(--accent); stroke-width: 3; }
+  #board .small-circle-b { fill: none; stroke: var(--good); stroke-width: 3; }
+  #board .chord { stroke: var(--muted); stroke-width: 3; stroke-linecap: round; }
+  #board .diameter-line { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 4; }
+  #board .aux-line { stroke: var(--highlight); stroke-width: 2; }
+  #board .right-angle { fill: none; stroke: var(--muted); stroke-width: 2; }
+  #board .dot { fill: var(--ink); stroke: var(--stage); stroke-width: 1.5; }
+  #board .dot-accent { fill: var(--accent); stroke: var(--stage); stroke-width: 1.5; }
+  #board .dot-muted { fill: var(--muted); stroke: var(--stage); stroke-width: 1.5; }
+  #board .glabel {
+    fill: var(--text); font-family: var(--font); font-size: 1.05rem;
+    font-weight: 600; pointer-events: none;
+  }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { flex-wrap: wrap; gap: 0.5rem; }
+</style>
+</head>
+<body data-game="two-circles-in-third-sangaku" data-kind="demo">
+<main id="main">
+  <h1>Two Circles In Third Sangaku</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Two small circles sit inside a big circle, one above and one below a chord; watch them change as the touching point slides.<br>
+    <strong>How to play:</strong> Drag X along the chord with a mouse or finger, or focus X and use the arrow keys. Drag V or E to move the big circle and chord, and press Check the ratio to test what stays the same.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 480 320" role="group"
+         aria-label="A big circle with a horizontal chord; two smaller circles touch the chord at X, one above and one below, each tangent to the big circle"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="newBtn" type="button" class="primary" aria-label="Reset the circles to their starting positions">Reset</button>
+    <button id="namesBtn" type="button" aria-pressed="false" aria-label="Toggle the point names">Show names</button>
+    <button id="hintBtn" type="button" aria-pressed="false" aria-label="Toggle the right-angle hint marks at M and N">Show hint angles</button>
+    <button id="checkBtn" type="button" aria-label="Check the radii ratio for this picture">Check the ratio</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A point X slides along a chord of a big circle, and two small circles grow and shrink as it moves — one touching the chord at X above it, one below, each touching the big circle from inside. The surprise, in this <a class="wiki-term" data-wiki="Sangaku" href="https://en.wikipedia.org/wiki/Sangaku" target="_blank" rel="noopener">sangaku</a>, is that the ratio of the two small radii never changes, wherever X sits on the chord. The live cut-the-knot page for this applet no longer embeds the Java applet itself, so this port follows the applet's bytecode together with the proofs on that page; the logic test checks every claim below exhaustively.</p>
+
+      <h2>The ratio, from two right triangles</h2>
+      <p>Call the big radius <code>R</code>, the small radii <code>a</code> (above the chord) and <code>b</code> (below), let <code>d</code> be the signed distance from the centre V to the chord, and let <code>p</code> be the sideways distance from V to X. Tangency means the distance from V to each small centre is the big radius minus the small radius. The <a class="wiki-term" data-wiki="Pythagorean_theorem" href="https://en.wikipedia.org/wiki/Pythagorean_theorem" target="_blank" rel="noopener">Pythagorean theorem</a> then gives two equations:</p>
+      <blockquote><code>p² + (a + d)² = (R − a)²</code> and <code>p² + (b − d)² = (R − b)²</code></blockquote>
+      <p>Solving each for its small radius gives <code>a = (R² − p² − d²) / 2(R + d)</code> and <code>b = (R² − p² − d²) / 2(R − d)</code> — exactly the formulas the applet computes. Divide them and <code>p</code>, which is the only thing that depends on X, cancels:</p>
+      <blockquote><code>a / b = (R − d) / (R + d)</code></blockquote>
+      <p>The test confirms this ratio on a whole grid of radii, chord distances and positions of X, and confirms it stays fixed while X sweeps the chord. Slide X to either end and one circle swells while the other shrinks to nothing, yet the ratio holds.</p>
+
+      <h2>Why the far ends line up: orthocentre and similar triangles</h2>
+      <p>Let P and Q be the far ends of the small <a class="wiki-term" data-wiki="Diameter" href="https://en.wikipedia.org/wiki/Diameter" target="_blank" rel="noopener">diameters</a> through X, let M and N be the points where the small circles touch the big one, and let R and S be the top and bottom of the big circle, so RS is a diameter. Because a diameter subtends a right angle, the angles at M and N are right angles — the page prints the second as ∠XNS, but the twin of ∠XMP is ∠XNQ, and that is what the test verifies. Drawing PM and RN, MS and QS makes them altitudes of triangle RST meeting at X, so X is its <a class="wiki-term" data-wiki="Orthocenter" href="https://en.wikipedia.org/wiki/Orthocenter" target="_blank" rel="noopener">orthocentre</a> and TX, the third altitude, is the chord line itself: T, where PR meets QS, always lies on the chord. The <a class="wiki-term" data-wiki="Similarity_(geometry)" href="https://en.wikipedia.org/wiki/Similarity_(geometry)" target="_blank" rel="noopener">similar triangles</a> TXP, TWR and TXQ, TWS then give <code>PX/RW = TX/TW = QX/SW</code>, hence <code>PX/QX = RW/SW</code> — a ratio built only from the fixed diameter RS and the chord, another way to see the <a class="wiki-term" data-wiki="Invariant_(mathematics)" href="https://en.wikipedia.org/wiki/Invariant_(mathematics)" target="_blank" rel="noopener">invariant</a>. The hint button marks the two right angles at M and N.</p>
+
+      <h2>A third proof, by inversion</h2>
+      <p>The page's third solution inverts the picture in a circle centred at X. Each small circle, being <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangent</a> to the chord at the centre of inversion, becomes a straight line parallel to the chord; the big circle becomes the line through RS's tangents. If <code>k</code> is the power of X in the big circle, the images of P and Q sit at distances <code>R + d</code> and <code>R − d</code> from X, so <code>2a(R + d) = k</code> and <code>2b(R − d) = k</code>, and the same ratio <code>(R − d)/(R + d)</code> falls out. <a class="wiki-term" data-wiki="Inversive_geometry" href="https://en.wikipedia.org/wiki/Inversive_geometry" target="_blank" rel="noopener">Inversion</a> was probably not available in Edo-period Japan, but it explains why the shared numerator <code>R² − p² − d²</code> appears in both radii.</p>
+
+      <h2>Where the picture breaks</h2>
+      <p>The formulas need <code>p² + d² &lt; R²</code>: X must lie inside the big circle, on the chord segment itself. Drag X past either end of the chord and a radius goes negative — the applet draws nothing, and this port keeps that behaviour. The applet also skips the drawing when the centre V and the chord end E are less than a pixel apart. One harmless quirk is kept too: when X sits exactly below V, the lines PR and QS coincide, the applet's intersection test returns nothing, and T disappears — slide X slightly and it returns.</p>
+
+      <p class="tip">Drag E to move the chord up or down and watch the ratio change with d; then slide X from end to end and check that it does not.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TwoCirclesInThirdSangaku.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="two-circles-in-third-sangaku-core.js"></script>
+<script src="two-circles-in-third-sangaku.js"></script>
+</body>
+</html>
