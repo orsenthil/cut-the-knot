@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Translation &mdash; coolmaths</title>
+<meta name="description" content="Slide shapes along arrows and watch every point move by the same vector. Why does a chain of translations land in the same place whichever order the arrows come in?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/translation/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Translation">
+<meta property="og:description" content="Slide shapes along arrows and watch every point move by the same vector. Why does a chain of translations land in the same place whichever order the arrows come in?">
+<meta property="og:url" content="https://coolmaths.ai/translation/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; margin: 0 auto; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .tshape { stroke-width: 1.8; stroke-linejoin: round; }
+  #board .tshape.original { cursor: move; stroke-width: 2.2; }
+  #board .tshape.image { pointer-events: none; stroke-dasharray: 4 3; }
+  #board .link { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; opacity: 0.8; pointer-events: none; }
+  #board .vec-hit { stroke: transparent; stroke-width: 16; stroke-linecap: round; cursor: move; }
+  #board .vec-body { stroke: var(--accent); stroke-width: 2.2; pointer-events: none; }
+  #board .vec-body.kind1 { stroke-width: 6; stroke-linecap: round; opacity: 0.85; }
+  #board .vec-head { fill: var(--accent); stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; pointer-events: none; }
+  #board .vec-head.open { fill: none; stroke-width: 2.2; }
+  #board .vec-label { fill: var(--text); font-size: 11px; font-weight: 700; pointer-events: none; paint-order: stroke; stroke: var(--stage); stroke-width: 3px; }
+  #board .geom-handle { stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .vec-handle { fill: var(--accent); }
+  #board .vec-handle.is-tail { fill: var(--stage); stroke: var(--accent); stroke-width: 2.4; }
+  #board .corner-handle { fill: var(--ink); opacity: 0.85; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--highlight); stroke-width: 4.5; }
+  .controls { justify-content: center; align-items: center; gap: 0.6rem 1rem; }
+  .stepper { display: inline-flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+  .stepper label { font-weight: 600; }
+  .stepper input[type="number"] {
+    width: 3.4rem;
+    padding: 0.35rem 0.45rem;
+    border: 1px solid var(--border);
+    border-radius: 0.45rem;
+    background: var(--stage);
+    color: var(--text);
+    font: inherit;
+    text-align: center;
+  }
+  .stepper button { min-width: 2.75rem; min-height: 2.75rem; padding: 0.35rem 0.5rem; }
+  .controls > * { max-width: 100%; }
+  .check { flex-wrap: wrap; }
+  .controls button, .controls select { min-height: 2.75rem; }
+  .controls select { font: inherit; padding: 0.35rem 0.5rem; border-radius: 0.45rem; border: 1px solid var(--border); background: var(--stage); color: var(--text); max-width: 100%; }
+  .check { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="translation" data-kind="demo">
+<main id="main">
+  <h1>Translation</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#coordinates">Coordinates</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Slide a shape along an arrow and see copies of it appear, each one moved the same way. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a shape, an arrow, or one of their dots (or focus a dot and use the arrow keys). Press Add for a new shape, or change how many arrows there are.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Shapes, the arrows they are moved along, and the moved copies. Drag a shape or an arrow, or focus a dot and use the arrow keys."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="stepper">
+      <label for="nInput">Arrows</label>
+      <button id="nDecBtn" type="button" aria-label="Fewer arrows (translations)">&minus;</button>
+      <input id="nInput" type="number" min="1" max="20" step="1" value="1" aria-label="Number of translations, from 1 to 20">
+      <button id="nIncBtn" type="button" aria-label="More arrows (translations)">+</button>
+    </div>
+    <div class="stepper">
+      <label for="sidesInput">Corners</label>
+      <button id="sidesDecBtn" type="button" aria-label="Fewer corners for the next shape">&minus;</button>
+      <input id="sidesInput" type="number" min="3" max="20" step="1" value="5" aria-label="Number of corners of the next shape, from 3 to 20">
+      <button id="sidesIncBtn" type="button" aria-label="More corners for the next shape">+</button>
+      <button id="addBtn" type="button" class="primary" aria-label="Add a new shape with that many corners">Add</button>
+      <button id="removeBtn" type="button" aria-label="Remove the last shape added">Remove last</button>
+    </div>
+    <label class="check"><input id="dragsBox" type="checkbox" checked> Show drag controls</label>
+    <label class="check">Arrow style <select id="kindSel" aria-label="Arrow style"></select></label>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A translation slides a whole figure in one direction by one distance. Nothing turns, nothing stretches, and nothing stays where it was. Yet the whole idea fits in one line: every point <code>P</code> goes to <code>P' = P + V</code>.</p>
+
+      <h2>A translation is adding a vector</h2>
+      <p>Given a vector <code>V</code>, the <a class="wiki-term" data-wiki="Translation_(geometry)" href="https://en.wikipedia.org/wiki/Translation_(geometry)" target="_blank" rel="noopener">translation</a> <code>T<sub>V</sub></code> sends <code>P</code> to the point <code>P'</code> with <code>PP' = V</code>. To move a polygon it is enough to move its corners, which is exactly what this page does: new corner = old corner + (head &minus; tail). The page's claims all follow, and the logic test confirmed each of them on thousands of random shapes and vectors, and exactly on a grid of whole-number cases:</p>
+      <blockquote><code>PP' = QQ'</code> for any two points <code>P</code>, <code>Q</code> of the shape, so one pair <code>P/P'</code> fixes the whole translation.<br>
+      <code>T<sub>V</sub> T<sub>&minus;V</sub> = I</code>, the identity.<br>
+      A nonzero <code>V</code> has no fixed point; the zero vector fixes everything.</blockquote>
+
+      <h2>What a translation keeps</h2>
+      <p>It is an <a class="wiki-term" data-wiki="Isometry" href="https://en.wikipedia.org/wiki/Isometry" target="_blank" rel="noopener">isometry</a>: all distances are kept, so all angles are kept too. It keeps the orientation (a polygon traversed clockwise has an image traversed clockwise; the signed area is unchanged). A line and its image are parallel, and a line parallel to <code>V</code> is carried onto itself, though each of its points moves along it. The test confirmed all of these.</p>
+
+      <h2>Chains of translations</h2>
+      <p>Raise the number of arrows above 1. Like the applet, this page moves the shape along arrow 1, then moves <em>that copy</em> along arrow 2, and so on, so the <code>k</code>-th copy is the shape plus <code>V<sub>1</sub> + &hellip; + V<sub>k</sub></code> (the dotted lines trace one corner). That is the page's rule <code>T<sub>V</sub> T<sub>U</sub> = T<sub>V+U</sub></code>: a chain of translations is again a translation, by the sum. Because adding vectors does not depend on the order, <code>T<sub>U</sub> T<sub>V</sub> = T<sub>V</sub> T<sub>U</sub></code>: any two translations <a class="wiki-term" data-wiki="Commutative_property" href="https://en.wikipedia.org/wiki/Commutative_property" target="_blank" rel="noopener">commute</a>. The test tried every order of up to five vectors and the last copy always landed on the same spot (the copies in between differ).</p>
+      <p>One small difference from the page&rsquo;s wording: the page says vectors rotate near their endpoints and slide near their middle. Here the dots at the ends are also handles of their own, and turning an arrow near an end keeps its length.</p>
+
+      <p class="tip">Set two arrows and slide arrow 1 by its middle. The arrow moves across the board but the copies do not, because only an arrow&rsquo;s length and direction matter, never where it sits.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Translation.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="translation-core.js"></script>
+<script src="translation.js"></script>
+</body>
+</html>
