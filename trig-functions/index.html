@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trig Functions &mdash; coolmaths</title>
+<meta name="description" content="Move a point around a circle and watch sine, cosine, tangent and their friends stretch and shrink. Which line disappears at a quarter turn?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/trig-functions/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Trig Functions">
+<meta property="og:description" content="Move a point around a circle and watch sine, cosine, tangent and their friends stretch and shrink. Which line disappears at a quarter turn?">
+<meta property="og:url" content="https://coolmaths.ai/trig-functions/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 30rem; padding: 0.75rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .axis { stroke: var(--border-strong); stroke-width: 1; }
+  #board .unit-circle { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
+  #board .radius { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+  #board .guide { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 5; }
+  #board .angle-arc { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; }
+  #board .fn { fill: none; stroke-width: 4; stroke-linecap: round; }
+  #board .versin-mark { stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
+  #board .center-dot { fill: var(--ink); }
+  #board .fn-label { fill: var(--text); font-size: 12px; font-weight: 700; pointer-events: none; }
+  #board .sin-col { stroke: #c94f44; fill: #c94f44; }
+  #board .cos-col { stroke: #3c72cf; fill: #3c72cf; }
+  #board .tan-col { stroke: #16835c; fill: #16835c; }
+  #board .cot-col { stroke: #b8761c; fill: #b8761c; }
+  #board .sec-col { stroke: #9450ae; fill: #9450ae; }
+  #board .csc-col { stroke: #23899c; fill: #23899c; }
+  #board .versin-col { stroke: #b54d7f; fill: #b54d7f; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { align-items: center; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.5rem; }
+  .controls input[type="checkbox"], .controls input[type="radio"] {
+    width: 1.1rem; height: 1.1rem; accent-color: var(--accent);
+  }
+  .controls button { min-height: 2.5rem; min-width: 3.5rem; }
+  #angleInput {
+    width: 4.5rem; max-width: 100%; min-height: 2.5rem; font: inherit;
+    color: var(--text); background: var(--stage);
+    border: 1px solid var(--border-strong); border-radius: 0.4rem;
+  }
+  #status { min-height: 1.5rem; }
+  .key { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body data-game="trig-functions" data-kind="demo">
+<main id="main">
+  <h1>Trig Functions</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move a dot around a circle and switch on lines to watch the trig functions appear.<br>
+    <strong>How to play:</strong> Drag the dot, or focus it and use the arrow keys. Tick the names, press Start or Stop, and choose + or &minus; for the way it turns.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="A circle with a draggable point P and coloured lines for the seven trig functions"></svg>
+  </div>
+
+  <div class="controls" aria-label="Angle and motion">
+    <label for="angleInput">Angle in degrees</label>
+    <input id="angleInput" type="number" min="0" max="359" step="1" aria-label="Angle in degrees, from 0 to 359">
+    <label><input id="plusBox" type="radio" name="direction" checked aria-label="Turn in the positive direction"> +</label>
+    <label><input id="minusBox" type="radio" name="direction" aria-label="Turn in the negative direction"> &minus;</label>
+    <button id="runBtn" type="button" aria-label="Start the turning radius">Start</button>
+    <button id="newBtn" type="button" class="primary" aria-label="Reset the angle to 20 degrees">Reset</button>
+  </div>
+
+  <div class="controls" aria-label="Functions to draw">
+    <label><input id="show-sin" type="checkbox" aria-label="Draw sine"> sin</label>
+    <label><input id="show-cos" type="checkbox" aria-label="Draw cosine"> cos</label>
+    <label><input id="show-tan" type="checkbox" aria-label="Draw tangent"> tan</label>
+    <label><input id="show-cot" type="checkbox" aria-label="Draw cotangent"> cot</label>
+    <label><input id="show-sec" type="checkbox" aria-label="Draw secant"> sec</label>
+    <label><input id="show-csc" type="checkbox" aria-label="Draw cosecant"> csc</label>
+    <label><input id="show-versin" type="checkbox" aria-label="Draw versine"> versin</label>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Every line on the picture has a length that is one of the <a class="wiki-term" data-wiki="Trigonometric_functions" href="https://en.wikipedia.org/wiki/Trigonometric_functions" target="_blank" rel="noopener">trigonometric functions</a> times the radius. Move the point and the lines change, but their ratios stay tied to the angle.</p>
+
+      <h2>A triangle inside a circle</h2>
+      <p>Start with a <a class="wiki-term" data-wiki="Right_triangle" href="https://en.wikipedia.org/wiki/Right_triangle" target="_blank" rel="noopener">right triangle</a> whose hypotenuse <code>c</code> is the radius. Its legs are <code>a</code> (opposite the angle) and <code>b</code> (next to it). Similar triangles have the same shape, so these ratios depend on the angle alone: <code>a/c = sin &alpha; = cos &beta;</code>, <code>b/c = sin &beta; = cos &alpha;</code>, where <code>&alpha; + &beta; = 90&deg;</code>. The page also gives <code>tan &alpha; = a/b</code>, <code>cot &alpha; = b/a</code>, <code>sec &alpha; = c/b</code>, <code>csc &alpha; = c/a</code> and <code>versin &alpha; = (c - b)/c</code>. The logic test checks all of these for every whole degree from 1 to 89, and they hold.</p>
+
+      <h2>Tangents make the other lines</h2>
+      <p>Draw a tangent at the point P and at the right-hand end of the horizontal diameter. Where those tangents meet the axes, they cut out lengths <code>r&thinsp;tan &alpha;</code>, <code>r&thinsp;cot &alpha;</code>, <code>r&thinsp;sec &alpha;</code> and <code>r&thinsp;csc &alpha;</code>. The short gap from the right-hand point to the foot of P is <code>r(1 - cos &alpha;)</code>, the versine. At 0&deg;, 90&deg;, 180&deg; and 270&deg; one of the lines has no end to draw; the test leaves its value undefined rather than pretending it is finite.</p>
+
+      <h2>Angles beyond a quarter turn</h2>
+      <p>The applet keeps turning, so the definitions have to work past 90&deg;. The page's rules all check out: sine and cosine repeat every <code>2&pi;</code>, tangent and cotangent every <code>&pi;</code>; <code>sin(&alpha; + &pi;/2) = cos &alpha;</code>, <code>cos(&alpha; + &pi;/2) = -sin &alpha;</code>, <code>sin(&alpha; + &pi;) = -sin &alpha;</code> and <code>cos(&alpha; + &pi;) = -cos &alpha;</code>. Sine, tangent and cotangent are odd; cosine is even. That last fact is why the page's line <code>versin(-&alpha;) = 1 - cos &alpha;</code> is true: <code>cos(-&alpha;) = cos &alpha;</code>, so the versine is the same for both signs. Secant and cosecant are <code>1/cos &alpha;</code> and <code>1/sin &alpha;</code>.</p>
+
+      <h2>How fast the lines change</h2>
+      <p>The page ends with <code>sin' &alpha; = cos &alpha;</code> and <code>cos' &alpha; = -sin &alpha;</code>. Numerical differences on every fifth degree confirm both away from the sharp spots. The old applet drew the complement of the turn when &minus; was chosen, not a clockwise arc; that quirk is kept. Here the point can also be dragged or stepped with the arrow keys, and an angle box sets an exact number of degrees, so a browser player does not have to wait for the animation.</p>
+
+      <p class="tip">Try 30&deg;, 60&deg; and 90&deg; with all seven lines on. Which lengths swap over, and which one disappears at 90&deg;?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TrigFunctions.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="trig-functions-core.js"></script>
+<script src="trig-functions.js"></script>
+</body>
+</html>
