@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Translated Triangles &mdash; coolmaths</title>
+<meta name="description" content="Cut a triangle at its midpoints and mark the incenter of each corner piece, then the circumcenter. Why are the two new triangles always exact copies of each other, and when do they sit in the same place?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/translated-triangles/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Translated Triangles">
+<meta property="og:description" content="Cut a triangle at its midpoints and mark the incenter of each corner piece, then the circumcenter. Why are the two new triangles always exact copies of each other, and when do they sit in the same place?">
+<meta property="og:url" content="https://coolmaths.ai/translated-triangles/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; margin: 0 auto; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .tri-abc { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+  #board .tri-medial { fill: none; stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 5 4; stroke-linejoin: round; }
+  #board .tri-s { fill: var(--accent); fill-opacity: 0.12; stroke: var(--accent); stroke-width: 2.4; stroke-linejoin: round; }
+  #board .tri-t { fill: var(--good); fill-opacity: 0.12; stroke: var(--good); stroke-width: 2.4; stroke-linejoin: round; }
+  #board .dot-s { fill: var(--accent); stroke: var(--stage); stroke-width: 1.2; }
+  #board .dot-t { fill: var(--good); stroke: var(--stage); stroke-width: 1.2; }
+  #board .dot-mid { fill: var(--ink); stroke: var(--stage); stroke-width: 1; }
+  #board .hint-circle { fill: none; stroke-width: 1.3; opacity: 0.7; }
+  #board .hint-inc { stroke: var(--accent); }
+  #board .hint-circ { stroke: var(--good); stroke-dasharray: 5 4; }
+  #board .pt-name { fill: var(--text); font: 600 14px system-ui, sans-serif; text-anchor: middle; pointer-events: none; }
+  #board .tri-label { font: 700 15px system-ui, sans-serif; text-anchor: middle; pointer-events: none; }
+  #board .tri-label-s { fill: var(--accent); }
+  #board .tri-label-t { fill: var(--good); }
+  #board .geom-handle { stroke: var(--stage); stroke-width: 2.2; cursor: grab; }
+  #board .vertex-handle { fill: var(--ink); fill-opacity: 0.55; }
+  #board .move-handle { fill: var(--highlight); stroke: var(--ink); stroke-width: 1.5; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--accent); stroke-width: 4.5; }
+  .controls { justify-content: center; align-items: center; gap: 0.5rem 1.1rem; }
+  .controls label.check { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.4rem; }
+  .controls input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
+</style>
+</head>
+<body data-game="translated-triangles" data-kind="demo">
+<main id="main">
+  <h1>Translated Triangles</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag the corners of a triangle and watch two new triangles that are made from it. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a corner, or focus it and use the arrow keys. Drag the middle dot to slide the whole triangle. Tick the boxes to show the new triangles, the names and the circles.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Triangle ABC with the midpoints D, E, F of its sides, and the triangles S of incenters and T of circumcenters of the three corner triangles AEF, BFD, CDE. Drag the corners or use the arrow keys."></svg>
+  </div>
+
+  <div class="controls">
+    <label class="check"><input id="incBox" type="checkbox" checked> Incenters</label>
+    <label class="check"><input id="circBox" type="checkbox" checked> Circumcenters</label>
+    <label class="check"><input id="namesBox" type="checkbox" checked> names</label>
+    <label class="check"><input id="hintBox" type="checkbox"> hint</label>
+    <button id="resetBtn" type="button" class="primary" aria-label="Start again with a new random triangle">New triangle</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Take triangle <code>ABC</code> and the midpoints <code>D</code>, <code>E</code>, <code>F</code> of <code>BC</code>, <code>CA</code>, <code>AB</code>. They cut it into four triangles, and the three at the corners, <code>AEF</code>, <code>FDB</code> and <code>ECD</code>, look alike. Triangle <code>S</code> joins their <a class="wiki-term" data-wiki="Incenter" href="https://en.wikipedia.org/wiki/Incenter" target="_blank" rel="noopener">incenters</a>, triangle <code>T</code> joins their <a class="wiki-term" data-wiki="Circumscribed_circle" href="https://en.wikipedia.org/wiki/Circumscribed_circle" target="_blank" rel="noopener">circumcenters</a>. The page claims <code>S = T</code>. It is true, but only in the sense that the two triangles are equal copies of each other, not that they are in the same place.</p>
+
+      <h2>The corner triangles are slides of each other</h2>
+      <p>The side <code>EF</code> is parallel to <code>BC</code> and half as long, and the other sides of the corner triangles match in the same way. So <code>FDB</code> is <code>AEF</code> moved along the vector <code>AF</code>: <code>A</code> goes to <code>F</code>, <code>E</code> to <code>D</code>, <code>F</code> to <code>B</code>. In the same way <code>ECD</code> is <code>FDB</code> moved along <code>FE</code> (which equals <code>BD</code>). A <a class="wiki-term" data-wiki="Translation_(geometry)" href="https://en.wikipedia.org/wiki/Translation_(geometry)" target="_blank" rel="noopener">translation</a> keeps every shape and direction, so every point of one corner triangle has a partner in the next.</p>
+
+      <h2>Every center goes along for the ride</h2>
+      <p>The incenter of <code>AEF</code> is carried to the incenter of <code>FDB</code>, and then to the incenter of <code>ECD</code>. So going from the first incenter to the second is the vector <code>AF</code>, and from the second to the third is <code>FE</code>: the same two steps for every kind of center. That gives triangle <code>S</code> sides that are parallel to the sides of <code>ABC</code>, half as long, and pointing the same way, so <code>S</code> has a quarter of the area. The same argument works for circumcenters, and also for centroids and orthocenters, so all of those triangles are equal too.</p>
+      <blockquote><code>S and T are both half-size copies of ABC, and T = S + (O &minus; I)</code></blockquote>
+      <p>Here <code>I</code> and <code>O</code> are the incenter and circumcenter of <code>AEF</code>. The page's <code>S = T</code> means equal, parallel and equally turned, not identical: <code>T</code> is <code>S</code> slid by the vector from <code>I</code> to <code>O</code>. They lie on top of each other only when <code>I = O</code>, and that happens only for an equilateral triangle. The logic test checked all of this on thousands of random triangles, thin ones and obtuse ones included, and on a grid of every triangle with corners 100 apart.</p>
+
+      <h2>What the applet draws</h2>
+      <p>With the hint box ticked, it draws the circle behind each center: the <a class="wiki-term" data-wiki="Incircle_and_excircles_of_a_triangle" href="https://en.wikipedia.org/wiki/Incircle_and_excircles_of_a_triangle" target="_blank" rel="noopener">incircle</a> (solid) around each incenter and the circumcircle (dashed) around each circumcenter. The three circles of each kind are copies of one another, and that is the translation again.</p>
+
+      <p class="tip">Make the triangle as close to equilateral as you can and watch <code>S</code> and <code>T</code> slide on top of each other. Then pull one corner far away and see how far <code>T</code> drifts from <code>S</code> while the two stay exactly the same shape.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TranslatedTriangles.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="translated-triangles-core.js"></script>
+<script src="translated-triangles.js"></script>
+</body>
+</html>
