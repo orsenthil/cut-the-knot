@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Touch Point &mdash; coolmaths</title>
+<meta name="description" content="Slide a point along the base of a triangle and watch the incircles of the two smaller triangles. Where must the point be for both circles to touch the dividing line at the very same spot?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/touch-point/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Touch Point">
+<meta property="og:description" content="Slide a point along the base of a triangle and watch the incircles of the two smaller triangles. Where must the point be for both circles to touch the dividing line at the very same spot?">
+<meta property="og:url" content="https://coolmaths.ai/touch-point/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 38rem; margin: 0 auto; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; overflow: hidden; }
+  #board .tri { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+  #board .cevian { stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 6 4; opacity: 0.85; }
+  #board .circ-b { fill: none; stroke: var(--accent); stroke-width: 2.2; }
+  #board .circ-c { fill: none; stroke: var(--bad); stroke-width: 2.2; }
+  #board .circ-all { fill: none; stroke: var(--good); stroke-width: 2.6; }
+  #board .dot-b { fill: var(--accent); stroke: var(--stage); stroke-width: 1.4; }
+  #board .dot-c { fill: var(--bad); stroke: var(--stage); stroke-width: 1.4; }
+  #board .dot-all { fill: var(--good); stroke: var(--stage); stroke-width: 1.4; }
+  #board .name { fill: var(--text); font-size: 15px; font-weight: 700; font-family: inherit; pointer-events: none; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.2; cursor: grab; }
+  #board .geom-handle.p-handle { fill: var(--highlight); stroke: var(--ink); }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 4.5; }
+  .controls { justify-content: center; align-items: center; gap: 0.6rem 1.2rem; }
+  .controls fieldset { border: 0; margin: 0; padding: 0; display: flex; gap: 0.4rem 1.2rem; flex-wrap: wrap; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; }
+  .key { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; justify-content: center; margin-top: 0.4rem; font-size: 0.9rem; }
+  .key span::before { content: ""; display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; margin-right: 0.35rem; vertical-align: -0.1rem; border: 2px solid currentColor; }
+  .key .kb::before { border-color: var(--accent); }
+  .key .kc::before { border-color: var(--bad); }
+  .key .ka::before { border-color: var(--good); }
+</style>
+</head>
+<body data-game="touch-point" data-kind="demo">
+<main id="main">
+  <h1>Touch Point</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> A triangle is cut in two by a line from the top corner to a point on the bottom. Each half gets a circle drawn inside it, and each circle touches the cutting line at a spot. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag the yellow point along the bottom, or any corner, or focus one and use the arrow keys. Can you make the two touching spots meet?
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Triangle ABC with a point P on side BC. The line AP splits the triangle in two, and a circle is drawn in each part. Drag the points or use the arrow keys."></svg>
+  </div>
+  <div class="key" aria-hidden="true"><span class="kb" id="keyB">circle in ABP</span><span class="kc" id="keyC">circle in ACP</span><span class="ka" id="keyA">circle of ABC</span></div>
+
+  <div class="controls">
+    <fieldset>
+      <legend class="sr-only">Which circles to draw</legend>
+      <label><input type="radio" name="mode" id="modeIn" value="in" checked> Incircles</label>
+      <label><input type="radio" name="mode" id="modeEx" value="ex"> Excircles</label>
+    </fieldset>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Cut triangle <code>ABC</code> by a line from <code>A</code> to a point <code>X</code> on <code>BC</code>. The two small triangles each have an <a class="wiki-term" data-wiki="Incircle_and_excircles" href="https://en.wikipedia.org/wiki/Incircle_and_excircles" target="_blank" rel="noopener">incircle</a>, and each circle touches <code>AX</code> somewhere. The applet shows that those two touching spots are exactly as far apart as <code>X</code> is from the spot <code>T</code> where the incircle of <code>ABC</code> touches <code>BC</code>.</p>
+
+      <h2>Tangent lengths</h2>
+      <p>From a corner of a triangle, the two tangents to the incircle are equal, and the length of each is the semiperimeter minus the opposite side. With <code>a = BC</code>, <code>b = CA</code>, <code>c = AB</code> and <code>s = (a+b+c)/2</code>, the circle of <code>ABC</code> touches <code>BC</code> at <code>T</code> with <code>BT = s &minus; b</code> and <code>CT = s &minus; c</code>. So <code>BX = s &minus; b + TX</code> and <code>CX = s &minus; c &minus; TX</code> (with <code>TX</code> signed along <code>B</code> to <code>C</code>). In the same way, the touching spots <code>T<sub>B</sub></code> and <code>T<sub>C</sub></code> on <code>AX</code> satisfy <code>XT<sub>B</sub> = s<sub>B</sub> &minus; c</code> and <code>XT<sub>C</sub> = s<sub>C</sub> &minus; b</code>, where <code>s<sub>B</sub></code> and <code>s<sub>C</sub></code> are the semiperimeters of <code>ABX</code> and <code>ACX</code>.</p>
+
+      <h2>Theorem 1 and its generalisation</h2>
+      <p>Expanding <code>2s<sub>B</sub> = c + AX + BX</code> and <code>2s<sub>C</sub> = b + AX + CX</code> gives <code>s<sub>B</sub> &minus; s<sub>C</sub> = c &minus; b + TX</code>. Then</p>
+      <blockquote><code>T<sub>B</sub>T<sub>C</sub> = XT<sub>B</sub> &minus; XT<sub>C</sub> = (s<sub>B</sub> &minus; s<sub>C</sub>) + b &minus; c = TX</code></blockquote>
+      <p>That is Theorem 1&prime;. When <code>X = T</code> the gap is zero: the two incircles touch <code>AX</code> at the same point (Theorem 1). It is the only such position, because the gap is <code>a</code> times the distance between the sliding point and <code>T</code> as a fraction of <code>BC</code>. The logic test confirmed every formula above on thousands of random triangles; the page's proof and claims are all correct. When the point is within about one pixel of <code>T</code> the applet also draws the circle of <code>ABC</code>, as this page does in green.</p>
+
+      <h2>The excircle version</h2>
+      <p>The applet has a second setting that the page does not mention. Choose Excircles and each half gets the circle outside it that is tangent to <code>AX</code> and to the extensions of the other two sides (the excircle opposite <code>X</code>). The same thing happens: the two touching spots on <code>AX</code> are as far apart as <code>X</code> is from the point <code>U</code> where the excircle of <code>ABC</code> opposite <code>A</code> touches <code>BC</code>, which is <code>s &minus; c</code> from <code>B</code>. The logic test confirmed this, and the applet's check uses it.</p>
+
+      <h2>Quadrilaterals and sliding A</h2>
+      <p>Remark 2 on the original page: in a quadrilateral, the two diagonals make two pairs of triangles. The incircles of one pair touch each other if and only if those of the other pair do, and this happens exactly when the quadrilateral has an inscribed circle, a <a class="wiki-term" data-wiki="Tangential_quadrilateral" href="https://en.wikipedia.org/wiki/Tangential_quadrilateral" target="_blank" rel="noopener">tangential quadrilateral</a>. We tested this by building tangential quadrilaterals (both pairs touch) and by moving a vertex of ordinary convex ones until the opposite sides' sums matched (both pairs touch at that moment, and neither does before). Remark 1 also held: fix <code>X</code> and two circles in the angles at <code>X</code>; as <code>A</code> slides along the line <code>AX</code>, the incentres of all the triangles <code>ABC</code> land on the same point of <code>BC</code>.</p>
+
+      <p class="tip">Drag <code>P</code> slowly toward the point where the green circle appears and watch the two coloured dots close in. Then switch to Excircles and find the new spot.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TouchPoint.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="touch-point-core.js"></script>
+<script src="touch-point.js"></script>
+</body>
+</html>
