@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tri Count &mdash; coolmaths</title>
+<meta name="description" content="Join the corners and the dots inside a polygon with lines that never cross, until no more will fit. However you do it, you always draw the same number of segments — can you guess it before you start?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/tri-count/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Tri Count">
+<meta property="og:description" content="Join the corners and the dots inside a polygon with lines that never cross, until no more will fit. However you do it, you always draw the same number of segments — can you guess it before you start?">
+<meta property="og:url" content="https://coolmaths.ai/tri-count/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .sides {
+    fill: var(--board-a);
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+  #board.done .sides { fill: var(--accent-soft); }
+  #board .seg {
+    stroke: var(--accent);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+  #board .rubber {
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-dasharray: 6 5;
+    stroke-linecap: round;
+  }
+  #board .pick {
+    fill: var(--stage);
+    stroke: var(--ink);
+    stroke-width: 2;
+    cursor: pointer;
+  }
+  #board .pick:hover { fill: var(--highlight); }
+  #board .pick.picked { fill: var(--accent); stroke: var(--accent); }
+  #board .pick:focus { outline: none; }
+  #board .pick:focus-visible { outline: none; stroke: var(--good); stroke-width: 4; }
+  #count {
+    font-size: 0.9rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .controls label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; min-height: 2.75rem; }
+  .controls input[type="number"] { min-height: 2.75rem; max-width: 6rem; }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="tri-count" data-kind="demo">
+<main id="main">
+  <h1>Tri Count</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#counting">Counting</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Join up the polygon's corners and the dots inside it with straight lines that never cross, until no more will fit.<br>
+    <strong>How to play:</strong> Drag from one dot to another, or tap one dot and then the other. Press Take back to undo a line, and Reset for a fresh picture.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 480 360" role="group"
+         aria-label="A polygon with dots inside it, to join up with straight lines."></svg>
+  </div>
+
+  <div class="controls">
+    <label>Corners <input type="number" id="nIn" value="5" min="4" max="40" step="1" aria-label="Number of polygon corners, 4 to 40"></label>
+    <label>Inside dots <input type="number" id="mIn" value="2" min="0" max="20" step="1" aria-label="Number of dots inside, 0 to 20"></label>
+    <button id="takeBtn" type="button">Take back</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+    <span id="count"></span>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>
+        Bogomolny's page sets this as an experiment, like <a class="wiki-term" data-wiki="Polygon" href="https://en.wikipedia.org/wiki/Polygon" target="_blank" rel="noopener">diagonal counting</a>
+        with extra dots thrown inside the polygon. Join the points up without crossings, in any order you like,
+        and the finished picture always has the same two numbers: with <code>N</code> corners and <code>M</code>
+        dots inside there are <code>K = N &minus; 2 + 2M</code> <a class="wiki-term" data-wiki="Triangle" href="https://en.wikipedia.org/wiki/Triangle" target="_blank" rel="noopener">triangles</a>
+        and <code>S = N &minus; 3 + 3M</code> segments you drew. The original page still carries the Java applet,
+        but browsers no longer run it; this page rebuilds the same puzzle, and the logic test checked both
+        formulas exhaustively on small boards (every reachable drawing) and for every setting the applet allows.
+      </p>
+
+      <h2>Counting the angles</h2>
+      <p>
+        When no more segments fit, the polygon has been cut into triangles. Say there are <code>K</code> of
+        them. Their angles add up to <code>180&deg; &times; K</code>. Count the same angles a different way:
+        inside each corner of the polygon they add up to <code>180&deg; &times; (N &minus; 2)</code>, and around
+        each inside dot they make a full turn, <code>360&deg; &times; M</code>. So
+      </p>
+      <blockquote><code>180K = 180(N &minus; 2) + 360M</code>, that is <code>K = N &minus; 2 + 2M</code>.</blockquote>
+      <p>
+        The applet's default board, a pentagon with 2 dots inside, ends with 7 triangles however you play it.
+      </p>
+
+      <h2>Counting the sides</h2>
+      <p>
+        The <code>K</code> triangles have <code>3K</code> sides between them. The <code>N</code> sides of the
+        polygon belong to just one triangle each; every other side is shared by two triangles, and those shared
+        sides are exactly the segments you drew. So <code>3K = N + 2S</code>, giving
+      </p>
+      <blockquote><code>S = (3K &minus; N) / 2 = N &minus; 3 + 3M</code>.</blockquote>
+      <p>
+        The same answer falls out of <a class="wiki-term" data-wiki="Euler_characteristic" href="https://en.wikipedia.org/wiki/Euler_characteristic" target="_blank" rel="noopener">Euler's formula</a>
+        <code>V &minus; E + F = 2</code> for a drawn network: <code>V = N + M</code> points, <code>E = N + S</code>
+        edges including the polygon's sides, and <code>F = K + 1</code> faces counting the outside.
+      </p>
+
+      <h2>Why the order cannot matter</h2>
+      <p>
+        A drawing you cannot extend further is a <a class="wiki-term" data-wiki="Triangulation_(geometry)" href="https://en.wikipedia.org/wiki/Triangulation_(geometry)" target="_blank" rel="noopener">triangulation</a>:
+        any face with four or more corners would leave room for one more diagonal inside it, so every face is a
+        triangle. That is why bad luck cannot strand you &mdash; greedy drawing always ends at the same two
+        numbers, and the logic test explored every reachable drawing on small boards to confirm it. Two applet
+        quirks worth knowing: it never asked directly whether a segment was already drawn, but two copies of
+        one line make its intersection formula divide by zero, so a repeat is refused with the applet's
+        &ldquo;segments should not cross&rdquo; message, exactly as here; and its points sit on whole-number
+        positions, as yours do.
+      </p>
+
+      <p class="tip">
+        Try predicting before you draw: with no inside dots (<code>M = 0</code>) you need <code>N &minus; 3</code>
+        segments &mdash; the diagonal count. Each inside dot you add costs exactly 3 more segments and makes
+        2 more triangles. What happens at <code>N = 4, M = 20</code>?
+      </p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TriCount.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="tri-count-core.js"></script>
+<script src="tri-count.js"></script>
+</body>
+</html>
