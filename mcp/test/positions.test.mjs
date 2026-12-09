@@ -18867,6 +18867,87 @@ check("ttts-in-ellipse: the saved ellipse's three crossings are collinear and th
 
 check("twisted-cord: the default picture's 300 strokes are all vertical", read["twisted-cord"]?.linesParallel === true && read["twisted-cord"].stripCount === 10 && read["twisted-cord"].lineCount === 300 && read["twisted-cord"].cheatLines === 0);
 
+/* ------------------------- the Two Altitudes to Two Circles in Third Sangaku batch */
+
+check("two-altitudes-one-midpoint: one move made, MD = ME = AB/2 on the diameter circle", read["two-altitudes-one-midpoint"]?.finished === true && read["two-altitudes-one-midpoint"].movesSoFar === 1 && read["two-altitudes-one-midpoint"].valid === true && read["two-altitudes-one-midpoint"].equalMDME === true && Math.abs(read["two-altitudes-one-midpoint"].MD - read["two-altitudes-one-midpoint"].halfAB) < 1e-6 && read["two-altitudes-one-midpoint"].claims.all === true);
+
+check("two-butterflies: the saved figure has no blue dot covered yet, and lining up forces the fourth pair too", read["two-butterflies"]?.finished === false && read["two-butterflies"].matchedFirstThree === 0 && read["two-butterflies"].seed === 21 && read["two-butterflies"].radius === 100 && read["two-butterflies"].correspondingDistances.length === 4 && read["two-butterflies"].lineUpPreview.finished === true && read["two-butterflies"].lineUpPreview.allFourCorresponding === true);
+
+check("two-butterflies-2: the opening picture with A dragged, no dots match yet but the partner closes the fourth gap", read["two-butterflies-2"]?.seed === 7653 && read["two-butterflies-2"].width === 400 && read["two-butterflies-2"].defined === true && read["two-butterflies-2"].throughAB === true && read["two-butterflies-2"].matchedInOrder === 0 && read["two-butterflies-2"].finished === false && read["two-butterflies-2"].result === null && read["two-butterflies-2"].partnerFourthGap === 0 && read["two-butterflies-2"].gaps.length === 4 && read["two-butterflies-2"].suggestedPartnerQ.length === 4);
+
+check("two-butterflies-3: opening intersecting circles, chord axis at x = 740/3, defined but no pair overlays yet", read["two-butterflies-3"]?.defined === true && read["two-butterflies-3"].finished === false && read["two-butterflies-3"].firstThreeMatched === 0 && read["two-butterflies-3"].radicalKind === "chord" && read["two-butterflies-3"].circles.blue.radius === 100 && read["two-butterflies-3"].circles.red.radius === 90 && read["two-butterflies-3"].circles.relation === "intersecting" && Math.abs(read["two-butterflies-3"].radicalAxis.from.x - 740 / 3) < 1e-6 && Math.abs(read["two-butterflies-3"].gaps[0] - 4.238003) < 1e-6 && Math.abs(read["two-butterflies-3"].fourthGap - 50.009723) < 1e-6 && read["two-butterflies-3"].pairs.length === 4);
+
+// Two Circle Families: the saved ellipse settings, all three modes at the
+// defaults, the degenerate Shift 0 pictures, and forged states.
+{
+  const slug = "two-circle-families";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved ellipse is rebuilt with its foci and constant`,
+    pos?.unit === 10 && pos.dist === 18 && pos.shift === 5 && pos.which === "ellipse" && pos.explored === true &&
+    pos.curve.sumUnits === 23 && pos.curve.ellipseAUnits === 11.5 && pos.curve.halfFociUnits === 9 &&
+    pos.counts.pairs === 18 && pos.counts.distinctDots === 36 && pos.checks.crossingsChecked === 36 &&
+    pos.foci.F1.x === 110 && pos.foci.F2.x === 290 && pos.result === "done" &&
+    pos.checks.holds === true && pos.checks.maxErrorUnits < 1e-6 && pos.status.includes("23 units"));
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 2 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const pic = runGameLogic(slug, "picture", { unit: 10, dist: 20, shift: 5, which: "ellipse" });
+  check(`${slug}/picture: at the defaults the radii add to 25 units, not the page's 10`,
+    pic.curve.sumUnits === 25 && pic.curve.ellipseAUnits === 12.5 &&
+    pic.counts.pairs === 20 && pic.counts.distinctDots === 40 && pic.checks.holds === true &&
+    pic.foci.F1.x === 100 && pic.foci.F2.x === 300 && pic.result === "done");
+
+  const cmp = runGameLogic(slug, "compare_modes", { unit: 10, dist: 20, shift: 5 });
+  check(`${slug}/compare_modes: one Shift gives sum 25, signed difference 5, and a directrix 10 units out`,
+    cmp.modes.ellipse.curve.sumUnits === 25 && cmp.modes.ellipse.counts.pairs === 20 &&
+    cmp.modes.hyperbola.curve.diffUnits === 5 && cmp.modes.hyperbola.counts.pairs === 8 && cmp.modes.hyperbola.counts.distinctDots === 16 &&
+    cmp.modes.parabola.counts.pairs === 29 && cmp.modes.parabola.counts.distinctDots === 57 &&
+    cmp.directrix.focusDirectrixDistanceUnits === 10 &&
+    Object.values(cmp.modes).every((m) => m.checks.holds === true));
+
+  const ell0 = runGameLogic(slug, "picture", { unit: 10, dist: 20, shift: 0, which: "ellipse" });
+  const hyp0 = runGameLogic(slug, "picture", { unit: 10, dist: 20, shift: 0, which: "hyperbola" });
+  const par0 = runGameLogic(slug, "picture", { unit: 10, dist: 20, shift: 0, which: "parabola" });
+  const ellNeg = runGameLogic(slug, "picture", { unit: 10, dist: 20, shift: -5, which: "ellipse" });
+  check(`${slug}/picture: Shift 0 collapses each mode, and a negative ellipse Shift draws no dots`,
+    ell0.counts.pairs === 19 && ell0.counts.distinctDots === 19 && ell0.checks.holds === true &&
+    hyp0.counts.pairs === 9 && hyp0.counts.distinctDots === 17 && hyp0.checks.holds === true &&
+    par0.counts.pairs === 28 && par0.counts.distinctDots === 28 && par0.checks.holds === true &&
+    ellNeg.counts.pairs === 0 && ellNeg.counts.distinctDots === 0 && ellNeg.checks.maxErrorUnits === null && ellNeg.checks.holds === false);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, extra: 1 }, 1),
+    () => describePosition(slug, { unit: saved.unit, dist: saved.dist, shift: saved.shift, which: saved.which }, 1),
+    () => describePosition(slug, { ...saved, unit: "10" }, 1),
+    () => describePosition(slug, { ...saved, unit: 10.5 }, 1),
+    () => describePosition(slug, { ...saved, unit: 99 }, 1),
+    () => describePosition(slug, { ...saved, which: "circle" }, 1),
+    () => describePosition(slug, { ...saved, explored: "yes" }, 1),
+    () => runGameLogic(slug, "picture", { nope: 1 }),
+    () => runGameLogic(slug, "picture", { which: "circle" }),
+    () => runGameLogic(slug, "picture", { unit: 99 }),
+    () => runGameLogic(slug, "picture", { unit: true }),
+    () => runGameLogic(slug, "compare_modes", { which: "ellipse" }),
+    () => runGameLogic(slug, "compare_modes", { shift: 99 }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+check("two-circles-and-parallels: A' C B' collinear and P Q A' B' concyclic, with Q outside circle A and inside circle B", read["two-circles-and-parallels"]?.coefP === 0.7 && read["two-circles-and-parallels"]?.coefQ === 0.4 && read["two-circles-and-parallels"]?.qInsideA === false && read["two-circles-and-parallels"]?.qInsideB === true && read["two-circles-and-parallels"]?.collinear === true && read["two-circles-and-parallels"]?.cyclic === true && read["two-circles-and-parallels"]?.claimsHold === true && read["two-circles-and-parallels"]?.agreement?.matchesSaved === true && read["two-circles-and-parallels"]?.degenerate === false && read["two-circles-and-parallels"]?.noDraw === false);
+
+check("two-circles-by-reflection: the saved picture has congruent reflected circles", read["two-circles-by-reflection"]?.congruent === true && read["two-circles-by-reflection"].circlesDefined === true && Math.abs(read["two-circles-by-reflection"].radii.difference) < 1e-9 && read["two-circles-by-reflection"].savedDerivedMatchesCore === true && read["two-circles-by-reflection"].saved.X.x > 266 && read["two-circles-by-reflection"].saved.X.x < 267);
+
+check("two-circles-in-parallelogram: one drag from the opening, dots crossed and circles overlapping", read["two-circles-in-parallelogram"]?.moves === 1 && read["two-circles-in-parallelogram"].coefficients.coefO === 0.3 && read["two-circles-in-parallelogram"].dots.coincident === false && read["two-circles-in-parallelogram"].dots.distance > 60 && read["two-circles-in-parallelogram"].centreLine.relation === "overlapping");
+
+check("two-circles-in-square: above AB, DAF = EAF = 23.64348° and the saved F and T match the rebuilt core", read["two-circles-in-square"]?.below === false && read["two-circles-in-square"].statementPoint.name === "D" && Math.abs(read["two-circles-in-square"].statementAngleDegrees - read["two-circles-in-square"].eafDegrees) < 1e-9 && read["two-circles-in-square"].chaseHolds === true && read["two-circles-in-square"].savedMatchesCore.F?.matches === true && read["two-circles-in-square"].savedMatchesCore.T?.matches === true);
+
+check("two-circles-in-third-sangaku: one drag, a/b holds at the saved chord with T on it", read["two-circles-in-third-sangaku"]?.valid === true && read["two-circles-in-third-sangaku"].drags === 1 && read["two-circles-in-third-sangaku"].holds === true && read["two-circles-in-third-sangaku"].tOnChord === true && Math.abs(read["two-circles-in-third-sangaku"].upperRadius - 24.698162) < 1e-6 && Math.abs(read["two-circles-in-third-sangaku"].ratio - read["two-circles-in-third-sangaku"].predictedRatio) < 1e-9);
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);

@@ -1238,6 +1238,16 @@ const CORE_GLOBALS = {
   "ttts/ttts-core.js": ["TttsCore"],
   "ttts-in-ellipse/ttts-in-ellipse-core.js": ["TttsInEllipseCore"],
   "twisted-cord/twisted-cord-core.js": ["TwistedCordCore"],
+  "two-altitudes-one-midpoint/two-altitudes-one-midpoint-core.js": ["TwoAltitudesOneMidpointCore"],
+  "two-butterflies/two-butterflies-core.js": ["TwoButterfliesCore"],
+  "two-butterflies-2/two-butterflies-2-core.js": ["TwoButterflies2Core"],
+  "two-butterflies-3/two-butterflies-3-core.js": ["TwoButterflies3Core"],
+  "two-circle-families/two-circle-families-core.js": ["TwoCircleFamiliesCore"],
+  "two-circles-and-parallels/two-circles-and-parallels-core.js": ["TwoCirclesAndParallelsCore"],
+  "two-circles-by-reflection/two-circles-by-reflection-core.js": ["TwoCirclesByReflectionCore"],
+  "two-circles-in-parallelogram/two-circles-in-parallelogram-core.js": ["TwoCirclesInParallelogramCore"],
+  "two-circles-in-square/two-circles-in-square-core.js": ["TwoCirclesInSquareCore"],
+  "two-circles-in-third-sangaku/two-circles-in-third-sangaku-core.js": ["TwoCirclesInThirdSangakuCore"],
 };
 
 const games = [];

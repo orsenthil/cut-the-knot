@@ -1801,6 +1801,26 @@ const GAMES = {
   ttts: (page) => dragFirstHandle(page),
   "ttts-in-ellipse": (page) => dragFirstHandle(page),
   "twisted-cord": (page) => dragFirstHandle(page),
+  // Ten more ports.
+  "two-altitudes-one-midpoint": (page) => dragFirstHandle(page),
+  "two-butterflies": async (page) => {
+    await page.locator("#board .tb-handle").first().focus();
+    await page.keyboard.press("ArrowRight");
+  },
+  "two-butterflies-2": (page) => dragFirstHandle(page),
+  "two-butterflies-3": async (page) => {
+    await page.locator("#board .tb-handle").first().focus();
+    await page.keyboard.press("ArrowRight");
+  },
+  "two-circle-families": async (page) => {
+    await page.locator("#board .focus-handle").first().focus();
+    await page.keyboard.press("ArrowRight");
+  },
+  "two-circles-and-parallels": (page) => dragFirstHandle(page),
+  "two-circles-by-reflection": (page) => dragFirstHandle(page),
+  "two-circles-in-parallelogram": (page) => dragFirstHandle(page),
+  "two-circles-in-square": (page) => dragFirstHandle(page),
+  "two-circles-in-third-sangaku": (page) => dragFirstHandle(page),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */
