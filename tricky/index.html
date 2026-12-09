@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tricky: 99 = 100 &mdash; coolmaths</title>
+<meta name="description" content="Slide one piece of a cut-up rectangle into a square and it seems to grow by one small square. Can you spot the trick?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/tricky/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Tricky: 99 = 100">
+<meta property="og:description" content="Slide one piece of a cut-up rectangle into a square and it seems to grow by one small square. Can you spot the trick?">
+<meta property="og:url" content="https://coolmaths.ai/tricky/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #eyes {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0 0.4rem;
+  }
+  #eyes .pair { display: flex; gap: 0.15rem; }
+  #eyes .eye { width: 2rem; height: 2rem; }
+  #eyes .pair.big .eye { width: 2.7rem; height: 2.7rem; }
+  #eyes .eye-white { fill: #ffffff; }
+  #eyes .eye-iris { fill: var(--accent); }
+  #eyes .eye-pupil { fill: #1b1f27; }
+  #eyes .eye-rim { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+  #eyes .eye-lid { fill: #9aa1ad; transition: transform 0.2s ease; transform-origin: center; }
+  #eyes.wide .eye-lid { transform: scaleY(0); }
+
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 0.25rem;
+    touch-action: none;
+    cursor: grab;
+  }
+  #board.dragging { cursor: grabbing; }
+  #board .piece {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  #board .lower { fill: var(--board-b); }
+  #board .upper { fill: var(--board-a); }
+  #board.fitted .upper { fill: var(--good); fill-opacity: 0.4; }
+  #board .grid, #board .grid line {
+    fill: none;
+    stroke: var(--bad);
+    stroke-width: 1;
+    stroke-opacity: 0.6;
+    vector-effect: non-scaling-stroke;
+  }
+  #board .strip { fill: var(--accent); opacity: 0.5; }
+  #board .geom-handle {
+    fill: var(--accent);
+    stroke: var(--stage);
+    stroke-width: 2;
+    cursor: grab;
+  }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+
+  .size { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .size button { min-width: 2.75rem; min-height: 2.5rem; padding: 0.3rem; font-size: 1.1rem; line-height: 1; }
+  #nValue { min-width: 2ch; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #revealBtn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+  #status { min-height: 3.2em; }
+</style>
+</head>
+<body data-game="tricky" data-kind="demo">
+<main id="main">
+  <h1>Tricky: 99 = 100</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#paradoxes">Paradoxes</a><a class="tag" href="../index.html#area">Area</a><a class="tag" href="../index.html#algebra">Algebra</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Slide the top piece of a grey rectangle into the square outline above it.<br>
+    <strong>How to play:</strong> Drag the purple dot one square right and one square up, or focus it and use the arrow keys. Change the size with &minus; and +.
+  </div>
+
+  <div id="stage" class="stage">
+    <div id="eyes" aria-hidden="true"></div>
+    <svg id="board" viewBox="0 0 400 350" role="group"
+         aria-label="A grey rectangle cut by a staircase, with a square outline above and to the right. Drag the top piece by its handle, or move it with the arrow keys."></svg>
+  </div>
+
+  <div class="controls">
+    <span class="size">
+      Size
+      <button type="button" id="lessBtn" aria-label="Smaller size">&minus;</button>
+      <output id="nValue" aria-live="polite">10</output>
+      <button type="button" id="moreBtn" aria-label="Bigger size">+</button>
+    </span>
+    <button type="button" id="resetBtn" class="primary">Reset piece</button>
+    <button type="button" id="revealBtn" aria-pressed="false">Show the hidden sliver</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>
+        Slide the top piece one cell right and one cell up and it seems to turn a 9&nbsp;&times;&nbsp;11
+        rectangle into a 10&nbsp;&times;&nbsp;10 square: 99 squares into 100. Moving a piece cannot change its
+        <a class="wiki-term" data-wiki="Area" href="https://en.wikipedia.org/wiki/Area" target="_blank" rel="noopener">area</a>,
+        so this is a cousin of the
+        <a class="wiki-term" data-wiki="Missing_square_puzzle" href="https://en.wikipedia.org/wiki/Missing_square_puzzle" target="_blank" rel="noopener">missing square puzzle</a>.
+        The picture has a tiny cheat in it.
+      </p>
+
+      <h2>The staircase steps are too short</h2>
+      <p>
+        The rectangle is <em>n</em>&nbsp;&minus;&nbsp;1 cells tall, but the staircase climbs it in
+        <em>n</em> steps, each only <code>(n&minus;1)/n</code> of a cell high. To mesh the stairs you
+        move the top piece up by one step, <code>(n&minus;1)/n</code>, yet the square's top edge is a
+        full cell higher. An honest piece would leave a gap <code>1/n</code> of a cell tall all along its top.
+      </p>
+
+      <h2>Where the extra square comes from</h2>
+      <p>
+        The program silently changes that edge. Its <code>CheatHere</code> method raises the top of the
+        piece by <code>floor(s/n)</code> whole pixels, where <em>s</em> is the cell width in pixels, and
+        switches the stretch off once you lift the piece two thirds of a cell. The ideal strip is
+        <em>n</em> cells long and <code>1/n</code> tall:
+      </p>
+      <blockquote><code>n &times; 1/n = 1</code> whole square.</blockquote>
+      <p>
+        A pixel version can only round: at size 25 the cell is 9 pixels wide, so <code>floor(9/25) = 0</code>
+        and no strip is drawn, although the algebra still says one square. Press
+        <strong>Show the hidden sliver</strong> before you lift the piece to see the stretch the applet hides.
+      </p>
+
+      <h2>What the picture really proves</h2>
+      <p>
+        The areas are honest even though the motion is not. Split the rectangle into its first column
+        and the rest, and split the square into its top row and the rest. By the
+        <a class="wiki-term" data-wiki="Distributive_property" href="https://en.wikipedia.org/wiki/Distributive_property" target="_blank" rel="noopener">distributive law</a>:
+      </p>
+      <blockquote>
+        <code>(n&minus;1)(n+1) = (n&minus;1) + (n&minus;1)n</code><br>
+        <code>n &times; n = n + n(n&minus;1)</code>
+      </blockquote>
+      <p>
+        The two big rectangles are the same; what remains is a row of <em>n</em> cells against a column
+        of <em>n</em>&nbsp;&minus;&nbsp;1. That is the
+        <a class="wiki-term" data-wiki="Difference_of_two_squares" href="https://en.wikipedia.org/wiki/Difference_of_two_squares" target="_blank" rel="noopener">difference of two squares</a>:
+      </p>
+      <blockquote><code>(n&minus;1)(n+1) = n&sup2; &minus; 1</code></blockquote>
+      <p>
+        So 4&nbsp;&times;&nbsp;6&nbsp;=&nbsp;24 and 5&nbsp;&times;&nbsp;5&nbsp;=&nbsp;25 at size 5,
+        6&nbsp;&times;&nbsp;8&nbsp;=&nbsp;48 and 7&nbsp;&times;&nbsp;7&nbsp;=&nbsp;49 at size 7, and
+        our 99 and 100. The drawing suggests the idea; only a
+        <a class="wiki-term" data-wiki="Mathematical_proof" href="https://en.wikipedia.org/wiki/Mathematical_proof" target="_blank" rel="noopener">proof</a>
+        settles it. As the page jokes, once 99&nbsp;=&nbsp;100 is allowed, anything follows.
+      </p>
+      <p class="tip">
+        Try size 5 first: the steps are big, so the sliver and the gap are easy to spot. Then try size 25
+        and see what happens to the pixel strip.
+      </p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/pythagoras/tricky.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="tricky-core.js"></script>
+<script src="tricky.js"></script>
+</body>
+</html>
