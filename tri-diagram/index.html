@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trilateral Diagrams &mdash; coolmaths</title>
+<meta name="description" content="Lewis Carroll's logic game in a square: put red and gray counters on the big diagram and watch the small one prove a syllogism. Which conclusion comes out?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/tri-diagram/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Trilateral Diagrams">
+<meta property="og:description" content="Lewis Carroll's logic game in a square: put red and gray counters on the big diagram and watch the small one prove a syllogism. Which conclusion comes out?">
+<meta property="og:url" content="https://coolmaths.ai/tri-diagram/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 44rem;
+    padding: 1rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .outer-frame { fill: none; stroke: var(--ink); stroke-width: 2.5; pointer-events: none; }
+  #board .middle { fill: none; stroke: var(--accent); stroke-width: 3; pointer-events: none; }
+  #board .cell { fill: var(--stage); stroke: var(--ink); stroke-width: 1.5; cursor: pointer; }
+  #board .cell-fence { stroke: var(--muted); stroke-dasharray: 5 4; }
+  #board .cell-target { stroke: var(--accent); stroke-width: 4; }
+  #board .cell:focus-visible { outline: none; stroke: var(--good); stroke-width: 4; }
+  #board .bcell { fill: var(--stage); stroke: var(--ink); stroke-width: 2; }
+  #board .counter-red { fill: #b3261e; stroke: var(--ink); stroke-width: 1.5; }
+  #board .counter-gray { fill: #8d939e; stroke: var(--ink); stroke-width: 1.5; }
+  #board .chip { stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .chip-red { fill: #b3261e; }
+  #board .chip-gray { fill: #8d939e; }
+  #board .chip:focus-visible { outline: none; stroke: var(--good); stroke-width: 4; }
+  #board .arrow { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+  #board .arrow-head { fill: var(--accent); }
+  #board .cell-label { fill: var(--text); font-size: 0.95rem; font-weight: 600; pointer-events: none; }
+  #board .cell-label-small { font-size: 0.65rem; }
+  #board .board-title { fill: var(--text); font-size: 1rem; font-weight: 600; text-anchor: middle; pointer-events: none; }
+  #board .caption { fill: var(--muted); font-size: 0.85rem; text-anchor: middle; pointer-events: none; }
+  .controls { align-items: center; }
+  .controls button { min-height: 2.5rem; min-width: 3rem; display: inline-flex; align-items: center; gap: 0.4rem; }
+  .controls button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .swatch { display: inline-block; width: 1rem; height: 1rem; border-radius: 50%; border: 1px solid var(--ink); flex: none; }
+  .swatch.red { background: #b3261e; }
+  .swatch.gray { background: #8d939e; }
+  .reads {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    width: 100%;
+    max-width: 44rem;
+    margin: 0 auto 1rem;
+  }
+  .reads section { min-width: 0; }
+  .reads p { margin: 0 0 0.35rem; }
+  .reads ul { margin: 0; padding-left: 1.1rem; max-height: 11rem; overflow: auto; }
+  @media (max-width: 36rem) {
+    .reads { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body data-game="tri-diagram" data-kind="demo">
+<main id="main">
+  <h1>Trilateral Diagrams</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#logic">Logic</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Put red and gray counters on the big square and see what the small square proves.<br>
+    <strong>How to play:</strong> Choose a colour, then press a square &mdash; or drag a counter onto it. Reset clears the board.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 620 400" role="group"
+         aria-label="A trilateral diagram on the left with a middle square inside it, sixteen pressable squares, a red and a gray counter in a tray below, and the collapsed bilateral diagram on the right"></svg>
+  </div>
+
+  <div class="controls" aria-label="Counter colour and board buttons">
+    <button id="redBtn" type="button" aria-pressed="true" aria-label="Choose the red counter"><span class="swatch red" aria-hidden="true"></span>Red counter</button>
+    <button id="grayBtn" type="button" aria-pressed="false" aria-label="Choose the gray counter"><span class="swatch gray" aria-hidden="true"></span>Gray counter</button>
+    <button id="exampleBtn" type="button" aria-label="Show Euler's example from the original page">Show the example</button>
+    <button id="newBtn" type="button" class="primary" aria-label="Clear all counters from the board">Reset</button>
+  </div>
+
+  <div class="reads">
+    <section aria-label="What the trilateral diagram reads">
+      <p><strong>What the big diagram reads</strong></p>
+      <ul id="triRead"><li>Nothing read yet &mdash; place a counter.</li></ul>
+    </section>
+    <section aria-label="What the collapsed diagram reads">
+      <p><strong>What the small diagram reads</strong></p>
+      <ul id="bilRead"><li>Nothing yet &mdash; collapse the corners above.</li></ul>
+    </section>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Lewis Carroll invented the trilateral diagram to settle <a class="wiki-term" data-wiki="Syllogism" href="https://en.wikipedia.org/wiki/Syllogism" target="_blank" rel="noopener">syllogisms</a>: arguments with two premises that share a middle term. The surprising part is that the middle term can be removed by a purely mechanical rule &mdash; Carroll called it the &ldquo;collapse&rdquo; &mdash; leaving a conclusion about the other two terms alone. (The original Java applet no longer runs in a browser &mdash; the live page no longer embeds it &mdash; so this page recreates its board and rules.)</p>
+
+      <h2>Two diagrams drawn in one square</h2>
+      <p>The big board is a <a class="wiki-term" data-wiki="Venn_diagram" href="https://en.wikipedia.org/wiki/Venn_diagram" target="_blank" rel="noopener">Venn-style</a> square for two classes, <code>x</code> and <code>y</code>, drawn twice over: once for the middle class <code>m</code> (the small square in the centre) and once for its complement <code>m&prime;</code> (the ring outside it). So each board cell is one combination such as &ldquo;x and y and m&rdquo;.</p>
+      <p>Two kinds of squares carry the information. The <strong>corner</strong> squares say a combination is empty: two gray counters (one from each premise) in the corners of a pair means &ldquo;no such things exist&rdquo;. The dashed <strong>fence</strong> squares between the corners say a combination is inhabited: a single red counter there means &ldquo;some such things exist&rdquo;. The applet checks every placement against these readings, so a red counter that would promise the same thing twice slides off the fence, and a superfluous red counter is removed &mdash; the status line explains both.</p>
+
+      <h2>Removing the middle letter</h2>
+      <p>Each corner square of the big board is one cell of the small, plain bilateral board, split in two by <code>m</code> and <code>m&prime;</code>. To collapse the diagram, each corner is read on its own:</p>
+      <blockquote>
+        <p>Two gray counters pass one gray counter on. At least one red counter passes one red counter on. Anything else passes nothing.</p>
+      </blockquote>
+      <p>That is just common sense about the two halves of a corner: if both halves are empty, the whole compartment is empty (gray); if either half is witnessed to be inhabited, the compartment is inhabited (red). The port&rsquo;s logic test tries all nine combinations of counters in all four corners and confirms the applet follows exactly these three rules.</p>
+
+      <h2>Euler&rsquo;s example, checked</h2>
+      <p>The page&rsquo;s worked example is: <em>All x are m</em> and <em>No y are m</em>, so <em>No y are x</em>. On the board, the first premise is a red counter on the <code>x&ndash;m</code> fence with gray counters in the two <code>x</code> corners outside the middle square; the second is gray counters in the two <code>y</code> corners inside it. Collapsing gives a gray counter in the north-west corner and a red one in the north-east, and the small diagram reads <code>All x are y&prime;</code> together with <code>Some xy&prime; exist</code> &mdash; that is, no x is a y, so in particular no y is an x. The test replays all six placements and checks both premises and the conclusion.</p>
+      <p>One wording on the page needed a small correction. It says the conclusion is &ldquo;equivalent to the combination <em>No xy exist</em> and <em>Some xy&prime; exist</em>&rdquo;. The applet&rsquo;s own reader does not print both lines at once: beside the red counter it prints <code>All x are y&prime;</code> and <code>Some xy&prime; exist</code>, and it only writes <code>No xy exist</code> when the neighbouring squares are empty &mdash; removing the red counter makes it do exactly that. Both phrasings say the same thing (no x is a y); the applet simply chooses which one to say, and never says both.</p>
+
+      <p class="tip">Press &ldquo;Show the example&rdquo;, then Reset and try the mirror argument: <em>All y are m</em> and <em>No x are m</em> should conclude <em>No x are y</em>. Or drag the gray counter itself and watch a red one slide along the fence.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/LewisCarroll/tridiagram.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="tri-diagram-core.js"></script>
+<script src="tri-diagram.js"></script>
+</body>
+</html>
