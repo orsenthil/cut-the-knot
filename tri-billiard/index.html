@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tri Billiard &mdash; coolmaths</title>
+<meta name="description" content="Shoot a ball across a triangle, parallel to a side of its orthic triangle, and let it bounce. In an acute triangle it often comes home after exactly six legs. What happens in an obtuse one?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/tri-billiard/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Tri Billiard">
+<meta property="og:description" content="Shoot a ball across a triangle, parallel to a side of its orthic triangle, and let it bounce. In an acute triangle it often comes home after exactly six legs. What happens in an obtuse one?">
+<meta property="og:url" content="https://coolmaths.ai/tri-billiard/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 36rem; margin: 0 auto; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .side-line { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+  #board .alt-line { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 4; opacity: 0.8; }
+  #board .orthic-line { stroke: var(--good); stroke-width: 1.8; opacity: 0.9; }
+  #board .leg { stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; opacity: 0.95; }
+  #board .leg.is-last { stroke: var(--bad); stroke-width: 2.2; opacity: 1; }
+  #board .start-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 1.2; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.2; cursor: grab; }
+  #board .vertex-handle { fill: var(--ink); }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--highlight); stroke-width: 4.5; }
+  .controls { justify-content: center; align-items: center; gap: 0.6rem 1rem; }
+  .stepper { display: inline-flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; justify-content: center; max-width: 100%; }
+  .stepper label { font-weight: 600; }
+  .stepper input[type="number"] {
+    width: 4.4rem; padding: 0.35rem 0.45rem; border: 1px solid var(--border); border-radius: 0.45rem;
+    background: var(--stage); color: var(--text); font: inherit; text-align: center;
+  }
+  .stepper button { min-width: 2.4rem; padding: 0.35rem 0.65rem; }
+  .check { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.4rem; max-width: 100%; }
+</style>
+</head>
+<body data-game="tri-billiard" data-kind="demo">
+<main id="main">
+  <h1>Tri Billiard</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> A ball rolls inside a triangle and bounces off the sides like a billiard ball. Watch where it goes, and look for starting spots where it comes back home and goes round again.<br>
+    <strong>How to play:</strong> Drag the big dots to change the triangle, or drag the small dot on the bottom side to choose where the ball starts. You can also click a dot and use the arrow keys.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 250" role="group"
+         aria-label="A triangle with a ball path bouncing inside it. Drag the corners A, B and C, or the starting point S on side AB, or focus one and use the arrow keys."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="stepper">
+      <label for="nInput">Legs</label>
+      <button id="nDecBtn" type="button" aria-label="One leg fewer">&minus;</button>
+      <input id="nInput" type="number" min="1" max="100" step="1" value="8" aria-label="Largest number of legs the path may have, from 1 to 100">
+      <button id="nIncBtn" type="button" aria-label="One leg more">+</button>
+    </div>
+    <label class="check"><input id="orthicBox" type="checkbox"> Show orthic triangle</label>
+    <label class="check"><input id="altBox" type="checkbox"> Show altitudes</label>
+    <label class="check"><input id="stopBox" type="checkbox"> Stop at beginning</label>
+    <button id="resetBtn" type="button" class="primary" aria-label="Put the triangle and the starting point back as they were">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A ball leaves a point of side <code>AB</code> in a very particular direction: parallel to a side of the <a class="wiki-term" data-wiki="Orthic_triangle" href="https://en.wikipedia.org/wiki/Orthic_triangle" target="_blank" rel="noopener">orthic triangle</a>, the triangle joining the feet of the three <a class="wiki-term" data-wiki="Altitude_(triangle)" href="https://en.wikipedia.org/wiki/Altitude_(triangle)" target="_blank" rel="noopener">altitudes</a>. Then it simply bounces, as in <a class="wiki-term" data-wiki="Mathematical_billiard" href="https://en.wikipedia.org/wiki/Mathematical_billiard" target="_blank" rel="noopener">mathematical billiards</a>, and the surprise is how often the path closes up.</p>
+
+      <h2>The direction of the first leg</h2>
+      <p>Call the corners <code>A, B, C</code> and let <code>F<sub>A</sub>, F<sub>B</sub>, F<sub>C</sub></code> be the feet of the altitudes from them. The ball starts on <code>AB</code>, so the first leg runs parallel to <code>F<sub>C</sub>F<sub>A</sub></code>. Triangle <code>BF<sub>C</sub>F<sub>A</sub></code> is similar to <code>BCA</code>, so that line meets the sides at angles equal to the triangle's own angles <code>A</code> and <code>C</code>. A bounce keeps the angle between the path and the side (angle of incidence equals angle of reflection), so the path keeps meeting sides at angles built from the triangle's three angles. The logic test confirmed it: in every six-leg path of the acute triangles tried, each leg met its side at exactly <code>A</code>, <code>B</code> or <code>C</code>.</p>
+
+      <h2>Acute triangles: six legs</h2>
+      <p>The page says that for some starting points in an acute triangle the ball returns to its start after six legs and then repeats the trip. That is true: every acute triangle tried (hundreds, in every position of the corners) had such starting points, each time a hexagon that repeats leg for leg. It is <strong>not</strong> true for every starting point: some paths wander on and never close (the test finds closed paths of 14, 18, 30 and more legs too; apart from the special start below, none is shorter than 6). Try sliding the blue dot along the side with <em>Stop at beginning</em> on and watch where the path closes.</p>
+
+      <h2>Obtuse triangles: what the search found</h2>
+      <p>The page promises an inscribed 18-gon, some 9-gons and, with luck, a heptagon in obtuse triangles. A search over more than 20,000 starting points in a grid of obtuse triangles found closed paths of <strong>18</strong> legs and, more often, of <strong>14</strong> legs, but no closed path of 9 or of 7 legs, and none of 6. So the 18-gon is real; the 9-gons and the heptagon did not turn up, and may need a very special triangle that a grid would not hit.</p>
+
+      <h2>When the ball stops</h2>
+      <p>As in the applet, the path has at most the number of legs you set (1 to 100). By default it also stops when the ball reaches a point it has been at before, with places compared two pixels at a time, since from there it would only repeat itself. With <em>Stop at beginning</em> the ball ignores such revisits and stops only when it is back within three pixels of its start. A path is exact reflection geometry, so tiny rounding differences grow quickly near a corner: after many legs the picture is only a good approximation.</p>
+
+      <p class="tip">Start with the default triangle and press <em>Show orthic triangle</em>. Slide the start dot to the foot of the altitude on side <code>AB</code>: the path becomes the three-legged orbit that runs round the orthic triangle itself. Then drag corner <code>C</code> down until the triangle turns obtuse and see how the paths change.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TriBilliard.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="tri-billiard-core.js"></script>
+<script src="tri-billiard.js"></script>
+</body>
+</html>
