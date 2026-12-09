@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Triangulation Dual &mdash; coolmaths</title>
+<meta name="description" content="Cut a polygon into triangles with diagonals that do not cross, then join neighboring triangles. Why is the result always a tree, and why must it have at least two ears?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/triangulation-dual/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Triangulation Dual">
+<meta property="og:description" content="Cut a polygon into triangles with diagonals that do not cross, then join neighboring triangles. Why is the result always a tree, and why must it have at least two ears?">
+<meta property="og:url" content="https://coolmaths.ai/triangulation-dual/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 36rem; margin: 0 auto; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #board .side { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+  #board .diag { stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; }
+  #board .diag.is-bad { stroke: var(--bad); stroke-dasharray: 6 4; }
+  #board .tri { fill: var(--accent); fill-opacity: 0.1; stroke: none; }
+  #board .tri.is-ear { fill: var(--good); fill-opacity: 0.28; }
+  #board .dual-edge { stroke: var(--bad); stroke-width: 2; opacity: 0.9; }
+  #board .dual-node { fill: var(--bad); stroke: var(--stage); stroke-width: 1.5; }
+  #board .dual-node.is-leaf { fill: var(--good); }
+  #board .rubber { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 4; opacity: 0.8; }
+  #board .alarm { fill: none; stroke: var(--bad); stroke-width: 2.6; }
+  #board .corner-label { fill: var(--muted); font-size: 14px; text-anchor: middle; pointer-events: none; }
+  #board .geom-handle { fill: var(--stage); stroke: var(--ink); stroke-width: 2.4; }
+  #board.mode-draw .geom-handle { cursor: crosshair; }
+  #board:not(.mode-draw) .geom-handle { cursor: grab; fill: var(--accent); }
+  #board .geom-handle.is-pending { fill: var(--highlight); stroke: var(--accent); stroke-width: 4; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--accent); stroke-width: 4.5; }
+  .controls { justify-content: center; align-items: center; gap: 0.6rem 1rem; }
+  .modes { display: inline-flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
+  .modes label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.4rem; }
+  .stepper { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .stepper label { font-weight: 600; }
+  .stepper input[type="number"] {
+    width: 4.2rem; padding: 0.35rem 0.45rem; border: 1px solid var(--border);
+    border-radius: 0.45rem; background: var(--stage); color: var(--text); font: inherit; text-align: center;
+  }
+  .stepper button { min-width: 2.4rem; padding: 0.35rem 0.65rem; }
+  .key { display: inline-flex; align-items: center; gap: 0.35rem; margin-right: 0.8rem; }
+  .key i { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 50%; }
+  .legend { text-align: center; font-size: 0.9rem; color: var(--muted); margin: 0.5rem 0 0; }
+</style>
+</head>
+<body data-game="triangulation-dual" data-kind="demo">
+<main id="main">
+  <h1>Triangulation Dual</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#graph-theory">Graph Theory</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Cut a many-sided shape into triangles with lines that do not cross, and see the tree that the triangles make. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag from one corner to another to draw a line, or choose a corner and then another with Enter or a tap. Switch to Rearrange to pull corners into a new shape.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 460 340" role="group"
+         aria-label="A polygon with numbered corners. Draw diagonals between corners; when the polygon is cut into triangles, each triangle gets a node and neighbouring triangles are joined."></svg>
+    <p class="legend">
+      <span class="key"><i style="background: var(--good)"></i> ear (a leaf of the tree)</span>
+      <span class="key"><i style="background: var(--bad)"></i> other triangle</span>
+    </p>
+  </div>
+
+  <div class="controls">
+    <div class="modes" role="radiogroup" aria-label="What dragging does">
+      <label><input type="radio" name="mode" id="modeDraw" checked> Draw diagonals</label>
+      <label><input type="radio" name="mode" id="modeMove"> Rearrange vertices</label>
+    </div>
+    <div class="stepper">
+      <label for="nInput">N</label>
+      <button id="nDecBtn" type="button" aria-label="Fewer corners">&minus;</button>
+      <input id="nInput" type="number" min="4" max="40" step="1" value="5" aria-label="Number of corners N, from 4 to 40">
+      <button id="nIncBtn" type="button" aria-label="More corners">+</button>
+    </div>
+    <button id="popBtn" type="button" disabled aria-label="Pop diagonal: take back the last diagonal">Pop diagonal</button>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset: a new shape with the same number of corners">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Cut any <a class="wiki-term" data-wiki="Simple_polygon" href="https://en.wikipedia.org/wiki/Simple_polygon" target="_blank" rel="noopener">simple polygon</a> into triangles with diagonals that do not cross, and put a node in every triangle. Join two nodes when their triangles share a diagonal. The result, the <em>dual</em> of the triangulation, always has the same shape of structure, and that is enough to prove a theorem about polygons.</p>
+
+      <h2>Counting what you drew</h2>
+      <p>An <code>n</code>-gon needs exactly <code>n &minus; 3</code> diagonals and is cut into <code>n &minus; 2</code> triangles. The angles show why: the triangles' angles fill the polygon's angles exactly, <code>(n &minus; 2) &middot; 180&deg;</code> in all. The applet stops asking for diagonals after <code>n &minus; 3</code>, and the test confirmed the count for every triangulation of a convex polygon up to <code>n = 10</code> (there are 2, 5, 14, 42, 132, 429 and 1430 of them, the <a class="wiki-term" data-wiki="Catalan_number" href="https://en.wikipedia.org/wiki/Catalan_number" target="_blank" rel="noopener">Catalan numbers</a>) and for thousands of random polygons with up to 40 corners.</p>
+
+      <h2>The dual is a tree</h2>
+      <p>A triangle has three sides, so it can touch at most three other triangles: every node has at most three neighbours. And the dual has no loop. A loop of triangles would give a closed path crossing diagonals and staying inside the polygon, but a diagonal joins two corners, and a corner sits on the edge of the polygon, so one side of each crossed diagonal would trap a corner (a point of the outside) inside the loop. That is impossible, so the dual is a <a class="wiki-term" data-wiki="Tree_(graph_theory)" href="https://en.wikipedia.org/wiki/Tree_(graph_theory)" target="_blank" rel="noopener">tree</a>. The test checked every claim on each triangulation it built: the dual has <code>n &minus; 3</code> edges, is connected, and has no node of degree above three.</p>
+
+      <h2>Leaves are ears</h2>
+      <p>A tree with at least two nodes has at least two leaves. A leaf of the dual is a triangle that touches only one diagonal, so its other two sides are sides of the polygon: three consecutive corners <code>V<sub>1</sub>V<sub>2</sub>V<sub>3</sub></code> whose chord <code>V<sub>1</sub>V<sub>3</sub></code> lies inside the polygon. That is an <em>ear</em>. Two different triangles of one triangulation never overlap, so the two ears do not overlap either, which is the <strong>Two Ears Theorem</strong> of G. H. Meisters: except for a triangle, every simple polygon has two non-overlapping ears. The test checked it on thousands of random non-convex polygons, finding ears straight from the definition, and found that the leaves of the dual are exactly ears in every case.</p>
+      <p>Two small corrections to the page. A tree needs only two nodes, not more than two, to have two leaves, and a quadrilateral has exactly that: two triangles, two leaves. And a triangle really is the exception: all three of its corners are ears, and they overlap completely.</p>
+
+      <h2>What the applet checks</h2>
+      <p>The applet allows only diagonals that are inside the polygon and do not cross, and after you move a corner it tests again. Two quirks are kept: two lines count as crossing if they meet within two pixels of both segments, and a line joining neighbouring corners gets the message &ldquo;Diagonals should not cross sides.&rdquo; The applet would also let you draw the same diagonal twice; here that is refused.</p>
+
+      <p class="tip">Draw a fan from one corner, then press Reset and draw a triangle in the middle of a hexagon. Count the ears each time: the fan has 2, the middle triangle has 3. Can you find a triangulation of a hexagon with exactly 2 ears that is not a fan?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TriangulationDual.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="triangulation-dual-core.js"></script>
+<script src="triangulation-dual.js"></script>
+</body>
+</html>
