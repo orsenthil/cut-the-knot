@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tricky Quickie &mdash; coolmaths</title>
+<meta name="description" content="Two chains of circles walk around a polygon. With an odd number of sides the second chain lands back at the start — will an even number do the same?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/tricky-quickie/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Tricky Quickie">
+<meta property="og:description" content="Two chains of circles walk around a polygon. With an odd number of sides the second chain lands back at the start — will an even number do the same?">
+<meta property="og:url" content="https://coolmaths.ai/tricky-quickie/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 36rem;
+    padding: 0.5rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  .poly-fill {
+    fill: var(--accent-soft);
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .circ1 { fill: none; stroke: var(--bad); stroke-width: 1.6; }
+  .circ2 { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+  .gap-seg { stroke: #dd8500; stroke-width: 5; stroke-linecap: round; }
+  .b-dot { fill: var(--accent); }
+  .c-dot { fill: var(--bad); }
+  .mp-dot { fill: var(--highlight); stroke: var(--ink); stroke-width: 1.2; }
+  .d-dot { fill: var(--ink); }
+  .pt-label {
+    fill: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    pointer-events: none;
+  }
+  .mp-label { font-weight: 700; }
+  .geom-handle {
+    fill: var(--accent);
+    stroke: var(--stage);
+    stroke-width: 2.5;
+    cursor: grab;
+  }
+  .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .control-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem 1rem;
+  }
+  .control-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+  .control-row input[type="number"] {
+    width: 4.5rem;
+    font: inherit;
+    padding: 0.2rem 0.4rem;
+  }
+</style>
+</head>
+<body data-game="tricky-quickie" data-kind="demo">
+<main id="main">
+  <h1>Tricky Quickie</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#parity">Parity</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Two chains of circles walk around a polygon, one step at each corner. Watch where the second chain ends up.<br>
+    <strong>How to play:</strong> Drag any corner, or slide the starting point B0 along the last side. Change the number of sides and tick the boxes to show the points.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 480 400" role="group"
+         aria-label="Polygon with two chains of circles at its corners, points B and C on its sides"></svg>
+  </div>
+
+  <div class="controls">
+    <div class="control-row">
+      <label>Sides <input id="sidesInput" type="number" min="3" max="20" step="1" aria-label="Number of sides, from 3 to 20"></label>
+      <label><input id="namesCheck" type="checkbox"> Show names</label>
+      <label><input id="pointsCheck" type="checkbox"> Show points</label>
+      <label><input id="internalCheck" type="checkbox"> Allow internal touch</label>
+      <button id="resetBtn" type="button" class="primary" aria-label="Reset the polygon and the starting point">New polygon</button>
+    </div>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Start with any point B<sub>0</sub> on the last side of a polygon. Draw the <a class="wiki-term" data-wiki="Circle" href="https://en.wikipedia.org/wiki/Circle" target="_blank" rel="noopener">circle</a> with centre A<sub>0</sub> through B<sub>0</sub>; where it meets the next side is B<sub>1</sub>. Draw the circle centred at A<sub>1</sub> through B<sub>1</sub>, and so on all the way round. The first lap ends at a point we call C<sub>0</sub> on the last side; then do a second lap, C<sub>0</sub>, C<sub>1</sub>, ..., and call its end D. The surprise on Bogomolny's page is that what happens next depends only on whether the number of sides is odd or even.</p>
+
+      <h2>One step is a fold</h2>
+      <p>Look at one corner. B<sub>i</sub> sits on the side arriving at A<sub>i</sub>, at signed distance <code>x</code> from A<sub>i</sub>. The circle centred at A<sub>i</sub> through B<sub>i</sub> meets the next side where a point at distance <code>|x|</code> from A<sub>i</sub> along that side would put it, so the next signed distance is <code>|x| &minus; L</code>, where <code>L</code> is the length of the next side. In words: the distance is folded back at the corner, then shortened by the side you have just crossed. One lap is <code>n</code> folds like this; two laps are <code>2n</code>.</p>
+
+      <h2>Odd sides come home</h2>
+      <p>With an odd number of sides, the page claims D = B<sub>0</sub>, every gap B<sub>i</sub>C<sub>i</sub> has the same length, and the <a class="wiki-term" data-wiki="Midpoint" href="https://en.wikipedia.org/wiki/Midpoint" target="_blank" rel="noopener">midpoints</a> M<sub>i</sub> of those gaps never move, whatever B<sub>0</sub> you pick. The fold explains all three: after an odd number of folds the two laps run in opposite directions, so the second lap exactly retraces the first, backwards. Tick "Show points" and watch the yellow midpoints stay still while B<sub>0</sub> slides. Starting exactly at M<sub>0</sub> folds every gap shut, so B<sub>i</sub> = C<sub>i</sub> for every i.</p>
+
+      <h2>Even sides draw a thick ring</h2>
+      <p>With an even number of sides the two laps run the same way, and the page claims every gap is the same constant <code>t</code> — but now <code>t</code> does not depend on B<sub>0</sub> at all, only on the <a class="wiki-term" data-wiki="Polygon" href="https://en.wikipedia.org/wiki/Polygon" target="_blank" rel="noopener">polygon</a>. The two circles at each corner are then like one circle drawn with a thick pen, and the orange segments you can show are all that thickness. D is generally not B<sub>0</sub>, so the chain can be continued by starting a new pair of laps at D.</p>
+
+      <h2>What the logic test found</h2>
+      <p>These are the page's claims, and they need one quiet qualification. The applet always picks the nearer of the two crossings, and the claims hold only while every crossing lands between the corners: slide B<sub>0</sub> towards an end of its side and the chain can step onto an extension of a side, where D need not come home. Inside that regime the test confirms everything on thousands of polygons and every starting position: the odd/even return, the equal gaps, the fixed midpoints, the constant thickness. One more correction: the page says that for even n, D is not B<sub>0</sub>. That already carries its own exception — polygons with <code>t = 0</code>, such as a square, close exactly, D = B<sub>0</sub>, and the circles at neighbouring corners touch each other. The original page also says the square's family gives "a series of n-1 circle[s]", presumably a slip for n circles.</p>
+
+      <p class="tip">Try 5 sides, show the points, and slide B0 slowly: the yellow midpoints do not move at all. Then switch to 6 sides and drag a corner until the thickness t shrinks to nothing — what shape have you made?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TrickyQuickie.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="tricky-quickie-core.js"></script>
+<script src="tricky-quickie.js"></script>
+</body>
+</html>
