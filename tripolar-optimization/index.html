@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tripolar Optimization &mdash; coolmaths</title>
+<meta name="description" content="A point P is a fixed distance from A, B and C. Drag A, B and C around their circles — which triangle has the longest perimeter, and why is P in its centre?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/tripolar-optimization/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Tripolar Optimization">
+<meta property="og:description" content="A point P is a fixed distance from A, B and C. Drag A, B and C around their circles — which triangle has the longest perimeter, and why is P in its centre?">
+<meta property="og:url" content="https://coolmaths.ai/tripolar-optimization/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.5rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .vertex-circle { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 5 6; opacity: 0.65; }
+  #board .vertex-circle.active-circle { stroke: var(--accent); stroke-width: 2.2; opacity: 1; }
+  #board .circum-circle { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 2 6; opacity: 0.55; }
+  #board .hint-ellipse { fill: none; stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 6 7; opacity: 0.55; }
+  #board .hint-ellipse.through-ellipse { stroke: var(--good); stroke-width: 1.8; opacity: 0.9; }
+  #board .main-ellipse { fill: none; stroke: var(--good); stroke-width: 2.4; }
+  #board .triangle-side { stroke: var(--ink); stroke-width: 2.6; }
+  #board .radius-line { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 4 4; }
+  #board .radius-line.active-radius { stroke: var(--accent); stroke-width: 2.4; stroke-dasharray: none; }
+  #board .tangent-line { stroke: var(--accent); stroke-width: 2.6; }
+  #board .angle-arc { fill: none; stroke: var(--accent); stroke-width: 2.4; }
+  #board .geom-handle { stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .handle-A { fill: var(--accent); }
+  #board .handle-B { fill: var(--good); }
+  #board .handle-C { fill: var(--highlight); }
+  #board .handle-P { fill: var(--ink); }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--text); stroke-width: 6; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 17px;
+    font-weight: 700;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    fill: var(--text);
+  }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .controls button { min-height: 2.75rem; }
+  .controls button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--stage);
+    border-color: var(--accent);
+  }
+</style>
+</head>
+<body data-game="tripolar-optimization" data-kind="demo">
+<main id="main">
+  <h1>Tripolar Optimization</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#curves">Curves</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture, not a contest: make the triangle as long around its edge as you can while A, B and C stay the same distance from P; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag A, B or C round its circle (or drag P to move all three circles), or focus a dot and use the arrow keys. Tick Show hint to see the hidden ellipse, and press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Triangle ABC with a point P inside it. Dashed circles centred at P show where A, B and C can move in Move points mode. A dotted circle through A, B and C is also drawn."></svg>
+    <p class="hint-line">A is purple (top), B is green (right), C is amber (left) and P is the middle dot. Tick Show names to label them, and Show hint while dragging a vertex to see its ellipse family.</p>
+  </div>
+
+  <div class="controls">
+    <button id="moveModeBtn" type="button" aria-pressed="true">Move points</button>
+    <button id="adjustModeBtn" type="button" aria-pressed="false">Adjust circles</button>
+    <button id="namesBtn" type="button" aria-pressed="false">Show names</button>
+    <button id="hintBtn" type="button" aria-pressed="false">Show hint</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Fix a point <code>P</code> and three distances from it. Put <code>A</code>, <code>B</code> and <code>C</code> anywhere on their circles: among all those triangles, the one with the longest perimeter is the one where <code>P</code> is the <a class="wiki-term" data-wiki="Incenter" href="https://en.wikipedia.org/wiki/Incenter" target="_blank" rel="noopener">incenter</a>. The live cut-the-knot page no longer embeds the Java applet (it shows other material instead), so this port follows the applet recorded in the <a href="http://web.archive.org/web/20100825235145/http://www.cut-the-knot.org/Curriculum/Geometry/TripolarOptimization.shtml" target="_blank" rel="noopener">Wayback Machine</a> and its bytecode in <code>classes.zip</code>.</p>
+
+      <h2>The longest perimeter, and the centre</h2>
+      <p>The applet's page claims that the incenter triangle has the maximum perimeter. The logic test builds that triangle directly for 64 triples of radii (each of 0.6, 1, 1.7 and 2.6), and compares its perimeter with a brute-force search over both remaining angles plus a refinement: the gap was under 10<sup>−6</sup> in every case, and at that triangle every <code>AP</code>, <code>BP</code> and <code>CP</code> passes the applet's own test — it bisects its angle. So the claim is true: if <code>r</code> is the inradius then <code>a·sin(A/2) = b·sin(B/2) = c·sin(C/2) = r</code> with the three half-angles adding to <code>π/2</code>, and that position really is the maximum, not just a stationary point.</p>
+
+      <h2>Why an ellipse decides</h2>
+      <p>Hold <code>B</code> and <code>C</code> still and drag only <code>A</code> round its circle. Then <code>BC</code> never changes, so the perimeter goes up and down exactly with <code>f(A) = AB + AC</code>. The level sets of that sum are confocal <a class="wiki-term" data-wiki="Ellipse" href="https://en.wikipedia.org/wiki/Ellipse" target="_blank" rel="noopener">ellipses</a> with foci at <code>B</code> and <code>C</code>: the test sampled 64 points on one such ellipse and <code>AB + AC</code> stayed constant to under 10<sup>−9</sup>. Where <code>A</code>'s circle simply crosses an ellipse, <code>f</code> is still rising on one side and falling on the other, so it cannot be a local maximum there — the test checked this at over 500 sampled points. Only where the circle is tangent to an ellipse can <code>f</code> stop.</p>
+
+      <h2>Mirror angles and the bisector</h2>
+      <p>An ellipse has a mirror property: at any point of it, the <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangent</a> makes equal angles with the two focal radii, so the perpendicular to the tangent bisects the angle between them. That last point is in the test: the gradient of <code>AB + AC</code> made equal angles with <code>AB</code> and <code>AC</code>. At a point where <code>A</code>'s circle is tangent to the ellipse, the two curves share a tangent at <code>A</code>; the perpendicular to a circle's tangent is its radius, so <code>AP</code> itself is that bisector — the applet's <code>Finished</code> flag is exactly <code>|angle BAP − angle PAC| &lt; 0.5°</code>. One honest quirk survives: the line the applet draws as the tangent comes from its <code>Perp</code> helper and sits about 2.9° away from the true perpendicular to <code>AP</code>; the decision uses the angles, not that drawing, so it is unaffected, and this port draws the same line.</p>
+
+      <h2>A correction: how many tangent ellipses?</h2>
+      <p>The page says "in principle, there are two such ellipses" and that at a tangency <code>f(A)</code> attains a global maximum. That is too quick. In a plain example in the test (radii and foci fixed, <code>A</code> travelling round its circle), <code>f</code> has <strong>two</strong> local maxima and <strong>two</strong> local minima — four tangent ellipses, only the largest of which gives the global maximum with <code>B</code> and <code>C</code> held fixed. What is true, and what the applet shows, is local: maximise one vertex at a time and each step forces its segment from <code>P</code> to bisect its angle; doing that at all three vertices at once leaves only the incenter position. Existence is never in doubt — the perimeter is continuous on the compact product of three circles, so a maximum is attained, and the argument above shows it must be the incentre. To try it: drag <code>A</code> slowly while Show hint is on and watch for the moment its circle and the green ellipse touch instead of crossing.</p>
+
+      <p class="tip">Switch to Adjust circles, drag P off to one side, then switch back to Move points and hunt for all three bisectors at once: the perimeter readout peaks exactly when P becomes the incenter.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TripolarOptimization.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="tripolar-optimization-core.js"></script>
+<script src="tripolar-optimization.js"></script>
+</body>
+</html>
