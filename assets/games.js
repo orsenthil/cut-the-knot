@@ -12,6 +12,7 @@
  *
  *   level  1 (anyone can start here) to 3 (needs patience or earlier ideas)
  *   kind   "demo" for something to explore, with no win or loss
+ *   added  the day the game joined the site (YYYY-MM-DD); /latest/ lists by it
  */
 
 window.COOLMATHS = {
@@ -62,6 +63,7 @@ window.COOLMATHS = {
       blurb: "A Sam Loyd chase on a checkerboard, with a surprising parity argument hiding behind it.",
       tags: ["parity", "invariants", "game-strategy"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "flipthem",
@@ -69,6 +71,7 @@ window.COOLMATHS = {
       blurb: "Flip any M of N triangles at a time and turn them all downward. Some combinations are impossible, and a simple invariant proves it.",
       tags: ["invariants", "parity", "number-theory"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "vanishing-digit",
@@ -76,6 +79,7 @@ window.COOLMATHS = {
       blurb: "Reverse a 3-digit number, subtract, and tell me two digits of the answer. I'll name the third.",
       tags: ["place-value", "divisibility", "number-theory"],
       level: 1,
+      added: "2026-11-14",
     },
     {
       slug: "coins",
@@ -83,6 +87,7 @@ window.COOLMATHS = {
       blurb: "Take turns grabbing a coin from either end of a row. Can you beat the computer, and does going first help?",
       tags: ["game-strategy", "parity", "algorithms"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "chocolate",
@@ -90,6 +95,7 @@ window.COOLMATHS = {
       blurb: "Snap a chocolate bar into single squares however you like. The number of snaps is fixed before you start.",
       tags: ["invariants", "induction", "counting"],
       level: 1,
+      added: "2026-11-14",
     },
     {
       slug: "hourglass",
@@ -97,6 +103,7 @@ window.COOLMATHS = {
       blurb: "Boil an egg for exactly 15 minutes with only a 7-minute and an 11-minute sand timer, in as few flips as you can.",
       tags: ["number-theory", "algorithms", "invariants"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "maths-quiz",
@@ -104,6 +111,7 @@ window.COOLMATHS = {
       blurb: "Quick-fire practice with adding, taking away, times tables and sharing. How long a streak can you build?",
       tags: ["arithmetic", "mental-math"],
       level: 1,
+      added: "2026-11-14",
     },
     {
       slug: "eye-opener",
@@ -111,6 +119,7 @@ window.COOLMATHS = {
       blurb: "Slide one piece of a 9 by 11 rectangle and it fills a 10 by 10 square. Where did the extra square come from?",
       tags: ["paradoxes", "area", "algebra"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "mind-reader",
@@ -118,6 +127,7 @@ window.COOLMATHS = {
       blurb: "Pick a number, do a little subtraction, and think hard about a shape. How can the computer possibly know which one?",
       tags: ["place-value", "divisibility", "algebra"],
       level: 1,
+      added: "2026-11-14",
     },
     {
       slug: "euler2d",
@@ -126,6 +136,7 @@ window.COOLMATHS = {
       tags: ["fluid-dynamics", "differential-equations", "complex-analysis"],
       kind: "demo",
       level: 3,
+      added: "2026-11-14",
     },
     {
       slug: "torque",
@@ -133,6 +144,7 @@ window.COOLMATHS = {
       blurb: "Hang weights and balloons on a beam so it balances perfectly level. Every round includes one item worth exactly 1 — can you see why that always helps?",
       tags: ["arithmetic", "algebra", "physics"],
       level: 1,
+      added: "2026-11-14",
     },
     {
       slug: "four-knights",
@@ -140,6 +152,7 @@ window.COOLMATHS = {
       blurb: "Swap two red and two blue knights on a cramped 3 by 3 board using only legal chess moves. A second view of the same board makes it much easier than it looks.",
       tags: ["graph-theory", "game-strategy", "algorithms"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "looping",
@@ -147,6 +160,7 @@ window.COOLMATHS = {
       blurb: "Four chips on a loop of twelve squares; each jump skips five places. Can you reverse their order on the home squares — or prove you never can?",
       tags: ["graph-theory", "invariants", "counting"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "marriage",
@@ -154,6 +168,7 @@ window.COOLMATHS = {
       blurb: "n girls each list some of n boys. Can every girl marry a different boy from her list — and can an algorithm decide, step by step?",
       tags: ["algorithms", "graph-theory", "counting"],
       level: 3,
+      added: "2026-11-14",
     },
     {
       slug: "mastermind",
@@ -161,6 +176,7 @@ window.COOLMATHS = {
       blurb: "Guess a secret code of coloured pegs. Each reply tells you how many are exact and how many are near — can you finish in five?",
       tags: ["algorithms", "counting", "logic"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "mazes",
@@ -168,6 +184,7 @@ window.COOLMATHS = {
       blurb: "Grow a maze from a grid with Prim or Kruskal, then watch depth-first search find the only path from start to end. Do the two algorithms carve the same passages?",
       tags: ["graph-theory", "algorithms", "counting"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "merlin-4x4",
@@ -175,6 +192,7 @@ window.COOLMATHS = {
       blurb: "A 4×4 board of lights wrapped on a torus: each press flips a plus shape. Can you turn them all off — and why is there always exactly one way?",
       tags: ["algebra", "parity", "algorithms"],
       level: 3,
+      added: "2026-11-14",
     },
     {
       slug: "merlin-5x5",
@@ -182,6 +200,7 @@ window.COOLMATHS = {
       blurb: "Classic 5×5 Lights Out: flip a plus of neighbours. Chase the lights down — but can every board be cleared, and how many ways are there when one can?",
       tags: ["algebra", "parity", "algorithms"],
       level: 3,
+      added: "2026-11-14",
     },
     {
       slug: "four-by-four",
@@ -189,6 +208,7 @@ window.COOLMATHS = {
       blurb: "3D tic-tac-toe on a 4 by 4 by 4 cube against a computer that never looks ahead, just recognizes patterns. There are faults in its logic — can you find one?",
       tags: ["game-strategy", "algorithms", "counting"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "circle-solitaire",
@@ -196,6 +216,7 @@ window.COOLMATHS = {
       blurb: "Counters in a ring, red on one face and green on the other. Clicking a green one removes it and turns over both its neighbours. Clear the ring — but can you tell before you start whether it is even possible?",
       tags: ["parity", "invariants", "induction"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "aliquot",
@@ -203,6 +224,7 @@ window.COOLMATHS = {
       blurb: "Take turns subtracting a divisor of the number; whoever is handed 1 cannot move and loses. The winner is decided before anybody plays — can you tell who, just by looking at the number?",
       tags: ["divisibility", "parity", "game-strategy"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "calendar-magic",
@@ -210,6 +232,7 @@ window.COOLMATHS = {
       blurb: "Outline a square of dates on a calendar and circle one in each row and column. The total is announced before you pick a thing — how can it already be known?",
       tags: ["arithmetic", "invariants", "algebra"],
       level: 1,
+      added: "2026-11-14",
     },
     {
       slug: "clone-escape",
@@ -217,6 +240,7 @@ window.COOLMATHS = {
       blurb: "A clone in the corner splits into two: one below, one to the right. Can you empty the prison it starts in? For some prisons no sequence of moves works, and a weight you write on every square says which.",
       tags: ["invariants", "series"],
       level: 3,
+      added: "2026-11-14",
     },
     {
       slug: "dawsons-chess",
@@ -224,6 +248,7 @@ window.COOLMATHS = {
       blurb: "Knock down a skittle in the ring and the ones on either side of it go too. Take the last skittle and you win — so which rings can you not lose from?",
       tags: ["game-strategy", "invariants", "induction"],
       level: 3,
+      added: "2026-11-14",
     },
     {
       slug: "bicolor-hanoi",
@@ -231,6 +256,7 @@ window.COOLMATHS = {
       blurb: "Two towers of disks, both striped gold and red, and one spare peg. Make each tower a single colour — and swap the two towers over. Three sizes can be done in 29 moves: can you?",
       tags: ["induction", "algorithms", "counting"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "stones-in-cups",
@@ -238,6 +264,7 @@ window.COOLMATHS = {
       blurb: "Scoop up the stones under your hand and drop them one by one round the circle, over and over. They always end up piled in a single cup — or do they?",
       tags: ["algorithms", "graph-theory", "counting"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "eight-digits",
@@ -245,6 +272,7 @@ window.COOLMATHS = {
       blurb: "Drop the digits 1 to 8 into eight circles so that no two digits in a row land in circles that touch. Two of the circles decide almost everything — which two?",
       tags: ["graph-theory", "counting"],
       level: 1,
+      added: "2026-11-14",
     },
     {
       slug: "dawsons-kayles",
@@ -252,6 +280,7 @@ window.COOLMATHS = {
       blurb: "Skittles stand in a ring and each move knocks down two that are side by side. Take the last pair to win — but the ring quietly breaks into separate games, and only their XOR tells you who is winning.",
       tags: ["game-strategy", "invariants", "algorithms"],
       level: 3,
+      added: "2026-11-14",
     },
     {
       slug: "domino-faults",
@@ -259,6 +288,7 @@ window.COOLMATHS = {
       blurb: "Cover the board with dominoes so that no straight line runs clean across it. On a 6 by 6 board it cannot be done, however you try — can you see what stops you?",
       tags: ["parity", "counting"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "full-house",
@@ -266,6 +296,7 @@ window.COOLMATHS = {
       blurb: "Draw one path through every white square. The snag: once it is moving it cannot stop or turn until something gets in its way.",
       tags: ["graph-theory", "parity", "algorithms"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "diagonals",
@@ -273,6 +304,7 @@ window.COOLMATHS = {
       blurb: "Join corners of a polygon with lines that never cross, until no more will fit. However you do it you always draw the same number of them — can you work out what it is before you start?",
       tags: ["counting", "induction", "invariants"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "flipping-pancakes",
@@ -280,6 +312,7 @@ window.COOLMATHS = {
       blurb: "Slide a flipper under a pancake and the whole stack above it turns over. Sort them biggest-first — and good luck, because nobody knows the best possible number of flips.",
       tags: ["algorithms", "counting", "invariants"],
       level: 1,
+      added: "2026-11-14",
     },
     {
       slug: "hanoing",
@@ -287,6 +320,7 @@ window.COOLMATHS = {
       blurb: "A row of red, blue and white squares, and one rule about being leftmost. Paint them all one colour — but first work out which famous puzzle this really is.",
       tags: ["induction", "algorithms", "counting"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "frogs-toads-2d",
@@ -294,6 +328,7 @@ window.COOLMATHS = {
       blurb: "Frogs go right and down, toads go left and up, and one empty square is all the room they have. Swap the two sides — why is the square board so much easier than a single row?",
       tags: ["counting", "algorithms"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "fraction-game",
@@ -301,6 +336,7 @@ window.COOLMATHS = {
       blurb: "Left may only shrink a number, Right may only grow it, and the denominator has to drop every time. Each fraction is worth a tidy number of halves and quarters — add them up and you know who wins before a move is made.",
       tags: ["game-strategy", "number-theory", "arithmetic"],
       level: 3,
+      added: "2026-11-14",
     },
     {
       slug: "pennies-in-boxes",
@@ -308,6 +344,7 @@ window.COOLMATHS = {
       blurb: "Pick two boxes and the fuller one pays the other exactly what it holds, doubling the smaller pile. Can you always get every penny into one box?",
       tags: ["number-theory", "divisibility", "invariants"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "gergonne",
@@ -315,6 +352,7 @@ window.COOLMATHS = {
       blurb: "Think of one of 27 numbers and answer three questions about which row it is in. That is exactly enough information to name it — and it always ends up in the same seat.",
       tags: ["counting", "invariants", "algorithms"],
       level: 1,
+      added: "2026-11-14",
     },
     {
       slug: "four-pegs",
@@ -322,6 +360,7 @@ window.COOLMATHS = {
       blurb: "Four pegs at the corners of a square. A peg may hop over another and land the same distance beyond. Can you ever make a bigger square — and how would you know for sure that you cannot?",
       tags: ["invariants", "algebra", "number-theory"],
       level: 3,
+      added: "2026-11-14",
     },
     {
       slug: "frogs-toads",
@@ -329,6 +368,7 @@ window.COOLMATHS = {
       blurb: "Frogs hop right, toads hop left, and there is only one empty square. Every solution takes exactly the same number of moves — and the moves read the same backwards. Why?",
       tags: ["counting", "algorithms"],
       level: 1,
+      added: "2026-11-14",
     },
     {
       slug: "grundy",
@@ -336,6 +376,7 @@ window.COOLMATHS = {
       blurb: "Take turns breaking a bar of chocolate into two unequal pieces; whoever makes the last break wins. The computer knows a secret number for every bar — can you work it out?",
       tags: ["game-strategy", "algorithms"],
       level: 3,
+      added: "2026-11-14",
     },
     {
       slug: "whats-next",
@@ -343,6 +384,7 @@ window.COOLMATHS = {
       blurb: "Six numbers follow a secret rule. Can you name the seventh — and is there ever only one right answer?",
       tags: ["sequences", "algebra"],
       level: 1,
+      added: "2026-11-14",
     },
     {
       slug: "hanoi",
@@ -350,6 +392,7 @@ window.COOLMATHS = {
       blurb: "Move a tower of disks to another peg, one at a time, never a big one on a small one. Why does every extra disk double the work?",
       tags: ["induction", "algorithms"],
       level: 1,
+      added: "2026-11-14",
     },
     {
       slug: "long-hanoi",
@@ -357,6 +400,7 @@ window.COOLMATHS = {
       blurb: "The usual puzzle wants the fewest moves. This one wants the most — and the pegs may never look the way they looked before. How long can you spin it out?",
       tags: ["counting", "graph-theory", "algorithms"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "hanoi-3c",
@@ -364,6 +408,7 @@ window.COOLMATHS = {
       blurb: "Three towers, three colours, and a disk may sit on one its own size. Can you move every tower to a different peg — and how few moves does it take?",
       tags: ["induction", "algorithms", "counting"],
       level: 3,
+      added: "2026-11-14",
     },
     {
       slug: "hex7",
@@ -371,6 +416,7 @@ window.COOLMATHS = {
       blurb: "Join your two edges of the board before the computer joins its two. Hex can never end in a draw, and the first player can always win — so why can't anyone tell you how?",
       tags: ["game-strategy", "graph-theory"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "hex-draw",
@@ -379,6 +425,7 @@ window.COOLMATHS = {
       tags: ["graph-theory", "game-strategy"],
       kind: "demo",
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "hare-hounds",
@@ -386,6 +433,7 @@ window.COOLMATHS = {
       blurb: "Three hounds that can never step back hunt one nimble hare. Can the hare slip past them — or do the hounds always win?",
       tags: ["game-strategy", "algorithms"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "ducci",
@@ -394,6 +442,7 @@ window.COOLMATHS = {
       tags: ["sequences", "parity", "number-theory"],
       kind: "demo",
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "jam",
@@ -401,6 +450,7 @@ window.COOLMATHS = {
       blurb: "Claim roads until you own every road into a city. It looks like a new game — but you have played it many times before. Which game is it?",
       tags: ["game-strategy", "graph-theory"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "changing-colors",
@@ -408,6 +458,7 @@ window.COOLMATHS = {
       blurb: "One black square on a white board. Swap the colours along any row, column or slanting line. Can you ever make the board a single colour?",
       tags: ["invariants", "parity"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "euclid-game",
@@ -415,6 +466,7 @@ window.COOLMATHS = {
       blurb: "Mark a number that is the gap between two marked ones; whoever can't move loses. The winner is settled before the first move — can you see how?",
       tags: ["number-theory", "parity", "game-strategy"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "kayles",
@@ -422,6 +474,7 @@ window.COOLMATHS = {
       blurb: "Knock down one skittle or two neighbours; whoever knocks down the last one wins. On a full ring there is a simple trick that always wins — for the second player.",
       tags: ["game-strategy", "invariants", "algorithms"],
       level: 3,
+      added: "2026-11-14",
     },
     {
       slug: "carroll-logic",
@@ -430,6 +483,7 @@ window.COOLMATHS = {
       tags: ["logic", "algorithms"],
       kind: "demo",
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "vanishing-rectangles",
@@ -438,6 +492,7 @@ window.COOLMATHS = {
       tags: ["paradoxes", "area"],
       kind: "demo",
       level: 1,
+      added: "2026-11-14",
     },
     {
       slug: "l-tromino",
@@ -445,6 +500,7 @@ window.COOLMATHS = {
       blurb: "Cover a rectangle with L-shaped pieces of three squares. 3 by 5 has 15 squares but still can't be done — so which rectangles can?",
       tags: ["counting", "area", "divisibility"],
       level: 2,
+      added: "2026-11-14",
     },
     {
       slug: "mixed-strategies",
@@ -453,6 +509,7 @@ window.COOLMATHS = {
       tags: ["game-strategy", "algebra"],
       kind: "demo",
       level: 3,
+      added: "2026-11-14",
     },
     {
       slug: "nimble",
@@ -460,6 +517,7 @@ window.COOLMATHS = {
       blurb: "Slide coloured chips along a row of positions toward zero. You and the computer take turns — whoever moves the last chip home wins. Can you find the winning secret?",
       tags: ["game-strategy"],
       level: 2,
+      added: "2026-11-15",
     },
     {
       slug: "no-silver-dollar",
@@ -467,6 +525,7 @@ window.COOLMATHS = {
       blurb: "Slide counters to the left without passing one another. Can you leave the computer with no legal move?",
       tags: ["game-strategy"],
       level: 2,
+      added: "2026-11-15",
     },
     {
       slug: "odd-scoring",
@@ -474,6 +533,7 @@ window.COOLMATHS = {
       blurb: "Take turns moving a chip 1, 2 or 3 steps to the end of the band. Whoever has made an even number of steps wins. Can you make sure it is you?",
       tags: ["game-strategy", "parity"],
       level: 2,
+      added: "2026-11-15",
     },
     {
       slug: "one-pile",
@@ -481,6 +541,7 @@ window.COOLMATHS = {
       blurb: "Take turns removing between Min and Max objects from a single pile. Leave the computer with a losing remainder — can you?",
       tags: ["game-strategy", "number-theory"],
       level: 2,
+      added: "2026-11-15",
     },
     {
       slug: "parrondo",
@@ -489,6 +550,7 @@ window.COOLMATHS = {
       tags: ["paradoxes", "game-strategy"],
       kind: "demo",
       level: 2,
+      added: "2026-11-15",
     },
     {
       slug: "pegsolitaire",
@@ -496,6 +558,7 @@ window.COOLMATHS = {
       blurb: "Jump pegs over each other on the English board. Can you finish the classic start with a single peg in the centre?",
       tags: ["game-strategy", "invariants"],
       level: 2,
+      added: "2026-11-15",
     },
     {
       slug: "pick-label",
@@ -503,6 +566,7 @@ window.COOLMATHS = {
       blurb: "Three boxes, three wrong labels, one peek at a ball. Can you put every label in the right place?",
       tags: ["logic", "game-strategy"],
       level: 2,
+      added: "2026-11-15",
     },
     {
       slug: "pigeon-checkers",
@@ -511,6 +575,7 @@ window.COOLMATHS = {
       tags: ["invariants", "parity"],
       kind: "demo",
       level: 2,
+      added: "2026-11-15",
     },
     {
       slug: "plainim",
@@ -518,6 +583,7 @@ window.COOLMATHS = {
       blurb: "Chips on a grid are really Nim heaps written in binary. Can you leave every column balanced so the computer takes the last chip?",
       tags: ["game-strategy", "place-value"],
       level: 2,
+      added: "2026-11-16",
     },
     {
       slug: "pm",
@@ -525,6 +591,7 @@ window.COOLMATHS = {
       blurb: "Fill the gaps with + and −. You win when the total is odd — but does the length of the row already decide who wins?",
       tags: ["parity", "game-strategy"],
       level: 1,
+      added: "2026-11-16",
     },
     {
       slug: "proizvolov-game",
@@ -533,6 +600,7 @@ window.COOLMATHS = {
       tags: ["invariants", "counting"],
       kind: "demo",
       level: 2,
+      added: "2026-11-16",
     },
     {
       slug: "raisin-game",
@@ -540,6 +608,7 @@ window.COOLMATHS = {
       blurb: "Eat one heap of candy and split the other. When both heaps are odd, can you still find a way to win?",
       tags: ["game-strategy", "parity"],
       level: 2,
+      added: "2026-11-16",
     },
     {
       slug: "reverse-desert",
@@ -547,6 +616,7 @@ window.COOLMATHS = {
       blurb: "Reverse-jump scouts until the sandy top strip is empty. Can you clear the desert?",
       tags: ["algorithms", "sequences"],
       level: 3,
+      added: "2026-11-16",
     },
     {
       slug: "row-column-swap",
@@ -555,6 +625,7 @@ window.COOLMATHS = {
       tags: ["invariants", "logic"],
       kind: "demo",
       level: 2,
+      added: "2026-11-16",
     },
     {
       slug: "rsolitaire",
@@ -562,6 +633,7 @@ window.COOLMATHS = {
       blurb: "Start from one peg and rebuild the board by jumping backwards. Can you recover the Cross in five moves?",
       tags: ["game-strategy", "invariants"],
       level: 2,
+      added: "2026-11-16",
     },
     {
       slug: "scoring-misere",
@@ -569,6 +641,7 @@ window.COOLMATHS = {
       blurb: "Slide counters left toward zero — but the player who moves the last one home loses. Can you beat the computer’s mixed strategy?",
       tags: ["game-strategy"],
       level: 2,
+      added: "2026-11-16",
     },
     {
       slug: "scoring-misere-2",
@@ -576,6 +649,7 @@ window.COOLMATHS = {
       blurb: "Two heaps, take up to M chips, last move loses. When does the second player win?",
       tags: ["game-strategy"],
       level: 2,
+      added: "2026-11-16",
     },
     {
       slug: "sct",
@@ -583,6 +657,7 @@ window.COOLMATHS = {
       blurb: "Merge two different shapes into the third kind. Which single shape can you reach?",
       tags: ["invariants", "logic"],
       level: 2,
+      added: "2026-11-16",
     },
     {
       slug: "sticky-problem",
@@ -590,6 +665,7 @@ window.COOLMATHS = {
       blurb: "Break sticks or remove matching lengths — last move wins. Can you beat the computer from the classic 1+4×4 start?",
       tags: ["game-strategy", "parity"],
       level: 2,
+      added: "2026-11-16",
     },
     {
       slug: "soup-fish",
@@ -597,6 +673,7 @@ window.COOLMATHS = {
       blurb: "Pick words that share a letter — three of yours wins. Why does this feel like a game you already know?",
       tags: ["game-strategy"],
       level: 2,
+      added: "2026-11-16",
     },
     {
       slug: "table-to-zero-game",
@@ -604,6 +681,7 @@ window.COOLMATHS = {
       blurb: "Double whole rows or chip away at columns until every number is zero. Can you always finish?",
       tags: ["algorithms", "place-value"],
       level: 2,
+      added: "2026-11-16",
     },
     {
       slug: "trans-example",
@@ -611,6 +689,7 @@ window.COOLMATHS = {
       blurb: "Draw shuttles between the lines, then follow each line from the top. Can two lines ever come out at the same bottom?",
       tags: ["invariants", "algorithms"],
       level: 1,
+      added: "2026-11-16",
     },
     {
       slug: "trigg-tromino",
@@ -618,6 +697,7 @@ window.COOLMATHS = {
       blurb: "Cover an 8 by 8 board with a hole using L-trominoes. Can you finish with no fault lines — or with two, or three, but never four?",
       tags: ["counting", "area", "invariants"],
       level: 2,
+      added: "2026-11-16",
     },
     {
       slug: "tromino",
@@ -626,6 +706,7 @@ window.COOLMATHS = {
       tags: ["induction", "counting", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-16",
     },
     {
       slug: "tromino-rep-tile",
@@ -634,6 +715,7 @@ window.COOLMATHS = {
       tags: ["induction", "counting", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-16",
     },
     {
       slug: "tromino-puzzle",
@@ -641,6 +723,7 @@ window.COOLMATHS = {
       blurb: "One square is missing from a square board. Can you cover all the rest with L-shaped pieces of three squares — or will a careless move leave a pocket too small to fill?",
       tags: ["induction", "counting", "area"],
       level: 2,
+      added: "2026-11-16",
     },
     {
       slug: "deficient-squares",
@@ -648,6 +731,7 @@ window.COOLMATHS = {
       blurb: "One square is missing from a square board of any size. When can the rest be covered with L-shaped trominoes — and why do some boards refuse, however hard you try?",
       tags: ["divisibility", "area", "induction"],
       level: 2,
+      added: "2026-11-16",
     },
     {
       slug: "two-color-solitaire",
@@ -655,6 +739,7 @@ window.COOLMATHS = {
       blurb: "Two shuffled halves of a deck are dealt alternately round a circle. Remove neighbouring cards of the same parity until none are left — why can the right deck size never get stuck?",
       tags: ["parity", "invariants", "logic"],
       level: 2,
+      added: "2026-11-17",
     },
     {
       slug: "another-sticky-problem",
@@ -662,6 +747,7 @@ window.COOLMATHS = {
       blurb: "Break sticks or remove k sticks of length k, starting from sticks N and N+1. The second player can always answer — but can you find the reply when the computer starts?",
       tags: ["game-strategy", "parity", "invariants"],
       level: 2,
+      added: "2026-11-17",
     },
     {
       slug: "up-and-down-game",
@@ -669,6 +755,7 @@ window.COOLMATHS = {
       blurb: "Place nine or ten numbers in the boxes so that no four, read left to right, keep going up or keep going down. Can you do it with ten?",
       tags: ["sequences", "counting", "logic"],
       level: 2,
+      added: "2026-11-17",
     },
     {
       slug: "wythoff-nim",
@@ -676,6 +763,7 @@ window.COOLMATHS = {
       blurb: "Two heaps of counters: take from one heap or the same number from both. Can you take the last counter before the computer does?",
       tags: ["game-strategy", "sequences", "logic"],
       level: 2,
+      added: "2026-11-17",
     },
     {
       slug: "y-theory",
@@ -684,6 +772,7 @@ window.COOLMATHS = {
       tags: ["logic", "induction", "game-strategy"],
       kind: "demo",
       level: 3,
+      added: "2026-11-17",
     },
     {
       slug: "date-game",
@@ -691,6 +780,7 @@ window.COOLMATHS = {
       blurb: "Two numbers on a calendar hide a Nim heap. Can you reach December 31 before the computer by finding the losing diagonal?",
       tags: ["game-strategy", "logic", "counting"],
       level: 2,
+      added: "2026-11-17",
     },
     {
       slug: "goat-cabbage-wolf",
@@ -698,6 +788,7 @@ window.COOLMATHS = {
       blurb: "Can you ferry a goat, a cabbage and a wolf across the river in seven crossings, without ever leaving the wrong pair alone?",
       tags: ["logic", "game-strategy", "counting"],
       level: 2,
+      added: "2026-11-17",
     },
     {
       slug: "subtraction-game",
@@ -705,6 +796,7 @@ window.COOLMATHS = {
       blurb: "A board of numbers and a set of allowed subtractions: can you leave the computer with no move, or does it always know the trick?",
       tags: ["game-strategy", "logic", "algorithms"],
       level: 3,
+      added: "2026-11-17",
     },
     {
       slug: "abacus",
@@ -713,6 +805,7 @@ window.COOLMATHS = {
       tags: ["counting", "place-value", "algorithms"],
       kind: "demo",
       level: 2,
+      added: "2026-11-17",
     },
     {
       slug: "adams-apportionment",
@@ -721,6 +814,7 @@ window.COOLMATHS = {
       tags: ["arithmetic", "counting", "logic"],
       kind: "demo",
       level: 3,
+      added: "2026-11-17",
     },
     {
       slug: "addition-law-of-change",
@@ -729,6 +823,7 @@ window.COOLMATHS = {
       tags: ["arithmetic", "invariants", "logic"],
       kind: "demo",
       level: 1,
+      added: "2026-11-17",
     },
     {
       slug: "affirmative-action",
@@ -737,6 +832,7 @@ window.COOLMATHS = {
       tags: ["graph-theory", "logic", "invariants"],
       kind: "demo",
       level: 3,
+      added: "2026-11-17",
     },
     {
       slug: "hamilton-apportionment",
@@ -745,6 +841,7 @@ window.COOLMATHS = {
       tags: ["arithmetic", "counting", "paradoxes"],
       kind: "demo",
       level: 3,
+      added: "2026-11-17",
     },
     {
       slug: "all-combinations",
@@ -753,6 +850,7 @@ window.COOLMATHS = {
       tags: ["counting", "algorithms", "arithmetic"],
       kind: "demo",
       level: 2,
+      added: "2026-11-18",
     },
     {
       slug: "all-permutations",
@@ -761,6 +859,7 @@ window.COOLMATHS = {
       tags: ["counting", "algorithms", "sequences"],
       kind: "demo",
       level: 3,
+      added: "2026-11-18",
     },
     {
       slug: "isosceles-fallacy",
@@ -769,6 +868,7 @@ window.COOLMATHS = {
       tags: ["paradoxes", "logic", "invariants"],
       kind: "demo",
       level: 3,
+      added: "2026-11-18",
     },
     {
       slug: "apportionment-methods",
@@ -777,6 +877,7 @@ window.COOLMATHS = {
       tags: ["counting", "arithmetic", "paradoxes"],
       kind: "demo",
       level: 3,
+      added: "2026-11-18",
     },
     {
       slug: "area-of-circle",
@@ -785,6 +886,7 @@ window.COOLMATHS = {
       tags: ["area", "limits"],
       kind: "demo",
       level: 2,
+      added: "2026-11-18",
     },
     {
       slug: "gcd-by-factor-tree",
@@ -793,6 +895,7 @@ window.COOLMATHS = {
       tags: ["number-theory", "arithmetic", "algorithms"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "arithmetic-sequence",
@@ -801,6 +904,7 @@ window.COOLMATHS = {
       tags: ["sequences", "counting", "logic"],
       kind: "demo",
       level: 2,
+      added: "2026-11-18",
     },
     {
       slug: "auto-flipper",
@@ -809,6 +913,7 @@ window.COOLMATHS = {
       tags: ["logic", "counting", "algorithms"],
       kind: "demo",
       level: 2,
+      added: "2026-11-18",
     },
     {
       slug: "bachet",
@@ -817,6 +922,7 @@ window.COOLMATHS = {
       tags: ["counting", "logic", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-18",
     },
     {
       slug: "bad-limit",
@@ -825,6 +931,7 @@ window.COOLMATHS = {
       tags: ["limits", "paradoxes", "sequences"],
       kind: "demo",
       level: 2,
+      added: "2026-11-18",
     },
     {
       slug: "barcode-encoding",
@@ -833,6 +940,7 @@ window.COOLMATHS = {
       tags: ["algorithms", "counting", "parity"],
       kind: "demo",
       level: 2,
+      added: "2026-11-18",
     },
     {
       slug: "barcode-magic",
@@ -841,6 +949,7 @@ window.COOLMATHS = {
       tags: ["arithmetic", "divisibility", "number-theory"],
       kind: "demo",
       level: 2,
+      added: "2026-11-18",
     },
     {
       slug: "base-conversion",
@@ -849,6 +958,7 @@ window.COOLMATHS = {
       tags: ["place-value", "arithmetic", "number-theory"],
       kind: "demo",
       level: 1,
+      added: "2026-11-18",
     },
     {
       slug: "bicentric-quadrilateral",
@@ -857,6 +967,7 @@ window.COOLMATHS = {
       tags: ["algebra", "logic"],
       kind: "demo",
       level: 2,
+      added: "2026-11-18",
     },
     {
       slug: "binomial-distribution",
@@ -866,6 +977,7 @@ window.COOLMATHS = {
       hiddenTags: ["black-scholes"],
       kind: "demo",
       level: 2,
+      added: "2026-11-18",
     },
     {
       slug: "birds-on-wire",
@@ -874,6 +986,7 @@ window.COOLMATHS = {
       tags: ["counting", "limits"],
       kind: "demo",
       level: 2,
+      added: "2026-11-18",
     },
     {
       slug: "gcd-lcm-rectangles",
@@ -882,6 +995,7 @@ window.COOLMATHS = {
       tags: ["number-theory", "arithmetic", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "box-volume",
@@ -890,6 +1004,7 @@ window.COOLMATHS = {
       tags: ["algebra", "area", "limits"],
       kind: "demo",
       level: 2,
+      added: "2026-11-18",
     },
     {
       slug: "brides-chair",
@@ -898,6 +1013,7 @@ window.COOLMATHS = {
       tags: ["area", "algebra", "logic"],
       kind: "demo",
       level: 2,
+      added: "2026-11-18",
     },
     {
       slug: "btree-testing",
@@ -906,6 +1022,7 @@ window.COOLMATHS = {
       tags: ["divisibility", "number-theory", "arithmetic"],
       kind: "demo",
       level: 1,
+      added: "2026-11-18",
     },
     {
       slug: "buffon",
@@ -914,6 +1031,7 @@ window.COOLMATHS = {
       tags: ["probability", "area", "limits"],
       kind: "demo",
       level: 2,
+      added: "2026-11-18",
     },
     {
       slug: "calculator",
@@ -922,6 +1040,7 @@ window.COOLMATHS = {
       tags: ["arithmetic", "mental-math"],
       kind: "demo",
       level: 2,
+      added: "2026-11-18",
     },
     {
       slug: "cantor",
@@ -930,6 +1049,7 @@ window.COOLMATHS = {
       tags: ["paradoxes", "limits", "series"],
       kind: "demo",
       level: 3,
+      added: "2026-11-18",
     },
     {
       slug: "cards",
@@ -938,6 +1058,7 @@ window.COOLMATHS = {
       tags: ["place-value", "parity", "algorithms"],
       kind: "demo",
       level: 1,
+      added: "2026-11-18",
     },
     {
       slug: "cavalieri",
@@ -946,6 +1067,7 @@ window.COOLMATHS = {
       tags: ["area", "limits"],
       kind: "demo",
       level: 2,
+      added: "2026-11-18",
     },
     {
       slug: "chaos",
@@ -954,6 +1076,7 @@ window.COOLMATHS = {
       tags: ["sequences", "algebra", "limits"],
       kind: "demo",
       level: 3,
+      added: "2026-11-18",
     },
     {
       slug: "chess-tournament",
@@ -962,6 +1085,7 @@ window.COOLMATHS = {
       tags: ["game-strategy", "algebra", "logic"],
       kind: "demo",
       level: 2,
+      added: "2026-11-18",
     },
     {
       slug: "gencon-construction",
@@ -970,6 +1094,7 @@ window.COOLMATHS = {
       tags: ["induction", "algorithms", "logic"],
       kind: "demo",
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "chvatal",
@@ -978,6 +1103,7 @@ window.COOLMATHS = {
       tags: ["counting", "graph-theory", "algorithms"],
       kind: "demo",
       level: 2,
+      added: "2026-11-20",
     },
     {
       slug: "rouse-ball-fallacy",
@@ -986,6 +1112,7 @@ window.COOLMATHS = {
       tags: ["paradoxes", "logic", "invariants"],
       kind: "demo",
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "archimedes-circumference",
@@ -994,6 +1121,7 @@ window.COOLMATHS = {
       tags: ["series", "algorithms", "counting"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "circles-and-limit",
@@ -1002,6 +1130,7 @@ window.COOLMATHS = {
       tags: ["limits", "algebra"],
       kind: "demo",
       level: 3,
+      added: "2026-11-20",
     },
     {
       slug: "circle-with-two-centers",
@@ -1010,6 +1139,7 @@ window.COOLMATHS = {
       tags: ["paradoxes", "logic"],
       kind: "demo",
       level: 3,
+      added: "2026-11-20",
     },
     {
       slug: "euler-hamilton-paths",
@@ -1018,6 +1148,7 @@ window.COOLMATHS = {
       tags: ["graph-theory", "algorithms", "logic"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "city-block-hunt",
@@ -1026,6 +1157,7 @@ window.COOLMATHS = {
       tags: ["logic", "game-strategy", "counting"],
       kind: "demo",
       level: 2,
+      added: "2026-11-20",
     },
     {
       slug: "huntington-hill-method",
@@ -1034,6 +1166,7 @@ window.COOLMATHS = {
       tags: ["arithmetic", "counting", "algorithms"],
       kind: "demo",
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "city-block-hunt-from-outside",
@@ -1042,6 +1175,7 @@ window.COOLMATHS = {
       tags: ["logic", "game-strategy", "arithmetic"],
       kind: "demo",
       level: 2,
+      added: "2026-11-20",
     },
     {
       slug: "hilbert-curve",
@@ -1050,6 +1184,7 @@ window.COOLMATHS = {
       tags: ["sequences", "algorithms", "invariants"],
       kind: "demo",
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "coin-change",
@@ -1058,6 +1193,7 @@ window.COOLMATHS = {
       tags: ["counting", "algorithms", "arithmetic"],
       kind: "demo",
       level: 2,
+      added: "2026-11-20",
     },
     {
       slug: "hooper-paradox",
@@ -1066,6 +1202,7 @@ window.COOLMATHS = {
       tags: ["paradoxes", "arithmetic", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "collatz",
@@ -1074,6 +1211,7 @@ window.COOLMATHS = {
       tags: ["sequences", "parity", "number-theory"],
       kind: "demo",
       level: 1,
+      added: "2026-11-20",
     },
     {
       slug: "horner-method",
@@ -1083,6 +1221,7 @@ window.COOLMATHS = {
       hiddenTags: ["vp-vnp"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "color-graph",
@@ -1091,6 +1230,7 @@ window.COOLMATHS = {
       tags: ["graph-theory", "logic", "algorithms"],
       kind: "demo",
       level: 2,
+      added: "2026-11-20",
     },
     {
       slug: "iterated-function-systems",
@@ -1099,6 +1239,7 @@ window.COOLMATHS = {
       tags: ["algorithms", "sequences", "counting"],
       kind: "demo",
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "combi-gem",
@@ -1107,6 +1248,7 @@ window.COOLMATHS = {
       tags: ["counting", "algebra", "number-theory"],
       kind: "demo",
       level: 2,
+      added: "2026-11-20",
     },
     {
       slug: "imo-1986-3",
@@ -1115,6 +1257,7 @@ window.COOLMATHS = {
       tags: ["invariants", "number-theory", "algorithms"],
       kind: "demo",
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "common-multiples",
@@ -1123,6 +1266,7 @@ window.COOLMATHS = {
       tags: ["divisibility", "number-theory", "arithmetic"],
       kind: "demo",
       level: 2,
+      added: "2026-11-20",
     },
     {
       slug: "indy-clock-hands",
@@ -1131,6 +1275,7 @@ window.COOLMATHS = {
       tags: ["counting", "paradoxes", "algorithms"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "compare-fractions",
@@ -1139,6 +1284,7 @@ window.COOLMATHS = {
       tags: ["fractions", "arithmetic", "divisibility"],
       kind: "demo",
       level: 1,
+      added: "2026-11-20",
     },
     {
       slug: "infinite-latin-square",
@@ -1147,6 +1293,7 @@ window.COOLMATHS = {
       tags: ["counting", "algorithms", "invariants"],
       kind: "demo",
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "complex-numbers",
@@ -1155,6 +1302,7 @@ window.COOLMATHS = {
       tags: ["complex-analysis", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-11-20",
     },
     {
       slug: "integer-rectangle",
@@ -1163,6 +1311,7 @@ window.COOLMATHS = {
       tags: ["invariants", "arithmetic", "algorithms"],
       kind: "demo",
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "coordinates",
@@ -1171,6 +1320,7 @@ window.COOLMATHS = {
       tags: ["coordinates", "algebra"],
       kind: "demo",
       level: 1,
+      added: "2026-11-20",
     },
     {
       slug: "interest-rates",
@@ -1180,6 +1330,7 @@ window.COOLMATHS = {
       hiddenTags: ["black-scholes"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "counting",
@@ -1188,6 +1339,7 @@ window.COOLMATHS = {
       tags: ["counting", "arithmetic", "divisibility"],
       kind: "demo",
       level: 1,
+      added: "2026-11-20",
     },
     {
       slug: "integer-rectangle-graph",
@@ -1196,6 +1348,7 @@ window.COOLMATHS = {
       tags: ["invariants", "graph-theory", "logic"],
       kind: "demo",
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "counting-squares-in-square",
@@ -1204,6 +1357,7 @@ window.COOLMATHS = {
       tags: ["counting", "algebra", "area"],
       kind: "demo",
       level: 1,
+      added: "2026-11-20",
     },
     {
       slug: "robinson-induction",
@@ -1212,6 +1366,7 @@ window.COOLMATHS = {
       tags: ["invariants", "algorithms", "logic"],
       kind: "demo",
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "critical-path",
@@ -1220,6 +1375,7 @@ window.COOLMATHS = {
       tags: ["graph-theory", "algorithms", "counting"],
       kind: "demo",
       level: 3,
+      added: "2026-11-20",
     },
     {
       slug: "winkler-path-proof",
@@ -1228,6 +1384,7 @@ window.COOLMATHS = {
       tags: ["invariants", "graph-theory", "logic"],
       kind: "demo",
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "curry-paradox",
@@ -1236,6 +1393,7 @@ window.COOLMATHS = {
       tags: ["paradoxes", "area", "sequences"],
       kind: "demo",
       level: 2,
+      added: "2026-11-20",
     },
     {
       slug: "sums-products-invariant",
@@ -1244,6 +1402,7 @@ window.COOLMATHS = {
       tags: ["invariants", "arithmetic", "algorithms"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "cwidth",
@@ -1252,6 +1411,7 @@ window.COOLMATHS = {
       tags: ["area", "limits", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-11-20",
     },
     {
       slug: "isbn-encoding",
@@ -1260,6 +1420,7 @@ window.COOLMATHS = {
       tags: ["arithmetic", "algorithms", "counting"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "cycloids",
@@ -1268,6 +1429,7 @@ window.COOLMATHS = {
       tags: ["curves", "algebra", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-20",
     },
     {
       slug: "item-parity",
@@ -1276,6 +1438,7 @@ window.COOLMATHS = {
       tags: ["parity", "invariants", "counting"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "delian",
@@ -1284,6 +1447,7 @@ window.COOLMATHS = {
       tags: ["paradoxes", "algebra"],
       kind: "demo",
       level: 3,
+      added: "2026-11-20",
     },
     {
       slug: "item-parity-generalized",
@@ -1292,6 +1456,7 @@ window.COOLMATHS = {
       tags: ["parity", "invariants", "counting"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "critical-path-scheduling",
@@ -1300,6 +1465,7 @@ window.COOLMATHS = {
       tags: ["algorithms", "graph-theory", "logic"],
       kind: "demo",
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "distance-to-line",
@@ -1308,6 +1474,7 @@ window.COOLMATHS = {
       tags: ["coordinates", "algebra", "curves"],
       kind: "demo",
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "distributive-law",
@@ -1316,6 +1483,7 @@ window.COOLMATHS = {
       tags: ["arithmetic", "counting"],
       kind: "demo",
       level: 1,
+      added: "2026-11-21",
     },
     {
       slug: "divisibility",
@@ -1324,6 +1492,7 @@ window.COOLMATHS = {
       tags: ["divisibility", "number-theory", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "ean13",
@@ -1332,6 +1501,7 @@ window.COOLMATHS = {
       tags: ["arithmetic", "divisibility", "number-theory"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "egyptian-multiplication",
@@ -1341,6 +1511,7 @@ window.COOLMATHS = {
       hiddenTags: ["vp-vnp"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "enemy-ambassadors",
@@ -1348,6 +1519,7 @@ window.COOLMATHS = {
       blurb: "Seat 2n ambassadors round a table so that no one sits next to an enemy, given that everybody has at most n−1 enemies. Turn arcs of the table over: can you always make the red edges vanish?",
       tags: ["graph-theory", "algorithms", "counting"],
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "equilateral-fibonacci",
@@ -1356,6 +1528,7 @@ window.COOLMATHS = {
       tags: ["sequences", "area", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "euclid-alg",
@@ -1363,6 +1536,7 @@ window.COOLMATHS = {
       blurb: "Two numbers sit on a board. Take turns writing the difference of two numbers already there; whoever cannot write a new one loses. Who wins is settled before the first move: can you see how?",
       tags: ["number-theory", "game-strategy", "divisibility"],
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "euclid-algorithm",
@@ -1372,6 +1546,7 @@ window.COOLMATHS = {
       hiddenTags: ["lattice-crypto"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "factorization",
@@ -1380,6 +1555,7 @@ window.COOLMATHS = {
       tags: ["number-theory", "divisibility", "arithmetic"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "farey",
@@ -1388,6 +1564,7 @@ window.COOLMATHS = {
       tags: ["fractions", "number-theory", "sequences"],
       kind: "demo",
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "jefferson-apportionment",
@@ -1396,6 +1573,7 @@ window.COOLMATHS = {
       tags: ["arithmetic", "counting", "algorithms"],
       kind: "demo",
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "fc-exercise",
@@ -1403,6 +1581,7 @@ window.COOLMATHS = {
       blurb: "To compare two fractions, find a simple one that sits between them: 7/12 > 1/2 > 4/9. Change the middle fraction's digits until it lies between the two, then check.",
       tags: ["fractions", "arithmetic", "algebra"],
       level: 1,
+      added: "2026-11-21",
     },
     {
       slug: "fibonacci-cheat",
@@ -1411,6 +1590,7 @@ window.COOLMATHS = {
       tags: ["paradoxes", "area", "sequences"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "fif",
@@ -1418,6 +1598,7 @@ window.COOLMATHS = {
       blurb: "Take turns picking numbers from 1 to 9: the first to hold three that add up to 15 wins. It looks new, but a magic square shows it is a game you already know. Which one?",
       tags: ["game-strategy", "arithmetic", "logic"],
       level: 1,
+      added: "2026-11-21",
     },
     {
       slug: "figurate",
@@ -1426,6 +1607,7 @@ window.COOLMATHS = {
       tags: ["algebra", "sequences", "arithmetic"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "fill-the-board",
@@ -1433,6 +1615,7 @@ window.COOLMATHS = {
       blurb: "A chip may be added to a square that has two occupied neighbours. How few chips can you start with so that the whole N×N grid fills up? Why can no fewer than N ever do it?",
       tags: ["counting", "algorithms", "invariants"],
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "first-proof",
@@ -1441,6 +1624,7 @@ window.COOLMATHS = {
       tags: ["logic", "parity", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "flavius",
@@ -1448,6 +1632,7 @@ window.COOLMATHS = {
       blurb: "Forty soldiers stand in a circle and every third one is removed. Where should you stand to be the last one left? Pick a place and watch, then change how many and how often.",
       tags: ["sequences", "algorithms", "counting"],
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "flip-them-ii",
@@ -1455,6 +1640,7 @@ window.COOLMATHS = {
       blurb: "Circles in a ring: a click changes the colour of M of them in a row. Can you get from one blue circle to a different one? For 12 circles and 3, 4 or 6 at a time, no, and an invariant says why. Which other pairs work?",
       tags: ["invariants", "parity", "algebra"],
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "flip-them-iii",
@@ -1462,6 +1648,7 @@ window.COOLMATHS = {
       blurb: "In a ring of circles a click changes the colour of M of them in a row. What is the fewest clicks that turn every circle blue? Sometimes it cannot be done at all: when, and how many clicks does it take?",
       tags: ["algorithms", "parity", "number-theory"],
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "fourth-degree",
@@ -1470,6 +1657,7 @@ window.COOLMATHS = {
       tags: ["curves", "algebra", "limits"],
       kind: "demo",
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "john-sharp-paradox",
@@ -1478,6 +1666,7 @@ window.COOLMATHS = {
       tags: ["paradoxes", "sequences", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "fraction-comparison-exercise",
@@ -1485,6 +1674,7 @@ window.COOLMATHS = {
       blurb: "Two fractions side by side: is the first less than, equal to or more than the second? Press the right sign, with bars and a common denominator to help if you need them.",
       tags: ["fractions", "arithmetic"],
       level: 1,
+      added: "2026-11-21",
     },
     {
       slug: "futurama",
@@ -1492,6 +1682,7 @@ window.COOLMATHS = {
       blurb: "A mind-swapping machine will never swap the same two bodies twice. After a mix-up, can everyone get their own mind back with two extra helpers, X and Y? A theorem written for a cartoon says yes.",
       tags: ["logic", "algorithms", "counting"],
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "johnson-trotter",
@@ -1501,6 +1692,7 @@ window.COOLMATHS = {
       hiddenTags: ["vp-vnp"],
       kind: "demo",
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "mandelbrot-julia",
@@ -1509,6 +1701,7 @@ window.COOLMATHS = {
       tags: ["algorithms", "sequences", "invariants"],
       kind: "demo",
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "kaprekar-routine",
@@ -1517,6 +1710,7 @@ window.COOLMATHS = {
       tags: ["arithmetic", "algorithms", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "langford-skolem",
@@ -1525,6 +1719,7 @@ window.COOLMATHS = {
       tags: ["counting", "algorithms", "invariants"],
       kind: "demo",
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "langman-paradox",
@@ -1533,6 +1728,7 @@ window.COOLMATHS = {
       tags: ["paradoxes", "sequences", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "latin-squares",
@@ -1541,6 +1737,7 @@ window.COOLMATHS = {
       tags: ["algorithms", "counting", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "lattice-multiplication",
@@ -1549,6 +1746,7 @@ window.COOLMATHS = {
       tags: ["arithmetic", "algorithms", "counting"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "lcm-algorithm",
@@ -1557,6 +1755,7 @@ window.COOLMATHS = {
       tags: ["arithmetic", "algorithms", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "leibniz-triangle",
@@ -1565,6 +1764,7 @@ window.COOLMATHS = {
       tags: ["counting", "sequences", "algorithms"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "game-of-life",
@@ -1573,6 +1773,7 @@ window.COOLMATHS = {
       tags: ["algorithms", "counting", "logic"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "life-like-automaton",
@@ -1581,6 +1782,7 @@ window.COOLMATHS = {
       tags: ["algorithms", "logic", "counting"],
       kind: "demo",
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "logistic-model",
@@ -1589,6 +1791,7 @@ window.COOLMATHS = {
       tags: ["sequences", "algorithms", "invariants"],
       kind: "demo",
       level: 3,
+      added: "2026-11-21",
     },
     {
       slug: "lone-divider",
@@ -1597,6 +1800,7 @@ window.COOLMATHS = {
       tags: ["algorithms", "graph-theory", "logic"],
       kind: "demo",
       level: 2,
+      added: "2026-11-21",
     },
     {
       slug: "long-multiplication",
@@ -1605,6 +1809,7 @@ window.COOLMATHS = {
       tags: ["arithmetic", "algorithms", "counting"],
       kind: "demo",
       level: 1,
+      added: "2026-11-21",
     },
     {
       slug: "harmonic-series",
@@ -1613,6 +1818,7 @@ window.COOLMATHS = {
       tags: ["series", "limits", "riemann-hypothesis"],
       kind: "demo",
       level: 2,
+      added: "2026-11-22",
     },
     {
       slug: "basel-problem",
@@ -1621,6 +1827,7 @@ window.COOLMATHS = {
       tags: ["series", "limits", "riemann-hypothesis"],
       kind: "demo",
       level: 2,
+      added: "2026-11-22",
     },
     {
       slug: "other-primes",
@@ -1629,6 +1836,7 @@ window.COOLMATHS = {
       tags: ["number-theory", "divisibility", "riemann-hypothesis"],
       kind: "demo",
       level: 2,
+      added: "2026-11-22",
     },
     {
       slug: "square-sieve",
@@ -1637,6 +1845,7 @@ window.COOLMATHS = {
       tags: ["number-theory", "divisibility", "riemann-hypothesis"],
       kind: "demo",
       level: 2,
+      added: "2026-11-22",
     },
     {
       slug: "euler-product",
@@ -1645,6 +1854,7 @@ window.COOLMATHS = {
       tags: ["series", "number-theory", "riemann-hypothesis"],
       kind: "demo",
       level: 2,
+      added: "2026-11-22",
     },
     {
       slug: "prime-counting",
@@ -1653,6 +1863,7 @@ window.COOLMATHS = {
       tags: ["number-theory", "limits", "riemann-hypothesis"],
       kind: "demo",
       level: 2,
+      added: "2026-11-22",
     },
     {
       slug: "zeta-critical-line",
@@ -1661,6 +1872,7 @@ window.COOLMATHS = {
       tags: ["complex-analysis", "riemann-hypothesis"],
       kind: "demo",
       level: 3,
+      added: "2026-11-22",
     },
     {
       slug: "prime-waves",
@@ -1669,6 +1881,7 @@ window.COOLMATHS = {
       tags: ["complex-analysis", "number-theory", "riemann-hypothesis"],
       kind: "demo",
       level: 3,
+      added: "2026-11-22",
     },
     {
       slug: "unit-distance-points",
@@ -1676,6 +1889,7 @@ window.COOLMATHS = {
       blurb: "Drag a handful of points so that as many pairs as possible are exactly one unit apart. Can you match the best arrangement known for 3 to 9 points?",
       tags: ["coordinates", "graph-theory", "unit-distance"],
       level: 1,
+      added: "2026-11-25",
     },
     {
       slug: "two-circles-two-points",
@@ -1683,6 +1897,7 @@ window.COOLMATHS = {
       blurb: "Draw a circle of radius 1 around two points. Where can the circles cross? Never in more than two places, and that one fact already limits how many unit distances n points can have.",
       tags: ["coordinates", "graph-theory", "unit-distance"],
       level: 1,
+      added: "2026-11-25",
     },
     {
       slug: "no-equilateral-triangles",
@@ -1691,6 +1906,7 @@ window.COOLMATHS = {
       tags: ["logic", "coordinates", "unit-distance"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "moser-spindle-colouring",
@@ -1698,6 +1914,7 @@ window.COOLMATHS = {
       blurb: "Seven points, eleven pairs exactly one step apart. Paint the points so that two points one step apart never share a colour: how few colours can you use?",
       tags: ["graph-theory", "coordinates", "unit-distance"],
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "sums-of-two-squares",
@@ -1706,6 +1923,7 @@ window.COOLMATHS = {
       tags: ["number-theory", "coordinates", "unit-distance"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "grid-spacing-dial",
@@ -1713,6 +1931,7 @@ window.COOLMATHS = {
       blurb: "Take a square grid of points and set how far apart they are. Erdős found that the right spacing puts many pairs exactly one unit apart. Which spacing wins?",
       tags: ["number-theory", "coordinates", "unit-distance"],
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "unit-distance-growth",
@@ -1721,6 +1940,7 @@ window.COOLMATHS = {
       tags: ["limits", "number-theory", "unit-distance"],
       kind: "demo",
       level: 3,
+      added: "2026-11-25",
     },
     {
       slug: "roots-of-unity-lattice",
@@ -1730,6 +1950,7 @@ window.COOLMATHS = {
       hiddenTags: ["lattice-crypto"],
       kind: "demo",
       level: 3,
+      added: "2026-11-25",
     },
     {
       slug: "loop-or-halt",
@@ -1738,6 +1959,7 @@ window.COOLMATHS = {
       tags: ["algorithms", "induction", "logic"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "magic-in-square",
@@ -1746,6 +1968,7 @@ window.COOLMATHS = {
       tags: ["logic", "counting", "coordinates"],
       kind: "demo",
       level: 1,
+      added: "2026-11-25",
     },
     {
       slug: "mandel-cycle",
@@ -1754,6 +1977,7 @@ window.COOLMATHS = {
       tags: ["complex-analysis", "limits", "algorithms"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "markers",
@@ -1762,6 +1986,7 @@ window.COOLMATHS = {
       tags: ["algorithms", "logic", "fractions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "math-telepathy",
@@ -1770,6 +1995,7 @@ window.COOLMATHS = {
       tags: ["divisibility", "arithmetic", "logic"],
       kind: "demo",
       level: 1,
+      added: "2026-11-25",
     },
     {
       slug: "means",
@@ -1778,6 +2004,7 @@ window.COOLMATHS = {
       tags: ["algebra", "limits", "fractions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-25",
     },
     {
       slug: "memory",
@@ -1785,6 +2012,7 @@ window.COOLMATHS = {
       blurb: "Twenty cards lie face down. Turn two at a time and find the pairs that match: by count, by shape, by number, or by the answer to a sum. How few turns do you need?",
       tags: ["arithmetic", "mental-math", "counting"],
       level: 1,
+      added: "2026-11-25",
     },
     {
       slug: "merlin",
@@ -1792,6 +2020,7 @@ window.COOLMATHS = {
       blurb: "Press a button and several buttons change at once. Can you bring the board to the target pattern, and can you work out by arithmetic what to press?",
       tags: ["algebra", "invariants", "logic"],
       level: 3,
+      added: "2026-11-25",
     },
     {
       slug: "midline-in-sim-tris",
@@ -1800,6 +2029,7 @@ window.COOLMATHS = {
       tags: ["complex-analysis", "coordinates", "algebra"],
       kind: "demo",
       level: 3,
+      added: "2026-11-25",
     },
     {
       slug: "hummers-mind-reader",
@@ -1808,6 +2038,7 @@ window.COOLMATHS = {
       tags: ["logic", "counting", "invariants"],
       kind: "demo",
       level: 1,
+      added: "2026-11-25",
     },
     {
       slug: "min-max",
@@ -1816,6 +2047,7 @@ window.COOLMATHS = {
       tags: ["algebra", "logic", "game-strategy"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "miu-system",
@@ -1824,6 +2056,7 @@ window.COOLMATHS = {
       tags: ["logic", "invariants", "divisibility"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "modular-tables",
@@ -1832,6 +2065,7 @@ window.COOLMATHS = {
       tags: ["divisibility", "number-theory", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "monty-hall",
@@ -1840,6 +2074,7 @@ window.COOLMATHS = {
       tags: ["probability", "counting", "logic"],
       kind: "demo",
       level: 1,
+      added: "2026-11-25",
     },
     {
       slug: "moving-chips-in-pairs",
@@ -1847,6 +2082,7 @@ window.COOLMATHS = {
       blurb: "N chips sit on an N by N board, one in each row and column. Each move slides any two chips one square down. Can you get every chip to the bottom row?",
       tags: ["parity", "invariants", "algorithms"],
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "multiplication-table",
@@ -1855,6 +2091,7 @@ window.COOLMATHS = {
       tags: ["arithmetic", "mental-math", "counting"],
       kind: "demo",
       level: 1,
+      added: "2026-11-25",
     },
     {
       slug: "mean-value-theorem",
@@ -1863,6 +2100,7 @@ window.COOLMATHS = {
       tags: ["curves", "limits", "algebra"],
       kind: "demo",
       level: 3,
+      added: "2026-11-25",
     },
     {
       slug: "napier-bones",
@@ -1871,6 +2109,7 @@ window.COOLMATHS = {
       tags: ["arithmetic", "place-value", "mental-math"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "napoleon-polygons",
@@ -1879,6 +2118,7 @@ window.COOLMATHS = {
       tags: ["complex-analysis", "algebra", "invariants"],
       kind: "demo",
       level: 3,
+      added: "2026-11-25",
     },
     {
       slug: "signs-and-sums",
@@ -1887,6 +2127,7 @@ window.COOLMATHS = {
       tags: ["sequences", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "newtons-method",
@@ -1895,6 +2136,7 @@ window.COOLMATHS = {
       tags: ["curves", "limits", "algebra"],
       kind: "demo",
       level: 3,
+      added: "2026-11-25",
     },
     {
       slug: "nine-squares",
@@ -1903,6 +2145,7 @@ window.COOLMATHS = {
       tags: ["algebra", "area", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "golden-ratio-pentagon",
@@ -1911,6 +2154,7 @@ window.COOLMATHS = {
       tags: ["area", "algebra"],
       kind: "demo",
       level: 3,
+      added: "2026-11-25",
     },
     {
       slug: "northcotts-game",
@@ -1918,6 +2162,7 @@ window.COOLMATHS = {
       blurb: "Each row holds one white and one black checker, and you take turns sliding them without jumping. Who can't move loses. Can you beat the computer, and what old game is hiding here?",
       tags: ["game-strategy", "algorithms"],
       level: 3,
+      added: "2026-11-25",
     },
     {
       slug: "counting-triangles",
@@ -1926,6 +2171,7 @@ window.COOLMATHS = {
       tags: ["induction", "area", "sequences"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "zeros-and-ones-array",
@@ -1934,6 +2180,7 @@ window.COOLMATHS = {
       tags: ["counting", "logic"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "adding-functions",
@@ -1942,6 +2189,7 @@ window.COOLMATHS = {
       tags: ["curves", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "orthogonal-latin-squares",
@@ -1949,6 +2197,7 @@ window.COOLMATHS = {
       blurb: "Arrange letter pairs on a grid so that every row and column has each small letter once and each capital once, and no pair is ever repeated. Euler thought that was impossible for six.",
       tags: ["number-theory", "algorithms", "logic"],
       level: 3,
+      added: "2026-11-25",
     },
     {
       slug: "kochs-snowflake",
@@ -1957,6 +2206,7 @@ window.COOLMATHS = {
       tags: ["limits", "sequences", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "pascal-triangle",
@@ -1966,6 +2216,7 @@ window.COOLMATHS = {
       hiddenTags: ["black-scholes"],
       kind: "demo",
       level: 1,
+      added: "2026-11-25",
     },
     {
       slug: "peasant-multiplication",
@@ -1974,6 +2225,7 @@ window.COOLMATHS = {
       tags: ["arithmetic", "algorithms"],
       kind: "demo",
       level: 1,
+      added: "2026-11-25",
     },
     {
       slug: "pendula-chaos",
@@ -1982,6 +2234,7 @@ window.COOLMATHS = {
       tags: ["physics", "sequences", "limits"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "perm",
@@ -1990,6 +2243,7 @@ window.COOLMATHS = {
       tags: ["permutations", "counting", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "perm-on-circle",
@@ -1998,6 +2252,7 @@ window.COOLMATHS = {
       tags: ["permutations", "parity", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "perm-product",
@@ -2006,6 +2261,7 @@ window.COOLMATHS = {
       tags: ["permutations", "algebra", "parity"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "perm-group",
@@ -2014,6 +2270,7 @@ window.COOLMATHS = {
       tags: ["permutations", "algebra", "invariants"],
       kind: "demo",
       level: 3,
+      added: "2026-11-25",
     },
     {
       slug: "perm-by-trans",
@@ -2023,6 +2280,7 @@ window.COOLMATHS = {
       hiddenTags: ["vp-vnp"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "pigeonhole",
@@ -2031,6 +2289,7 @@ window.COOLMATHS = {
       tags: ["counting", "parity", "coordinates"],
       kind: "demo",
       level: 1,
+      added: "2026-11-25",
     },
     {
       slug: "pick",
@@ -2040,6 +2299,7 @@ window.COOLMATHS = {
       hiddenTags: ["lattice-crypto"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "plain-monty-hall",
@@ -2047,6 +2307,7 @@ window.COOLMATHS = {
       blurb: "Pick a door, watch the host open one with a goat, then stay or switch. Keep score over many rounds: is it really 50-50?",
       tags: ["probability", "counting", "paradoxes"],
       level: 1,
+      added: "2026-11-25",
     },
     {
       slug: "play-hex-design",
@@ -2054,6 +2315,7 @@ window.COOLMATHS = {
       blurb: "Each click spins the last dot a sixth of a turn around the dot you pick, and fills where it lands. Can you fill every dot on the board without a single misstep?",
       tags: ["coordinates", "algebra", "logic"],
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "polygonal-numbers",
@@ -2062,6 +2324,7 @@ window.COOLMATHS = {
       tags: ["sequences", "algebra", "counting"],
       kind: "demo",
       level: 1,
+      added: "2026-11-25",
     },
     {
       slug: "polynomial-degree-3",
@@ -2070,6 +2333,7 @@ window.COOLMATHS = {
       tags: ["algebra", "complex-analysis", "curves"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "polynomial-roots",
@@ -2078,6 +2342,7 @@ window.COOLMATHS = {
       tags: ["algebra", "curves", "parity"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "power-index",
@@ -2086,6 +2351,7 @@ window.COOLMATHS = {
       tags: ["counting", "permutations", "logic"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "power-indices",
@@ -2095,6 +2361,7 @@ window.COOLMATHS = {
       hiddenTags: ["vp-vnp"],
       kind: "demo",
       level: 3,
+      added: "2026-11-25",
     },
     {
       slug: "primes-from-triangle",
@@ -2103,6 +2370,7 @@ window.COOLMATHS = {
       tags: ["number-theory", "divisibility", "algorithms"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "product-of-fractions",
@@ -2111,6 +2379,7 @@ window.COOLMATHS = {
       tags: ["fractions", "area", "arithmetic"],
       kind: "demo",
       level: 1,
+      added: "2026-11-25",
     },
     {
       slug: "pyth-triple-calculator",
@@ -2119,6 +2388,7 @@ window.COOLMATHS = {
       tags: ["number-theory", "algebra", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "quadratic-polynomial",
@@ -2127,6 +2397,7 @@ window.COOLMATHS = {
       tags: ["algebra", "curves", "complex-analysis"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "s1089",
@@ -2135,6 +2406,7 @@ window.COOLMATHS = {
       tags: ["place-value", "arithmetic", "algebra"],
       kind: "demo",
       level: 1,
+      added: "2026-11-25",
     },
     {
       slug: "right-replacement",
@@ -2143,6 +2415,7 @@ window.COOLMATHS = {
       tags: ["sequences", "logic", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "sealed-bids",
@@ -2151,6 +2424,7 @@ window.COOLMATHS = {
       tags: ["algorithms", "logic", "fractions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-25",
     },
     {
       slug: "quadratic-roots",
@@ -2159,6 +2433,7 @@ window.COOLMATHS = {
       tags: ["algebra", "curves", "number-theory"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "random-walk",
@@ -2168,6 +2443,7 @@ window.COOLMATHS = {
       hiddenTags: ["black-scholes"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "reflection-principle",
@@ -2177,6 +2453,7 @@ window.COOLMATHS = {
       hiddenTags: ["black-scholes"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "self-descriptive",
@@ -2185,6 +2462,7 @@ window.COOLMATHS = {
       tags: ["place-value", "number-theory", "sequences"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "simpson-paradox",
@@ -2193,6 +2471,7 @@ window.COOLMATHS = {
       tags: ["algebra", "probability", "paradoxes"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "simple-automaton",
@@ -2201,6 +2480,7 @@ window.COOLMATHS = {
       tags: ["algorithms", "logic", "sequences"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "simple-graphs",
@@ -2209,6 +2489,7 @@ window.COOLMATHS = {
       tags: ["graph-theory", "logic", "algorithms"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "ratchet",
@@ -2217,6 +2498,7 @@ window.COOLMATHS = {
       tags: ["paradoxes", "probability"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "more-less-equal",
@@ -2225,6 +2507,7 @@ window.COOLMATHS = {
       tags: ["arithmetic", "counting"],
       kind: "demo",
       level: 1,
+      added: "2026-11-26",
     },
     {
       slug: "sam-loyd-son",
@@ -2233,6 +2516,7 @@ window.COOLMATHS = {
       tags: ["paradoxes", "area", "sequences"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "scoring",
@@ -2240,6 +2524,7 @@ window.COOLMATHS = {
       blurb: "Slide counters left with the computer; whoever moves the last one home wins. Which squares should you leave them on?",
       tags: ["game-strategy", "divisibility"],
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "geometric-series-square",
@@ -2248,6 +2533,7 @@ window.COOLMATHS = {
       tags: ["series", "fractions", "limits"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "shuttle-practice",
@@ -2255,6 +2541,7 @@ window.COOLMATHS = {
       blurb: "Each top number must slide down to the pole marked with it. Which bridges between the poles do the job, and how few will do?",
       tags: ["permutations", "parity"],
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "sierpinski-chaos-game",
@@ -2263,6 +2550,7 @@ window.COOLMATHS = {
       tags: ["probability", "sequences"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "sierpinski-dihedral",
@@ -2271,6 +2559,7 @@ window.COOLMATHS = {
       tags: ["sequences", "divisibility", "counting"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "simple-somos",
@@ -2279,6 +2568,7 @@ window.COOLMATHS = {
       tags: ["sequences", "divisibility", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "sine-cosine-derivatives",
@@ -2287,6 +2577,7 @@ window.COOLMATHS = {
       tags: ["curves", "limits", "complex-analysis"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "sine-of-sum",
@@ -2295,6 +2586,7 @@ window.COOLMATHS = {
       tags: ["area", "algebra", "curves"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "social-choice",
@@ -2303,6 +2595,7 @@ window.COOLMATHS = {
       tags: ["logic", "counting", "permutations"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "soroban",
@@ -2311,6 +2604,7 @@ window.COOLMATHS = {
       tags: ["place-value", "counting", "arithmetic"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "suan-pan",
@@ -2319,6 +2613,7 @@ window.COOLMATHS = {
       tags: ["place-value", "counting", "arithmetic"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "sorts",
@@ -2327,6 +2622,7 @@ window.COOLMATHS = {
       tags: ["algorithms", "permutations", "counting"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "spigot-for-pi",
@@ -2335,6 +2631,7 @@ window.COOLMATHS = {
       tags: ["algorithms", "place-value", "series"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "steinhaus-problem",
@@ -2343,6 +2640,7 @@ window.COOLMATHS = {
       tags: ["fractions", "logic", "counting"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "string-distance",
@@ -2351,6 +2649,7 @@ window.COOLMATHS = {
       tags: ["algorithms", "counting", "logic"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "switching-signs",
@@ -2358,6 +2657,7 @@ window.COOLMATHS = {
       blurb: "Flip the signs of a whole row or column at a time. Can you always make every row and column add up to zero or more, and why does it never go on for ever?",
       tags: ["invariants", "arithmetic", "logic"],
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "base-tables",
@@ -2366,6 +2666,7 @@ window.COOLMATHS = {
       tags: ["place-value", "arithmetic", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "tesseract",
@@ -2373,6 +2674,7 @@ window.COOLMATHS = {
       blurb: "Build a four-dimensional cube, turn it through the fourth dimension, then glide a pair of arrows over its squares until they come home mirrored.",
       tags: ["counting", "logic", "invariants"],
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "party-acquaintances",
@@ -2381,6 +2683,7 @@ window.COOLMATHS = {
       tags: ["graph-theory", "logic", "counting"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "triangle-chain",
@@ -2388,6 +2691,7 @@ window.COOLMATHS = {
       blurb: "Walk through the little triangles of a big one, side to side, never twice. Why can you never count them all, and how close can you get?",
       tags: ["parity", "counting", "graph-theory"],
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "stick-in-three",
@@ -2396,6 +2700,7 @@ window.COOLMATHS = {
       tags: ["probability", "coordinates", "paradoxes"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "stick-in-square",
@@ -2404,6 +2709,7 @@ window.COOLMATHS = {
       tags: ["probability", "coordinates", "paradoxes"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "tromino-monomino",
@@ -2411,6 +2717,7 @@ window.COOLMATHS = {
       blurb: "Cover a chessboard with 21 straight trominoes and one single square. Where can that lonely square be?",
       tags: ["invariants", "algebra", "counting"],
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "turning-turtles",
@@ -2418,6 +2725,7 @@ window.COOLMATHS = {
       blurb: "Turn an O into an X, and maybe flip one square to its left. Whoever turns the last O wins. Why is this really Nim?",
       tags: ["game-strategy", "place-value", "invariants"],
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "chips-on-circle",
@@ -2426,6 +2734,7 @@ window.COOLMATHS = {
       tags: ["invariants", "counting", "parity"],
       kind: "demo",
       level: 1,
+      added: "2026-11-26",
     },
     {
       slug: "two-perpendiculars",
@@ -2434,6 +2743,7 @@ window.COOLMATHS = {
       tags: ["paradoxes", "logic", "curves"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "two-men-of-tibet",
@@ -2442,6 +2752,7 @@ window.COOLMATHS = {
       tags: ["graph-theory", "parity", "invariants"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "det-and-perm",
@@ -2449,6 +2760,7 @@ window.COOLMATHS = {
       blurb: "Two numbers built from the same six products of a 3 by 3 square: one adds them all, the other gives half a minus sign. Arrange 1 to 9 to make each as big as it can be.",
       tags: ["vp-vnp", "permutations", "algebra"],
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "rook-placements",
@@ -2456,6 +2768,7 @@ window.COOLMATHS = {
       blurb: "Place rooks on a board with blocked squares, one in every row and column. Finding one way is easy, but how many ways are there? That count is the permanent.",
       tags: ["vp-vnp", "counting", "graph-theory"],
       level: 1,
+      added: "2026-11-26",
     },
     {
       slug: "arithmetic-circuits",
@@ -2463,6 +2776,7 @@ window.COOLMATHS = {
       blurb: "Make x⁸, (x + y)² or a 2 by 2 determinant from add, subtract and multiply gates. How few gates can you use? Circuit size is what VP is about.",
       tags: ["vp-vnp", "algebra", "algorithms"],
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "determinant-elimination",
@@ -2471,6 +2785,7 @@ window.COOLMATHS = {
       tags: ["vp-vnp", "algorithms", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "ryser-formula",
@@ -2479,6 +2794,7 @@ window.COOLMATHS = {
       tags: ["vp-vnp", "counting", "algorithms"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "perm-from-det",
@@ -2486,6 +2802,7 @@ window.COOLMATHS = {
       blurb: "Put minus signs on letters to turn a determinant into a permanent. It works for 2 by 2 but never for 3 by 3. How big must a determinant be to hide a permanent? That is VP ≠ VNP.",
       tags: ["vp-vnp", "parity", "permutations"],
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "riskless-hedge",
@@ -2493,6 +2810,7 @@ window.COOLMATHS = {
       blurb: "A $100 stock will be $110 or $90 tomorrow. Sell an option on it and buy just enough shares that you cannot lose. What must the option cost, and why doesn't the chance of a rise matter?",
       tags: ["black-scholes", "probability", "algebra"],
       level: 1,
+      added: "2026-11-26",
     },
     {
       slug: "stock-price-paths",
@@ -2501,6 +2819,7 @@ window.COOLMATHS = {
       tags: ["black-scholes", "probability", "limits"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "binomial-option-tree",
@@ -2509,6 +2828,7 @@ window.COOLMATHS = {
       tags: ["black-scholes", "probability", "algorithms"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "payoff-heat-equation",
@@ -2517,6 +2837,7 @@ window.COOLMATHS = {
       tags: ["black-scholes", "differential-equations", "probability"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "black-scholes-formula",
@@ -2525,6 +2846,7 @@ window.COOLMATHS = {
       tags: ["black-scholes", "probability", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "delta-hedging",
@@ -2532,6 +2854,7 @@ window.COOLMATHS = {
       blurb: "You sold an option that costs you if the stock soars. Hold shares and adjust them every day for a month. Can you finish as close to even as the Black–Scholes hedge?",
       tags: ["black-scholes", "probability", "game-strategy"],
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "two-numbers",
@@ -2540,6 +2863,7 @@ window.COOLMATHS = {
       tags: ["parity", "mental-math", "logic"],
       kind: "demo",
       level: 1,
+      added: "2026-11-26",
     },
     {
       slug: "universal-coloring",
@@ -2548,6 +2872,7 @@ window.COOLMATHS = {
       tags: ["graph-theory", "counting", "algorithms"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "up-and-down",
@@ -2556,6 +2881,7 @@ window.COOLMATHS = {
       tags: ["permutations", "sequences", "counting"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "upc",
@@ -2564,6 +2890,7 @@ window.COOLMATHS = {
       tags: ["arithmetic", "divisibility", "number-theory"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "very-tiles",
@@ -2572,6 +2899,7 @@ window.COOLMATHS = {
       tags: ["arithmetic", "permutations", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "voting",
@@ -2580,6 +2908,7 @@ window.COOLMATHS = {
       tags: ["logic", "counting", "permutations"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "water",
@@ -2588,6 +2917,7 @@ window.COOLMATHS = {
       tags: ["number-theory", "invariants", "algorithms"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "wgraphs",
@@ -2596,6 +2926,7 @@ window.COOLMATHS = {
       tags: ["graph-theory", "algorithms", "logic"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "zeros-and-nines",
@@ -2604,6 +2935,7 @@ window.COOLMATHS = {
       tags: ["place-value", "counting", "arithmetic"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "arith-magic",
@@ -2612,6 +2944,7 @@ window.COOLMATHS = {
       tags: ["arithmetic", "invariants", "permutations"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "a-bisector",
@@ -2620,6 +2953,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "ab-on-circumcircle",
@@ -2628,6 +2962,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "abul-wafa-pythagoras",
@@ -2636,6 +2971,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "adams-circle",
@@ -2644,6 +2980,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "adjacent-incircles",
@@ -2652,6 +2989,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "al-nayrizi-construction",
@@ -2660,6 +2998,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "fractions"],
       kind: "demo",
       level: 1,
+      added: "2026-11-26",
     },
     {
       slug: "altitude-and-circumcircle",
@@ -2668,6 +3007,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "altitude-mirror",
@@ -2676,6 +3016,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "altitude-mirror-2",
@@ -2684,6 +3025,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "angle",
@@ -2692,6 +3034,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions"],
       kind: "demo",
       level: 1,
+      added: "2026-11-26",
     },
     {
       slug: "angle-between-tangent-and-chord",
@@ -2700,6 +3043,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "angle-bisector",
@@ -2708,6 +3052,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "angle-bisector-in-equilateral-trapezoid",
@@ -2716,6 +3061,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "angle-bisector-in-rectangle",
@@ -2724,6 +3070,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "angle-bisector-ratio",
@@ -2732,6 +3079,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "angle-bisector-ratio-2",
@@ -2740,6 +3088,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "angle-bisectors-in-quadri",
@@ -2748,6 +3097,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "angle-on-diameter",
@@ -2756,6 +3106,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 1,
+      added: "2026-11-26",
     },
     {
       slug: "angle-property",
@@ -2764,6 +3115,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "angles-in-circle",
@@ -2772,6 +3124,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "angles-in-triangle",
@@ -2780,6 +3133,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "anonymous-visitor",
@@ -2788,6 +3142,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "anticomplementary-triangle",
@@ -2796,6 +3151,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "antiparallel",
@@ -2804,6 +3160,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "any-quadri",
@@ -2812,6 +3169,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "apmo-2009-3",
@@ -2820,6 +3178,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "apollonian-circle",
@@ -2828,6 +3187,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "apollonius",
@@ -2836,6 +3196,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "arbelos",
@@ -2844,6 +3205,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "arbelos-bui",
@@ -2852,6 +3214,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "arbelos-concyclic",
@@ -2860,6 +3223,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "arbelos-incircle",
@@ -2868,6 +3232,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "arbelos-pww",
@@ -2876,6 +3241,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "arbelos-rect",
@@ -2884,6 +3250,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "archi",
@@ -2892,6 +3259,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "archimedes-lever",
@@ -2900,6 +3268,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "physics"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "archimedes-quadruplets",
@@ -2908,6 +3277,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "area"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "archimedes-triangle",
@@ -2916,6 +3286,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "area-of-parallelogram",
@@ -2924,6 +3295,7 @@ window.COOLMATHS = {
       tags: ["area", "geometry", "constructions"],
       kind: "demo",
       level: 1,
+      added: "2026-11-26",
     },
     {
       slug: "area-of-triangle",
@@ -2932,6 +3304,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "constructions"],
       kind: "demo",
       level: 1,
+      added: "2026-11-26",
     },
     {
       slug: "areas-in-reg-poly",
@@ -2940,6 +3313,7 @@ window.COOLMATHS = {
       tags: ["area", "geometry", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "areas-in-square",
@@ -2948,6 +3322,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "arrange-pyth",
@@ -2956,6 +3331,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "asia-pacific-kite",
@@ -2964,6 +3340,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "auxetic-tessellation",
@@ -2972,6 +3349,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "physics"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "balls-in-jar",
@@ -2980,6 +3358,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "paradoxes"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "baltic-darij-1",
@@ -2988,6 +3367,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "barlotti",
@@ -2996,6 +3376,7 @@ window.COOLMATHS = {
       tags: ["geometry", "complex-analysis", "algebra"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "barycentric",
@@ -3004,6 +3385,7 @@ window.COOLMATHS = {
       tags: ["geometry", "coordinates", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "barygon",
@@ -3012,6 +3394,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "limits"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "bender",
@@ -3020,6 +3403,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "bertrand",
@@ -3028,6 +3412,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "probability"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "besteman",
@@ -3036,6 +3421,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "fractions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "besteman-2",
@@ -3044,6 +3430,7 @@ window.COOLMATHS = {
       tags: ["triangles", "constructions", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "bevan-point",
@@ -3052,6 +3439,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "bicentric-quadri-2",
@@ -3060,6 +3448,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "bicolor",
@@ -3068,6 +3457,7 @@ window.COOLMATHS = {
       tags: ["logic", "counting"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "bid",
@@ -3076,6 +3466,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "bimedians-in-tetrahedron",
@@ -3084,6 +3475,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "bisectal-circle",
@@ -3092,6 +3484,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "bisector-circle-triad",
@@ -3100,6 +3493,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "blithe-12",
@@ -3108,6 +3502,7 @@ window.COOLMATHS = {
       tags: ["permutations", "circles", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "bol-1",
@@ -3116,6 +3511,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "bol-10",
@@ -3124,6 +3520,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "bol-12",
@@ -3132,6 +3529,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "coordinates"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "bol-13",
@@ -3140,6 +3538,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "bol-2",
@@ -3148,6 +3547,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "bol-3",
@@ -3156,6 +3556,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "bol-5",
@@ -3164,6 +3565,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "bol-6",
@@ -3172,6 +3574,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "bol-9",
@@ -3180,6 +3583,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "bottema",
@@ -3188,6 +3592,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "bqt-lemma",
@@ -3196,6 +3601,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "bqtn",
@@ -3204,6 +3610,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "brahmagupta",
@@ -3212,6 +3619,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "brahmagupta-2",
@@ -3220,6 +3628,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "breadth-width",
@@ -3228,6 +3637,7 @@ window.COOLMATHS = {
       tags: ["geometry", "paradoxes", "area"],
       kind: "demo",
       level: 1,
+      added: "2026-11-26",
     },
     {
       slug: "brianchon",
@@ -3236,6 +3646,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "brianchon-in-ellipse",
@@ -3244,6 +3655,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "brick-wall",
@@ -3252,6 +3664,7 @@ window.COOLMATHS = {
       tags: ["geometry", "paradoxes"],
       kind: "demo",
       level: 1,
+      added: "2026-11-26",
     },
     {
       slug: "broken-chord",
@@ -3260,6 +3673,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "broken-chord-mr-homm",
@@ -3268,6 +3682,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "broken-chord-paper-folding",
@@ -3276,6 +3691,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "building-bridge",
@@ -3284,6 +3700,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "building-bridges",
@@ -3292,6 +3709,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "coordinates"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "bui-quang-tuan",
@@ -3300,6 +3718,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "bui-quang-tuan-2",
@@ -3308,6 +3727,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "bulging-lines",
@@ -3316,6 +3736,7 @@ window.COOLMATHS = {
       tags: ["geometry", "paradoxes"],
       kind: "demo",
       level: 1,
+      added: "2026-11-26",
     },
     {
       slug: "butterfly",
@@ -3324,6 +3745,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "permutations"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "butterfly-in-ellipse",
@@ -3332,6 +3754,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "cabart-collinearity",
@@ -3340,6 +3763,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "cantor-point",
@@ -3348,6 +3772,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "cardi",
@@ -3356,6 +3781,7 @@ window.COOLMATHS = {
       tags: ["curves", "geometry", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "carnot",
@@ -3364,6 +3790,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "carpets-in-parallelogram",
@@ -3372,6 +3799,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "carpets-in-quadri",
@@ -3380,6 +3808,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "carpets-in-quadri-2",
@@ -3388,6 +3817,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "carpets-in-square",
@@ -3396,6 +3826,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "carpets-in-square-2",
@@ -3404,6 +3835,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "carpet-with-hole",
@@ -3412,6 +3844,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "casey-theorem",
@@ -3420,6 +3853,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "center-circle",
@@ -3428,6 +3862,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "central-angles-in-cube",
@@ -3436,6 +3871,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "centroids-in-polygon",
@@ -3444,6 +3880,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "ceva-cradle",
@@ -3452,6 +3889,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "ceva-in-ngon",
@@ -3460,6 +3898,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "ceva-nest",
@@ -3468,6 +3907,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "ceva-pww",
@@ -3476,6 +3916,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "cevian-triangle",
@@ -3484,6 +3925,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "chasles",
@@ -3492,6 +3934,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "chasles-tangents",
@@ -3500,6 +3943,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "cid",
@@ -3508,6 +3952,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "sequences"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "circle-center-by-ruler",
@@ -3516,6 +3961,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "circle-centers-on-radical-axes",
@@ -3524,6 +3970,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "circle-division",
@@ -3532,6 +3979,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "circle-in-isosceles-triangle",
@@ -3540,6 +3988,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "circle-of-similitude",
@@ -3548,6 +3997,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "circle-of-similitude-1",
@@ -3556,6 +4006,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "circle-on-cevian",
@@ -3564,6 +4015,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "circles-and-parallelogram",
@@ -3572,6 +4024,7 @@ window.COOLMATHS = {
       tags: ["circles", "geometry", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "circles-and-parallels",
@@ -3580,6 +4033,7 @@ window.COOLMATHS = {
       tags: ["circles", "geometry", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "circles-and-regular-triangle",
@@ -3588,6 +4042,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "circles-and-square",
@@ -3596,6 +4051,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "circles-cover-quadrilateral",
@@ -3604,6 +4060,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "circles-in-circles-sangaku",
@@ -3612,6 +4069,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "area"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "circles-in-regular-polygon",
@@ -3620,6 +4078,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "circles-lined-on-tri-sides",
@@ -3628,6 +4087,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "circles-on-a-chord",
@@ -3636,6 +4096,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "circles-on-perp-bisector",
@@ -3644,6 +4105,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "circle-square-circle",
@@ -3652,6 +4114,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "circles-through-orthocenter",
@@ -3660,6 +4123,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "circles-with-equal-chords",
@@ -3668,6 +4132,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "circle-through-circumcenter",
@@ -3676,6 +4141,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "circle-through-incenter",
@@ -3684,6 +4150,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "circle-through-incenter-2",
@@ -3692,6 +4159,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "circle-triplet",
@@ -3700,6 +4168,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "circular-poggendorf",
@@ -3708,6 +4177,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "paradoxes"],
       kind: "demo",
       level: 1,
+      added: "2026-11-26",
     },
     {
       slug: "circumcenter-on-angle-bisector",
@@ -3716,6 +4186,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "circum-quadri",
@@ -3724,6 +4195,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "circum-simson",
@@ -3732,6 +4204,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "circumsogonal",
@@ -3740,6 +4213,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "cleaver",
@@ -3748,6 +4222,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "clifford-theorem",
@@ -3756,6 +4231,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "complex-analysis"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "close-to-hilbert",
@@ -3764,6 +4240,7 @@ window.COOLMATHS = {
       tags: ["curves", "algorithms", "limits"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "coaxal-circles",
@@ -3772,6 +4249,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "algebra"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "common-tangent-sangaku",
@@ -3780,6 +4258,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "concurrency",
@@ -3788,6 +4267,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "conditional-probability",
@@ -3796,6 +4276,7 @@ window.COOLMATHS = {
       tags: ["probability"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "conic-sections",
@@ -3804,6 +4285,7 @@ window.COOLMATHS = {
       tags: ["curves", "geometry", "coordinates"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "conjugality",
@@ -3812,6 +4294,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "conjugate-diameters",
@@ -3820,6 +4303,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-26",
     },
     {
       slug: "connes",
@@ -3828,6 +4312,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "coordinates"],
       kind: "demo",
       level: 2,
+      added: "2026-11-26",
     },
     {
       slug: "continuous-curve",
@@ -3836,6 +4321,7 @@ window.COOLMATHS = {
       tags: ["curves", "geometry", "paradoxes"],
       kind: "demo",
       level: 1,
+      added: "2026-11-27",
     },
     {
       slug: "contrast",
@@ -3844,6 +4330,7 @@ window.COOLMATHS = {
       tags: ["geometry", "paradoxes", "fractions"],
       kind: "demo",
       level: 1,
+      added: "2026-11-27",
     },
     {
       slug: "contrast-2",
@@ -3852,6 +4339,7 @@ window.COOLMATHS = {
       tags: ["geometry", "paradoxes"],
       kind: "demo",
       level: 1,
+      added: "2026-11-27",
     },
     {
       slug: "contrast-3",
@@ -3860,6 +4348,7 @@ window.COOLMATHS = {
       tags: ["geometry", "paradoxes"],
       kind: "demo",
       level: 1,
+      added: "2026-11-27",
     },
     {
       slug: "contrast-4",
@@ -3868,6 +4357,7 @@ window.COOLMATHS = {
       tags: ["paradoxes", "geometry"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "contrast-ii",
@@ -3876,6 +4366,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "paradoxes"],
       kind: "demo",
       level: 1,
+      added: "2026-11-27",
     },
     {
       slug: "cosine-law",
@@ -3884,6 +4375,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "cosine-law-unfolded",
@@ -3892,6 +4384,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "coupled-impossible-fork",
@@ -3900,6 +4393,7 @@ window.COOLMATHS = {
       tags: ["geometry", "coordinates", "paradoxes"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "coxeter-tangent-circles",
@@ -3908,6 +4402,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "cross-circle",
@@ -3916,6 +4411,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "crowded-chair",
@@ -3924,6 +4420,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "cube7-cube8",
@@ -3932,6 +4429,7 @@ window.COOLMATHS = {
       tags: ["geometry", "counting"],
       kind: "demo",
       level: 1,
+      added: "2026-11-27",
     },
     {
       slug: "cube-illusion",
@@ -3940,6 +4438,7 @@ window.COOLMATHS = {
       tags: ["geometry", "coordinates", "paradoxes"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "cut-cube",
@@ -3948,6 +4447,7 @@ window.COOLMATHS = {
       tags: ["geometry", "coordinates", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "cut-cylinder",
@@ -3956,6 +4456,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "curves"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "cw-crossed-lines",
@@ -3964,6 +4465,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "cw-star",
@@ -3972,6 +4474,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "parity"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "cyclic-hexagon",
@@ -3980,6 +4483,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "cyclic-incenters",
@@ -3988,6 +4492,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "cyclic-quadrilateral",
@@ -3996,6 +4501,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "cy-quadri",
@@ -4004,6 +4510,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "dancing-squares",
@@ -4012,6 +4519,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "dave-richeson",
@@ -4020,6 +4528,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "david-radcliffe",
@@ -4028,6 +4537,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "induction"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "deco-symmetry",
@@ -4036,6 +4546,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "deco-symmetry-2",
@@ -4044,6 +4555,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "deco-symmetry-3",
@@ -4052,6 +4564,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "deco-symmetry-4",
@@ -4060,6 +4573,7 @@ window.COOLMATHS = {
       tags: ["triangles", "geometry", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "delboeuf",
@@ -4068,6 +4582,7 @@ window.COOLMATHS = {
       tags: ["circles", "geometry", "paradoxes"],
       kind: "demo",
       level: 1,
+      added: "2026-11-27",
     },
     {
       slug: "desargues",
@@ -4076,6 +4591,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "detemple",
@@ -4084,6 +4600,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "de-villiers",
@@ -4092,6 +4609,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "de-villiers-2",
@@ -4100,6 +4618,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "de-villiers-3",
@@ -4108,6 +4627,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "de-villiers-4",
@@ -4116,6 +4636,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "diameters-and-chords",
@@ -4124,6 +4645,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "diameters-in-concurrent-circles",
@@ -4132,6 +4654,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "invariants"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "dijkstra",
@@ -4140,6 +4663,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "directly-similar-1",
@@ -4148,6 +4672,7 @@ window.COOLMATHS = {
       tags: ["geometry", "coordinates", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "directly-similar-2",
@@ -4156,6 +4681,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "dissect-cyclic-quadri",
@@ -4164,6 +4690,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "distortion",
@@ -4172,6 +4699,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 1,
+      added: "2026-11-27",
     },
     {
       slug: "divergent-spirals",
@@ -4180,6 +4708,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "curves"],
       kind: "demo",
       level: 1,
+      added: "2026-11-27",
     },
     {
       slug: "droz-farny",
@@ -4188,6 +4717,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "droz-farny-circles",
@@ -4196,6 +4726,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "dupont-garden",
@@ -4204,6 +4735,7 @@ window.COOLMATHS = {
       tags: ["physics", "curves", "coordinates"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "dyno-ellipse",
@@ -4212,6 +4744,7 @@ window.COOLMATHS = {
       tags: ["curves", "algebra", "geometry"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "edge-illusion",
@@ -4220,6 +4753,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 1,
+      added: "2026-11-27",
     },
     {
       slug: "eight-point-circle",
@@ -4228,6 +4762,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "elkies",
@@ -4236,6 +4771,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "ellipse-between-circles",
@@ -4244,6 +4780,7 @@ window.COOLMATHS = {
       tags: ["circles", "curves", "geometry"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "ellipse-by-van-schooten",
@@ -4252,6 +4789,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "curves"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "ellipse-focal",
@@ -4260,6 +4798,7 @@ window.COOLMATHS = {
       tags: ["curves", "geometry", "coordinates"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "ellipse-focus-directrix",
@@ -4268,6 +4807,7 @@ window.COOLMATHS = {
       tags: ["curves", "geometry", "coordinates"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "ellipse-in-arbelos",
@@ -4276,6 +4816,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "envelopes-in-ellipse",
@@ -4284,6 +4825,7 @@ window.COOLMATHS = {
       tags: ["curves", "geometry", "coordinates"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "eppstein",
@@ -4292,6 +4834,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "equal-angles-in-crossed-circles",
@@ -4300,6 +4843,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "equal-angles-in-crossing-circles",
@@ -4308,6 +4852,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "equal-angles-in-two-circles",
@@ -4316,6 +4861,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "equal-areas-imo-2007",
@@ -4324,6 +4870,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "equal-areas-in-equilateral-triangle",
@@ -4332,6 +4879,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "equal-circles-orthocenter",
@@ -4340,6 +4888,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "equiangular-poly",
@@ -4348,6 +4897,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "equichordal",
@@ -4356,6 +4906,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "equilateral-345",
@@ -4364,6 +4915,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "equilateral-on-lines",
@@ -4372,6 +4924,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "equilateral-triangles",
@@ -4380,6 +4933,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "equilic-quad",
@@ -4388,6 +4942,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "equiloc-quad-1-tri",
@@ -4396,6 +4951,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "equiloc-quad-2-tri",
@@ -4404,6 +4960,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "equiloc-quad-2-tri-120",
@@ -4412,6 +4969,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "equi-tri-in-rec",
@@ -4420,6 +4978,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "equi-tri-on-para",
@@ -4428,6 +4987,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "escher-ceva-menelaus",
@@ -4436,6 +4996,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "algebra"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "eschers-theorem",
@@ -4444,6 +5005,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "euclid",
@@ -4452,6 +5014,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "euclid-i43",
@@ -4460,6 +5023,7 @@ window.COOLMATHS = {
       tags: ["area", "geometry", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "euclid-i43-extended",
@@ -4468,6 +5032,7 @@ window.COOLMATHS = {
       tags: ["area", "geometry", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "euclids-segment-division",
@@ -4476,6 +5041,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "fractions"],
       kind: "demo",
       level: 1,
+      added: "2026-11-27",
     },
     {
       slug: "euler-60",
@@ -4484,6 +5050,7 @@ window.COOLMATHS = {
       tags: ["triangles", "geometry", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "euler-and-fermat",
@@ -4492,6 +5059,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "euler-collinearity",
@@ -4500,6 +5068,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "euler-line-simple",
@@ -4508,6 +5077,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "euler-nagel-in-quad",
@@ -4516,6 +5086,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "euler-to-euler",
@@ -4524,6 +5095,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "eurica-cyclic",
@@ -4532,6 +5104,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "evelyn",
@@ -4540,6 +5113,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "evelyn-n",
@@ -4548,6 +5122,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "every-trapezoid-is-para",
@@ -4556,6 +5131,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "paradoxes"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "eves-extension",
@@ -4564,6 +5140,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "invariants"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "existence-of-circumcenter",
@@ -4572,6 +5149,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "ex-mixtilinear",
@@ -4580,6 +5158,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "expanded-incircle",
@@ -4588,6 +5167,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "external-angle-bisector",
@@ -4596,6 +5176,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "eyeball",
@@ -4604,6 +5185,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "eyeball-2",
@@ -4612,6 +5194,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "fagnano",
@@ -4620,6 +5203,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "fagnano-iii",
@@ -4628,6 +5212,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "fagnano-iv",
@@ -4636,6 +5221,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "fermat-point",
@@ -4644,6 +5230,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "feuerbach",
@@ -4652,6 +5239,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "feuerbach-incidence",
@@ -4660,6 +5248,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "feuerbach-proof",
@@ -4668,6 +5257,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "feuerbach-treasure",
@@ -4676,6 +5266,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "fifteen",
@@ -4684,6 +5275,7 @@ window.COOLMATHS = {
       tags: ["invariants", "permutations", "parity"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "five-circles-in-square",
@@ -4692,6 +5284,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "five-concyclic-points",
@@ -4700,6 +5293,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "fixed-point",
@@ -4708,6 +5302,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "fixed-tangent-point",
@@ -4716,6 +5311,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "foot-of-altitude",
@@ -4724,6 +5320,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "forced-cyclic-quad",
@@ -4732,6 +5329,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "four-ab",
@@ -4740,6 +5338,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "four-centroids",
@@ -4748,6 +5347,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "four-circle-sangaku",
@@ -4756,6 +5356,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "four-circles-in-triangle",
@@ -4764,6 +5365,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "four-crossing-circles",
@@ -4772,6 +5374,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "four-feet-on-bisectors",
@@ -4780,6 +5383,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "four-griffiths",
@@ -4788,6 +5392,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "four-incident-circles",
@@ -4796,6 +5401,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "four-incircles",
@@ -4804,6 +5410,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "four-incircles-in-triangle",
@@ -4812,6 +5419,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "four-np-circles",
@@ -4820,6 +5428,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "four-pedal-circles",
@@ -4828,6 +5437,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "four-simsons",
@@ -4836,6 +5446,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "four-squares-from-temple",
@@ -4844,6 +5455,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "area"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "four-touching-circles",
@@ -4852,6 +5464,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "four-touching-circles-3",
@@ -4860,6 +5473,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "four-turtles",
@@ -4868,6 +5482,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "frieze",
@@ -4876,6 +5491,7 @@ window.COOLMATHS = {
       tags: ["arithmetic", "sequences", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "from-500",
@@ -4884,6 +5500,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "from-7",
@@ -4892,6 +5509,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "from-grebe",
@@ -4900,6 +5518,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "funny-square",
@@ -4908,6 +5527,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "coordinates"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "fuss",
@@ -4916,6 +5536,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "algebra"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "general-napoleon",
@@ -4924,6 +5545,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "gergonne-and-soddy",
@@ -4932,6 +5554,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "gergonne-in-ellipse",
@@ -4940,6 +5563,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "gergonne-medial",
@@ -4948,6 +5572,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "given-common-chord",
@@ -4956,6 +5581,7 @@ window.COOLMATHS = {
       tags: ["circles", "geometry", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "glad-construction",
@@ -4964,6 +5590,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "fractions"],
       kind: "demo",
       level: 1,
+      added: "2026-11-27",
     },
     {
       slug: "glide-reflection",
@@ -4972,6 +5599,7 @@ window.COOLMATHS = {
       tags: ["geometry", "coordinates", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "gothic-arc",
@@ -4980,6 +5608,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "grebe",
@@ -4988,6 +5617,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "griffiths",
@@ -4996,6 +5626,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "griffiths-collinearity",
@@ -5004,6 +5635,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "half-area-of-quadrilateral",
@@ -5012,6 +5644,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "half-area-of-quadrilateral-2",
@@ -5020,6 +5653,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "half-plane-test",
@@ -5028,6 +5662,7 @@ window.COOLMATHS = {
       tags: ["geometry", "coordinates", "induction"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "half-turn",
@@ -5036,6 +5671,7 @@ window.COOLMATHS = {
       tags: ["geometry", "coordinates", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "hanner",
@@ -5044,6 +5680,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "happy-8",
@@ -5052,6 +5689,7 @@ window.COOLMATHS = {
       tags: ["permutations", "parity", "graph-theory"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "harmonic-mean",
@@ -5060,6 +5698,7 @@ window.COOLMATHS = {
       tags: ["fractions", "arithmetic", "physics"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "harmonic-mean-sangaku",
@@ -5068,6 +5707,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "fractions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "harmonic-ratio",
@@ -5076,6 +5716,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "fractions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "hart-circle",
@@ -5084,6 +5725,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "hart-inversor",
@@ -5092,6 +5734,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "invariants"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "haruki",
@@ -5100,6 +5743,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "hatzipolakis-triangle",
@@ -5108,6 +5752,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "heaver",
@@ -5116,6 +5761,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "paradoxes"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "hering-illusion",
@@ -5124,6 +5770,7 @@ window.COOLMATHS = {
       tags: ["geometry", "paradoxes"],
       kind: "demo",
       level: 1,
+      added: "2026-11-27",
     },
     {
       slug: "hermann",
@@ -5132,6 +5779,7 @@ window.COOLMATHS = {
       tags: ["geometry", "paradoxes"],
       kind: "demo",
       level: 1,
+      added: "2026-11-27",
     },
     {
       slug: "herons-formula",
@@ -5140,6 +5788,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "hiai-019",
@@ -5148,6 +5797,7 @@ window.COOLMATHS = {
       tags: ["triangles", "circles", "geometry"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "hinged-dissection-of-vase",
@@ -5156,6 +5806,7 @@ window.COOLMATHS = {
       tags: ["area", "geometry", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "hinged-napoleon",
@@ -5164,6 +5815,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "hinged-ptolemy",
@@ -5172,6 +5824,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "hinged-pythagoras",
@@ -5180,6 +5833,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "hinged-pythagoras-2",
@@ -5188,6 +5842,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "hinged-pythagoras-3",
@@ -5196,6 +5851,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "hinged-tessellation-1",
@@ -5204,6 +5860,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "hinged-tessellation-2",
@@ -5212,6 +5869,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "hippocrates",
@@ -5220,6 +5878,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "hjelmslev-theorem",
@@ -5228,6 +5887,7 @@ window.COOLMATHS = {
       tags: ["geometry", "coordinates", "algebra"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "homothety",
@@ -5236,6 +5896,7 @@ window.COOLMATHS = {
       tags: ["geometry", "coordinates", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "huberts-dissection",
@@ -5244,6 +5905,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "huygens-pyth",
@@ -5252,6 +5914,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "hyperboloid",
@@ -5260,6 +5923,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "coordinates"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "illusion",
@@ -5268,6 +5932,7 @@ window.COOLMATHS = {
       tags: ["geometry", "paradoxes", "coordinates"],
       kind: "demo",
       level: 1,
+      added: "2026-11-27",
     },
     {
       slug: "impossible-trinomial",
@@ -5276,6 +5941,7 @@ window.COOLMATHS = {
       tags: ["geometry", "paradoxes"],
       kind: "demo",
       level: 1,
+      added: "2026-11-27",
     },
     {
       slug: "in-and-circumcenter",
@@ -5284,6 +5950,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "in-and-circumcenter-b",
@@ -5292,6 +5959,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "in-and-circumcenter-c",
@@ -5300,6 +5968,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "in-and-circumcenter-d",
@@ -5308,6 +5977,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "incircle-and-midpoints",
@@ -5316,6 +5986,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "incircle-in-segment",
@@ -5324,6 +5995,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "incircle-in-segment-1",
@@ -5332,6 +6004,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "incircles-circumcircles",
@@ -5340,6 +6013,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "incircles-in-quadri",
@@ -5348,6 +6022,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "in-ex-circum",
@@ -5356,6 +6031,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "inradius-semiperimeter",
@@ -5364,6 +6040,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "inscribed-angle",
@@ -5372,6 +6049,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "inscribed-angles",
@@ -5380,6 +6058,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "inscribed-quadri",
@@ -5388,6 +6067,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "inscribed-square",
@@ -5396,6 +6076,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "inscribed-square-2",
@@ -5404,6 +6085,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "inscriptible-quadri",
@@ -5412,6 +6094,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "in-tangent",
@@ -5420,6 +6103,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "integer-sine",
@@ -5428,6 +6112,7 @@ window.COOLMATHS = {
       tags: ["sequences", "curves", "number-theory"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "intouch-medians",
@@ -5436,6 +6121,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "inversion-2",
@@ -5444,6 +6130,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "inversion-demo",
@@ -5452,6 +6139,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "inversion-in-arbelos",
@@ -5460,6 +6148,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "inversion-in-circle-and-isosceles",
@@ -5468,6 +6157,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "inversion-in-circle-and-isosceles-2",
@@ -5476,6 +6166,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "invert",
@@ -5484,6 +6175,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "invariants"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "isogonal-tangents",
@@ -5492,6 +6184,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "isoperimetric",
@@ -5500,6 +6193,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "isosceles-on-sides",
@@ -5508,6 +6202,7 @@ window.COOLMATHS = {
       tags: ["triangles", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "isosceles-triangle-in-circle",
@@ -5516,6 +6211,7 @@ window.COOLMATHS = {
       tags: ["triangles", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "isosceles-triangles-in-cyclic-quadrilateral",
@@ -5524,6 +6220,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "iso-simpson",
@@ -5532,6 +6229,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "jkeech",
@@ -5540,6 +6238,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "jl-ayme",
@@ -5548,6 +6247,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "johnson-circles",
@@ -5556,6 +6256,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "judd-illusion",
@@ -5564,6 +6265,7 @@ window.COOLMATHS = {
       tags: ["geometry", "paradoxes"],
       kind: "demo",
       level: 1,
+      added: "2026-11-27",
     },
     {
       slug: "kurschak-tile",
@@ -5572,6 +6274,7 @@ window.COOLMATHS = {
       tags: ["area", "geometry", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "lahire",
@@ -5580,6 +6283,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-27",
     },
     {
       slug: "lahire-on-ellipse",
@@ -5588,6 +6292,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-27",
     },
     {
       slug: "lebesgue-curve",
@@ -5596,6 +6301,7 @@ window.COOLMATHS = {
       tags: ["sequences", "algorithms", "geometry"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "lemma",
@@ -5604,6 +6310,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "lemoine-gen",
@@ -5612,6 +6319,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "lenses-in-triangle",
@@ -5620,6 +6328,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "light-bulbs",
@@ -5628,6 +6337,7 @@ window.COOLMATHS = {
       tags: ["probability", "parity", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "light-house",
@@ -5636,6 +6346,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "line-circle-and-fixed-points",
@@ -5644,6 +6355,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "lines",
@@ -5652,6 +6364,7 @@ window.COOLMATHS = {
       tags: ["paradoxes", "invariants", "geometry"],
       kind: "demo",
       level: 1,
+      added: "2026-11-28",
     },
     {
       slug: "line-through-grid",
@@ -5660,6 +6373,7 @@ window.COOLMATHS = {
       tags: ["geometry", "number-theory", "counting"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "locus-circle",
@@ -5668,6 +6382,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "lucky7",
@@ -5676,6 +6391,7 @@ window.COOLMATHS = {
       tags: ["permutations", "parity", "graph-theory"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "maclaurin-conics",
@@ -5684,6 +6400,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "maimed-cake",
@@ -5692,6 +6409,7 @@ window.COOLMATHS = {
       tags: ["area", "geometry", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "make-move",
@@ -5700,6 +6418,7 @@ window.COOLMATHS = {
       tags: ["parity", "permutations", "invariants"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "malfatti",
@@ -5708,6 +6427,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "malfatti-zoom",
@@ -5716,6 +6436,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "many-circles",
@@ -5724,6 +6445,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "markowsky-2",
@@ -5732,6 +6454,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "markowsky-parabola",
@@ -5740,6 +6463,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "math-pro",
@@ -5748,6 +6472,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "max-common-chord",
@@ -5756,6 +6481,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "max-common-chord-2",
@@ -5764,6 +6490,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "max-common-chord-3",
@@ -5772,6 +6499,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "max-common-chord-4",
@@ -5780,6 +6508,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "max-common-chord-5",
@@ -5788,6 +6517,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "max-common-chord-6",
@@ -5796,6 +6526,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "maxwell",
@@ -5804,6 +6535,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "mcgee",
@@ -5812,6 +6544,7 @@ window.COOLMATHS = {
       tags: ["circles", "geometry", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "mcworter",
@@ -5820,6 +6553,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "mcworter-2",
@@ -5828,6 +6562,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "medial-nagel",
@@ -5836,6 +6571,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "median-triangle",
@@ -5844,6 +6580,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "menelaus",
@@ -5852,6 +6589,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "fractions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "menelaus-bisector",
@@ -5860,6 +6598,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "menelaus-from-ceva",
@@ -5868,6 +6607,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "menelaus-proof",
@@ -5876,6 +6616,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "midpoints",
@@ -5884,6 +6625,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "midpoints-in-isosceles-triangle",
@@ -5892,6 +6634,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "minkowski-addition",
@@ -5900,6 +6643,7 @@ window.COOLMATHS = {
       tags: ["geometry", "coordinates", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "miquel",
@@ -5908,6 +6652,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "miquel-theorem-for-circles",
@@ -5916,6 +6661,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "mirabilis",
@@ -5924,6 +6670,7 @@ window.COOLMATHS = {
       tags: ["curves", "geometry", "sequences"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "mirror-size",
@@ -5932,6 +6679,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "physics"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "mirror-sphere",
@@ -5940,6 +6688,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "physics"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "missed-bottema",
@@ -5948,6 +6697,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "mixtilinear-concurrence",
@@ -5956,6 +6706,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "mixtilinear-construction",
@@ -5964,6 +6715,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "mixtilinear-like",
@@ -5972,6 +6724,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "fractions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "mixtilinear-sangaku",
@@ -5980,6 +6733,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "mixtilinear-sangaku-3",
@@ -5988,6 +6742,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "mm-parallel",
@@ -5996,6 +6751,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "coordinates"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "moebius",
@@ -6004,6 +6760,7 @@ window.COOLMATHS = {
       tags: ["geometry", "parity", "paradoxes"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "monge-desargues",
@@ -6012,6 +6769,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "monge-theorem",
@@ -6020,6 +6778,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "more-pascal",
@@ -6028,6 +6787,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "permutations"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "more-similar-triangles",
@@ -6036,6 +6796,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "morley",
@@ -6044,6 +6805,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "morley-cardi",
@@ -6052,6 +6814,7 @@ window.COOLMATHS = {
       tags: ["curves", "geometry", "complex-analysis"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "morley-circles",
@@ -6060,6 +6823,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "morley-final",
@@ -6068,6 +6832,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "morley-zsolt",
@@ -6076,6 +6841,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "multifacet-cork",
@@ -6084,6 +6850,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "limits"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "nagel-line",
@@ -6092,6 +6859,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "nagel-point",
@@ -6100,6 +6868,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "napoleon",
@@ -6108,6 +6877,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "napoleon-bollobas",
@@ -6116,6 +6886,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "complex-analysis"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "napoleon-by-transformation",
@@ -6124,6 +6895,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "napoleon-properties",
@@ -6132,6 +6904,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "napoleon-relative",
@@ -6140,6 +6913,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "napoleon-smyth",
@@ -6148,6 +6922,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "n-balls-at-bottom",
@@ -6156,6 +6931,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "n-circle-parts",
@@ -6164,6 +6940,7 @@ window.COOLMATHS = {
       tags: ["circles", "area", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "n-circle-rack",
@@ -6172,6 +6949,7 @@ window.COOLMATHS = {
       tags: ["circles", "geometry", "induction"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "necker",
@@ -6180,6 +6958,7 @@ window.COOLMATHS = {
       tags: ["geometry", "graph-theory", "paradoxes"],
       kind: "demo",
       level: 1,
+      added: "2026-11-28",
     },
     {
       slug: "neuberg-sangaku",
@@ -6188,6 +6967,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "newton-conics",
@@ -6196,6 +6976,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "curves"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "newton-theorem",
@@ -6204,6 +6985,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "nians",
@@ -6212,6 +6994,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "nine-point-bradley",
@@ -6220,6 +7003,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "nine-point-circle",
@@ -6228,6 +7012,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "nine-point-circle-simple",
@@ -6236,6 +7021,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "nobbs",
@@ -6244,6 +7030,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "non-parallelogram",
@@ -6252,6 +7039,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "no-pedal-collinearity",
@@ -6260,6 +7048,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "coordinates"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "no-regular-pentagon-2",
@@ -6268,6 +7057,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "obtuse-triangle",
@@ -6276,6 +7066,7 @@ window.COOLMATHS = {
       tags: ["triangles", "circles", "probability"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "occluded-wheel",
@@ -6284,6 +7075,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "paradoxes"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "occluder-importance",
@@ -6292,6 +7084,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "coordinates"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "octagon-by-overlap",
@@ -6300,6 +7093,7 @@ window.COOLMATHS = {
       tags: ["area", "geometry", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "octagon-in-parallelogram",
@@ -6308,6 +7102,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "one-third-napoleon",
@@ -6316,6 +7111,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "orthic-axis",
@@ -6324,6 +7120,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "orthic-mirror-in-circle",
@@ -6332,6 +7129,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "ortho-and-radical-center",
@@ -6340,6 +7138,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "ortho-bisector",
@@ -6348,6 +7147,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "orthocenters-in-two-triangles",
@@ -6356,6 +7156,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "ortho-circle-triad",
@@ -6364,6 +7165,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "ortho-circum",
@@ -6372,6 +7174,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "ortho-circum-ortho",
@@ -6380,6 +7183,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "orthodiagonal-2",
@@ -6388,6 +7192,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "orthodiagonal-quadri",
@@ -6396,6 +7201,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "orthologic-pedal",
@@ -6404,6 +7210,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "orthologic-quadri",
@@ -6412,6 +7219,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "orthopole",
@@ -6420,6 +7228,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "ortho-reflections",
@@ -6428,6 +7237,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "ortho-system-in-rect",
@@ -6436,6 +7246,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "other-twins",
@@ -6444,6 +7255,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "area"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "outer-butterfly",
@@ -6452,6 +7264,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pairs-of-homologous-lines",
@@ -6460,6 +7273,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "pappus",
@@ -6468,6 +7282,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "pappus-dual",
@@ -6476,6 +7291,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "pappus-pyth",
@@ -6484,6 +7300,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "para-and-angle-bisector",
@@ -6492,6 +7309,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "para-and-sim-try",
@@ -6500,6 +7318,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "parabola-envelope",
@@ -6508,6 +7327,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "curves"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "parabola-focal",
@@ -6516,6 +7336,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "curves"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "parabola-lambert",
@@ -6524,6 +7345,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "parabola-mesh",
@@ -6532,6 +7354,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "parabola-mirror",
@@ -6540,6 +7363,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "physics"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "parabolic-mirror",
@@ -6548,6 +7372,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "physics"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "para-carpets",
@@ -6556,6 +7381,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "para-carpets-1",
@@ -6564,6 +7390,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "para-from-tri",
@@ -6572,6 +7399,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "parahexagon",
@@ -6580,6 +7408,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "para-in-para-carpet",
@@ -6588,6 +7417,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "para-in-triangle",
@@ -6596,6 +7426,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "parallel-chords",
@@ -6604,6 +7435,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "parallel-chords-2",
@@ -6612,6 +7444,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "parallel-chords-in-ellipse",
@@ -6620,6 +7453,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "curves"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "parallel-lines-in-crossing-circles",
@@ -6628,6 +7462,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "parallelogram-identity",
@@ -6636,6 +7471,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "parallelogram-illusion",
@@ -6644,6 +7480,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions"],
       kind: "demo",
       level: 1,
+      added: "2026-11-28",
     },
     {
       slug: "parallelogram-iterations",
@@ -6652,6 +7489,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "parallelogram-law",
@@ -6660,6 +7498,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "parallelogram-law-in-4",
@@ -6668,6 +7507,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "parallels-in-triangle",
@@ -6676,6 +7516,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "parallels-through-point",
@@ -6684,6 +7525,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "parallel-to-base",
@@ -6692,6 +7534,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "parpolygon",
@@ -6700,6 +7543,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pascal-hexagon",
@@ -6708,6 +7552,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "permutations"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "pascal-conics",
@@ -6716,6 +7561,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "curves"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "pascal-in-ellipse",
@@ -6724,6 +7570,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "pascal-in-quadrilateral",
@@ -6732,6 +7579,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "pascal-iterations",
@@ -6740,6 +7588,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "pascal-lines",
@@ -6748,6 +7597,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "pa-torus-knot",
@@ -6756,6 +7606,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "coordinates"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "patruno",
@@ -6764,6 +7615,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "peano",
@@ -6772,6 +7624,7 @@ window.COOLMATHS = {
       tags: ["curves", "sequences", "algorithms"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "peano-complete",
@@ -6780,6 +7633,7 @@ window.COOLMATHS = {
       tags: ["curves", "sequences", "algorithms"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "pedoe-theorem",
@@ -6788,6 +7642,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pentagon-in-semicircle",
@@ -6796,6 +7651,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "perigal",
@@ -6804,6 +7660,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "perp-bi-in-quadri",
@@ -6812,6 +7669,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "perp-bisector",
@@ -6820,6 +7678,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "perp-bisect-poly",
@@ -6828,6 +7687,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "perp-bisect-quadri",
@@ -6836,6 +7696,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "perp-in-diameter",
@@ -6844,6 +7705,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "perspective-2",
@@ -6852,6 +7714,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "phantom-circle",
@@ -6860,6 +7723,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "phq-collinearity",
@@ -6868,6 +7732,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pitot",
@@ -6876,6 +7741,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pivot",
@@ -6884,6 +7750,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "pizza",
@@ -6892,6 +7759,7 @@ window.COOLMATHS = {
       tags: ["area", "geometry", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "plain-butterfly",
@@ -6900,6 +7768,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "poggendorff",
@@ -6908,6 +7777,7 @@ window.COOLMATHS = {
       tags: ["geometry", "paradoxes"],
       kind: "demo",
       level: 1,
+      added: "2026-11-28",
     },
     {
       slug: "polar-circle",
@@ -6916,6 +7786,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "pole-polar",
@@ -6924,6 +7795,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pole-polar-triangle",
@@ -6932,6 +7804,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "poles-polars",
@@ -6940,6 +7813,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "poly-addition",
@@ -6948,6 +7822,7 @@ window.COOLMATHS = {
       tags: ["geometry", "coordinates", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "polygon-to-triangle",
@@ -6956,6 +7831,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "poly-star",
@@ -6964,6 +7840,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "parity"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pompeiu",
@@ -6972,6 +7849,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "pompeiu-2",
@@ -6980,6 +7858,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "poncelet-3e",
@@ -6988,6 +7867,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "poncelet-3h",
@@ -6996,6 +7876,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "poncelet-chain",
@@ -7004,6 +7885,7 @@ window.COOLMATHS = {
       tags: ["circles", "geometry", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "poncelet-in-ellipse",
@@ -7012,6 +7894,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "ponzo",
@@ -7020,6 +7903,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions"],
       kind: "demo",
       level: 1,
+      added: "2026-11-28",
     },
     {
       slug: "ponzo-ii",
@@ -7028,6 +7912,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 1,
+      added: "2026-11-28",
     },
     {
       slug: "pop-collinearity",
@@ -7036,6 +7921,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "possible-impossible",
@@ -7044,6 +7930,7 @@ window.COOLMATHS = {
       tags: ["geometry", "coordinates", "paradoxes"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "power-and-altitudes",
@@ -7052,6 +7939,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "prettiest-four-squares",
@@ -7060,6 +7948,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "problem-with-reflections",
@@ -7068,6 +7957,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "product-in-ellipse",
@@ -7076,6 +7966,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "proizvolov-brainteaser",
@@ -7084,6 +7975,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "projected-poly",
@@ -7092,6 +7984,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "projective-45",
@@ -7100,6 +7993,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "projective-maxwell",
@@ -7108,6 +8002,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "projective-problem-with-circles",
@@ -7116,6 +8011,7 @@ window.COOLMATHS = {
       tags: ["circles", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "projective-quadri",
@@ -7124,6 +8020,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "propeller-tiling",
@@ -7132,6 +8029,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "ptohi-120",
@@ -7140,6 +8038,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "pyht-i47-pww",
@@ -7148,6 +8047,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pyth-30",
@@ -7156,6 +8056,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pyth-301",
@@ -7164,6 +8065,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pyth-36",
@@ -7172,6 +8074,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pyth-69-pww",
@@ -7180,6 +8083,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pyth-ag",
@@ -7188,6 +8092,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pythagoras-by-similarity",
@@ -7196,6 +8101,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pythagorean-lune",
@@ -7204,6 +8110,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pythagorean-segment-division",
@@ -7212,6 +8119,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pyth-by-swivel",
@@ -7220,6 +8128,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pyth-droodle",
@@ -7228,6 +8137,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pyth-from-bottema",
@@ -7236,6 +8146,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pyth-from-ring",
@@ -7244,6 +8155,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pyth-hex-lattice",
@@ -7252,6 +8164,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pythagoras-with-vecten-in-japan",
@@ -7260,6 +8173,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pyth-i47-pww-unfolded",
@@ -7268,6 +8182,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pyth-in-para",
@@ -7276,6 +8191,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pyth-lattice",
@@ -7284,6 +8200,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pyth-loomis-25g",
@@ -7292,6 +8209,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "pyth-loomis-27g",
@@ -7300,6 +8218,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "quadri",
@@ -7308,6 +8227,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "area"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "quadrilaterals",
@@ -7316,6 +8236,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "quadri-three-eq-sides",
@@ -7324,6 +8245,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "quad-tessellation",
@@ -7332,6 +8254,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "rabh",
@@ -7340,6 +8263,7 @@ window.COOLMATHS = {
       tags: ["area", "circles", "limits"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "radical-axes-in-triangle",
@@ -7348,6 +8272,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "radical-axis",
@@ -7356,6 +8281,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "radical-center",
@@ -7364,6 +8290,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "radical-in-butterfly",
@@ -7372,6 +8299,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "radical-tangent",
@@ -7380,6 +8308,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "radius-by-paper-folding",
@@ -7388,6 +8317,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-28",
     },
     {
       slug: "real-cross-tessellation",
@@ -7396,6 +8326,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-28",
     },
     {
       slug: "rectangle-to-square",
@@ -7404,6 +8335,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-11-29",
     },
     {
       slug: "reflection",
@@ -7412,6 +8344,7 @@ window.COOLMATHS = {
       tags: ["geometry", "coordinates", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-29",
     },
     {
       slug: "reflection-in-ellipse",
@@ -7420,6 +8353,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "physics"],
       kind: "demo",
       level: 3,
+      added: "2026-11-29",
     },
     {
       slug: "reflection-in-pedal",
@@ -7428,6 +8362,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-29",
     },
     {
       slug: "rendezvous",
@@ -7436,6 +8371,7 @@ window.COOLMATHS = {
       tags: ["geometry", "physics", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-29",
     },
     {
       slug: "reverse-spokes",
@@ -7444,6 +8380,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "invariants"],
       kind: "demo",
       level: 1,
+      added: "2026-11-29",
     },
     {
       slug: "revolving-circles",
@@ -7452,6 +8389,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "paradoxes"],
       kind: "demo",
       level: 1,
+      added: "2026-11-29",
     },
     {
       slug: "rhombi-rhombi",
@@ -7460,6 +8398,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-11-29",
     },
     {
       slug: "rhombus-in-cyclic-quadri",
@@ -7468,6 +8407,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-11-29",
     },
     {
       slug: "right-angle",
@@ -7476,6 +8416,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-11-29",
     },
     {
       slug: "lattice-basis",
@@ -7483,6 +8424,7 @@ window.COOLMATHS = {
       blurb: "Two arrows make a grid of dots, and many other pairs make the very same grid. Add and subtract the arrows to find the shortest pair: easy here, but why does it stump computers in 500 dimensions?",
       tags: ["lattice-crypto", "algorithms", "number-theory"],
       level: 2,
+      added: "2026-11-30",
     },
     {
       slug: "lattice-secret",
@@ -7491,6 +8433,7 @@ window.COOLMATHS = {
       tags: ["lattice-crypto", "coordinates", "algorithms"],
       kind: "demo",
       level: 2,
+      added: "2026-11-30",
     },
     {
       slug: "ring-necklace",
@@ -7498,6 +8441,7 @@ window.COOLMATHS = {
       blurb: "In this ring, multiplying by x turns a necklace of numbers one step, and the bead that wraps around flips its sign. Find the small secret necklace that turns the first one into the target.",
       tags: ["lattice-crypto", "algebra", "complex-analysis"],
       level: 3,
+      added: "2026-11-30",
     },
     {
       slug: "quasi-polynomial",
@@ -7506,6 +8450,7 @@ window.COOLMATHS = {
       tags: ["lattice-crypto", "algorithms"],
       kind: "demo",
       level: 2,
+      added: "2026-11-30",
     },
     {
       slug: "right-angle-2",
@@ -7514,6 +8459,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-12-04",
     },
     {
       slug: "rotation-transform",
@@ -7522,6 +8468,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-12-04",
     },
     {
       slug: "right-in-equilateral-2",
@@ -7530,6 +8477,7 @@ window.COOLMATHS = {
       tags: ["triangles", "geometry", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-12-04",
     },
     {
       slug: "rotation",
@@ -7538,6 +8486,7 @@ window.COOLMATHS = {
       tags: ["geometry", "coordinates", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-12-04",
     },
     {
       slug: "right-triangles-same-base",
@@ -7546,6 +8495,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-04",
     },
     {
       slug: "sangaku-iterations",
@@ -7554,6 +8504,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "limits"],
       kind: "demo",
       level: 2,
+      added: "2026-12-04",
     },
     {
       slug: "right-in-equilateral",
@@ -7562,6 +8513,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-12-04",
     },
     {
       slug: "right-isosceles-on-quadrilateral",
@@ -7570,6 +8522,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-04",
     },
     {
       slug: "rusty-compass",
@@ -7578,6 +8531,7 @@ window.COOLMATHS = {
       tags: ["constructions", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-04",
     },
     {
       slug: "roussel",
@@ -7586,6 +8540,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-04",
     },
     {
       slug: "sard-construction",
@@ -7594,6 +8549,7 @@ window.COOLMATHS = {
       tags: ["constructions", "triangles", "fractions"],
       kind: "demo",
       level: 2,
+      added: "2026-12-04",
     },
     {
       slug: "schwarz-lantern",
@@ -7602,6 +8558,7 @@ window.COOLMATHS = {
       tags: ["area", "limits", "paradoxes"],
       kind: "demo",
       level: 2,
+      added: "2026-12-04",
     },
     {
       slug: "scintillating-grid",
@@ -7610,6 +8567,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "paradoxes"],
       kind: "demo",
       level: 1,
+      added: "2026-12-04",
     },
     {
       slug: "secant-and-tangents-2",
@@ -7618,6 +8576,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-04",
     },
     {
       slug: "secant-angle",
@@ -7626,6 +8585,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-04",
     },
     {
       slug: "secant-normal-tangent",
@@ -7634,6 +8594,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-04",
     },
     {
       slug: "segment-trisection",
@@ -7642,6 +8603,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-12-04",
     },
     {
       slug: "semicircles",
@@ -7650,6 +8612,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-12-04",
     },
     {
       slug: "serendipitous-beauty",
@@ -7658,6 +8621,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "paradoxes"],
       kind: "demo",
       level: 2,
+      added: "2026-12-04",
     },
     {
       slug: "seven-circles-theorem",
@@ -7666,6 +8630,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-04",
     },
     {
       slug: "shadow",
@@ -7674,6 +8639,7 @@ window.COOLMATHS = {
       tags: ["geometry", "algebra", "paradoxes"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "shear-transform",
@@ -7682,6 +8648,7 @@ window.COOLMATHS = {
       tags: ["geometry", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "shepard",
@@ -7690,6 +8657,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "shutrick-simson",
@@ -7698,6 +8666,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-05",
     },
     {
       slug: "sierpinski-curve",
@@ -7706,6 +8675,7 @@ window.COOLMATHS = {
       tags: ["curves", "limits", "sequences"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "sierpinski-gasket-addressing",
@@ -7714,6 +8684,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "probability"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "sierpinski-tremas",
@@ -7722,6 +8693,7 @@ window.COOLMATHS = {
       tags: ["triangles", "series", "limits"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "similar-triangles",
@@ -7730,6 +8702,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "algebra"],
       kind: "demo",
       level: 3,
+      added: "2026-12-05",
     },
     {
       slug: "simple-pascal",
@@ -7738,6 +8711,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-05",
     },
     {
       slug: "simpson",
@@ -7746,6 +8720,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "sim-rect",
@@ -7754,6 +8729,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "sim-tri",
@@ -7762,6 +8738,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "algebra"],
       kind: "demo",
       level: 3,
+      added: "2026-12-05",
     },
     {
       slug: "sine-illusion",
@@ -7770,6 +8747,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "paradoxes"],
       kind: "demo",
       level: 1,
+      added: "2026-12-05",
     },
     {
       slug: "six-concyclic-points",
@@ -7778,6 +8756,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "six-concyclic-points-2",
@@ -7786,6 +8765,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-05",
     },
     {
       slug: "six-incircles",
@@ -7794,6 +8774,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "six-point-circle",
@@ -7802,6 +8783,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-05",
     },
     {
       slug: "six-points-three-lines",
@@ -7810,6 +8792,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "six-to-9-point-circle",
@@ -7818,6 +8801,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-05",
     },
     {
       slug: "sixty-ninety",
@@ -7826,6 +8810,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-05",
     },
     {
       slug: "slanted-rack",
@@ -7834,6 +8819,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "invariants"],
       kind: "demo",
       level: 3,
+      added: "2026-12-05",
     },
     {
       slug: "speranza-pyth",
@@ -7842,6 +8828,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "sperner",
@@ -7850,6 +8837,7 @@ window.COOLMATHS = {
       tags: ["parity", "triangles", "graph-theory"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "spieker",
@@ -7858,6 +8846,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "spiral-illusion",
@@ -7866,6 +8855,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "paradoxes"],
       kind: "demo",
       level: 1,
+      added: "2026-12-05",
     },
     {
       slug: "spiral-sim",
@@ -7874,6 +8864,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-05",
     },
     {
       slug: "spiral-similarity",
@@ -7882,6 +8873,7 @@ window.COOLMATHS = {
       tags: ["geometry", "invariants", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "sq-from-sq",
@@ -7890,6 +8882,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "sq-on-quadri",
@@ -7898,6 +8891,7 @@ window.COOLMATHS = {
       tags: ["geometry", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "sq-str-fsm",
@@ -7906,6 +8900,7 @@ window.COOLMATHS = {
       tags: ["permutations", "limits", "area"],
       kind: "demo",
       level: 3,
+      added: "2026-12-05",
     },
     {
       slug: "square-and-trapezoid",
@@ -7914,6 +8909,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "coordinates"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "square-circle-square",
@@ -7922,6 +8918,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "area"],
       kind: "demo",
       level: 1,
+      added: "2026-12-05",
     },
     {
       slug: "square-in-chair",
@@ -7930,6 +8927,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "square-in-quadrilateral",
@@ -7938,6 +8936,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "square-rectangle",
@@ -7946,6 +8945,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "squares-and-triangles-from-japan",
@@ -7954,6 +8954,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "squares-in-arbelos",
@@ -7962,6 +8963,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-05",
     },
     {
       slug: "star-and-circle",
@@ -7970,6 +8972,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "steiner-chain",
@@ -7978,6 +8981,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-12-05",
     },
     {
       slug: "steiner-porism",
@@ -7986,6 +8990,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "invariants"],
       kind: "demo",
       level: 3,
+      added: "2026-12-05",
     },
     {
       slug: "stereo",
@@ -7994,6 +8999,7 @@ window.COOLMATHS = {
       tags: ["geometry", "algorithms", "coordinates"],
       kind: "demo",
       level: 2,
+      added: "2026-12-07",
     },
     {
       slug: "stereographic-projection",
@@ -8002,6 +9008,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-07",
     },
     {
       slug: "straight-edge-polar",
@@ -8010,6 +9017,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-12-07",
     },
     {
       slug: "straight-lines-in-circle",
@@ -8018,6 +9026,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-07",
     },
     {
       slug: "string-fsm",
@@ -8026,6 +9035,7 @@ window.COOLMATHS = {
       tags: ["triangles", "permutations", "series"],
       kind: "demo",
       level: 3,
+      added: "2026-12-07",
     },
     {
       slug: "structural-constellation",
@@ -8034,6 +9044,7 @@ window.COOLMATHS = {
       tags: ["geometry", "coordinates"],
       kind: "demo",
       level: 2,
+      added: "2026-12-07",
     },
     {
       slug: "sum-of-arctangents",
@@ -8042,6 +9053,7 @@ window.COOLMATHS = {
       tags: ["triangles", "coordinates", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-12-07",
     },
     {
       slug: "sym-2antiparallel",
@@ -8050,6 +9062,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-07",
     },
     {
       slug: "sym-antiparallel",
@@ -8058,6 +9071,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-07",
     },
     {
       slug: "symmedian",
@@ -8066,6 +9080,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-07",
     },
     {
       slug: "symmedian-altitude",
@@ -8074,6 +9089,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-07",
     },
     {
       slug: "symmetry-in-circle",
@@ -8082,6 +9098,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-12-07",
     },
     {
       slug: "tangent-and-chord",
@@ -8090,6 +9107,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-12-07",
     },
     {
       slug: "tangent-and-equilateral-triangle",
@@ -8098,6 +9116,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-07",
     },
     {
       slug: "tangent-and-secant",
@@ -8106,6 +9125,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-07",
     },
     {
       slug: "tangent-cups",
@@ -8114,6 +9134,7 @@ window.COOLMATHS = {
       tags: ["circles", "geometry", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-12-07",
     },
     {
       slug: "tangent-geo-mean",
@@ -8122,6 +9143,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-07",
     },
     {
       slug: "tangent-lines-and-circles",
@@ -8130,6 +9152,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-12-07",
     },
     {
       slug: "tangents-and-diagonals",
@@ -8138,6 +9161,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-07",
     },
     {
       slug: "tangent-to-ellipse",
@@ -8146,6 +9170,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "curves"],
       kind: "demo",
       level: 2,
+      added: "2026-12-07",
     },
     {
       slug: "tangent-to-two-circles",
@@ -8154,6 +9179,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-12-07",
     },
     {
       slug: "tangent-triangle-to-ellipse",
@@ -8162,6 +9188,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "curves"],
       kind: "demo",
       level: 2,
+      added: "2026-12-07",
     },
     {
       slug: "tangent-two-circles-i",
@@ -8170,6 +9197,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-12-07",
     },
     {
       slug: "tangent-two-circles-ii",
@@ -8178,6 +9206,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-12-07",
     },
     {
       slug: "terquem-theorem",
@@ -8186,6 +9215,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-07",
     },
     {
       slug: "thebault-1",
@@ -8194,6 +9224,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-12-07",
     },
     {
       slug: "thebault-2",
@@ -8202,6 +9233,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 3,
+      added: "2026-12-07",
     },
     {
       slug: "thebault-3",
@@ -8210,6 +9242,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-07",
     },
     {
       slug: "thebault-3proof",
@@ -8218,6 +9251,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 3,
+      added: "2026-12-07",
     },
     {
       slug: "thebault-4",
@@ -8226,6 +9260,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-07",
     },
     {
       slug: "three-circles-in-circular-segment",
@@ -8234,6 +9269,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "three-circles-through-incenter",
@@ -8242,6 +9278,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "three-concurrent-circles",
@@ -8250,6 +9287,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "three-concurrent-perpendiculars",
@@ -8258,6 +9296,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-08",
     },
     {
       slug: "three-equal-circles",
@@ -8266,6 +9305,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "three-homologous-lines",
@@ -8274,6 +9314,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-08",
     },
     {
       slug: "three-incircles-in-right-triangle",
@@ -8282,6 +9323,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "three-isosceles-triangles",
@@ -8290,6 +9332,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "three-orthogonal-circles",
@@ -8298,6 +9341,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-08",
     },
     {
       slug: "three-parabola-tangents",
@@ -8306,6 +9350,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "three-parallels-in-triangle",
@@ -8314,6 +9359,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "three-peg-invariant",
@@ -8322,6 +9368,7 @@ window.COOLMATHS = {
       tags: ["invariants", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "three-pieces-dissection",
@@ -8330,6 +9377,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "area"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "three-point-iterations-on-circle",
@@ -8338,6 +9386,7 @@ window.COOLMATHS = {
       tags: ["circles", "geometry", "limits"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "three-polars",
@@ -8346,6 +9395,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "three-pyramids",
@@ -8354,6 +9404,7 @@ window.COOLMATHS = {
       tags: ["geometry", "counting", "paradoxes"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "three-reflections",
@@ -8362,6 +9413,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "three-similar-polygons",
@@ -8370,6 +9422,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "three-similar-triangles",
@@ -8378,6 +9431,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "three-squares",
@@ -8386,6 +9440,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles"],
       kind: "demo",
       level: 1,
+      added: "2026-12-08",
     },
     {
       slug: "three-tangent-circles",
@@ -8394,6 +9449,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "three-tangents-2",
@@ -8402,6 +9458,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "three-tangents-ptolemy",
@@ -8410,6 +9467,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "three-touching-circles",
@@ -8418,6 +9476,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "through-circumcenter",
@@ -8426,6 +9485,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "through-orthocenter",
@@ -8434,6 +9494,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "toothpick-construction",
@@ -8442,6 +9503,7 @@ window.COOLMATHS = {
       tags: ["geometry", "constructions", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "top-illusion",
@@ -8450,6 +9512,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "paradoxes"],
       kind: "demo",
       level: 1,
+      added: "2026-12-08",
     },
     {
       slug: "touching-circles",
@@ -8458,6 +9521,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "parity"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "touching-circles-and-concurrency",
@@ -8466,6 +9530,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "touch-point",
@@ -8474,6 +9539,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "translate-circle",
@@ -8482,6 +9548,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "translated-triangles",
@@ -8490,6 +9557,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "translation",
@@ -8498,6 +9566,7 @@ window.COOLMATHS = {
       tags: ["geometry", "coordinates", "invariants"],
       kind: "demo",
       level: 1,
+      added: "2026-12-08",
     },
     {
       slug: "tremas",
@@ -8506,6 +9575,7 @@ window.COOLMATHS = {
       tags: ["series", "area", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "triangle",
@@ -8514,6 +9584,7 @@ window.COOLMATHS = {
       tags: ["sequences", "arithmetic", "counting"],
       kind: "demo",
       level: 1,
+      added: "2026-12-08",
     },
     {
       slug: "triangle-rectangle",
@@ -8522,6 +9593,7 @@ window.COOLMATHS = {
       tags: ["geometry", "area", "triangles"],
       kind: "demo",
       level: 1,
+      added: "2026-12-08",
     },
     {
       slug: "triangles",
@@ -8530,6 +9602,7 @@ window.COOLMATHS = {
       tags: ["triangles", "geometry"],
       kind: "demo",
       level: 1,
+      added: "2026-12-08",
     },
     {
       slug: "triangulation-dual",
@@ -8538,6 +9611,7 @@ window.COOLMATHS = {
       tags: ["geometry", "graph-theory", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-08",
     },
     {
       slug: "tri-billiard",
@@ -8546,6 +9620,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-08",
     },
     {
       slug: "tricky",
@@ -8554,6 +9629,7 @@ window.COOLMATHS = {
       tags: ["paradoxes", "area", "algebra"],
       kind: "demo",
       level: 2,
+      added: "2026-12-09",
     },
     {
       slug: "tricky-quickie",
@@ -8562,6 +9638,7 @@ window.COOLMATHS = {
       tags: ["circles", "parity", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-12-09",
     },
     {
       slug: "tri-count",
@@ -8570,6 +9647,7 @@ window.COOLMATHS = {
       tags: ["triangles", "counting", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-12-09",
     },
     {
       slug: "tri-diagram",
@@ -8578,6 +9656,7 @@ window.COOLMATHS = {
       tags: ["logic"],
       kind: "demo",
       level: 2,
+      added: "2026-12-09",
     },
     {
       slug: "trig-ceva",
@@ -8586,6 +9665,7 @@ window.COOLMATHS = {
       tags: ["triangles", "circles", "geometry"],
       kind: "demo",
       level: 3,
+      added: "2026-12-09",
     },
     {
       slug: "trig-functions",
@@ -8594,6 +9674,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-09",
     },
     {
       slug: "tripolar-optimization",
@@ -8602,6 +9683,7 @@ window.COOLMATHS = {
       tags: ["triangles", "circles", "curves"],
       kind: "demo",
       level: 3,
+      added: "2026-12-09",
     },
     {
       slug: "ttts",
@@ -8610,6 +9692,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-12-09",
     },
     {
       slug: "ttts-in-ellipse",
@@ -8618,6 +9701,7 @@ window.COOLMATHS = {
       tags: ["geometry", "curves", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-09",
     },
     {
       slug: "twisted-cord",
@@ -8626,6 +9710,7 @@ window.COOLMATHS = {
       tags: ["geometry", "paradoxes"],
       kind: "demo",
       level: 1,
+      added: "2026-12-09",
     },
     {
       slug: "two-altitudes-one-midpoint",
@@ -8634,6 +9719,7 @@ window.COOLMATHS = {
       tags: ["geometry", "triangles", "circles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-09",
     },
     {
       slug: "two-butterflies",
@@ -8642,6 +9728,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-12-09",
     },
     {
       slug: "two-butterflies-2",
@@ -8650,6 +9737,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "invariants"],
       kind: "demo",
       level: 3,
+      added: "2026-12-09",
     },
     {
       slug: "two-butterflies-3",
@@ -8658,6 +9746,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "invariants"],
       kind: "demo",
       level: 3,
+      added: "2026-12-09",
     },
     {
       slug: "two-circle-families",
@@ -8666,6 +9755,7 @@ window.COOLMATHS = {
       tags: ["circles", "curves", "geometry"],
       kind: "demo",
       level: 2,
+      added: "2026-12-09",
     },
     {
       slug: "two-circles-and-parallels",
@@ -8674,6 +9764,7 @@ window.COOLMATHS = {
       tags: ["circles", "geometry", "triangles"],
       kind: "demo",
       level: 3,
+      added: "2026-12-09",
     },
     {
       slug: "two-circles-by-reflection",
@@ -8682,6 +9773,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-09",
     },
     {
       slug: "two-circles-in-parallelogram",
@@ -8690,6 +9782,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "constructions"],
       kind: "demo",
       level: 2,
+      added: "2026-12-09",
     },
     {
       slug: "two-circles-in-square",
@@ -8698,6 +9791,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "triangles"],
       kind: "demo",
       level: 2,
+      added: "2026-12-09",
     },
     {
       slug: "two-circles-in-third-sangaku",
@@ -8706,6 +9800,7 @@ window.COOLMATHS = {
       tags: ["geometry", "circles", "invariants"],
       kind: "demo",
       level: 2,
+      added: "2026-12-09",
     },
   ],
 };

@@ -17,7 +17,8 @@
  *     "kind": "demo",                          only for something with no win or loss
  *     "applet": "CoinsGame",                   the applet it was ported from (its name
  *                                              in classes.zip), or null if it has none
- *     "order": 40                              position on the home page
+ *     "order": 40,                             position on the home page
+ *     "added": "2026-12-09"                    the day it was added (YYYY-MM-DD); /latest/ lists by it
  *   }
  *
  * so adding a game touches only that game's folder, and two ports made at
@@ -35,7 +36,7 @@ import { dirname, join } from "node:path";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(REPO, "assets", "games.js");
-const KEYS = ["title", "blurb", "tags", "hiddenTags", "level", "kind", "applet", "order"];
+const KEYS = ["title", "blurb", "tags", "hiddenTags", "level", "kind", "applet", "order", "added"];
 
 function readConcepts() {
   const window = {};
@@ -81,6 +82,9 @@ for (const entry of readdirSync(REPO, { withFileTypes: true })) {
   if (![1, 2, 3].includes(meta.level)) bad("level must be 1, 2 or 3");
   if (meta.kind !== undefined && meta.kind !== "demo") bad('kind, when given, must be "demo"');
   if (!Number.isFinite(meta.order)) bad("needs a numeric order");
+  if (typeof meta.added !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(meta.added) || Number.isNaN(Date.parse(meta.added))) {
+    bad('needs "added": the day it was added, as YYYY-MM-DD');
+  }
   if (!("applet" in meta) || !(meta.applet === null || typeof meta.applet === "string")) {
     bad('needs "applet": the name of the applet in classes.zip, or null');
   }
@@ -110,6 +114,7 @@ const gameBlocks = games.map((g) =>
     ...(g.hiddenTags ? [`      hiddenTags: [${g.hiddenTags.map(q).join(", ")}],`] : []),
     ...(g.kind ? [`      kind: ${q(g.kind)},`] : []),
     `      level: ${g.level},`,
+    `      added: ${q(g.added)},`,
     "    },",
   ].join("\n"),
 );
@@ -128,6 +133,7 @@ const output = `"use strict";
  *
  *   level  1 (anyone can start here) to 3 (needs patience or earlier ideas)
  *   kind   "demo" for something to explore, with no win or loss
+ *   added  the day the game joined the site (YYYY-MM-DD); /latest/ lists by it
  */
 
 window.COOLMATHS = {

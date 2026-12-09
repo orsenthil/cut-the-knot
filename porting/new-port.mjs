@@ -110,6 +110,7 @@ const meta = {
   ...(kind === "demo" ? { kind: "demo" } : {}),
   applet: appletName,
   order: Math.max(0, ...orders) + 10,
+  added: new Date().toISOString().slice(0, 10),
 };
 
 console.log(`Starting ${slug}/ from applet ${appletName} (${kind}):`);
