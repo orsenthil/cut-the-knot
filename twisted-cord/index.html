@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Twisted Cord &mdash; coolmaths</title>
+<meta name="description" content="Short strokes that seem to twist like cords — but are they really crooked? Change the cords and steps, then tick Cheat to see one bob give the game away.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/twisted-cord/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Twisted Cord">
+<meta property="og:description" content="Short strokes that seem to twist like cords — but are they really crooked? Change the cords and steps, then tick Cheat to see one bob give the game away.">
+<meta property="og:url" content="https://coolmaths.ai/twisted-cord/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.75rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .ground { fill: var(--board-b); stroke: none; }
+  #board .frame { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+  #board .strip { fill: var(--board-a); stroke: none; }
+  #board .stroke { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: square; }
+  #board .stroke.cheat { stroke: var(--bad); stroke-width: 1.8; }
+  #board .track { stroke: var(--border-strong); stroke-width: 2; stroke-dasharray: 5 6; }
+  #board .ctrl-label {
+    fill: var(--muted); font-family: var(--font); font-size: 15px;
+    font-weight: 600; pointer-events: none;
+  }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  .controls { gap: 0.5rem 1rem; max-width: 100%; }
+  .controls label { flex-wrap: wrap; white-space: normal; max-width: 100%; }
+  .controls label.check { cursor: pointer; }
+  .controls input[type="range"] { width: 6.5rem; max-width: 28vw; }
+  .controls output { min-width: 2.5em; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body data-game="twisted-cord" data-kind="demo">
+<main id="main">
+  <h1>Twisted Cord</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#paradoxes">Paradoxes</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture, not a game: short strokes that seem to twist like cords, though every stroke is straight up and down.<br>
+    <strong>How to play:</strong> Drag the two dots under the picture, or use the sliders, to change the cords and the steps. Tick Cheat or Alternate to change the twist.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 372" role="group"
+         aria-label="Parallel vertical strokes grouped into cords that look twisted, with two draggable dots below that set the number of cords and the step length"></svg>
+  </div>
+
+  <div class="controls">
+    <label for="linesInput">Cords <input id="linesInput" type="range" min="1" max="20" step="1" value="10" aria-label="Number of cords"><output id="linesVal" for="linesInput">10</output></label>
+    <label for="stepsInput">Steps <input id="stepsInput" type="range" min="2" max="8" step="1" value="3" aria-label="Steps in each bob"><output id="stepsVal" for="stepsInput">3</output></label>
+    <label for="lenInput">Step length <input id="lenInput" type="range" min="5" max="20" step="1" value="10" aria-label="Step length"><output id="lenVal" for="lenInput">10</output></label>
+    <label for="widthInput">Step width <input id="widthInput" type="range" min="1" max="10" step="1" value="2" aria-label="Step width"><output id="widthVal" for="widthInput">2</output></label>
+  </div>
+
+  <div class="controls">
+    <label class="check" for="cheatCheck"><input id="cheatCheck" type="checkbox"> Cheat</label>
+    <label class="check" for="alternateCheck"><input id="alternateCheck" type="checkbox"> Alternate</label>
+    <button id="newBtn" type="button" class="primary" aria-label="Reset all settings to the starting values">Reset picture</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Look along one white strip: the little black strokes seem to lean and
+        twist, so the strip looks like a rope. Nothing leans. Every stroke is
+        drawn straight down, and the cords are exactly
+        <a class="wiki-term" data-wiki="Parallel_(geometry)" href="https://en.wikipedia.org/wiki/Parallel_(geometry)" target="_blank" rel="noopener">parallel</a>.</p>
+
+      <h2>Every stroke is vertical</h2>
+      <p>This is an <a class="wiki-term" data-wiki="Optical_illusion" href="https://en.wikipedia.org/wiki/Optical_illusion" target="_blank" rel="noopener">optical illusion</a>:
+        what you see (twisted cords) and what is drawn (vertical strokes) disagree.
+        Inside one <em>bob</em> the applet draws <code>NSteps × StepW</code> strokes.
+        Each next stroke sits one pixel further along and one
+        <code>StepLen</code> further down, so the stroke ends climb a staircase.
+        Your eye reads that staircase of ends as a twisting rope, even though
+        each stroke itself never tilts.</p>
+
+      <h2>Why the staircase fools you</h2>
+      <p>It belongs to the same family as the
+        <a class="wiki-term" data-wiki="Caf%C3%A9_wall_illusion" href="https://en.wikipedia.org/wiki/Caf%C3%A9_wall_illusion" target="_blank" rel="noopener">café wall illusion</a>:
+        local edges push your sense of direction around, and the global picture
+        inherits the error. Cord <code>i</code> also starts
+        <code>2i mod (NSteps + 1)</code> steps out of phase with the others, and
+        the strips are spread evenly across the width —
+        <code>left = (width − NLines × NSteps × StepW − gap × (NLines − 1)) / 2</code>
+        in the applet's integer arithmetic. The regular spacing and the marching
+        phases are what make the separate staircases line up into one rope.</p>
+
+      <h2>Cheat and Alternate</h2>
+      <p><em>Alternate</em> simply walks the even-numbered cords the other way,
+        starting at the right edge of their strip instead of the left.
+        <em>Cheat</em> is the giveaway: on one bob of each cord (the applet picked
+        it at random on every repaint, here it travels with the picture) the
+        strokes shorten by <code>2 × StepLen</code> on each row —
+        <code>(2·NSteps − 1)·StepLen</code>, then two less, and so on — so the
+        twist locally unravels and you can see the strokes were straight all
+        along. This page tints that one bob red; the applet drew it in the same
+        black as everything else.</p>
+
+      <h2>What the checks found</h2>
+      <p>The original page says only that “the parallel lines do not often look
+        parallel”, and shows this applet beside the Brick Wall picture, which
+        needs turning through 90° and has a port of its own — the applet itself
+        draws just the twisted cords. The logic test transcribes the applet's
+        drawing loops a second time and compares them with this page's core,
+        stroke for stroke, over every scrollbar setting and both checkboxes
+        (224,000 settings, plus 400 complete pictures at full height). In every
+        one, all strokes are vertical, the strips are evenly spaced and
+        centred, and each cord covers the canvas. At the largest settings all
+        together the strips are wider than the canvas and overlap — the
+        applet's integer arithmetic does the same on its own window — but the
+        strokes stay vertical. The page's one claim is
+        therefore literally true; that it <em>looks</em> false is your visual
+        system, not the drawing.</p>
+
+      <p class="tip">Tick Cheat, then drag Step length slowly: the red bob jumps to a new place each repaint. Then tick Alternate and watch the even cords twist the other way.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TwistedCord.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="twisted-cord-core.js"></script>
+<script src="twisted-cord.js"></script>
+</body>
+</html>
