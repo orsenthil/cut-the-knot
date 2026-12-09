@@ -1774,6 +1774,16 @@ const GAMES = {
   },
   "touching-circles": (page) => dragFirstHandle(page),
   "touching-circles-and-concurrency": (page) => dragFirstHandle(page),
+  "touch-point": (page) => dragFirstHandle(page),
+  "translate-circle": (page) => dragFirstHandle(page),
+  "translated-triangles": (page) => dragFirstHandle(page),
+  "translation": (page) => dragFirstHandle(page),
+  "triangle-rectangle": (page) => dragFirstHandle(page),
+  "triangles": (page) => dragFirstHandle(page),
+  "triangulation-dual": (page) => dragFirstHandle(page),
+  "tri-billiard": (page) => dragFirstHandle(page),
+  tremas: (page) => page.locator("#nextBtn").click(),
+  triangle: (page) => page.locator("#less").click(),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */

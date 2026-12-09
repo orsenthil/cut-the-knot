@@ -1218,6 +1218,16 @@ const CORE_GLOBALS = {
   "top-illusion/top-illusion-core.js": ["TopIllusionCore"],
   "touching-circles/touching-circles-core.js": ["TouchingCirclesCore"],
   "touching-circles-and-concurrency/touching-circles-and-concurrency-core.js": ["TouchingCirclesAndConcurrencyCore"],
+  "touch-point/touch-point-core.js": ["TouchPointCore"],
+  "translate-circle/translate-circle-core.js": ["TranslateCircleCore"],
+  "translated-triangles/translated-triangles-core.js": ["TranslatedTrianglesCore"],
+  "translation/translation-core.js": ["TranslationCore"],
+  "tremas/tremas-core.js": ["TremasCore"],
+  "triangle/triangle-core.js": ["TriangleCore"],
+  "triangle-rectangle/triangle-rectangle-core.js": ["TriangleRectangleCore"],
+  "triangles/triangles-core.js": ["TrianglesCore"],
+  "triangulation-dual/triangulation-dual-core.js": ["TriangulationDualCore"],
+  "tri-billiard/tri-billiard-core.js": ["TriBilliardCore"],
 };
 
 const games = [];

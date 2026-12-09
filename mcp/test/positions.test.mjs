@@ -18202,6 +18202,542 @@ for (const slug of shadowToSimpson) {
   ].every((f) => { try { f(); return false; } catch { return true; } }));
 }
 
+// Touch Point: saved picture, the gap theorem, zero-gap positions for both circle kinds, and forged states.
+{
+  const slug = "touch-point";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false && pos.mode === "in" && pos.t === 0.3 &&
+    pos.finished === false && pos.flatTriangle === false && pos.gapCheck.valid === true &&
+    pos.gapCheck.gapEqualsDistance === true);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const gap = runGameLogic(slug, "gap_check", { t: 0.6, mode: "in" });
+  check(`${slug}/gap_check: the touch-point gap equals the distance to the touch point on BC`,
+    gap.valid === true && gap.gapEqualsDistance === true && Math.abs(gap.touchGapOnAP - 1.826241) < 1e-5);
+
+  const sw = runGameLogic(slug, "sweep", { mode: "ex", samples: 9 });
+  check(`${slug}/sweep: every stop agrees and the gap is proportional to |t - t*|`,
+    sw.usableSamples === 9 && sw.everyGapMatchesDistance === true && sw.gapProportionalToDistanceInT === true);
+
+  const tp = runGameLogic(slug, "touch_points", {});
+  check(`${slug}/touch_points: both circle kinds have a zero-gap position`,
+    tp.in.valid === true && tp.in.gapIsZero === true && tp.in.pageDrawsCircleOfABC === true &&
+    tp.ex.valid === true && tp.ex.gapIsZero === true && tp.ex.pageDrawsCircleOfABC === true &&
+    Math.abs(tp.in.fractionAlongBC - 0.609612) < 1e-5 && Math.abs(tp.ex.fractionAlongBC - 0.390388) < 1e-5);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, mode: "out" }, 1),
+    () => describePosition(slug, { ...saved, t: 1.5 }, 1),
+    () => describePosition(slug, { ...saved, A: { x: 0, y: 0 } }, 1),
+    () => describePosition(slug, { ...saved, extra: 1 }, 1),
+    () => runGameLogic(slug, "picture", { unknown: 1 }),
+    () => runGameLogic(slug, "gap_check", { mode: "out" }),
+    () => runGameLogic(slug, "sweep", { samples: 0 }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Translate Circle: slide C(O) by v and meet C(O'); 0 to 4 segments or infinitely many, and forged states.
+{
+  const slug = "translate-circle";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.openingPicture === false && pos.solutionCount === 2 &&
+    pos.infinitelyMany === false && pos.arrowDrawsAnswer === true &&
+    pos.byDirection[0].solutionCount === 2 && pos.byDirection[1].solutionCount === 0 &&
+    pos.verification.everySegmentChecksOut === true);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 5 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const pic = runGameLogic(slug, "picture", {});
+  check(`${slug}/picture: the opening picture has two segments, both from the +v direction`,
+    pic.solutionCount === 2 && pic.segments.length === 2 && pic.byDirection[0].solutionCount === 2 &&
+    pic.byDirection[1].solutionCount === 0 && pic.arrow.length === 200);
+
+  const inf = runGameLogic(slug, "picture", { ve: { x: 576, y: 52 }, radius3: 100 });
+  check(`${slug}/picture: equal radii and v = OO' give infinitely many`,
+    inf.infinitelyMany === true && inf.solutionCount === "infinite");
+
+  const ver = runGameLogic(slug, "verify_segments", {});
+  check(`${slug}/verify_segments: every segment has length a, is parallel to v and ends on its circle`,
+    ver.segments.length === 2 && ver.everySegmentChecksOut === true &&
+    ver.segments.every((g) => Math.abs(g.lengthGapFromArrow) < 1e-5));
+
+  const dirs = runGameLogic(slug, "count_by_direction", {});
+  check(`${slug}/count_by_direction: the total is the sum over the two directions`,
+    dirs.byDirection.length === 2 && dirs.totalCount === 2 && dirs.totalIsSumOfDirections === true &&
+    dirs.byDirection[0].withinBounds === true && dirs.byDirection[1].withinBounds === false);
+
+  const sw = runGameLogic(slug, "length_sweep", { lengths: [0, 100, 200, 300] });
+  check(`${slug}/length_sweep: stretching the arrow changes the count`,
+    sw.rows.length === 4 && sw.rows[0].count === 0 && sw.rows[2].count === 2 && sw.countsSeen.includes(2));
+
+  const bf = runGameLogic(slug, "brute_force_scan", {});
+  check(`${slug}/brute_force_scan: a scan of C(O) agrees with the core`,
+    bf.scanAgrees === true && bf.rows[0].signChanges === 2 && bf.rows[1].signChanges === 0);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, extra: 1 }, 1),
+    () => describePosition(slug, { ...saved, showHint: "yes" }, 1),
+    () => describePosition(slug, { ...saved, vs: { x: 9999, y: 52 } }, 1),
+    () => describePosition(slug, { ...saved, ve: { ...saved.ve, z: 1 } }, 1),
+    () => describePosition(slug, { ...saved, sol: null }, 1),
+    () => describePosition(slug, { ...saved, sol: { ...saved.sol, circle2: { ...saved.sol.circle2, x: 0 } } }, 1),
+    () => runGameLogic(slug, "picture", { unknown: 1 }),
+    () => runGameLogic(slug, "picture", { radius1: 50, r1: { x: 1, y: 1 } }),
+    () => runGameLogic(slug, "picture", { c1: { x: 700, y: 10 } }),
+    () => runGameLogic(slug, "length_sweep", {}),
+    () => runGameLogic(slug, "brute_force_scan", { steps: 3 }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Translated Triangles: corner triangles are slides of each other, so S (incenters) and
+// T (circumcenters) are equal, parallel, half-size copies that coincide only for an
+// equilateral triangle, and forged states.
+{
+  const slug = "translated-triangles";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.flat === false && pos.vertices.length === 3 && pos.stCompare.defined === true && pos.stCompare.sidesIdentical === true);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const slide = runGameLogic(slug, "slide_check", {});
+  check(`${slug}/slide_check: every kind of centre steps by half a side and radii agree`,
+    slide.inradiiEqual === true && slide.circumradiiEqual === true && slide.perKind.length === 4 &&
+    slide.perKind.every((k) => k.defined === true && k.stepsAreHalfSides === true));
+
+  const cmp = runGameLogic(slug, "s_t_compare", { V: saved.V });
+  check(`${slug}/s_t_compare: S and T are equal, parallel, half-size copies a quarter of the area`,
+    cmp.defined === true && cmp.sidesIdentical === true && cmp.parallelAndSameDirectionAsABC === true &&
+    cmp.halfSizeOfABC === true && cmp.everyCornerOfTIsCornerOfSPlusShift === true &&
+    Math.abs(cmp.areaRatioSToABC - 0.25) < 1e-6 && cmp.sameSpot === false);
+
+  const eq = runGameLogic(slug, "equilateral_test", {});
+  check(`${slug}/equilateral_test: only the equilateral triangle has zero shift`,
+    eq.equilateralShiftIsZero === true && eq.rows[1].equilateral === true &&
+    eq.rows[2].equilateral === false && eq.rows[2].sameSpot === false);
+
+  const flat = runGameLogic(slug, "s_t_compare", { V: [{ x: 50, y: 50 }, { x: 100, y: 100 }, { x: 150, y: 150 }] });
+  check(`${slug}/s_t_compare: a flat triangle has no S or T`, flat.defined === false && flat.flat === true);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, extra: 1 }, 1),
+    () => describePosition(slug, { V: saved.V.slice(0, 2) }, 1),
+    () => describePosition(slug, { V: [{ x: 1000, y: 50 }, saved.V[1], saved.V[2]] }, 1),
+    () => describePosition(slug, { V: [{ x: "5", y: 50 }, saved.V[1], saved.V[2]] }, 1),
+    () => describePosition(slug, { V: [{ x: 50, y: 50, z: 1 }, saved.V[1], saved.V[2]] }, 1),
+    () => runGameLogic(slug, "picture", { unknown: 1 }),
+    () => runGameLogic(slug, "picture", { V: [{ x: 50, y: 50 }] }),
+    () => runGameLogic(slug, "picture", { V: [{ x: 5000, y: 50 }, { x: 60, y: 60 }, { x: 70, y: 90 }] }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Translation: a chain of translations is one translation by the sum of the vectors;
+// translations commute, are isometries, and have an inverse; forged states.
+{
+  const slug = "translation";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.vectorCount === 1 && pos.shapeCount === 1 &&
+    pos.copiesDrawn === 1 && pos.lastCopyEqualsShapePlusTotal === true &&
+    pos.chainReturnsToStart === false && pos.drawingStyle === "Line segment" &&
+    pos.shapes[0].corners === 5 && typeof pos.description === "string");
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const ch = runGameLogic(slug, "chain", { vectors: [[30, 50], [-10, 20], [15, -40]], sides: 5 });
+  check(`${slug}/chain: each copy is the shape plus the sum of the vectors so far`,
+    ch.chainIsOneTranslationBySum === true && ch.rows.length === 4 &&
+    ch.rows.every((r) => r.cornerMoveEqualsSum === true) &&
+    ch.totalVector.x === 35 && ch.totalVector.y === 30 && ch.returnsToStart === false);
+  const closed = runGameLogic(slug, "chain", { vectors: [[10, 20], [-10, -20]] });
+  check(`${slug}/chain: opposite vectors bring the last copy home`, closed.returnsToStart === true);
+
+  const ord = runGameLogic(slug, "order_check", { vectors: [[30, 50], [-10, 20], [15, -40]], sides: 4 });
+  check(`${slug}/order_check: all 6 orders land on the same last copy`,
+    ord.ordersTried === 6 && ord.lastCopyIndependentOfOrder === true &&
+    ord.ordersWithSameLastCopy === 6 && ord.distinctInBetweenPositionsOfCornerOne > 2);
+
+  const inv = runGameLogic(slug, "inverse_check", { vector: [30, 50] });
+  check(`${slug}/inverse_check: T_-V undoes T_V and a nonzero vector fixes nothing`,
+    inv.backToStart === true && inv.anyFixedPoint === false && inv.isZeroVector === false);
+  const zero = runGameLogic(slug, "inverse_check", { vector: [0, 0], sides: 3 });
+  check(`${slug}/inverse_check: the zero vector fixes every corner`,
+    zero.isZeroVector === true && zero.fixesEverything === true && zero.cornersLeftInPlace === 3);
+
+  const pres = runGameLogic(slug, "preservation_check", { vector: [-25, 40], points: [[100, 80], [180, 90], [150, 150]] });
+  check(`${slug}/preservation_check: distances, parallelism, equal steps and orientation hold`,
+    pres.allHold === true && pres.isometry === true && pres.imageEdgesParallelToOriginals === true &&
+    pres.allPPprimeEqual === true && pres.orientationKept === true && pres.sides === 3);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, extra: 1 }, 1),
+    () => describePosition(slug, { ...saved, n: 2 }, 1),
+    () => describePosition(slug, { ...saved, w: 500 }, 1),
+    () => describePosition(slug, { ...saved, kind: 9 }, 1),
+    () => describePosition(slug, { ...saved, showDrags: "yes" }, 1),
+    () => describePosition(slug, { ...saved, shapes: [{ pts: saved.shapes[0].pts, hue: 1.5 }] }, 1),
+    () => describePosition(slug, { ...saved, shapes: [{ pts: saved.shapes[0].pts.slice(0, 2), hue: 3 }] }, 1),
+    () => describePosition(slug, { ...saved, vectors: [{ p: { x: -5, y: 0 }, q: { x: 1, y: 1 } }] }, 1),
+    () => runGameLogic(slug, "chain", { unknown: 1 }),
+    () => runGameLogic(slug, "chain", { vectors: [] }),
+    () => runGameLogic(slug, "chain", { vectors: [[1, "a"]] }),
+    () => runGameLogic(slug, "chain", { sides: 2 }),
+    () => runGameLogic(slug, "order_check", { vectors: [[1, 1]] }),
+    () => runGameLogic(slug, "inverse_check", { vector: [1] }),
+    () => runGameLogic(slug, "preservation_check", { points: [[1, 1], [2, 2]] }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Tremas: squares cut out of a square leave the Sierpinski gasket (counts, areas, cells, triangles).
+{
+  const slug = "tremas";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.step === 2 && pos.palette === 0 && pos.gridSide === 2 &&
+    pos.removedThisStep === 1 && pos.standingCells === 3 && pos.removedAreaTotal.numerator === 1 &&
+    pos.removedAreaTotal.denominator === 4 && pos.nextClick.step === 3);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 5 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const sf = runGameLogic(slug, "step_facts", { step: 4 });
+  check(`${slug}/step_facts: step 4 cuts 9 squares and leaves 27 cells`,
+    sf.gridSide === 8 && sf.removedThisStep === 9 && sf.standingCells === 27 &&
+    sf.removedAreaTotal.numerator === 37 && sf.removedAreaTotal.denominator === 64);
+
+  const ct = runGameLogic(slug, "count_table", {});
+  check(`${slug}/count_table: powers of three and 1 - (3/4)^(k-1) hold on all 9 steps`,
+    ct.allMatch === true && ct.rows.length === 9 && ct.rows[8].standingCells === 6561 &&
+    ct.rows[8].removedThisStep === 2187 && ct.rows[8].removedAreaTotal === "58975/65536");
+
+  const ch = runGameLogic(slug, "cell_history", { i: 5, j: 3 });
+  check(`${slug}/cell_history: pixel (5,3) has i AND j = 1 and is cut at the last step only if the core says so`,
+    ch.iAndJ === 1 && ch.history.length === 9 && typeof ch.standsAtLastStep === "boolean" &&
+    (ch.removedAtStep === null) === ch.standsAtLastStep);
+  check(`${slug}/cell_history: pixel (0,0) stands and pixel (255,255) is cut`,
+    runGameLogic(slug, "cell_history", { i: 0, j: 0 }).standsAtLastStep === true &&
+    runGameLogic(slug, "cell_history", { i: 255, j: 255 }).removedAtStep !== null);
+
+  const tc = runGameLogic(slug, "triangle_compare", { rounds: 3 });
+  check(`${slug}/triangle_compare: 27 triangles on the same cells as the squares at step 4`,
+    tc.triangles === 27 && tc.standingSquares === 27 && tc.sameCellsAsSquares === true &&
+    tc.squareStep === 4);
+
+  const ss = runGameLogic(slug, "self_similarity", { step: 5 });
+  check(`${slug}/self_similarity: three quarters repeat step 4, the corner is empty`,
+    ss.tremasTotal === 27 && ss.previousStepTremas === 9 &&
+    ss.quarters.filter((q) => q.exactCopyOfPreviousStep).length === 3 &&
+    ss.quarters[3].tremasInside === 0 && ss.quarters[3].wholeQuarterRemoved === true);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, step: 10 }, 1),
+    () => describePosition(slug, { ...saved, step: 1.5 }, 1),
+    () => describePosition(slug, { ...saved, palette: 3 }, 1),
+    () => describePosition(slug, { ...saved, round: -1 }, 1),
+    () => describePosition(slug, { ...saved, step: "2" }, 1),
+    () => describePosition(slug, { ...saved, extra: 1 }, 1),
+    () => describePosition(slug, { step: 2, palette: 0 }, 1),
+    () => runGameLogic(slug, "step_facts", { step: 0 }),
+    () => runGameLogic(slug, "step_facts", { step: 10 }),
+    () => runGameLogic(slug, "step_facts", { step: 2.5 }),
+    () => runGameLogic(slug, "step_facts", { unknown: 1 }),
+    () => runGameLogic(slug, "cell_history", { i: 256, j: 0 }),
+    () => runGameLogic(slug, "triangle_compare", { rounds: 9 }),
+    () => runGameLogic(slug, "self_similarity", { step: 2 }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Triangular Numbers as Half a Rectangle: N rows of N + 1 dots, two equal triangles, Gauss's rows, forged states.
+{
+  const slug = "triangle";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.n === 9 && pos.mode === "none" && pos.dotsInAll === 90 && pos.dotsInEachTriangle === 45 && pos.trianglesEqual === true && pos.animated === false);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 5 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const cd = runGameLogic(slug, "count_dots", { n: 6 });
+  check(`${slug}/count_dots: 6 rows of 7, two triangles of 21`,
+    cd.totalDots === 42 && cd.upperTriangle === 21 && cd.lowerTriangle === 21 && cd.dotsPerRow === 7 && cd.matchesCaption === true);
+
+  const gr = runGameLogic(slug, "gauss_rows", { n: 5 });
+  check(`${slug}/gauss_rows: every row of N=5 holds 6 dots`,
+    gr.everyRowTotal === 6 && gr.rows.length === 5 && gr.upperAcrossRows === 15 && gr.lowerAcrossRows === 15 && gr.allDots === 30 &&
+    gr.rows[0].upper === 5 && gr.rows[0].lower === 1);
+
+  const st = runGameLogic(slug, "sums_table", { maxN: 10 });
+  check(`${slug}/sums_table: neighbouring triangles make a square for every N`,
+    st.table.length === 10 && st.table[9].triangle === 55 && st.table[9].oblong === 110 && st.everySquareMade === true);
+
+  const sv = runGameLogic(slug, "step_view", { n: 4, mode: "gauss", ticks: 6 });
+  check(`${slug}/step_view: Gauss cycles through the rows`,
+    sv.frames.length === 7 && sv.frames[1].step === 2 && sv.litRowsVisited.join() === "1,2,3,4");
+
+  const tn = runGameLogic(slug, "type_n", { text: "11", from: 10 });
+  const tn2 = runGameLogic(slug, "type_n", { text: "7", from: 10 });
+  check(`${slug}/type_n: 11 is refused, 7 is taken`,
+    tn.accepted === false && tn.n === 10 && tn2.accepted === true && tn2.n === 7);
+
+  const g = at(slug, { n: 3, mode: "gauss", step: 1 });
+  check(`${slug}: Gauss row 2 of N=3 has 2 upper and 2 lower dots`,
+    g.litRow.row === 2 && g.litRow.upper === 2 && g.litRow.lower === 2 && g.litRowPartsAddTo === 4);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, n: 11 }, 1),
+    () => describePosition(slug, { ...saved, n: 2.5 }, 1),
+    () => describePosition(slug, { ...saved, mode: "spin" }, 1),
+    () => describePosition(slug, { ...saved, step: 0 }, 1),
+    () => describePosition(slug, { n: 3, mode: "gauss", step: 3 }, 1),
+    () => describePosition(slug, { ...saved, extra: 1 }, 1),
+    () => describePosition(slug, { n: 3, mode: "none" }, 1),
+    () => runGameLogic(slug, "count_dots", { n: 11 }),
+    () => runGameLogic(slug, "count_dots", { unknown: 1 }),
+    () => runGameLogic(slug, "step_view", { mode: "bogus" }),
+    () => runGameLogic(slug, "step_view", { ticks: 31 }),
+    () => runGameLogic(slug, "type_n", {}),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Triangle Rectangle: three pieces turn and slide to fill a rectangle on the base.
+{
+  const slug = "triangle-rectangle";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the saved triangle is rebuilt with plan 1 and tiles`,
+    pos?.kind === "demo" && pos.openingPicture === false && pos.plan === 1 &&
+    pos.drawable === true && pos.cornersRelabelled === false &&
+    pos.measures.tiles === true && pos.measures.triangleArea === pos.measures.rectangleArea &&
+    pos.pieceCheck.everyMoveExact === true && pos.pieces.length === 3);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 5 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const ac = runGameLogic(slug, "area_check", {});
+  check(`${slug}/area_check: the rectangle is as long as the base and its area equals the triangle's`,
+    ac.drawable === true && ac.areasEqual === true && ac.rectangleAsLongAsBase === true && ac.piecesTile === true);
+
+  const pc = runGameLogic(slug, "piece_check", {});
+  check(`${slug}/piece_check: every piece moves exactly and keeps its area`,
+    pc.drawable === true && pc.everyMoveExact === true && pc.everyAreaKept === true && pc.piecesFillRectangle === true);
+
+  const sweep = runGameLogic(slug, "plan_sweep", { step: 20 });
+  check(`${slug}/plan_sweep: sliding the apex visits all three plans`,
+    sweep.plansSeen.length === 3 && sweep.planChanges.length >= 2);
+
+  const scan = runGameLogic(slug, "scan_tilings", { count: 300, seed: 7 });
+  check(`${slug}/scan_tilings: the scan runs and every failure is obtuse`,
+    scan.tested > 0 && scan.failuresAllObtuse === true && scan.nonObtuse.allTiled === true);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, colorful: "yes" }, 1),
+    () => describePosition(slug, { ...saved, extra: 1 }, 1),
+    () => describePosition(slug, { ...saved, A: { x: 9999, y: 250 } }, 1),
+    () => describePosition(slug, { ...saved, B: { x: 300, y: 250, z: 1 } }, 1),
+    () => runGameLogic(slug, "picture", { unknown: 1 }),
+    () => runGameLogic(slug, "plan_sweep", { step: 1 }),
+    () => runGameLogic(slug, "scan_tilings", { count: 0 }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Triangles: seven kinds of triangle, measured with the applet's tolerances; guide lines; forged states.
+{
+  const slug = "triangles";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.name === "Scalene and Acute" && pos.selected === "A" && pos.openingTriangle === false &&
+    pos.sidesOppositeABC.length === 3 && pos.guideLines.length === 3 && Math.abs(pos.angleSumDegrees - 180) < 1e-3);
+
+  const acts = gameModules[slug].actions();
+  check(`${slug}: actions are listed`, ["picture", "exact_class", "seven_kinds", "guide_lines"].every((n) => acts[n] && acts[n].describe && JSON.parse(acts[n].args)));
+  const half = runGameLogic(slug, "exact_class", { a2: 1, b2: 1, c2: 2 });
+  check(`${slug}: half-square is isosceles and right`, half.triangle === true && half.name === "Isosceles and Right");
+  const eq = runGameLogic(slug, "exact_class", { a2: 4, b2: 4, c2: 4 });
+  check(`${slug}: equilateral is acute`, eq.name === "Equilateral and Acute");
+  const flat = runGameLogic(slug, "exact_class", { a2: 1, b2: 1, c2: 9 });
+  check(`${slug}: lengths that cannot close up are no triangle`, flat.triangle === false);
+  const kinds = runGameLogic(slug, "seven_kinds", { max: 40 });
+  check(`${slug}: exactly seven kinds occur`, kinds.kindsFound === 7 && kinds.missingPairs.length === 2 && kinds.missingPairs.includes("Equilateral and Right") && kinds.missingPairs.includes("Equilateral and Obtuse"));
+  const pic = runGameLogic(slug, "picture", { pts: [{ x: 200, y: 50 }, { x: 100, y: 200 }, { x: 300, y: 200 }], selected: 0 });
+  check(`${slug}: picture names the triangle`, pic.sideName === "Isosceles" && pic.selected === "A");
+  const gl = runGameLogic(slug, "guide_lines", { pts: [{ x: 200, y: 50 }, { x: 100, y: 200 }, { x: 300, y: 200 }], selected: 0 });
+  check(`${slug}: corner sits on the bisector guide`, gl.guideLines.some((g) => g.kind === "bisector" && g.distanceFromSelectedCorner < 1e-6));
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, { ...saved, extra: 1 }, 1),
+    () => describePosition(slug, { pts: saved.pts }, 1),
+    () => describePosition(slug, { ...saved, selected: 5 }, 1),
+    () => describePosition(slug, { ...saved, pts: saved.pts.slice(0, 2) }, 1),
+    () => describePosition(slug, { ...saved, pts: [{ x: 9999, y: 50 }, saved.pts[1], saved.pts[2]] }, 1),
+    () => describePosition(slug, { ...saved, pts: [{ x: 1, y: 1, z: 2 }, saved.pts[1], saved.pts[2]] }, 1),
+    () => runGameLogic(slug, "exact_class", { a2: 1.5, b2: 1, c2: 1 }),
+    () => runGameLogic(slug, "exact_class", { a2: 1, b2: 1 }),
+    () => runGameLogic(slug, "seven_kinds", { max: 500 }),
+    () => runGameLogic(slug, "picture", { pts: [{ x: 1, y: 1 }] }),
+    () => runGameLogic(slug, "picture", { selected: 3 }),
+    () => runGameLogic(slug, "picture", { junk: 1 }),
+    () => runGameLogic(slug, "guide_lines", {}),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Triangulation Dual: the saved 5-gon with no diagonals, the real core's drawing rules,
+// triangulation counts, dual tree, ears versus leaves, exhaustive convex counts, and forged states.
+{
+  const slug = "triangulation-dual";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.n === 5 && pos.diagonalsDrawn === 0 && pos.diagonalsNeeded === 2 &&
+    pos.diagonalsLeft === 2 && pos.finished === false && pos.valid === true &&
+    pos.triangulation.complete === false && typeof pos.inWords === "string");
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 5 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const pic = runGameLogic(slug, "picture", { n: 6, drawn: [[0, 2], [0, 3], [0, 4]] });
+  check(`${slug}/picture: a finished hexagon fan has 4 triangles`,
+    pic.finished === true && pic.valid === true && pic.diagonalsLeft === 0 &&
+    pic.triangulation.complete === true && pic.triangulation.triangleCount === 4);
+
+  const tryD = runGameLogic(slug, "try_diagonal", { n: 6, drawn: [[0, 2]], a: 1, b: 4 });
+  check(`${slug}/try_diagonal: 1-4 crosses 0-2 and is refused`,
+    tryD.allowed === false && tryD.message === "Diagonals should not cross.");
+  const tryOk = runGameLogic(slug, "try_diagonal", { n: 6, drawn: [[0, 2]], a: 0, b: 3 });
+  check(`${slug}/try_diagonal: 0-3 is allowed`, tryOk.allowed === true && tryOk.diagonalsLeft === 1);
+
+  const cnt = runGameLogic(slug, "count_and_dual", { n: 8 });
+  check(`${slug}/count_and_dual: the octagon fan has n-2 triangles, n-3 diagonals, a tree dual of degree at most 3`,
+    cnt.triangleCount === 6 && cnt.diagonalCount === 5 && cnt.trianglesEqualNMinus2 === true &&
+    cnt.diagonalsEqualNMinus3 === true && cnt.dualEdgesEqualNMinus3 === true &&
+    cnt.dual.isTree === true && cnt.maxDegreeAtMostThree === true);
+
+  const ears = runGameLogic(slug, "ears", { n: 7, drawn: [[0, 2], [2, 4], [2, 6], [4, 6]] });
+  check(`${slug}/ears: at least two leaves and every leaf tip is an ear`,
+    ears.atLeastTwoLeaves === true && ears.everyLeafTipIsAnEar === true && ears.leafCount === ears.leaves.length);
+
+  const all6 = runGameLogic(slug, "count_all", { n: 6 });
+  check(`${slug}/count_all: 14 triangulations of a hexagon, all trees`,
+    all6.triangulations === 14 && all6.treesWithNMinus2Nodes === 14 && all6.maxDualDegree <= 3 &&
+    all6.fewestLeaves >= 2 && all6.triangulationsWhereEveryLeafIsAnEar === 14);
+  const all4 = runGameLogic(slug, "count_all", { n: 4 });
+  check(`${slug}/count_all: 2 triangulations of a quadrilateral, two leaves each`,
+    all4.triangulations === 2 && all4.fewestLeaves === 2);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, n: 3 }, 1),
+    () => describePosition(slug, { ...saved, n: 6 }, 1),
+    () => describePosition(slug, { ...saved, extra: 1 }, 1),
+    () => describePosition(slug, { n: saved.n, pts: saved.pts }, 1),
+    () => describePosition(slug, { ...saved, pts: [...saved.pts.slice(0, 4), { x: 1000, y: 20 }] }, 1),
+    () => describePosition(slug, { ...saved, pts: [...saved.pts.slice(0, 4), { x: 20.5, y: 20 }] }, 1),
+    () => describePosition(slug, { ...saved, drawn: [[0, 2], [0, 3], [0, 4]] }, 1),
+    () => describePosition(slug, { ...saved, drawn: [[2, 0]] }, 1),
+    () => describePosition(slug, { ...saved, drawn: [[0, 1]] }, 1),
+    () => describePosition(slug, { ...saved, drawn: [[0, 2], [0, 2]] }, 1),
+    () => describePosition(slug, { ...saved, drawn: [["0", 2]] }, 1),
+    () => runGameLogic(slug, "picture", { unknown: 1 }),
+    () => runGameLogic(slug, "picture", { n: 3 }),
+    () => runGameLogic(slug, "picture", { n: 6, drawn: [[0, 2], [1, 4]] }),
+    () => runGameLogic(slug, "try_diagonal", { a: 0, b: 9 }),
+    () => runGameLogic(slug, "count_and_dual", { n: 6, drawn: [[0, 2]] }),
+    () => runGameLogic(slug, "count_all", { n: 9 }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+// Tri Billiard: ball path in a triangle, closed six-leg paths, the orthic orbit, angles at sides, and forged states.
+{
+  const slug = "tri-billiard";
+  const saved = examples[slug].state;
+  const pos = read[slug];
+  check(`${slug}: the page's saved picture is rebuilt`,
+    pos?.kind === "demo" && pos.stateVersion === 1 && pos.triangle.kind === "acute" &&
+    pos.path.legs === 6 && pos.path.stoppedBecause === "revisit" && pos.comesHomeAfter === 6);
+
+  const specs = gameModules[slug].actions();
+  check(`${slug}: every documented example runs`, Object.keys(specs).length === 4 &&
+    Object.entries(specs).every(([n, s]) => typeof s.describe === "string" &&
+      typeof runGameLogic(slug, n, JSON.parse(s.args)) === "object"));
+
+  const tr = runGameLogic(slug, "trace", { t: 0.3, n: 6 });
+  check(`${slug}/trace: acute default path has 6 legs and comes home after 6`,
+    tr.triangle.kind === "acute" && tr.path.legs === 6 && tr.path.points.length === 7 && tr.comesHomeAfter === 6);
+
+  const ang = runGameLogic(slug, "angle_check", { t: 0.3, n: 6 });
+  check(`${slug}/angle_check: every leg meets a side at a triangle angle`,
+    ang.everyLegMeetsASideAtATriangleAngle === true && ang.legs.length === 6 &&
+    ang.legs.every((l) => Math.abs(l.angleWithSideDegrees - 60) < 0.5));
+
+  const orb = runGameLogic(slug, "orthic_orbit", {});
+  check(`${slug}/orthic_orbit: starting at the altitude foot gives a 3-leg orbit`,
+    orb.legsUntilHome === 3 && orb.stoppedBecause === "back" &&
+    orb.firstFourPointsAreOrthicFeet.every((b) => b === true));
+
+  const scan = runGameLogic(slug, "scan_closed_paths", { steps: 200 });
+  check(`${slug}/scan_closed_paths: most starts close after 6 legs`,
+    scan.startsTried === 201 && scan.startsWithClosedPathByLegs["6"] === 186);
+
+  check(`${slug}: bad arguments, forged states and a bad state version are rejected`, [
+    () => describePosition(slug, saved, 2),
+    () => describePosition(slug, [], 1),
+    () => describePosition(slug, { ...saved, t: 2 }, 1),
+    () => describePosition(slug, { ...saved, n: 101 }, 1),
+    () => describePosition(slug, { ...saved, orthic: "yes" }, 1),
+    () => describePosition(slug, { ...saved, pts: saved.pts.slice(0, 2) }, 1),
+    () => describePosition(slug, { ...saved, extra: 1 }, 1),
+    () => runGameLogic(slug, "trace", { unknown: 1 }),
+    () => runGameLogic(slug, "trace", { n: 0 }),
+    () => runGameLogic(slug, "orthic_orbit", { t: 0.5 }),
+    () => runGameLogic(slug, "scan_closed_paths", { steps: 0 }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);
