@@ -1835,6 +1835,17 @@ const GAMES = {
   "two-lines-two-circles": (page) => dragFirstHandle(page),
   "two-pairs-of-parallels-in-quadrilateral": (page) => dragFirstHandle(page),
   "two-parallelograms": (page) => dragFirstHandle(page),
+  // Ten more ports.
+  "two-quadris": (page) => dragFirstHandle(page),
+  "two-rectangles": (page) => dragFirstHandle(page),
+  "two-segments-in-arbelos": (page) => dragFirstHandle(page),
+  "two-tangent-circles-in-para": (page) => dragFirstHandle(page),
+  "two-to-three": (page) => dragFirstHandle(page),
+  "two-touching-circles": (page) => dragFirstHandle(page),
+  "two-trapezoids": (page) => dragFirstHandle(page),
+  "unexpected-angle-bisector": (page) => dragFirstHandle(page),
+  "unexpected-median": (page) => dragFirstHandle(page),
+  "union-of-two-squares": (page) => dragFirstHandle(page),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */

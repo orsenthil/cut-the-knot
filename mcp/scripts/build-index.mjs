@@ -1258,6 +1258,16 @@ const CORE_GLOBALS = {
   "two-lines-two-circles/two-lines-two-circles-core.js": ["TwoLinesTwoCirclesCore"],
   "two-pairs-of-parallels-in-quadrilateral/two-pairs-of-parallels-in-quadrilateral-core.js": ["TwoPairsOfParallelsInQuadrilateralCore"],
   "two-parallelograms/two-parallelograms-core.js": ["TwoParallelogramsCore"],
+  "two-quadris/two-quadris-core.js": ["TwoQuadrisCore"],
+  "two-rectangles/two-rectangles-core.js": ["TwoRectanglesCore"],
+  "two-segments-in-arbelos/two-segments-in-arbelos-core.js": ["TwoSegmentsInArbelosCore"],
+  "two-tangent-circles-in-para/two-tangent-circles-in-para-core.js": ["TwoTangentCirclesInParaCore"],
+  "two-to-three/two-to-three-core.js": ["TwoToThreeCore"],
+  "two-touching-circles/two-touching-circles-core.js": ["TwoTouchingCirclesCore"],
+  "two-trapezoids/two-trapezoids-core.js": ["TwoTrapezoidsCore"],
+  "unexpected-angle-bisector/unexpected-angle-bisector-core.js": ["UnexpectedAngleBisectorCore"],
+  "unexpected-median/unexpected-median-core.js": ["UnexpectedMedianCore"],
+  "union-of-two-squares/union-of-two-squares-core.js": ["UnionOfTwoSquaresCore"],
 };
 
 const games = [];

@@ -18970,6 +18970,94 @@ check("two-pairs-of-parallels-in-quadrilateral: the saved quadrilateral has EF p
 
 check("two-parallelograms: the saved parallelograms both cover 7910 with seven steps a side", read["two-parallelograms"]?.outerArea === 7910 && read["two-parallelograms"].innerArea === 7910 && read["two-parallelograms"].base === 35 && read["two-parallelograms"].height === 226 && read["two-parallelograms"].steps1 === 7 && read["two-parallelograms"].steps2 === 7 && read["two-parallelograms"].areasEqual === true && read["two-parallelograms"].savedAgreesWithCore === true);
 
+/* ------------------------- the Two Quadris to Union of Two Squares batch */
+
+check("two-quadris: M lies on B'D', K on A'C' and both diagonal pairs cross at P, with tangent lengths equal and the saved picture matching the core", read["two-quadris"]?.valid === true && read["two-quadris"].radius === 64 && read["two-quadris"].anglesDegrees.B === 99 && read["two-quadris"].checks.mOnBpDp === true && read["two-quadris"].checks.kOnApCp === true && read["two-quadris"].checks.diagonalsCrossAtOnePoint === true && read["two-quadris"].checks.tangentLengthsEqual === true && read["two-quadris"].claims.mToBpDp < 1e-7 && read["two-quadris"].claims.diagonalGap < 1e-7 && read["two-quadris"].savedAgreesWithCore === true);
+
+// Two Quadris: parallel opposite sidelines, antipodal neighbours, and the tutor actions.
+{
+  const sq = at("two-quadris", { O: { x: 230, y: 180 }, R: { x: 166, y: 180 }, radius: 64, angles: { A: 0, B: Math.PI / 2, C: Math.PI, D: 3 * Math.PI / 2 }, A: { x: 294, y: 180 }, B: { x: 230, y: 244 }, C: { x: 166, y: 180 }, D: { x: 230, y: 116 } });
+  check("two-quadris: a square sends M and K to infinity but the diagonals still share P", sq.valid === true && sq.checks.mOnBpDp === null && sq.checks.kOnApCp === null && sq.checks.diagonalsCrossAtOnePoint === true && sq.meetings.P.x === 230 && sq.meetings.P.y === 180);
+  const antiPos = at("two-quadris", { O: { x: 230, y: 180 }, R: { x: 166, y: 180 }, radius: 64, angles: { A: 0, B: Math.PI, C: 4.1887902047863905, D: 5.235987755982989 }, A: { x: 294, y: 180 }, B: { x: 166, y: 180 }, C: { x: 198, y: 124.57437415779594 }, D: { x: 262, y: 124.57437415779593 } });
+  check("two-quadris: antipodal neighbours A and B leave A' at infinity", antiPos.valid === false && antiPos.points.Ap === null && antiPos.checks.theoremHolds === null && antiPos.savedAgreesWithCore === true);
+  const cross = runGameLogic("two-quadris", "crossings", { angles: [0, 99, 240, 300], center: [230, 180], radius: 64 });
+  check("two-quadris/crossings: M on B'D', K on A'C' and one diagonal point", cross.valid === true && cross.checks.mOnBpDp === true && cross.checks.kOnApCp === true && cross.checks.diagonalsCrossAtOnePoint === true && cross.checks.tangentLengthsEqual === true && cross.claims.diagonalGap < 1e-7);
+  const drag = runGameLogic("two-quadris", "drag_point", { angles: [0, 99, 240, 300], point: "B", to: [180, 230] });
+  check("two-quadris/drag_point: dragging B to 135 degrees keeps the crossings", drag.after.valid === true && drag.after.anglesDegrees.B === 135 && drag.after.checks.theoremHolds === true && drag.drag.landedAt.x === 184.745166 && drag.drag.movedDistance > 0 && drag.resultAfter === "done");
+}
+
+check("two-rectangles: the saved rectangles share area 20000, short sides 75 and 120, and matching middle pieces of 11000", read["two-rectangles"]?.commonArea === 20000 && read["two-rectangles"].degenerate === false && read["two-rectangles"].squarePair === false && read["two-rectangles"].shortSides.join() === "75,120" && read["two-rectangles"].rectangles[0].width === 75 && Math.abs(read["two-rectangles"].rectangles[1].height - 20000 / 120) < 1e-6 && read["two-rectangles"].centralAreas.join() === "11000,11000" && read["two-rectangles"].allPiecesMatch === true);
+
+check("two-segments-in-arbelos: DE equals AC at 148, twin radius 31.876923, saved derived fields agree", read["two-segments-in-arbelos"]?.deVsAc.DE === 148 && read["two-segments-in-arbelos"]?.lengths.AC === 148 && read["two-segments-in-arbelos"]?.lengths.r === 31.876923 && read["two-segments-in-arbelos"]?.holds.deEqualsAc === true && read["two-segments-in-arbelos"]?.savedDerivedAgreesWithCore === true && read["two-segments-in-arbelos"]?.twins.sameRadius === true && read["two-segments-in-arbelos"]?.twins.sameHeight === false);
+
+check("two-tangent-circles-in-para: the saved picture rebuilds with T between A and C and the circles externally tangent there", read["two-tangent-circles-in-para"]?.valid === true && read["two-tangent-circles-in-para"].touchPoint.betweenAAndC === true && Math.abs(read["two-tangent-circles-in-para"].touchPoint.paramT - 0.61454) < 1e-5 && Math.abs(read["two-tangent-circles-in-para"].tangency.distanceMinusSumOfRadii) < 1e-9 && read["two-tangent-circles-in-para"].savedDerivedMatchesCore === true);
+
+check("two-to-three: the saved position at coef 0.4 trisects EF", read["two-to-three"]?.coef === 0.4 && read["two-to-three"].t === 0.6 && read["two-to-three"].claims.trisection === true && Math.abs(read["two-to-three"].thirds.maxDeviationFromThird) < 1e-6 && read["two-to-three"].onSegments.M === true && read["two-to-three"].end === null);
+
+// Two To Three: the medians trisect EF wherever P is strictly between A and C; at the ends one divider is missing.
+{
+  const tt = runGameLogic("two-to-three", "trisection", {});
+  check("two-to-three/trisection: the opening picture trisects EF with the centroid 2:1 and PR/ER = 2", tt.claims.trisection === true && tt.claims.centroid2to1 === true && tt.claims.prEr2to1 === true && Math.abs(tt.thirds.maxDeviationFromThird) < 1e-6 && Math.abs(tt.ratios.PR_ER - 2) < 1e-6 && Math.abs(tt.ratios.AO_KO - 2) < 1e-6);
+  const slide = runGameLogic("two-to-three", "slide_p", {});
+  check("two-to-three/slide_p: every interior place trisects and both ends fail", slide.interiorAllTrisect === true && slide.interiorPlaces === 3 && slide.rows.length === 5 && slide.rows[0].end === "A" && slide.rows[0].trisection === false && slide.rows[0].M === null && slide.rows.at(-1).end === "C" && slide.rows.at(-1).trisection === false && slide.rows.at(-1).N === null);
+  const atEnd = at("two-to-three", { A: { x: 70, y: 240 }, B: { x: 185, y: 55 }, C: { x: 335, y: 240 }, P: { x: 70, y: 240 }, coef: 1, showNames: true, showStatement: false, showHint: false });
+  check("two-to-three: P at A has no M and no trisection", atEnd.end === "A" && atEnd.points.M === null && atEnd.claims.trisection === false);
+}
+
+check("two-touching-circles: after one drag the radii are 53.1 and 123.9, A is between the centres, moves is 1, and BP is parallel to CQ", read["two-touching-circles"]?.valid === true && read["two-touching-circles"].radii.PA === 53.1 && read["two-touching-circles"].radii.QA === 123.9 && read["two-touching-circles"].between === true && read["two-touching-circles"].parallel === true && read["two-touching-circles"].moves === 1);
+
+check("two-trapezoids: the first two trapezoids are isosceles, the circles have not coincided, and the green trapezoid is not isosceles", read["two-trapezoids"]?.showNames === false && read["two-trapezoids"].firstTwoIsosceles === true && read["two-trapezoids"].trapezoids[0].isosceles === true && read["two-trapezoids"].trapezoids[1].isosceles === true && read["two-trapezoids"].coincident === false && read["two-trapezoids"].greenIsosceles === false && Object.keys(read["two-trapezoids"].pointsLabelled).length === 6);
+
+// The Unexpected Angle Bisector tutor actions run the real two-circles core.
+{
+  const saved = read["unexpected-angle-bisector"];
+  check("unexpected-angle-bisector: the page's saved picture is nested and TP bisects",
+    saved?.stateVersion === 1 && saved.T.x === 203 && saved.degenerate === false &&
+    saved.nested === true && saved.bisects === true && saved.result === null &&
+    Math.abs(saved.anglesDegrees.x - 46.43563) < 1e-9 && saved.xMinusYDegrees === 0 &&
+    Object.values(saved.claims).every(Boolean) === true);
+
+  const open = runGameLogic("unexpected-angle-bisector", "check_bisector", {});
+  check("unexpected-angle-bisector/check_bisector: the opening picture bisects with x = y",
+    open.nested === true && open.bisects === true && open.xMinusYDegrees === 0 &&
+    Math.abs(open.anglesDegrees.x - open.anglesDegrees.y) < 1e-9);
+
+  const proof = runGameLogic("unexpected-angle-bisector", "proof_steps", {
+    T: [200, 40], RBp: [118, 197], RSp: [226, 122],
+  });
+  check("unexpected-angle-bisector/proof_steps: equal tangents, isosceles PQT and the three chase steps",
+    proof.steps.tangentsFromQ_tangentsEqual === true && proof.steps.trianglePQT_isosceles === true &&
+    proof.steps.eq1.holds === true && proof.steps.eq2.holds === true && proof.steps.eq3.holds === true &&
+    proof.steps.homothetyMidpoint === true &&
+    Math.abs(proof.steps.eq1.leftDeg - proof.steps.eq1.rightDeg) < 1e-9);
+
+  const parallel = runGameLogic("unexpected-angle-bisector", "proof_steps", {
+    T: [200, 40], RBp: [120, 200], RSp: [200, 130],
+  });
+  check("unexpected-angle-bisector/proof_steps: parallel chord has no Q yet still bisects",
+    parallel.Q === null && parallel.bisects === true && parallel.steps.eq1.leftDeg === null &&
+    parallel.steps.eq2.holds === true && parallel.steps.homothetyMidpoint === true);
+
+  const opposite = runGameLogic("unexpected-angle-bisector", "check_bisector", {
+    T: [200, 120], RBp: [200, 30], RSp: [240, 160],
+  });
+  check("unexpected-angle-bisector/check_bisector: opposite sides break the bisector claim",
+    opposite.nested === false && opposite.bisects === false && opposite.xMinusYDegrees > 27);
+
+  check("unexpected-angle-bisector: bad versions, forged states and bad arguments are rejected", [
+    () => describePosition("unexpected-angle-bisector", examples["unexpected-angle-bisector"].state, 2),
+    () => describePosition("unexpected-angle-bisector", [], 1),
+    () => describePosition("unexpected-angle-bisector", { T: saved.T, RBp: saved.RBp }, 1),
+    () => describePosition("unexpected-angle-bisector", { ...examples["unexpected-angle-bisector"].state, extra: 1 }, 1),
+    () => runGameLogic("unexpected-angle-bisector", "check_bisector", { nope: 1 }),
+    () => runGameLogic("unexpected-angle-bisector", "proof_steps", { T: [200, 40], RSp: [226, 40] }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+check("unexpected-median: internally tangent picture has BC = CD, C at (140, 104), and the printed proportion false", read["unexpected-median"]?.valid === true && read["unexpected-median"].theorem === true && read["unexpected-median"].bcEqualsCd === true && read["unexpected-median"].lengths.BC === read["unexpected-median"].lengths.CD && Math.abs(read["unexpected-median"].points.C.x - 140) < 1e-9 && Math.abs(read["unexpected-median"].points.C.y - 104) < 1e-9 && read["unexpected-median"].claims.printedProportion === false && Math.abs(read["unexpected-median"].ratios.OP_OD - 1 / 3) < 1e-6);
+
+check("union-of-two-squares: at M (13, 10) MNOP reaches a corner, so the overlap is a quarter and the union is 209.5", read["union-of-two-squares"]?.M.x === 13 && read["union-of-two-squares"]?.M.y === 10 && read["union-of-two-squares"].coversQuarter === true && read["union-of-two-squares"].areas.mnop === 134.5 && read["union-of-two-squares"].areas.overlap === 25 && read["union-of-two-squares"].areas.union === 209.5);
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);
