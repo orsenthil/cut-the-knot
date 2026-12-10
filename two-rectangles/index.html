@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two Rectangles &mdash; coolmaths</title>
+<meta name="description" content="Two rectangles always share the same area, yet they look completely different. Drag their bottom dots and slide the area — can you see the four matching corner pieces and the two middle pieces that must match too?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/two-rectangles/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Two Rectangles">
+<meta property="og:description" content="Two rectangles always share the same area, yet they look completely different. Drag their bottom dots and slide the area — can you see the four matching corner pieces and the two middle pieces that must match too?">
+<meta property="og:url" content="https://coolmaths.ai/two-rectangles/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The board scales with its viewBox; every colour is a site token. */
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.75rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .rect {
+    fill: none; stroke-width: 2.5; stroke-linejoin: round;
+  }
+  #board .rect-0 { stroke: var(--good); }
+  #board .rect-1 { stroke: var(--accent); }
+  #board .central {
+    fill: var(--accent); fill-opacity: 0.10; stroke: none;
+  }
+  #board .cut {
+    stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round;
+  }
+  #board .fill-tri {
+    fill: var(--bad); fill-opacity: 0.48;
+    stroke: var(--ink); stroke-width: 0.8; stroke-linejoin: round;
+  }
+  #board .fill-central {
+    fill: var(--accent); fill-opacity: 0.52;
+    stroke: var(--ink); stroke-width: 0.8; stroke-linejoin: round;
+  }
+  #board .hint-tick {
+    stroke: var(--bad); stroke-width: 2; stroke-linecap: round;
+  }
+  #board .hint-perp {
+    stroke: var(--accent); stroke-width: 1.8; stroke-dasharray: 5 4;
+  }
+  #board .hint-ext {
+    stroke: var(--accent); stroke-width: 1.3; stroke-dasharray: 3 3; opacity: 0.65;
+  }
+  #board .hint-foot { fill: var(--accent); stroke: none; }
+  #board .hint-right {
+    fill: none; stroke: var(--accent); stroke-width: 1.6;
+  }
+  #board .point-label {
+    fill: var(--text); font: 600 0.95rem var(--font); pointer-events: none;
+  }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls label { cursor: pointer; }
+  .controls input[type="range"] { width: 10rem; max-width: 100%; }
+  .controls output { font-weight: 600; }
+</style>
+</head>
+<body data-game="two-rectangles" data-kind="demo">
+<main id="main">
+  <h1>Two Rectangles</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#area">Area</a><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture, not a game: two rectangles always cover the same amount of space, even when one is tall and thin and the other is short and wide.<br>
+    <strong>How to play:</strong> Drag the four dots sideways along the bottom, or focus a dot and use the left and right arrow keys. Tick &ldquo;Colorful&rdquo; or &ldquo;Show hint&rdquo; to see the pieces that match.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Two rectangles standing on the same bottom row, each cut by two slanted segments into two corner triangles and a middle parallelogram. The four bottom dots can be dragged sideways"></svg>
+  </div>
+
+  <div class="controls">
+    <label><input id="colorBox" type="checkbox"> Colorful</label>
+    <label><input id="hintBox" type="checkbox"> Show hint</label>
+    <label for="areaSlider">Area</label>
+    <input id="areaSlider" type="range" min="10" max="90" step="1" value="50"
+           aria-label="Common area of the two rectangles">
+    <output id="areaOut" for="areaSlider">20000</output>
+    <button id="resetBtn" type="button" class="primary">Reset diagram</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Drag the bottom dots and each <a class="wiki-term" data-wiki="Rectangle" href="https://en.wikipedia.org/wiki/Rectangle" target="_blank" rel="noopener">rectangle</a> changes shape, but they always share the same area: when a bottom gets wider, its top drops to match. Cutting two corner pieces off each rectangle leaves a middle piece — and the surprising part is how closely those pieces match.</p>
+
+      <h2>The four corner triangles match</h2>
+      <p>Call the side lengths of the rectangles <code>a</code> by <code>b</code> and <code>c</code> by <code>d</code>, writing the shorter side first each time, so <code>a &le; b</code> and <code>c &le; d</code>. Equal areas mean</p>
+      <blockquote><code>a &times; b = c &times; d</code></blockquote>
+      <p>From this it follows that <code>a &le; d</code> and <code>c &le; b</code>: if <code>a</code> were longer than <code>d</code>, then <code>a</code> and <code>b</code> would both exceed <code>c</code> and <code>d</code>, making the first area bigger than the second. The inequalities are strict unless both rectangles are the same square, when <code>a = b = c = d</code>.</p>
+      <p>That is exactly what the cuts need. Along a long side of the first rectangle, measure off <code>c</code> — the other rectangle's short side — and join it to the opposite corner. Do the same at the far corner, and repeat with <code>a</code> and <code>d</code> swapped on the second rectangle. Because <code>c &le; b</code> and <code>a &le; d</code>, each measured point lands on the side itself, not past its end. Every corner piece is a <a class="wiki-term" data-wiki="Right_triangle" href="https://en.wikipedia.org/wiki/Right_triangle" target="_blank" rel="noopener">right triangle</a> with legs <code>a</code> and <code>c</code>, so all four triangles are congruent, each with hypotenuse <code>&radic;(a&sup2; + c&sup2;)</code>. Tick &ldquo;Show hint&rdquo; and matching sides carry matching tick marks.</p>
+      <p>These statements need rectangles with positive width. If the two dots of one rectangle meet, its width is zero and no rectangle of the shared area has that width — the height would have to run away to infinity.</p>
+
+      <h2>The middle pieces share a slanted side</h2>
+      <p>Remove the two corner triangles from a rectangle and the piece left behind is a <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a>: the two measured points sit the same distance along opposite sides, so the joins are parallel and equal. Its slanted sides are the cuts themselves, each a hypotenuse of length <code>&radic;(a&sup2; + c&sup2;)</code> — the same in both rectangles. That slanted cut is the common base. It is not the leftover top or bottom edge, whose lengths <code>b &minus; c</code> and <code>d &minus; a</code> are usually different.</p>
+      <p>Each middle piece has area:</p>
+      <blockquote><code>shared area &minus; a &times; c</code></blockquote>
+      <p>the shared area less the two triangles, each of area <code>a &times; c / 2</code>. So the two parallelograms have a common base and equal areas, which means the perpendicular distance between their slanted sides is also common — the dashed drops in &ldquo;Show hint&rdquo; measure that distance in each rectangle and come out equal.</p>
+      <p>One limiting case flattens the middle piece: when both rectangles are the same square, the middle area is <code>shared area &minus; a&sup2; = 0</code> and the piece shrinks to the diagonal, leaving just the two half-square triangles.</p>
+
+      <h2>Equal area is enough</h2>
+      <p>Now the rectangles can be taken apart the same way. Their four corner triangles already match piece for piece. The two middle parallelograms have the same base and the same distance between the sides parallel to that base, so sliding along the base turns one into the other without changing its area — a staircase of small shifts carries one across to the other. Shapes that can be cut into finitely many pieces and reassembled into each other are <a class="wiki-term" data-wiki="Equidecomposition" href="https://en.wikipedia.org/wiki/Equidecomposition" target="_blank" rel="noopener">equidecomposable</a>, and the triangles plus the middle pieces show that any two rectangles of equal area are equidecomposable.</p>
+      <p>This is an economical route to a general fact: the <a class="wiki-term" data-wiki="Wallace%E2%80%93Bolyai%E2%80%93Gerwien_theorem" href="https://en.wikipedia.org/wiki/Wallace%E2%80%93Bolyai%E2%80%93Gerwien_theorem" target="_blank" rel="noopener">Wallace–Bolyai–Gerwien theorem</a> says any two polygons of equal area are equidecomposable, with no shared base or matched triangles needed. Here the extra structure — one common area split into the same two short sides — is what makes the matching pieces line up so neatly.</p>
+
+      <p class="tip">Try this: drag one rectangle tall and thin and the other short and wide, tick &ldquo;Show hint&rdquo;, and compare the two dashed drops. Then drag both rectangles towards the same square and watch the middle piece flatten to a diagonal.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TwoRectangles.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="two-rectangles-core.js"></script>
+<script src="two-rectangles.js"></script>
+</body>
+</html>
