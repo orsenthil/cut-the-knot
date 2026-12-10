@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wells Tessellation &mdash; coolmaths</title>
+<meta name="description" content="Drag the hinges of a rhombus with a hexagon and triangles on its sides: what happens to the repeating pattern, and what special tiling appears when the rhombus becomes a square?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/wells-tessellation/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Wells Tessellation">
+<meta property="og:description" content="Drag the hinges of a rhombus with a hexagon and triangles on its sides: what happens to the repeating pattern, and what special tiling appears when the rhombus becomes a square?">
+<meta property="og:url" content="https://coolmaths.ai/wells-tessellation/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 42rem;
+    padding: 0.5rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .tile {
+    stroke: var(--ink);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+  #board .tile-one { fill: var(--accent); fill-opacity: 0.22; }
+  #board .tile-c0 { fill: var(--accent); fill-opacity: 0.24; }
+  #board .tile-c1 { fill: var(--good); fill-opacity: 0.24; }
+  #board .tile-c2 { fill: var(--highlight); fill-opacity: 0.38; }
+  #board .tile-c3 { fill: var(--muted); fill-opacity: 0.30; }
+  #board .tile-c4 { fill: var(--accent); fill-opacity: 0.12; }
+  #board .tile-c5 { fill: var(--good); fill-opacity: 0.14; }
+  #board .tile-c6 { fill: var(--highlight); fill-opacity: 0.24; }
+  #board .tile-c7 { fill: var(--muted); fill-opacity: 0.18; }
+  #board .tile-c8 { fill: var(--accent); fill-opacity: 0.34; }
+  #board .tile-c9 { fill: var(--good); fill-opacity: 0.34; }
+  #board .rhombus {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+  #board .d-dot { fill: var(--muted); }
+  #board .point-label {
+    fill: var(--text); font-family: var(--font); font-size: 20px;
+    font-weight: 600; pointer-events: none;
+  }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+
+  .controls { flex-wrap: wrap; gap: 0.5rem 1rem; }
+  .controls > * { min-width: 0; max-width: 100%; }
+  .controls label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; max-width: 100%; }
+  .controls input[type="number"] { width: 4rem; }
+  .controls fieldset { display: inline-flex; gap: 0.75rem; border: 0; margin: 0; padding: 0; flex-wrap: wrap; min-width: 0; max-width: 100%; }
+  .controls legend { padding: 0; float: left; width: 100%; }
+</style>
+</head>
+<body data-game="wells-tessellation" data-kind="demo">
+<main id="main">
+  <h1>Wells Tessellation</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#area">Area</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> A rhombus flexes on its hinges, with a hexagon and triangles fixed to its sides, and copies of the group repeat across the plane.<br>
+    <strong>How to play:</strong> Drag A, B or C with a mouse or finger, or focus a dot and use the arrow keys. Change the layers and colours, or press Make it a square to see the special case.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 640 460" role="group"
+         aria-label="A flexing rhombus A B C D with a hexagon and two triangles attached, repeated in copies across the plane. Points A, B and C can be dragged"></svg>
+  </div>
+
+  <div class="controls">
+    <label for="layersInput">Layers <input id="layersInput" type="number" min="0" max="15" step="1" value="4" aria-label="How many repeating layers to draw, from zero to fifteen"></label>
+    <fieldset>
+      <legend>Colour</legend>
+      <label for="oneColor"><input id="oneColor" type="radio" name="shade" checked aria-label="Draw hexagons and triangles in one colour"> One color</label>
+      <label for="twoColors"><input id="twoColors" type="radio" name="shade" aria-label="Draw hexagons and triangles in two colours"> Two colors</label>
+      <label for="colorBands"><input id="colorBands" type="radio" name="shade" aria-label="Colour successive layers in bands"> Color bands</label>
+    </fieldset>
+    <button id="squareBtn" type="button" aria-label="Change the rhombus into a square">Make it a square</button>
+    <button id="newBtn" type="button" class="primary" aria-label="Reset the rhombus to its starting shape">Reset pattern</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>One rhombus flexes, and stiff shapes ride on its sides. As it flexes, the whole repeating pattern flexes with it &mdash; and the empty holes between the stiff shapes flex too. When the rhombus is exactly a square, the holes become squares as well and the pattern turns into a famous semiregular tiling.</p>
+
+      <h2>A rhombus that keeps its side length</h2>
+      <p>Drag A, B or C. The fourth corner is placed so that ABCD is a <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a>: <code>D = A + C &minus; B</code>. The drags are not free, though: A stays on the circle about B through C, C stays on the circle about B through A, and B stays on the perpendicular bisector of A&ndash;C, so B is always equally far from A and C. Starting with equal sides, this keeps <code>|A&minus;B| = |B&minus;C|</code>, and the parallelogram then gives <code>|C&minus;D| = |A&minus;B|</code> and <code>|D&minus;A| = |B&minus;C|</code>. All four sides are equal: ABCD is a <a class="wiki-term" data-wiki="Rhombus" href="https://en.wikipedia.org/wiki/Rhombus" target="_blank" rel="noopener">rhombus</a> of some side length <code>s</code>. Its opposite angles are equal and its neighbouring angles add to 180&deg;, so one flexing angle <code>&phi;</code> (the angle at A) fixes them all: <code>&phi;</code>, <code>180&deg; &minus; &phi;</code>, <code>&phi;</code>, <code>180&deg; &minus; &phi;</code>. Dragging A or C around B keeps <code>s</code> fixed; sliding B along its line changes <code>s</code>, so the whole pattern also grows or shrinks.</p>
+
+      <h2>Stiff shapes on the sides</h2>
+      <p>On side A&ndash;D sits a <a class="wiki-term" data-wiki="Hexagon" href="https://en.wikipedia.org/wiki/Hexagon" target="_blank" rel="noopener">hexagon</a> built by turning the side through 120&deg; again and again: each new side has length <code>s</code> and each corner turns by 120&deg;, so the hexagon is regular. On sides B&ndash;A and D&ndash;C sit <a class="wiki-term" data-wiki="Equilateral_triangle" href="https://en.wikipedia.org/wiki/Equilateral_triangle" target="_blank" rel="noopener">equilateral triangles</a>, built by turning a side through 60&deg;, so all their sides are <code>s</code> and all their angles are 60&deg;. The turns are signed so the shapes always sit outside the rhombus, whichever way it faces. One group on its own therefore has one hexagon and two triangles. In the full repeating pattern a neighbouring copy's hexagon lies along side B&ndash;C, so between them the copies put hexagons on both sides of the A&ndash;D / B&ndash;C pair and triangles on both sides of the B&ndash;A / D&ndash;C pair.</p>
+
+      <h2>Why the copies fit, and why the holes are rhombi</h2>
+      <p>Let <code>V</code> be the vector from the hexagon's first turned corner to the apex of the triangle on B&ndash;A, and let <code>Vr</code> be <code>V</code> turned through 60&deg;. Translating the whole group by every <code>a&middot;V + b&middot;Vr</code> repeats it across the plane; the Layers control draws the copies with <code>a</code> and <code>b</code> from <code>&minus;N</code> to <code>N</code>, which is <code>(2N + 1)&sup2;</code> copies (and none at all when <code>N = 0</code>, leaving only the rhombus outline). One repeating cell has area <code>|V|&sup2; sin 60&deg; = s&sup2;(3 sin &phi; + 2&radic;3)</code>. The rhombus, hexagon and two triangles inside it cover <code>s&sup2;(sin &phi; + 2&radic;3)</code> of that. The rest is exactly <code>2s&sup2; sin &phi;</code> &mdash; two rhombus areas &mdash; and indeed the holes are two more rhombi of side <code>s</code>, with angles <code>&phi;</code> and <code>180&deg; &minus; &phi;</code>, tucked between the hexagon and the triangles. Counting those hole rhombi, each repeating cell contains three rhombi, one hexagon and two triangles, covering the plane with no overlaps and no gaps, and they all flex together.</p>
+
+      <h2>When the rhombus becomes a square</h2>
+      <p>At <code>&phi; = 90&deg;</code> every rhombus angle is a right angle, and the two hole rhombi are squares too. Around corner A the faces now meet in the order triangle (60&deg;), square (90&deg;), hexagon (120&deg;), square (90&deg;): <code>60&deg; + 90&deg; + 120&deg; + 90&deg; = 360&deg;</code>. That is the semiregular tiling with vertex configuration 3.4.6.4 &mdash; Steinhaus tessellation #81 &mdash; made only of equilateral triangles, squares and regular hexagons, every <a class="wiki-term" data-wiki="Tessellation" href="https://en.wikipedia.org/wiki/Tessellation" target="_blank" rel="noopener">tessellation</a> vertex alike. This tidy form holds only at exactly <code>&phi; = 90&deg;</code>: flex the rhombus either way and the squares open back into rhombi (including the holes), while the hexagons and triangles stay rigid and regular.</p>
+
+      <p class="tip">Press Make it a square and look along a row of hexagon edges. Then drag A a little: the hexagons and triangles do not change shape at all, but every rhombus &mdash; including the empty holes &mdash; tilts, and the long seams of the pattern seem to wobble.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/WellsTessellation.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="wells-tessellation-core.js"></script>
+<script src="wells-tessellation.js"></script>
+</body>
+</html>
