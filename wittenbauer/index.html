@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wittenbauer's Parallelogram &mdash; coolmaths</title>
+<meta name="description" content="Slide the marked points along the sides of a quadrilateral — all eight share one setting. Where must they sit for the inner parallelogram's centre to be the quadrilateral's balance point?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/wittenbauer/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Wittenbauer's Parallelogram">
+<meta property="og:description" content="Slide the marked points along the sides of a quadrilateral — all eight share one setting. Where must they sit for the inner parallelogram's centre to be the quadrilateral's balance point?">
+<meta property="og:url" content="https://coolmaths.ai/wittenbauer/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The board scales with its viewBox; every colour is a site token. */
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.75rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .quad {
+    fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round;
+  }
+  #board .diag {
+    fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 5;
+  }
+  #board .ext-side { fill: none; stroke: var(--bad); stroke-width: 1.5; opacity: 0.6; }
+  #board .wline-full { fill: none; stroke: var(--muted); stroke-width: 1; }
+  #board .bary-line { fill: none; stroke: var(--bad); stroke-width: 2.5; }
+  #board .witten {
+    fill: var(--accent); fill-opacity: 0.16;
+    stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round;
+  }
+  #board .wdiag { fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: 0.75; }
+  #board .median { fill: none; stroke: var(--ink); stroke-width: 1.5; opacity: 0.55; }
+  #board .reveal-diag { fill: none; stroke: var(--bad); stroke-width: 2.5; }
+  #board .centroid { fill: var(--bad); stroke: var(--stage); stroke-width: 1.5; }
+  #board .centre-w { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .centre-b { fill: none; stroke: var(--bad); stroke-width: 2; }
+  #board .point-label {
+    fill: var(--text); font: 600 0.9rem var(--font); pointer-events: none;
+  }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .div-handle { fill: var(--stage); stroke: var(--accent); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  #board .div-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls label { cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+  .controls input[type="range"] { width: 9rem; max-width: 42vw; }
+</style>
+</head>
+<body data-game="wittenbauer" data-kind="demo">
+<main id="main">
+  <h1>Wittenbauer's Parallelogram</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#area">Area</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture, not a game: eight marked points divide the sides of a four-sided shape, and joining each neighbouring pair makes a shape inside.<br>
+    <strong>How to play:</strong> Drag a corner to change the shape, or slide a marked point along its side — all eight move together. Try to split every side into three equal parts, where the inside shape's centre lands on the shape's balance point.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="A quadrilateral ABCD with eight marked points on its sides. Joining the pairs next to each corner makes an inner parallelogram. Drag a corner, or slide a marked point along its side, or focus a point and use the arrow keys."></svg>
+  </div>
+
+  <div class="controls">
+    <label for="tSlider">Slide marked points
+      <input id="tSlider" type="range" min="0" max="1000" step="1" value="220"
+             aria-label="Slide all eight marked points along the sides together">
+      <output id="tOut">22%</output>
+    </label>
+    <label><input id="diagonals" type="checkbox"> Show diagonals</label>
+    <button id="resetBtn" type="button" class="primary">Reset diagram</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Put two marked points on every side of a quadrilateral ABCD, a fraction <code>T</code> of the way in from each end — all eight points share the same <code>T</code>, so sliding one slides them all. Join the pair next to each corner. The four joining lines always enclose a <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a>. Where is its centre? Putting the marked points at the thirds, <code>T = 1/3</code>, puts it on the quadrilateral's balance point. Here is why.</p>
+
+      <h2>The neighbours make a parallelogram</h2>
+      <p>The point next to A on side AB sits a fraction <code>T</code> of the way from A towards B, and the point next to A on side AD sits the same fraction <code>T</code> from A towards D. The segment joining them therefore runs in the direction <code>T(B − D)</code>: it is parallel to the diagonal BD. The pair next to C gives the same direction, so those two joining lines are parallel. Likewise the lines at B and D run parallel to the other diagonal, AC. Two pairs of parallel lines enclose a parallelogram, whenever the diagonals themselves are not parallel — the same trick as in <a class="wiki-term" data-wiki="Varignon%27s_theorem" href="https://en.wikipedia.org/wiki/Varignon%27s_theorem" target="_blank" rel="noopener">Varignon's theorem</a>, where the fractions are halves instead of <code>T</code>.</p>
+
+      <h2>Two lines through the triangle centres</h2>
+      <p>Each group of three corners makes a triangle. Let M, N, P, Q be the <a class="wiki-term" data-wiki="Centroid" href="https://en.wikipedia.org/wiki/Centroid" target="_blank" rel="noopener">centroids</a> of triangles ACD, ABC, BCD and ABD — the points where each triangle's <a class="wiki-term" data-wiki="Median_(geometry)" href="https://en.wikipedia.org/wiki/Median_(geometry)" target="_blank" rel="noopener">medians</a> meet, shown as the red dots. The line MN runs parallel to BD and PQ runs parallel to AC, since for example <code>M − N = (D − B)/3</code>.</p>
+      <p>Call the crossing of MN and PQ the point G. It is the quadrilateral's <a class="wiki-term" data-wiki="Barycenter" href="https://en.wikipedia.org/wiki/Barycenter" target="_blank" rel="noopener">barycenter</a>: split ABCD by the diagonal AC into triangles ABC and CDA, and the whole piece balances at the area-weighted average of the two triangle centroids, so G lies on MN; split it by BD instead and G lies on PQ. For a quadrilateral that does not cross itself, G is the ordinary centre of gravity of the flat piece of material — the point where it would balance on a needle.</p>
+
+      <h2>Exactly at the thirds</h2>
+      <p>As <code>T</code> changes, each of the four joining lines slides parallel to itself, so the inner parallelogram's centre travels along a straight line at a constant rate. Two of its positions are easy to name. At <code>T = 1/2</code> the marked points are the side midpoints and the centre is the corner mean <code>K = (A + B + C + D)/4</code>, as in Varignon's figure. At <code>T = 1/3</code> the centre is G itself: it lies midway between opposite sides of the inner parallelogram, and at the thirds those two midway lines are exactly MN and PQ, so the centre is their crossing.</p>
+      <blockquote><code>centre(T) = G + (6T − 2)(K − G)</code></blockquote>
+      <p>So in general the centre equals the balance point only at the thirds, <code>T = 1/3</code>. The one exception is built into the formula: whenever <code>G = K</code> already — for a parallelogram ABCD, whose balance point is its centre — the two points coincide at every setting.</p>
+
+      <h2>Dented and crossed quadrilaterals</h2>
+      <p>A dented (concave) quadrilateral needs no extra care: signed areas and ordinary areas agree for a simple shape, so its balance point is still G and the thirds still work. For a crossed, bow-tie quadrilateral the same intersection identity survives — at the thirds the inner centre and the crossing of MN and PQ still coincide — but that point is a <em>signed</em> balance point: the signed-area (or <a class="wiki-term" data-wiki="Shoelace_formula" href="https://en.wikipedia.org/wiki/Shoelace_formula" target="_blank" rel="noopener">shoelace</a>) counting gives one lobe a negative weight. The actual two-lobed piece balances where both lobes count positively, which is a different point, and the signed point can even fall outside the drawing. So the needle-balancing wording holds only when the quadrilateral does not cross itself. If the diagonals AC and BD are parallel, everything collapses at once: MN and PQ are parallel too, the four joining lines enclose nothing, and there is no centre to meet.</p>
+
+      <p class="tip">Stretch ABCD into a parallelogram and watch the green centre stay on the balance point at every slider setting. Then drag one corner across the opposite side so the shape crosses itself, set the slider to the thirds, and look for where the centre has gone.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Wittenbauer.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="wittenbauer-core.js"></script>
+<script src="wittenbauer.js"></script>
+</body>
+</html>
