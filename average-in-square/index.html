@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Average In Square &mdash; coolmaths</title>
+<meta name="description" content="Every square shows a number, and in its corner the average of the numbers around it. Press one square up: exactly which little averages move, and by how much?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/average-in-square/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Average In Square">
+<meta property="og:description" content="Every square shows a number, and in its corner the average of the numbers around it. Press one square up: exactly which little averages move, and by how much?">
+<meta property="og:url" content="https://coolmaths.ai/average-in-square/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 1rem 0.75rem;
+    overflow-x: auto;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 17rem;
+    touch-action: none;
+  }
+  #board .cell {
+    fill: var(--board-a);
+    stroke: var(--border-strong);
+    stroke-width: 1.5;
+    cursor: pointer;
+  }
+  #board .cell.alt { fill: var(--board-b); }
+  #board .cell.counted { stroke: var(--accent); stroke-width: 3; }
+  #board .cell.selected { stroke: var(--accent); stroke-width: 4; }
+  #board .cell:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: -3px;
+  }
+  #board .cell-value {
+    fill: var(--text);
+    font-weight: 700;
+    pointer-events: none;
+  }
+  #board .cell-avg {
+    fill: var(--accent);
+    font-weight: 600;
+    pointer-events: none;
+  }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 2.75rem;
+  }
+  .controls select { min-height: 2.75rem; width: 4rem; font-size: 1rem; }
+  .controls fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .controls legend {
+    float: left;
+    padding-right: 0.3rem;
+    line-height: 2.75rem;
+  }
+  .controls button:focus-visible,
+  .controls input:focus-visible,
+  .controls select:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body data-game="average-in-square" data-kind="demo">
+<main id="main">
+  <h1>Average In Square</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#arithmetic">Arithmetic</a><a class="tag" href="../index.html#fractions">Fractions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Every square shows a number, and in its corner the average of the numbers around it.<br>
+    <strong>How to play:</strong> Click the right half of a square to make its number bigger by one, the left half to make it smaller. Arrow keys move between squares, and + and &minus; change the focused square.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 300 180" role="group"
+         aria-label="Grid of numbers. Each square shows its number and the average of the squares counted around it."></svg>
+  </div>
+
+  <div class="controls">
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+    <label for="rowsInput">Rows:
+      <select id="rowsInput" aria-label="Number of rows, from 2 to 12"></select>
+    </label>
+    <label for="colsInput">Columns:
+      <select id="colsInput" aria-label="Number of columns, from 2 to 12"></select>
+    </label>
+    <label for="maxInput">Max:
+      <select id="maxInput" aria-label="Maximum number, from 10 to 100. Fresh numbers are dealt below this maximum."></select>
+    </label>
+    <fieldset>
+      <legend>Neighbours:</legend>
+      <label><input type="radio" name="neighbours" id="neigh8" value="8" checked> 8</label>
+      <label><input type="radio" name="neighbours" id="neigh4" value="4"> 4</label>
+    </fieldset>
+    <label><input type="checkbox" id="includedBox" checked> Self included</label>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Look at the small number in the corner of a square. It is the <a class="wiki-term" data-wiki="Arithmetic_mean" href="https://en.wikipedia.org/wiki/Arithmetic_mean" target="_blank" rel="noopener">average</a> of a handful of the big numbers, written as a fraction when it is not a whole number. Change one big number and several small numbers move at once: this page is about seeing exactly which ones, and by how much.</p>
+
+      <h2>What the small number is</h2>
+      <p>Add up the counted squares, then divide by how many of them there are. If the counted squares hold 12, 9 and 8, the average is <code>(12 + 9 + 8) / 3 = 29/3</code>. The answer is often written as a reduced <a class="wiki-term" data-wiki="Fraction" href="https://en.wikipedia.org/wiki/Fraction" target="_blank" rel="noopener">fraction</a>: <code>12/9</code> is written <code>4/3</code>, dividing top and bottom by their <a class="wiki-term" data-wiki="Greatest_common_divisor" href="https://en.wikipedia.org/wiki/Greatest_common_divisor" target="_blank" rel="noopener">greatest common divisor</a>, 3. When the division comes out exact the small number is a whole number, with no &ldquo;/1&rdquo; showing. Fresh numbers are dealt from 0 up to one less than Max: with Max 20 the dealt numbers are 0 to 19, and 20 itself never appears until you press a square up to it.</p>
+
+      <h2>Corners count fewer squares</h2>
+      <p>Each average reaches into a <a class="wiki-term" data-wiki="Neighborhood_(mathematics)" href="https://en.wikipedia.org/wiki/Neighborhood_(mathematics)" target="_blank" rel="noopener">neighbourhood</a> of nearby squares, and squares outside the grid are not counted at all &mdash; there is no wrap-around and no padding with zeros. So the count depends on where the square sits. With 8 neighbours and the square itself included, a corner averages 4 squares, an edge square 6, and a square in the middle 9. Turn Self included off and those counts drop by one: 3, 5 and 8. With 4 neighbours (up, down, left, right) the counts are 3, 4 and 5 with the square itself, and 2, 3 and 4 without it. Even in the smallest grid, 2 by 2, every average counts at least 2 squares, so no average ever divides by zero.</p>
+
+      <h2>An average stays inside its numbers</h2>
+      <p>An average can never be bigger than the biggest counted square, nor smaller than the smallest: <code>min &le; average &le; max</code>. If every counted square is at most 19, the average is at most 19 however the squares are rearranged. A grid where every square holds the same number <code>k</code> is perfectly calm: every small number is also <code>k</code>, in every mode, at every size. That holds only for truly constant grids &mdash; one different square pulls the averages of all its neighbours towards itself.</p>
+
+      <h2>Pressing a square ripples outwards</h2>
+      <p>Pressing the right half of a square adds 1 to it, and that single press raises exactly those averages that count the pressed square: the outlined squares around it, plus itself when Self included is on. Each such average rises by 1 divided by its own count. A corner average over 3 squares jumps by a third, while a middle average over 9 squares creeps up by a ninth. There is a matching symmetry: a square in the middle is counted by 9 averages (or 8, 5 or 4, following the mode), exactly as many as its own average counts squares. Press a corner square and it nudges fewer averages than pressing a middle square, because fewer neighbourhoods reach a corner.</p>
+
+      <p class="tip">Set the grid to 2 rows and 2 columns, 4 neighbours, Self included off. Press one square up again and again: its own average never moves, because a square does not count itself, while the two squares beside it climb.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/arithmetic/Means.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="average-in-square-core.js"></script>
+<script src="average-in-square.js"></script>
+</body>
+</html>
