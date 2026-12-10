@@ -1308,6 +1308,16 @@ const CORE_GLOBALS = {
   "circumcircle-in-equal-segments/circumcircle-in-equal-segments-core.js": ["CircumcircleInEqualSegmentsCore"],
   "circum-reflection/circum-reflection-core.js": ["CircumReflectionCore"],
   "clifford/clifford-core.js": ["CliffordCore"],
+  "cls-fractal/cls-fractal-core.js": ["ClsFractalCore"],
+  "constructible/constructible-core.js": ["ConstructibleCore"],
+  "conway-circle/conway-circle-core.js": ["ConwayCircleCore"],
+  "cos-lattice/cos-lattice-core.js": ["CosLatticeCore"],
+  "dale/dale-core.js": ["DaleCore"],
+  "desert/desert-core.js": ["DesertCore"],
+  "dots-and-fractions/dots-and-fractions-core.js": ["DotsAndFractionsCore"],
+  "dynamic-of-orthodiagonal-quadrilateral/dynamic-of-orthodiagonal-quadrilateral-core.js": ["DynamicOfOrthodiagonalQuadrilateralCore"],
+  "ellipse-descrates/ellipse-descrates-core.js": ["EllipseDescratesCore"],
+  "ellipser/ellipser-core.js": ["EllipserCore"],
 };
 
 const games = [];

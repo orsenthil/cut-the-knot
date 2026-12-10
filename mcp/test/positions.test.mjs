@@ -19395,6 +19395,113 @@ check("circum-reflection: one move into the picture, Q on all four circles", rea
 
 check("clifford: the saved four lines, both switches on, meet at one point", read.clifford?.shownCount === 4 && read.clifford.showCircles === false && read.clifford.asSaved.eventCount === 0 && read.clifford.withBothSwitchesOn.topKind === "point" && read.clifford.withBothSwitchesOn.counts.circle3 === 4 && read.clifford.withBothSwitchesOn.counts.point4 === 1 && Math.abs(read.clifford.withBothSwitchesOn.top.point.x - 135.125217) < 1e-6 && Math.abs(read.clifford.withBothSwitchesOn.top.point.y - 242.609044) < 1e-6 && read.clifford.withBothSwitchesOn.theoremCheck.holds === true);
 
+/* ------------------------- the Fractal Curves to Ellipser batch */
+
+check("cls-fractal: Koch stage 4 with 256 segments, saved count matches the core", read["cls-fractal"]?.presetId === "koch" && read["cls-fractal"].generation === 4 && read["cls-fractal"].turnDeg === 60 && read["cls-fractal"].segments === 256 && read["cls-fractal"].savedSegments === 256 && read["cls-fractal"].segmentsMatchSaved === true && read["cls-fractal"].finished === false && read["cls-fractal"].maxGeneration === 5 && Math.abs(read["cls-fractal"].span - 81) < 1e-9 && Math.abs(read["cls-fractal"].lengthToSpan - 256 / 81) < 1e-9);
+
+check("constructible: the n=6 picture has six steps and a finished value below 2, matching the core", read.constructible?.n === 6 && read.constructible.steps.length === 6 && read.constructible.steps[0].label === "6.0" && read.constructible.labelsVisible === true && Math.abs(read.constructible.value - 1.7576412350415822) < 1e-12 && read.constructible.below2 === true && read.constructible.savedFieldsMatchCore === true);
+
+// Conway Circle: the saved drawing, and a 60-80-100 right triangle (s = 120, r = 20, incenter (20, 20)).
+check("conway-circle: the saved drawing has x = -16 and all six points equidistant from the incenter", read["conway-circle"]?.x === -16 && read["conway-circle"].showHint === false && read["conway-circle"].degenerate === false && read["conway-circle"].claims.sixEquidistantFromIncenter === true && read["conway-circle"].claims.centreIsIncenter === true && read["conway-circle"].claims.radiusFormula === true);
+{
+  const tri = { A: { x: 0, y: 0 }, B: { x: 60, y: 0 }, C: { x: 0, y: 80 } };
+  const p = at("conway-circle", { ...tri, x: 0, showHint: false });
+  check("conway-circle: 60-80-100 at x = 0 has s = 120, r = 20, incenter (20, 20) and radius sqrt(14800)", p.semiperimeter === 120 && p.inradius === 20 && p.incenter.x === 20 && p.incenter.y === 20 && Math.abs(p.radius - Math.sqrt(14800)) < 1e-3 && Object.values(p.claims).every(Boolean));
+  const inc = at("conway-circle", { ...tri, x: -120, showHint: true });
+  check("conway-circle: at x = -s the radius is the inradius", Math.abs(inc.radius - 20) < 1e-9 && inc.claims.incircleWhenXIsMinusS === true);
+  const dead = at("conway-circle", { A: { x: 0, y: 0 }, B: { x: 50, y: 50 }, C: { x: 100, y: 100 }, x: 0, showHint: false });
+  check("conway-circle: collinear corners are degenerate with no incenter", dead.degenerate === true && dead.incenter === null && dead.radius === null && Object.values(dead.claims).every((v) => v === false));
+  const swept = runGameLogic("conway-circle", "vary_extra_length", { ...tri, xs: [-120, 0, 40] });
+  check("conway-circle: varying x keeps the centre at (20, 20) while the radius grows from the inradius", swept.centreNeverMoves === true && swept.centerDrift === 0 && swept.rows[0].radius === 20 && Math.abs(swept.rows[1].radius - Math.sqrt(14800)) < 1e-3 && swept.rows.every((r) => r.center.x === 20 && r.center.y === 20));
+}
+
+check("cos-lattice: the saved obtuse triangle obeys the law of cosines, correction +896, and its outward-square centres form a square", read["cos-lattice"]?.mode === "triangle" && read["cos-lattice"].sides.a === 112 && read["cos-lattice"].angleAtC === "obtuse" && read["cos-lattice"].lawOfCosinesHolds === true && read["cos-lattice"].signedParallelogramArea === -448 && read["cos-lattice"].centresFormSquare === true && read["cos-lattice"].fourthPoint.x === 220 && read["cos-lattice"].fourthPoint.y === 336);
+
+check("dale: the saved a = 1.84 picture meets at (7.624/5.44, 5.312/5.44) on all three segments", read.dale?.a === 1.84 && read.dale?.b === 1.8 && read.dale?.c === 2 && read.dale?.points.length === 6 && read.dale?.points[0].x === 1.84 && read.dale?.savedPointsMatchCore === true && read.dale?.meetOnAllSegments === true && Math.abs(read.dale?.meetingPoint?.x - 7.624 / 5.44) < 1e-12 && Math.abs(read.dale?.meetingPoint?.y - 5.312 / 5.44) < 1e-12 && Math.abs(read.dale?.fractionsAlongJoins?.from1To2 - 1.84 / 5.44) < 1e-12 && Math.abs(read.dale?.fractionsAlongJoins?.from3To4 - 3.6 / 5.44) < 1e-12);
+
+// Dale: a = 2, b = 1, c = -3 puts Q = (5, 1) on the lines but outside the segments; a + bc = 0 is parallel; a = b = 1 collapses pair 1-2 onto Q.
+{
+  const outside = at("dale", { a: 2, b: 1, c: -3 });
+  check("dale: 2, 1, -3 meets at (5, 1) on the lines but outside the segments", outside.meetingPoint?.x === 5 && outside.meetingPoint?.y === 1 && outside.meetOnAllSegments === false && outside.fractionsAlongJoins.from1To2 === -2 && outside.fractionsAlongJoins.from3To4 === 3);
+  const parallel = at("dale", { a: 2, b: 1, c: -2 });
+  check("dale: a + bc = 0 has no finite meeting point", parallel.meetingPoint === null && parallel.meetOnAllSegments === null && parallel.fractionsAlongJoins.from1To2 === null && parallel.fractionsAlongJoins.from3To4 === null);
+  const collapsed = at("dale", { a: 1, b: 1, c: 2.5 });
+  check("dale: a = b = 1 collapses dots 1 and 2 onto the meeting point", collapsed.collapsedPairs.join() === "1-2" && collapsed.meetingPoint?.x === 1 && collapsed.meetingPoint?.y === 1 && collapsed.meetOnAllSegments === true);
+}
+
+check("desert: after one jump, 17 scouts, seven jumps open and row 1 is the highest scout", read.desert?.movesSoFar === 1 && read.desert.scouts === 17 && read.desert.won === false && read.desert.legalJumps.length === 7 && read.desert.highestScoutRow === 1 && read.desert.scoutsInDesert === 1 && read.desert.deadEnd === false);
+
+// Desert: after the textbook second jump the winning jump is open; after the third, the snapshot is won.
+{
+  const mid = at("desert", {
+    cols: 6, army: 3, level: 2, rows: 5,
+    board: [
+      [0, 1, 1, 0, 1],
+      [0, 0, 0, 1, 1],
+      [0, 0, 0, 1, 1],
+      [0, 0, 1, 1, 1],
+      [0, 0, 1, 1, 1],
+      [0, 0, 1, 1, 1],
+    ],
+    starting: [
+      [0, 0, 1, 1, 1],
+      [0, 0, 1, 1, 1],
+      [0, 0, 1, 1, 1],
+      [0, 0, 1, 1, 1],
+      [0, 0, 1, 1, 1],
+      [0, 0, 1, 1, 1],
+    ],
+    historyLength: 2,
+    won: false,
+  });
+  check("desert: [0,2] -> [0,0] is the winning jump", mid.winningJumps.length === 1 && mid.winningJumps[0].from.join() === "0,2" && mid.winningJumps[0].to.join() === "0,0" && mid.scouts === 16 && mid.movesSoFar === 2);
+  const donePosition = at("desert", {
+    cols: 6, army: 3, level: 2, rows: 5,
+    board: [
+      [1, 0, 0, 0, 1],
+      [0, 0, 0, 1, 1],
+      [0, 0, 0, 1, 1],
+      [0, 0, 1, 1, 1],
+      [0, 0, 1, 1, 1],
+      [0, 0, 1, 1, 1],
+    ],
+    starting: [
+      [0, 0, 1, 1, 1],
+      [0, 0, 1, 1, 1],
+      [0, 0, 1, 1, 1],
+      [0, 0, 1, 1, 1],
+      [0, 0, 1, 1, 1],
+      [0, 0, 1, 1, 1],
+    ],
+    historyLength: 3,
+    won: true,
+  });
+  check("desert: the won snapshot reads as a win with 15 scouts", donePosition.won === true && donePosition.result === "win" && donePosition.scouts === 15 && donePosition.movesSoFar === 3 && donePosition.legalJumps.length === 0 && donePosition.topReached === true);
+}
+
+check("dots-and-fractions: linked 4, 5, 9 are pairwise coprime, so the rows collapse", read["dots-and-fractions"]?.red === 4 && read["dots-and-fractions"].blue === 5 && read["dots-and-fractions"].yellow === 9 && read["dots-and-fractions"].linked === true && read["dots-and-fractions"].collapsed === true && read["dots-and-fractions"].pairwiseCoprime === true && read["dots-and-fractions"].gcds.redBlue === 1 && read["dots-and-fractions"].gcds.redYellow === 1 && read["dots-and-fractions"].gcds.blueYellow === 1 && read["dots-and-fractions"].meetings.redBlue.length === 0 && read["dots-and-fractions"].meetings.triple.length === 0 && read["dots-and-fractions"].moves === 1 && read["dots-and-fractions"].explored === true && read["dots-and-fractions"].finished === true);
+
+// Dynamic of an Orthodiagonal Quadrilateral: the hinged fixture keeps its
+// sides and its right angle; a collapsed diagonal can satisfy the side
+// equality with no diagonal to be perpendicular to.
+{
+  const start = at("dynamic-of-orthodiagonal-quadrilateral", {});
+  check("dynamic-of-orthodiagonal-quadrilateral: the start cross is orthodiagonal at P=(300,225) with no defect",
+    start.orthodiagonal === true && start.P.x === 300 && start.P.y === 225 && start.sideSquareDefect === 0 && start.convex === true && start.hingeReaches === true);
+  check("dynamic-of-orthodiagonal-quadrilateral: the saved hinged flex kept its sides and right angle",
+    read["dynamic-of-orthodiagonal-quadrilateral"]?.orthodiagonal === true && read["dynamic-of-orthodiagonal-quadrilateral"].anchor === "A" && read["dynamic-of-orthodiagonal-quadrilateral"].changeLengths === false && Math.abs(read["dynamic-of-orthodiagonal-quadrilateral"].sideSquareDefect) < 1e-6 && Math.abs(read["dynamic-of-orthodiagonal-quadrilateral"].P.x - 303.22727272727275) < 1e-6 && Math.abs(read["dynamic-of-orthodiagonal-quadrilateral"].P.y - 225) < 1e-9);
+  const collapsed = at("dynamic-of-orthodiagonal-quadrilateral", { A: { x: 0, y: 0 }, B: { x: 0, y: 1 }, C: { x: 0, y: 0 }, D: { x: 0, y: 2 } });
+  check("dynamic-of-orthodiagonal-quadrilateral: with A=C the sides 1,1,2,2 satisfy the equality but there is no diagonal AC",
+    collapsed.sideSquareDefect === 0 && collapsed.sides.join() === "1,1,2,2" && collapsed.diagonalLengths[0] === 0 && collapsed.orthodiagonal === false && collapsed.finiteP === false && collapsed.P === null);
+  const swung = at("dynamic-of-orthodiagonal-quadrilateral", { A: { x: 120, y: 225 }, B: { x: 300, y: 393 }, C: { x: 400, y: 225 }, D: { x: 320, y: 112 } });
+  check("dynamic-of-orthodiagonal-quadrilateral: moving D off the perpendicular breaks the equality",
+    swung.orthodiagonal === false && Math.abs(swung.sideSquareDefect + 11200) < 1e-6 && Math.abs(swung.oppositeSideSquares[0] - 79793) < 1e-6 && Math.abs(swung.oppositeSideSquares[1] - 90993) < 1e-6);
+}
+
+check("ellipse-descrates: the saved 157 by 75 ellipse has OM = 116 and MP = 41 with every claim holding", read["ellipse-descrates"]?.valid === true && read["ellipse-descrates"].a === 157 && read["ellipse-descrates"].b === 75 && read["ellipse-descrates"].lengths.OM === 116 && read["ellipse-descrates"].lengths.MP === 41 && read["ellipse-descrates"].allClaims === true && read["ellipse-descrates"].savedMatchesCore.M === true && read["ellipse-descrates"].explored === false && read["ellipse-descrates"].finished === false);
+
+check("ellipser: the saved midpoint rod draws a circle, its saved drawing point rebuilt exactly", read.ellipser?.valid === true && read.ellipser.semiAxes.horizontal === 58 && read.ellipser.semiAxes.vertical === 58 && read.ellipser.curve === "circle" && read.ellipser.savedDrawPointMatchesCore === true && read.ellipser.trailLength === 2 && read.ellipser.grabbed === "A" && read.ellipser.result === null && read.ellipser.ellipseEquationDeviation < 0.01 && read.ellipser.rodLengthError < 1);
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);

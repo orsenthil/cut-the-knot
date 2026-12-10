@@ -1905,6 +1905,26 @@ const GAMES = {
   "circumcircle-in-equal-segments": (page) => dragFirstHandle(page),
   "circum-reflection": (page) => dragFirstHandle(page),
   clifford: (page) => dragFirstHandle(page),
+  // Ten more ports.
+  "cls-fractal": async (page) => {
+    await page.click("#nextBtn");
+  },
+  constructible: async (page) => {
+    await page.click("#nMore");
+  },
+  "conway-circle": (page) => dragFirstHandle(page),
+  "cos-lattice": (page) => dragFirstHandle(page),
+  dale: (page) => dragFirstHandle(page),
+  desert: async (page) => {
+    await page.locator('.cell[data-x="0"][data-y="3"]').click();
+    await page.locator('.cell[data-x="0"][data-y="1"]').click();
+  },
+  "dots-and-fractions": async (page) => {
+    await page.click("#redMore");
+  },
+  "dynamic-of-orthodiagonal-quadrilateral": (page) => dragFirstHandle(page),
+  "ellipse-descrates": (page) => dragFirstHandle(page),
+  ellipser: (page) => dragFirstHandle(page),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */
