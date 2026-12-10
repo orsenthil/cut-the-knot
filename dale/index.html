@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dale's Concurrency &mdash; coolmaths</title>
+<meta name="description" content="Six dots are built from three numbers a, b and c. Drag any dot — why do the three joining lines always meet in one place?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/dale/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Dale's Concurrency">
+<meta property="og:description" content="Six dots are built from three numbers a, b and c. Drag any dot — why do the three joining lines always meet in one place?">
+<meta property="og:url" content="https://coolmaths.ai/dale/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 42rem; padding: 0.6rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; user-select: none; }
+  #board .plot-box { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
+  #board .axis { stroke: var(--ink); stroke-width: 2; }
+  #board .tick { stroke: var(--ink); stroke-width: 1.5; }
+  #board .axis-text { fill: var(--text); font: 600 15px var(--font); pointer-events: none; }
+  #board .coord-label { fill: var(--text); font: 700 16px var(--font); pointer-events: none; paint-order: stroke; stroke: var(--stage); stroke-width: 3px; }
+  #board .ray-label { fill: var(--muted); font: 600 14px var(--font); pointer-events: none; paint-order: stroke; stroke: var(--stage); stroke-width: 3px; }
+  #board .num-label { fill: var(--text); font: 700 14px var(--font); pointer-events: none; paint-order: stroke; stroke: var(--stage); stroke-width: 3px; }
+  #board .meet-label { fill: var(--accent); font: 700 14px var(--font); pointer-events: none; paint-order: stroke; stroke: var(--stage); stroke-width: 3px; }
+  #board .guide { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; opacity: 0.75; }
+  #board .ray { stroke: var(--muted); stroke-width: 1.5; }
+  #board .join { fill: none; stroke-width: 3; stroke-linecap: round; }
+  #board .join.j1 { stroke: var(--accent); }
+  #board .join.j2 { stroke: #2e9e62; }
+  #board .join.j3 { stroke: var(--bad); }
+  #board .meet-ring { fill: var(--highlight); stroke: var(--ink); stroke-width: 2.5; pointer-events: none; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+</style>
+</head>
+<body data-game="dale" data-kind="demo">
+<main id="main">
+  <h1>Dale&rsquo;s Concurrency</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#coordinates">Coordinates</a><a class="tag" href="../index.html#algebra">Algebra</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Six numbered dots are joined in three pairs, and the three joins always cross at one ringed point.<br>
+    <strong>How to play:</strong> Drag any dot, or focus it and use the arrow keys. Watch the numbers a, b and c and the meeting point change together. Press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 560 360" role="group"
+         aria-label="A graph with six draggable numbered dots in three joined pairs. The lines joining each pair meet at one ringed point."></svg>
+  </div>
+
+  <div class="controls">
+    <button id="newBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The six dots are not placed freely. They are built from just three numbers, a, b and c, using some very familiar lines &mdash; and however you drag them, the three segments joining the pairs pass through a single point. The ring marks that point.</p>
+
+      <h2>Six dots from six lines</h2>
+      <p>Draw the six lines <code>x = a</code>, <code>x = 1/a</code>, <code>y = b</code>, <code>y = 1/b</code>, <code>y = cx</code> and <code>y = x/c</code>. The first four are verticals and horizontals (the dashed drops from dots 1 and 2 are labelled a and 1/a, because the <a class="wiki-term" data-wiki="Multiplicative_inverse" href="https://en.wikipedia.org/wiki/Multiplicative_inverse" target="_blank" rel="noopener">reciprocal</a> 1/a sits where dot 2's drop meets the axis), and the last two pass through the origin. The dots are the intersections named in the picture:</p>
+      <blockquote><code>1: (a, 1/b) &nbsp;&nbsp; 2: (1/a, b) &nbsp;&nbsp; 3: (bc, b) &nbsp;&nbsp; 4: (1/(bc), 1/b) &nbsp;&nbsp; 5: (1/a, c/a) &nbsp;&nbsp; 6: (a, a/c)</code></blockquote>
+      <p>So dot 5 lies on <code>y = cx</code>, dot 6 lies on <code>y = x/c</code>, and each later dot is made from earlier coordinates: dot 3's x-coordinate is b times c, and dot 4 is as far in the opposite direction in x, and down at height 1/b. This is <a class="wiki-term" data-wiki="Analytic_geometry" href="https://en.wikipedia.org/wiki/Analytic_geometry" target="_blank" rel="noopener">analytic geometry</a>: every fact in the picture is just coordinates obeying equations in a <a class="wiki-term" data-wiki="Cartesian_coordinate_system" href="https://en.wikipedia.org/wiki/Cartesian_coordinate_system" target="_blank" rel="noopener">Cartesian</a> plane.</p>
+
+      <h2>The meeting point has a formula</h2>
+      <p>Write <code>D = a + bc</code> and guess the meeting point</p>
+      <blockquote><code>Q = ( (abc + 1)/D , (ab + c)/D )</code></blockquote>
+      <p>Then Q can be written as a weighted average of each pair of endpoints, with weights you can check term by term. On segment 1&ndash;2 it sits the fraction <code>a/D</code> of the way from dot 1 to dot 2, and on each of the other two segments it sits the fraction <code>bc/D</code> of the way along:</p>
+      <blockquote><code>Q = (bc/D)&middot;1 + (a/D)&middot;2 = (a/D)&middot;3 + (bc/D)&middot;4 = (a/D)&middot;5 + (bc/D)&middot;6</code></blockquote>
+      <p>For the middle one, for example, the x-coordinate is <code>(a&middot;bc + bc&middot;(1/(bc)))/D = (abc + 1)/D</code> and the y-coordinate is <code>(ab + bc&middot;(1/b))/D = (ab + c)/D</code>. The other two are the same short calculation. Three lines through one point are <a class="wiki-term" data-wiki="Concurrency_(geometry)" href="https://en.wikipedia.org/wiki/Concurrency_(geometry)" target="_blank" rel="noopener">concurrent</a>, and the formula above is the whole proof in one line.</p>
+
+      <h2>Why the segments themselves, here</h2>
+      <p>Dragging keeps a, b and c positive, so D is positive too, and both fractions <code>a/D</code> and <code>bc/D</code> lie between 0 and 1. A point that is a fraction of the way from one end of a segment to the other lies <em>on</em> the segment, not merely on its line &mdash; which is why the ring always sits on all three coloured joins in this picture.</p>
+      <p>There is one degenerate case to watch for. If a = b = 1, dots 1 and 2 land on top of each other at (1, 1), and Q is that same point; likewise b = c = 1 collapses dots 3 and 4 onto Q, and a = c = 1 collapses dots 5 and 6 onto Q. The segment has shrunk to the meeting point, so the statement survives, but that join is no longer a line.</p>
+
+      <h2>Negative numbers need care</h2>
+      <p>For arbitrary non-zero a, b and c the statement survives only in a weaker form. When D &ne; 0, the same Q still lies on all three joining <em>lines</em>, but with mixed signs the fractions can fall outside 0 to 1, so Q may lie on the extensions beyond the segments: with a = 2, b = 1, c = &minus;3, Q = (5, 1) sits on all three lines but outside all three segments. And this holds only when D &ne; 0 at all: when a + bc = 0 the three joining lines are parallel, so there is no finite meeting point. Positive a, b and c &mdash; everything this picture lets you drag &mdash; avoid both problems at once.</p>
+
+      <p class="tip">Drag dot 5 up and down its line <code>y = cx</code>: that changes c alone, and the ring slides without ever leaving the joins. Then try to force two dots together by making two of the numbers equal to 1.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Dales.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="dale-core.js"></script>
+<script src="dale.js"></script>
+</body>
+</html>
