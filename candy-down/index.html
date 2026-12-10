@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Candy Down &mdash; coolmaths</title>
+<meta name="description" content="Students in a circle split their candies in half, pass one half on, and throw away any odd leftover. Will they all end up with the same number?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/candy-down/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Candy Down">
+<meta property="og:description" content="Students in a circle split their candies in half, pass one half on, and throw away any odd leftover. Will they all end up with the same number?">
+<meta property="og:url" content="https://coolmaths.ai/candy-down/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.75rem 0.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .ring { fill: none; stroke: var(--border-strong); stroke-width: 1.5; stroke-dasharray: 3 5; }
+  #board .candy-dot {
+    fill: var(--board-a); stroke: var(--border-strong); stroke-width: 1.5; cursor: pointer;
+  }
+  #board .candy-dot.is-zero { fill: var(--surface-2); }
+  #board .candy-dot:hover { fill: var(--highlight); }
+  #board .candy-dot:focus-visible { outline: none; stroke: var(--accent); stroke-width: 4; }
+  #board .candy-value {
+    fill: var(--ink); font: 700 20px system-ui, sans-serif;
+    text-anchor: middle; dominant-baseline: central; pointer-events: none;
+  }
+  #board .sign {
+    fill: var(--muted); font: 600 12px system-ui, sans-serif;
+    text-anchor: middle; dominant-baseline: central; pointer-events: none;
+  }
+  #board .pile { fill: var(--accent); stroke: var(--stage); stroke-width: 1.5; pointer-events: none; }
+  #board .pile-value {
+    fill: var(--accent-text); font: 700 12px system-ui, sans-serif;
+    text-anchor: middle; dominant-baseline: central; pointer-events: none;
+  }
+  #stage.busy .candy-dot { cursor: wait; }
+  #stepLine { font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body data-game="candy-down" data-kind="demo">
+<main id="main">
+  <h1>Candy Down</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#sequences">Sequences</a><a class="tag" href="../index.html#parity">Parity</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Students in a circle split their candies into two piles, throw away any odd leftover, and pass one pile on &mdash; will everyone end up with the same number?<br>
+    <strong>How to play:</strong> Press One Step to pass the piles round. Tick Symmetric to pass a pile to each neighbour instead, click the right or left side of a number to add or take away one candy, and try other numbers of students.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 400" role="group" aria-label="Candies held by students sitting in a circle. Click the right side of a number to add one candy, the left side to take one away, or focus a number and use the arrow keys."></svg>
+    <div id="stepLine"></div>
+  </div>
+
+  <div class="controls">
+    <label>Students <select id="nInput" aria-label="Number of students"></select></label>
+    <label><input type="checkbox" id="randomInput" checked> Random numbers</label>
+    <label><input type="checkbox" id="symmetricInput"> Symmetric</label>
+    <button type="button" id="stepBtn" class="primary">One Step</button>
+    <button type="button" id="resetBtn">Reset</button>
+    <button type="button" id="undoBtn">Undo</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>
+        Nobody keeps their own candies, yet the numbers end up shared out fairly. Each step
+        throws away every odd leftover, so the total can only fall &mdash; and somehow it
+        stops falling exactly when everyone is equal.
+      </p>
+
+      <h2>One step, in numbers</h2>
+      <p>
+        Write <code>a</code> for a holding and <code>floor(a/2)</code> for half of it rounded
+        down. In the one-way version a student keeps <code>floor(a/2)</code> of their own
+        candies and receives <code>floor(b/2)</code> from the student after them, where
+        <code>b</code> is that student's holding. So each new holding is
+        <code>floor(a/2) + floor(b/2)</code>. In the symmetric version nobody keeps anything:
+        a new holding is half of the left neighbour's candies plus half of the right
+        neighbour's, again rounded down each time.
+      </p>
+
+      <h2>Odd candies disappear</h2>
+      <p>
+        Look only at <a class="wiki-term" data-wiki="Parity_(mathematics)" href="https://en.wikipedia.org/wiki/Parity_(mathematics)" target="_blank" rel="noopener">parity</a>,
+        even or odd. A holding of <code>a</code> candies leaves <code>2 * floor(a/2)</code> in
+        the two piles, so exactly the odd holdings lose one candy &mdash; the thrown-away
+        leftover. Adding over the whole circle, the very next total is the old total minus
+        the number of odd holdings. Candies are never made in this version, only dropped.
+        That is why the finishing number need not be the average: starting from
+        <code>10, 0, 0, 0</code> the circle ends at all zeros, not at an average of two and a half.
+      </p>
+
+      <h2>Why the one-way circle settles</h2>
+      <p>
+        Watch the largest holding, say <code>M</code>, and let
+        <a class="wiki-term" data-wiki="Invariant_(mathematics)" href="https://en.wikipedia.org/wiki/Invariant_(mathematics)" target="_blank" rel="noopener">an invariant</a> do the
+        work: the largest holding can never go up, because a new holding is two rounded-down
+        halves of old holdings. If <code>M</code> is odd, the next largest is at most
+        <code>M - 1</code> straight away. If <code>M</code> is even, a new holding of <code>M</code>
+        needs both of its ingredients to be <code>M</code>, so a run of students holding
+        <code>M</code> loses one student from the end of the run each step. Unless everybody
+        holds <code>M</code>, that run runs out within one trip round the circle and the
+        largest holding drops. A largest holding that keeps dropping, and cannot drop below
+        zero, must stop dropping while everybody still differs &mdash; which it cannot do.
+        So the holdings all match after finitely many steps. If that matching number is odd,
+        everyone drops one more candy together and then stays put: unchanged circles are
+        exactly the all-equal, all-even ones.
+      </p>
+
+      <h2>The symmetric version, and even circles</h2>
+      <p>
+        Giving a pile to each neighbour changes the story. With an odd number of students it
+        still settles: sharing with neighbours mixes parcels around the whole circle, since
+        stepping from student to student visits everyone. With an even number of students it
+        need not. The circle splits into two alternating sets, and each new holding on one
+        set is built only from holdings on the other set. Start symmetric sharing from
+        <code>2, 0, 2, 0</code> and it simply swaps with <code>0, 2, 0, 2</code> forever, a
+        <a class="wiki-term" data-wiki="Periodic_sequence" href="https://en.wikipedia.org/wiki/Periodic_sequence" target="_blank" rel="noopener">loop</a>
+        of length 2. This holds only for the symmetric version with an even number of
+        students: the one-way version always finishes with everyone equal.
+      </p>
+
+      <p class="tip">
+        Try the one-way version with three students and a single pile of 21 candies, and
+        watch how low the finishing number is. Then tick Symmetric with four students and
+        make <code>2, 0, 2, 0</code> by hand to see the loop that never settles.
+      </p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Algebra/IntergerIterationsOnACircleIII.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="candy-down-core.js"></script>
+<script src="candy-down.js"></script>
+</body>
+</html>
