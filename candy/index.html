@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Candy Game &mdash; coolmaths</title>
+<meta name="description" content="Candies circle round the ring in halves, with a teacher topping up odd piles. Will every dot end up holding the same number?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/candy/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="A Candy Game">
+<meta property="og:description" content="Candies circle round the ring in halves, with a teacher topping up odd piles. Will every dot end up holding the same number?">
+<meta property="og:url" content="https://coolmaths.ai/candy/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  #board { display: block; width: 100%; max-width: 420px; height: auto; touch-action: manipulation; }
+  #board .ring { fill: none; stroke: var(--border); stroke-width: 1.5; stroke-dasharray: 3 5; }
+  #board .geom-handle {
+    fill: var(--accent);
+    stroke: var(--stage);
+    stroke-width: 2;
+    cursor: pointer;
+    outline: none;
+  }
+  #board .geom-handle:hover { fill: var(--accent-hover); }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  #board .geom-handle.zero { fill: var(--board-a); }
+  #board .geom-handle.zero:hover { fill: var(--highlight); }
+  #board .dot-label {
+    font: 700 18px system-ui, sans-serif;
+    text-anchor: middle;
+    dominant-baseline: central;
+    fill: var(--accent-text);
+    pointer-events: none;
+  }
+  #board .dot-label.zero { fill: var(--muted); }
+  #board .moving-dot { fill: var(--ink); stroke: var(--stage); stroke-width: 1.5; pointer-events: none; }
+  #board .moving-label {
+    font: 700 13px system-ui, sans-serif;
+    text-anchor: middle;
+    dominant-baseline: central;
+    fill: var(--stage);
+    pointer-events: none;
+  }
+  #stepLine { font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body data-game="candy" data-kind="demo">
+<main id="main">
+  <h1>A Candy Game</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#parity">Parity</a><a class="tag" href="../index.html#sequences">Sequences</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> candies sit in a circle, and each step every dot shares half of its candies with a neighbour — will all the dots end up the same?<br>
+    <strong>How to play:</strong> press "One step" and watch. Click the right side of a dot to add 1 and the left side to take 1 away, or focus a dot and use the arrow keys.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 400" role="group"
+         aria-label="Numbered dots in a circle. Each dot can be focused; the right arrow key adds 1 to it and the left arrow key takes 1 away."></svg>
+    <div id="stepLine"></div>
+  </div>
+
+  <div class="controls">
+    <label>Number of dots <select id="nInput"></select></label>
+    <label><input type="checkbox" id="randomInput" checked> Random</label>
+    <label><input type="checkbox" id="symInput"> Symmetric</label>
+    <button type="button" id="stepBtn" class="primary">One step</button>
+    <button type="button" id="undoBtn">Undo</button>
+    <button type="button" id="resetBtn">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>
+        Candies move round a circle in neat halves, and a teacher tops up any odd pile.
+        The surprise is that the piles still settle down to every dot holding the same
+        number — and the reason is mostly about
+        <a class="wiki-term" data-wiki="Parity_(mathematics)" href="https://en.wikipedia.org/wiki/Parity_(mathematics)" target="_blank" rel="noopener">parity</a>,
+        even and odd.
+      </p>
+
+      <h2>What one step does</h2>
+      <p>
+        Each dot keeps half of its own candies and passes the other half to the dot
+        before it round the circle, so a dot receives half from the dot after it.
+        If a dot's new total is odd, the teacher adds one more candy.
+      </p>
+      <blockquote>
+        new number = half of its own number + half of the next dot's number,
+        plus 1 when that total is odd
+      </blockquote>
+      <p>
+        Halves of odd numbers are rounded down toward zero: half of 7 is 3.
+        With <strong>Symmetric</strong> ticked, each dot instead passes half to
+        <em>each</em> neighbour and keeps none, so its new number is half of one
+        neighbour plus half of the other, plus 1 when that total is odd.
+      </p>
+
+      <h2>Why the smallest number runs out</h2>
+      <p>
+        Start with even numbers, as Random gives. Every step then keeps all numbers
+        even, because any odd landing total gains 1. The largest number never grows:
+        a new number is the average of two old numbers, rounded up to an even number,
+        so it cannot pass the largest. The smallest number never drops either.
+      </p>
+      <p>
+        Now watch the smallest value. A dot can still hold that smallest value after
+        a step only when both it and the next dot held it before — otherwise its new
+        number averages in something bigger and lands above the smallest.
+        So each group of smallest dots shrinks by at least one dot per step, until
+        the smallest value rises. It can rise only a limited number of times before
+        it reaches the largest, because the largest never grows. That is why the
+        circle must become all equal after finitely many steps.
+      </p>
+
+      <h2>Odd starts, and sharing both ways</h2>
+      <p>
+        Clicking a dot can make its number odd, or even negative. The first step still
+        makes every landing total even, and after that the argument above applies,
+        so one-sided sharing still settles to all equal.
+      </p>
+      <p>
+        Two-sided sharing is different. With an <em>even</em> number of dots, the dots
+        split into two alternating sets, and each set's new numbers come only from
+        the other set. Different numbers can then swap places forever:
+        <code>0, 10, 0, 10</code> becomes <code>10, 0, 10, 0</code> and back again.
+        This settling holds only when the number of dots is odd: with an odd count,
+        the groups of smallest dots still shrink step by step, the smallest rises,
+        and every dot ends equal.
+      </p>
+
+      <h2>Where the extra candies come from</h2>
+      <p>
+        The halves themselves only move candies around, but every odd landing total
+        gains one candy from the teacher, so the total can grow. For example
+        <code>2, 0, 0</code> becomes <code>2, 0, 2</code> and then <code>2, 2, 2</code>:
+        the total grows from 2 to 6. The final common number is at least the starting
+        <a class="wiki-term" data-wiki="Arithmetic_mean" href="https://en.wikipedia.org/wiki/Arithmetic_mean" target="_blank" rel="noopener">average</a>
+        and at most the starting largest number, but it need not equal either.
+      </p>
+
+      <p class="tip">
+        Try <code>20, 0, 0, 0</code> one-sided and count the steps, then tick Symmetric
+        with four dots holding <code>0, 10, 0, 10</code> and press One step twice.
+        Change the number of dots and see which choices settle.
+      </p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Algebra/IntergerIterationsOnACircle.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="candy-core.js"></script>
+<script src="candy.js"></script>
+</body>
+</html>
