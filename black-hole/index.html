@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Black Hole &mdash; coolmaths</title>
+<meta name="description" content="Raise each digit to a power, add them up, and repeat. Does the number settle down, or fall into a cycle that never ends?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/black-hole/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Black Hole">
+<meta property="og:description" content="Raise each digit to a power, add them up, and repeat. Does the number settle down, or fall into a cycle that never ends?">
+<meta property="og:url" content="https://coolmaths.ai/black-hole/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 46rem; padding: 0.6rem; }
+  #boardWrap { overflow-x: auto; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .digit-cell { fill: var(--surface); stroke: var(--border-strong); stroke-width: 2; }
+  #board .digit { fill: var(--accent); font-size: 2rem; font-weight: 700; text-anchor: middle; dominant-baseline: central; cursor: pointer; }
+  #board .digit:focus-visible { outline: none; fill: var(--good); stroke: var(--good); stroke-width: 2; }
+  #board .board-caption { fill: var(--muted); font-size: 1rem; font-weight: 600; text-anchor: middle; pointer-events: none; }
+  #stepText { margin: 0.4rem 0.2rem 0; font-family: var(--mono); overflow-wrap: anywhere; }
+  #seqWrap { max-height: 11rem; overflow: auto; margin-top: 0.6rem; border-top: 1px solid var(--border); padding-top: 0.4rem; }
+  #seqList { margin: 0; padding: 0; list-style: none; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  #seqList li { padding: 0.08rem 0.3rem; border-radius: 0.4rem; overflow-wrap: anywhere; }
+  #seqList li .num { color: var(--muted); margin-right: 0.5rem; }
+  #seqList li.cycle { background: var(--highlight); font-weight: 700; }
+  #seqList li.repeat { background: var(--accent-soft); font-weight: 700; }
+  #seqList li.cut { color: var(--bad); font-weight: 700; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; }
+  .controls input[type="number"] { width: 4.5rem; min-height: 2.75rem; font-size: 1rem; }
+  .controls input[type="checkbox"] { width: 1.2rem; height: 1.2rem; }
+</style>
+</head>
+<body data-game="black-hole" data-kind="demo">
+<main id="main">
+  <h1>Black Hole</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#number-theory">Number Theory</a><a class="tag" href="../index.html#sequences">Sequences</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Take a number, raise each of its digits to a power, add them up, and keep repeating with the new number.<br>
+    <strong>How to play:</strong> Click the left or right half of a blue digit to change it, or focus a digit and use the arrow keys. Change the base, power and number of digits to see where the numbers end up.
+  </div>
+
+  <div id="stage" class="stage">
+    <div id="boardWrap">
+      <svg id="board" viewBox="0 0 640 190" role="group"
+           aria-label="The starting number. Each digit can be changed: click its right half to increase it or its left half to decrease it, or focus it and use the arrow keys."></svg>
+    </div>
+    <p id="stepText"></p>
+    <div id="seqWrap" role="region" aria-label="The numbers in order, ending in a repeat or a cut-short line" tabindex="0">
+      <ol id="seqList"></ol>
+    </div>
+  </div>
+
+  <div class="controls">
+    <label><input id="digitsIn" type="number" min="1" max="19" step="1" value="5" aria-label="Number of digits, from 1 to 19"> #Digits</label>
+    <label><input id="baseIn" type="number" min="2" max="36" step="1" value="10" aria-label="Base, from 2 to 36"> Base</label>
+    <label><input id="powerIn" type="number" min="2" max="10" step="1" value="3" aria-label="Power, from 2 to 10"> Power</label>
+    <label><input id="autoIn" type="checkbox"> Autonomous digits</label>
+    <button id="newBtn" type="button" class="primary">New number</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Pick a number and a power. Replace the number by the sum of its digits raised to that power, then do the same again to the answer, and keep going. For example, squaring the digits of 1127 gives <code>1&sup2; + 1&sup2; + 2&sup2; + 7&sup2; = 55</code>, then <code>25 + 25 = 50</code>, and so on. The numbers soon stop being new: somewhere a number comes back, and from then on the same block repeats forever. A number that maps to itself is a <a class="wiki-term" data-wiki="Fixed_point_(mathematics)" href="https://en.wikipedia.org/wiki/Fixed_point_(mathematics)" target="_blank" rel="noopener">fixed point</a> — a small black hole the iteration can fall into, or a loop it can orbit for good.</p>
+
+      <h2>Why a repeat must come</h2>
+      <p>Big numbers shrink. In base ten, a number with four or more digits has at most 81 squares to add per digit, far fewer than the number itself, so squaring the digits makes it smaller; a number with five or more digits likewise shrinks when its digits are cubed. Repeated shrinking always lands below 10000 (for squares, below 1000), and there are only finitely many numbers down there. So a repeat is unavoidable: once a value appears twice, every later value is forced, and the run has settled into a fixed point or a cycle. The run shown here stops after 150 steps, and at the largest bases and powers that may not be long enough for a repeat to show yet — that is when the list ends with "Cut short ...", even though a repeat is still guaranteed further on.</p>
+
+      <h2>Squares in base ten: 1, or one cycle</h2>
+      <p>With squares, every positive starting number ends in one of two places. <a class="wiki-term" data-wiki="Happy_number" href="https://en.wikipedia.org/wiki/Happy_number" target="_blank" rel="noopener">Happy numbers</a> reach 1, and 1 stays put because <code>1&sup2; = 1</code>; every other positive number falls into the cycle <code>4 &rarr; 16 &rarr; 37 &rarr; 58 &rarr; 89 &rarr; 145 &rarr; 42 &rarr; 20 &rarr; 4</code>. The 1127 run above ends in that cycle. In fact 0 and 1 are the only square fixed points in base ten at all: no number bigger than 1 maps to itself, even though plenty of them reach the fixed point 1.</p>
+
+      <h2>Cubes in base ten: five resting places, four cycles</h2>
+      <p>Cubing the digits has the fixed points <code>1, 153, 370, 371, 407</code> among positive numbers (and 0, which stays 0). Their digits check out: <code>1&sup3; + 5&sup3; + 3&sup3; = 1 + 125 + 27 = 153</code>. But cubing does not always lead to one of those five points. Four cycles catch other numbers instead: <code>55 &rarr; 250 &rarr; 133 &rarr; 55</code>, <code>136 &harr; 244</code>, <code>160 &rarr; 217 &rarr; 352 &rarr; 160</code> and <code>919 &harr; 1459</code>. Every positive number ends at one of the five fixed points or in one of those four cycles; the shrinking argument above reduces every case to numbers below 10000, and there the only endings are these.</p>
+
+      <h2>The mod-3 invariant</h2>
+      <p>The cubes split neatly by <a class="wiki-term" data-wiki="Modular_arithmetic" href="https://en.wikipedia.org/wiki/Modular_arithmetic" target="_blank" rel="noopener">modular arithmetic</a>. For every digit <code>d</code>, <code>d&sup3;</code> and <code>d</code> leave the same remainder on division by 3, and a base-ten number leaves the same remainder as the sum of its digits. So one cubing step preserves the remainder mod 3: the whole run stays in its starting class. Among the fixed points, 153 is the only multiple of 3, 371 and 407 are the only ones that are 2 mod 3, and 1 and 370 are 1 mod 3; all four cycles are 1 mod 3 as well. That gives the full picture: every <em>positive</em> multiple of 3 settles on 153, every number that is 2 mod 3 settles on 371 or 407, and a number that is 1 mod 3 either settles on 1 or 370, or else orbits one of the four cycles for good. This residue is an <a class="wiki-term" data-wiki="Invariant_(mathematics)" href="https://en.wikipedia.org/wiki/Invariant_(mathematics)" target="_blank" rel="noopener">invariant</a> of the cubing run — it can predict the ending class before you compute a single step.</p>
+
+      <h2>Other bases</h2>
+      <p>Changing the base changes the digits: in <a class="wiki-term" data-wiki="Positional_notation" href="https://en.wikipedia.org/wiki/Positional_notation" target="_blank" rel="noopener">positional notation</a> beyond base ten, A stands for 10, B for 11 and so on up to Z for 35 in base 36. Square fixed points appear in many bases. In base 3, <code>12</code> is fixed because <code>1 + 2&sup2; = 5</code>, which is <code>12</code> in base 3; in base 5, <code>23</code> is fixed because <code>2&sup2; + 3&sup2; = 13</code> in decimal, which is <code>23</code> in base 5. In any odd base <code>2k &minus; 1</code> (with <code>k &ge; 2</code>), both <code>(k&minus;1)k</code> and <code>kk</code> written as two digits are fixed by squaring: their values are <code>2k&sup2; &minus; 2k + 1</code> and <code>2k&sup2;</code>, exactly the sums of the squares of their digits. With linked digits (the default here), stepping a digit past its top or bottom value carries into the digit on its left, just as in ordinary adding; ticking "Autonomous digits" lets each digit wrap on its own.</p>
+
+      <p class="tip">Try 19 with squares (it is happy) and 136 with cubes (it cycles). Then set the power to 3 and make the starting number 68: see whether it settles on 371 or 407. Finally try base 3 with power 2 and make the starting number 12.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Arithmetic/PowerOfDigits.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="black-hole-core.js"></script>
+<script src="black-hole.js"></script>
+</body>
+</html>
