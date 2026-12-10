@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Circum Reflection &mdash; coolmaths</title>
+<meta name="description" content="Reflect a point in the three sides of a triangle. Why do the four circles through the corners and the reflections all meet at one point?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/circum-reflection/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Circum Reflection">
+<meta property="og:description" content="Reflect a point in the three sides of a triangle. Why do the four circles through the corners and the reflections all meet at one point?">
+<meta property="og:url" content="https://coolmaths.ai/circum-reflection/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    margin: 0 auto;
+    padding: 0.5rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+    border-radius: 8px;
+  }
+  #board .circum { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 6 5; }
+  #board .ref-circle { fill: none; stroke-width: 2; opacity: 0.9; }
+  #board .ref-a { stroke: var(--accent); }
+  #board .ref-b { stroke: var(--good); }
+  #board .ref-c { stroke: var(--bad); }
+  #board .side { fill: none; stroke: var(--ink); stroke-width: 2.2; }
+  #board .perp-line { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
+  #board .foot-line { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 5 4; }
+  #board .cross-line { stroke: var(--muted); stroke-width: 1.5; }
+  #board .cross-ray { stroke: var(--good); stroke-width: 1.8; stroke-dasharray: 5 4; }
+  #board .k-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .foot-dot { fill: var(--muted); }
+  #board .cross-dot { fill: var(--good); }
+  #board .q-dot { fill: var(--highlight); stroke: var(--ink); stroke-width: 2; }
+  #board .point-label {
+    fill: var(--text);
+    font-size: 0.9rem;
+    font-weight: 600;
+    pointer-events: none;
+  }
+  #board .geom-handle {
+    fill: var(--accent);
+    stroke: var(--stage);
+    stroke-width: 2;
+    cursor: grab;
+  }
+  #board .p-handle { fill: var(--good); }
+  #board .geom-handle:focus-visible {
+    outline: none;
+    stroke: var(--ink);
+    stroke-width: 5;
+  }
+  .hint {
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+    margin: 0.5rem 0 0;
+  }
+</style>
+</head>
+<body data-game="circum-reflection" data-kind="demo">
+<main id="main">
+  <h1>Circum Reflection</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture to explore: a point reflected in the three sides of a triangle, and four circles built from the results.<br>
+    <strong>How to play:</strong> Drag A, B, C or P, or focus a dot and use the arrow keys. Tick the boxes to show the perpendiculars, the circles, the cross points or the names.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 480 360" role="group"
+         aria-label="Triangle ABC and a point P, its reflections in the three side lines, the four circles through the corners and reflections, meeting at Q"></svg>
+    <p class="hint">Keyboard: Tab to a dot, then use the arrow keys (Shift makes a bigger step).</p>
+  </div>
+
+  <div class="controls">
+    <label><input id="perpBox" type="checkbox"> Show perpendiculars</label>
+    <label><input id="circlesBox" type="checkbox" checked> Show circles</label>
+    <label><input id="crossBox" type="checkbox"> Show cross points</label>
+    <label><input id="namesBox" type="checkbox" checked> Show names</label>
+    <button id="resetBtn" type="button" class="primary" aria-label="Put the triangle and P back where they started">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This fact is recorded in David Wells&rsquo;s <em>Curious and Interesting Geometry</em> (1991). Let <code>P</code> be any point in the plane of triangle <code>ABC</code>. <a class="wiki-term" data-wiki="Reflection_(mathematics)" href="https://en.wikipedia.org/wiki/Reflection_(mathematics)" target="_blank" rel="noopener">Reflect</a> <code>P</code> in the sidelines and call the images <code>Kₐ</code> in <code>BC</code>, <code>K_b</code> in <code>CA</code> and <code>K_c</code> in <code>AB</code>. Then the <a class="wiki-term" data-wiki="Circumcircle" href="https://en.wikipedia.org/wiki/Circumcircle" target="_blank" rel="noopener">circumcircles</a> of the four triangles <code>ABC</code>, <code>AK_cK_b</code>, <code>BKₐK_c</code> and <code>CK_bKₐ</code> all pass through one point <code>Q</code>. In the picture, <code>Q</code> is the second meeting of the circle through <code>ABC</code> and the circle through <code>A, K_b, K_c</code>, besides <code>A</code> itself.</p>
+
+      <h2>What a reflection keeps</h2>
+      <p>A point on the mirror line does not move, so it stays the same distance from <code>P</code> and from its image. The corner <code>A</code> lies on both lines <code>CA</code> and <code>AB</code>, so</p>
+      <blockquote><code>AK_b = AK_c = AP</code>, and likewise <code>BK_c = BKₐ = BP</code> and <code>CKₐ = CK_b = CP</code>.</blockquote>
+      <p>The line <code>AK_b</code> is the mirror image of the line <code>AP</code> in <code>CA</code>, and <code>AK_c</code> is its mirror image in <code>AB</code>, so the angle between them is twice the corner angle:</p>
+      <blockquote><code>∠K_b A K_c = 2∠BAC</code> (taken as the smaller angle when twice ∠BAC is more than 180°)</blockquote>
+      <p>The lines <code>PPₐ</code>, <code>PP_b</code> and <code>PP_c</code> are the perpendiculars to the sides; each foot <code>Pₐ</code>, <code>P_b</code> or <code>P_c</code> is the midpoint of <code>P</code> and its reflection. Tick &ldquo;Show perpendiculars&rdquo; to see the three feet.</p>
+
+      <h2>Why the four circles share Q</h2>
+      <p>Work with directed angles modulo 180°. On the circle through <code>A, K_b, K_c, Q</code>, the <a class="wiki-term" data-wiki="Inscribed_angle" href="https://en.wikipedia.org/wiki/Inscribed_angle" target="_blank" rel="noopener">inscribed angle</a> that <code>K_bK_c</code> subtends at <code>Q</code> equals the angle <code>K_bAK_c</code> above. On the circumcircle of <code>ABC</code>, the directions <code>QA</code>, <code>QB</code> and <code>QC</code> are tied to the sides in the same way. Chasing those directed angles through both circles turns the angle at <code>Q</code> on <code>K_cKₐ</code> into twice the angle at <code>B</code>, which is exactly the condition for <code>Q</code> to lie on the circle through <code>B, K_c, Kₐ</code>; the same chase at the third corner puts <code>Q</code> on the circle through <code>C, Kₐ, K_b</code>. The angle-doubling at the corners is what makes the chase close up, whichever corner you start from.</p>
+
+      <h2>When a circle is missing</h2>
+      <p>The statement holds whenever the four circles are genuine circles and are not all the same circle. It needs those qualifications. If the angle at <code>A</code> is a right angle, then <code>∠K_bAK_c = 180°</code>: the points <code>K_b</code>, <code>A</code> and <code>K_c</code> are collinear, and no circle passes through three collinear points, so the <code>A</code>-circle is not drawn (and <code>B</code> or <code>C</code> can do the same). If <code>P = A</code>, then <code>K_b = K_c = A</code> and that circle is missing too. If <code>P</code> is the <a class="wiki-term" data-wiki="Orthocenter" href="https://en.wikipedia.org/wiki/Orthocenter" target="_blank" rel="noopener">orthocenter</a>, its three reflections lie on the circumcircle of <code>ABC</code>, so all four circles coincide and there is no single second point <code>Q</code>. And if <code>A</code>, <code>B</code> and <code>C</code> lie on one line there is no circumcircle at all.</p>
+
+      <p class="tip">Drag <code>P</code> far outside the triangle: <code>Q</code> still sits on all four circles. Then drag <code>P</code> to the point where the three altitudes meet and watch the four circles merge into one.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TriangleReflection.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="circum-reflection-core.js"></script>
+<script src="circum-reflection.js"></script>
+</body>
+</html>
