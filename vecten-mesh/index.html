@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vecten Mesh &mdash; coolmaths</title>
+<meta name="description" content="Build squares in rings around a triangle and join their outer corners for the next ring. Why do the gaps between the squares keep matching in area, and when do the centre lines form a copy of the triangle?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/vecten-mesh/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Vecten Mesh">
+<meta property="og:description" content="Build squares in rings around a triangle and join their outer corners for the next ring. Why do the gaps between the squares keep matching in area, and when do the centre lines form a copy of the triangle?">
+<meta property="og:url" content="https://coolmaths.ai/vecten-mesh/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 1rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .drag-area {
+    fill: var(--stage); fill-opacity: 0; stroke: none;
+    pointer-events: all; cursor: grab;
+  }
+  #board .drag-area:active { cursor: grabbing; }
+  #board .base-tri {
+    fill: var(--board-a); stroke: var(--ink); stroke-width: 2.5; pointer-events: none;
+  }
+  #board .square { fill: none; stroke: var(--ink); stroke-width: 1.8; pointer-events: none; }
+  #board .outer { stroke: var(--accent); stroke-width: 2.5; pointer-events: none; }
+  #board .sdiag { stroke: var(--muted); stroke-width: 1.1; pointer-events: none; }
+  #board .median {
+    stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 7 5; pointer-events: none;
+  }
+  #board .qdiag {
+    stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 6 4; pointer-events: none;
+  }
+  #board .midline { stroke-width: 1.6; stroke-dasharray: 6 4; pointer-events: none; }
+  #board .midline-even { stroke: var(--ink); }
+  #board .midline-odd { stroke: var(--bad); }
+  #board .lamoen { stroke: var(--good); stroke-width: 2.2; pointer-events: none; }
+  #board .centre-dot {
+    fill: var(--good); stroke: var(--stage); stroke-width: 1.5; pointer-events: none;
+  }
+  #board .glabel {
+    fill: var(--text); font-family: var(--font); font-size: 17px;
+    font-weight: 600; pointer-events: none;
+  }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
+  .controls label.check {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    min-height: 2.75rem; cursor: pointer;
+  }
+  .controls input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+  .controls input[type="checkbox"]:disabled { cursor: not-allowed; }
+  .layers-row {
+    width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
+  }
+  .layers-row label { display: inline-flex; align-items: center; gap: 0.4rem; }
+  #layersRange { flex: 1 1 10rem; min-height: 2.75rem; accent-color: var(--accent); }
+  #layersOut { min-width: 2ch; font-variant-numeric: tabular-nums; font-weight: 700; }
+  #status { width: 100%; max-width: 30rem; min-height: 3.5em; }
+  .math-body code { font-family: var(--mono); }
+</style>
+</head>
+<body data-game="vecten-mesh" data-kind="demo">
+<main id="main">
+  <h1>Vecten Mesh</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#area">Area</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> A triangle grows rings of squares around it, and the gaps between the squares hide surprising matches.<br>
+    <strong>How to play:</strong> Drag A, B or C, or drag the triangle itself, or focus a corner and use the arrow keys. Change the number of layers and tick the guides to see what stays the same.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Triangle ABC with squares built outward on its sides and further layers of squares built on joins between neighbouring squares. A, B and C are draggable points."></svg>
+  </div>
+
+  <div class="controls">
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the picture to its starting position">Reset picture</button>
+    <div class="layers-row">
+      <label for="layersRange">Number of layers <output id="layersOut" for="layersRange">1</output></label>
+      <input id="layersRange" type="range" min="0" max="8" step="1" value="1"
+             aria-label="Number of layers, from 0 to 8">
+    </div>
+    <label class="check"><input id="mediansChk" type="checkbox"> Show medians</label>
+    <label class="check"><input id="qDiagChk" type="checkbox"> Show QDiagonals</label>
+    <label class="check"><input id="sDiagChk" type="checkbox"> Show SDiagonals</label>
+    <label class="check"><input id="lDiagChk" type="checkbox"> Show van Lamoen lines</label>
+    <label class="check"><input id="midlinesChk" type="checkbox"> Show midlines</label>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Start with any triangle <code>ABC</code>. Build a <a class="wiki-term" data-wiki="Square" href="https://en.wikipedia.org/wiki/Square" target="_blank" rel="noopener">square</a> outward on each side. Join the outer corners of two neighbouring squares and build a new square on that join. Keep going: each new ring, or wreath, has three squares with a gap shape between each neighbouring pair. Drag the corners and the whole picture follows — and several exact matches survive every drag.</p>
+
+      <h2>The first gaps are triangles as big as ABC</h2>
+      <p>Between two first-ring squares sits a flank triangle, with a corner of <code>ABC</code> at its tip. Each flank has exactly the same <a class="wiki-term" data-wiki="Area" href="https://en.wikipedia.org/wiki/Area" target="_blank" rel="noopener">area</a> as <code>ABC</code> itself. Look at the flank at <code>B</code>: its two sides along the squares are just <code>BA</code> and <code>BC</code> turned through a quarter turn, and the angle between them is <code>180&deg; &minus; B</code>. A triangle with sides <code>BA</code>, <code>BC</code> and included angle <code>&theta;</code> has area <code>&frac12;&middot;BA&middot;BC&middot;sin&theta;</code>, and <code>sin(180&deg; &minus; B) = sin B</code>, so the flank and <code>ABC</code> come out equal however scalene the triangle is.</p>
+
+      <h2>Later gaps are trapezoids — and the squares do not match</h2>
+      <p>From the second ring on, the gap between two neighbouring squares is a <a class="wiki-term" data-wiki="Trapezoid" href="https://en.wikipedia.org/wiki/Trapezoid" target="_blank" rel="noopener">trapezoid</a>: one pair of its sides is parallel, namely the far side of the square below the gap and the join of the outer corners above it, both built by the same quarter-turn step. All three trapezoids in a wreath have equal areas. As multiples of the area of <code>ABC</code> they run</p>
+      <blockquote><code>1, 5, 24, 115, 551, 2640, &hellip;</code></blockquote>
+      <p>The <code>1</code> is the flank triangles of the first ring (a trapezoid with a corner pinched to a point), and each later trapezoid is a little under five times the one before. That fast growth is why the outer rings soon spill off the board.</p>
+      <p>The three squares in a wreath are a different story: they do not generally have equal areas, and they are not equal to the trapezoids either. A square's area is the square of its base, and the three bases have different lengths unless the triangle has symmetry. Even for an equilateral triangle of side <code>100</code>, where symmetry does make the three second-ring squares equal, each square covers <code>30,000</code> while each trapezoid covers only about <code>21,651</code> — five times the triangle's own area of about <code>4,330</code>. What matches in a wreath is the three trapezoids with each other, nothing else.</p>
+
+      <h2>Directions alternate, and midlines copy ABC only sometimes</h2>
+      <p>A square's sides point in just two directions: along its base and across it. In odd-numbered layers the bases are parallel to the sides of <code>ABC</code>, so the square sides are parallel or perpendicular to the sides of <code>ABC</code>. In even-numbered layers the bases are perpendicular to the <a class="wiki-term" data-wiki="Median_(geometry)" href="https://en.wikipedia.org/wiki/Median_(geometry)" target="_blank" rel="noopener">medians</a> of <code>ABC</code> (the lines from a corner to the midpoint of the opposite side), so the other pair of sides is parallel to the medians.</p>
+      <p>Each square also has a midline: the line through its centre parallel to its base (the <code>SDiagonals</code> cross there). The three midlines of a wreath cut out a small central triangle. In odd layers that triangle is <a class="wiki-term" data-wiki="Homothety" href="https://en.wikipedia.org/wiki/Homothety" target="_blank" rel="noopener">homothetic</a> to <code>ABC</code> — its sides are parallel to the sides of <code>ABC</code>, just scaled up, layer after layer. This holds only when the layer is odd. In even layers the midline triangle has sides perpendicular to the medians instead, and it is in general not homothetic to <code>ABC</code>, not even similar to it: for a triangle with angles about <code>50&deg;, 52&deg;, 77&deg;</code>, the second-layer midline triangle has angles about <code>45&deg;, 66&deg;, 69&deg;</code>. The odd-layer midline triangles are homothetic to each other, but the even ones sit at a different tilt.</p>
+
+      <h2>Joining opposite centres: three lines, one point</h2>
+      <p>Take the last two layers. Join the centre of each square in the last layer to the centre of the <em>opposite</em> square — the one two steps around — in the layer before. The three van Lamoen lines so formed all pass through a single point, wherever you drag the corners and however many layers you build (two layers at least). Tick <code>SDiagonals</code> to see the centres: each square's diagonals cross exactly there, which is how the centres are found.</p>
+
+      <p class="tip">Try this: with 2 layers, tick Midlines and watch the small central triangle. Add a third layer and it suddenly copies ABC again; add a fourth and the copy is gone. Then drag a corner into a long thin shape and check that the three trapezoids still match each other.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/VectenMesh.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="vecten-mesh-core.js"></script>
+<script src="vecten-mesh.js"></script>
+</body>
+</html>
