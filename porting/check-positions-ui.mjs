@@ -1846,6 +1846,17 @@ const GAMES = {
   "unexpected-angle-bisector": (page) => dragFirstHandle(page),
   "unexpected-median": (page) => dragFirstHandle(page),
   "union-of-two-squares": (page) => dragFirstHandle(page),
+  // Ten more ports.
+  "unknown-sangaku": (page) => dragFirstHandle(page),
+  "useful-extra": (page) => dragFirstHandle(page),
+  "van-lamoen": (page) => dragFirstHandle(page),
+  "variable-tangent-sangaku": (page) => dragFirstHandle(page),
+  varignon: (page) => dragFirstHandle(page),
+  vecten: (page) => dragFirstHandle(page),
+  "vecten-collinearity": (page) => dragFirstHandle(page),
+  "vecten-mesh": (page) => dragFirstHandle(page),
+  "vecten-nikolin": (page) => dragFirstHandle(page),
+  "vecten-points": (page) => dragFirstHandle(page),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */

@@ -1268,6 +1268,16 @@ const CORE_GLOBALS = {
   "unexpected-angle-bisector/unexpected-angle-bisector-core.js": ["UnexpectedAngleBisectorCore"],
   "unexpected-median/unexpected-median-core.js": ["UnexpectedMedianCore"],
   "union-of-two-squares/union-of-two-squares-core.js": ["UnionOfTwoSquaresCore"],
+  "unknown-sangaku/unknown-sangaku-core.js": ["UnknownSangakuCore"],
+  "useful-extra/useful-extra-core.js": ["UsefulExtraCore"],
+  "van-lamoen/van-lamoen-core.js": ["VanLamoenCore"],
+  "variable-tangent-sangaku/variable-tangent-sangaku-core.js": ["VariableTangentSangakuCore"],
+  "varignon/varignon-core.js": ["VarignonCore"],
+  "vecten/vecten-core.js": ["VectenCore"],
+  "vecten-collinearity/vecten-collinearity-core.js": ["VectenCollinearityCore"],
+  "vecten-mesh/vecten-mesh-core.js": ["VectenMeshCore"],
+  "vecten-nikolin/vecten-nikolin-core.js": ["VectenNikolinCore"],
+  "vecten-points/vecten-points-core.js": ["VectenPointsCore"],
 };
 
 const games = [];

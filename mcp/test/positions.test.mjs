@@ -19058,6 +19058,158 @@ check("unexpected-median: internally tangent picture has BC = CD, C at (140, 104
 
 check("union-of-two-squares: at M (13, 10) MNOP reaches a corner, so the overlap is a quarter and the union is 209.5", read["union-of-two-squares"]?.M.x === 13 && read["union-of-two-squares"]?.M.y === 10 && read["union-of-two-squares"].coversQuarter === true && read["union-of-two-squares"].areas.mnop === 134.5 && read["union-of-two-squares"].areas.overlap === 25 && read["union-of-two-squares"].areas.union === 209.5);
 
+/* ------------------------- the Unknown Sangaku to Vecten Points batch */
+
+check("unknown-sangaku: the saved a=139, b=106.7 gives side radii 20.476421, middle 32.3, not congruent", read["unknown-sangaku"]?.valid === true && read["unknown-sangaku"]?.a === 139 && read["unknown-sangaku"]?.b === 106.7 && Math.abs(read["unknown-sangaku"]?.radii.sideLeft - 20.476421) < 1e-6 && read["unknown-sangaku"]?.radii.middle === 32.3 && read["unknown-sangaku"]?.congruent === false);
+{
+  const equal = at("unknown-sangaku", { a: 100, b: 82.84271247461901 });
+  check("unknown-sangaku: b = 2(sqrt(2)-1)a makes all three radii exactly equal at ratio 1.207107", equal.congruent === true && equal.exactlyEqual === true && Math.abs(equal.ratio - equal.equalRatio) < 1e-6 && Math.abs(equal.radii.sideLeft - equal.radii.middle) < 1e-6);
+}
+
+check("useful-extra: the saved picture has M, N, P and Q collinear with legs squaring to the side squared", read["useful-extra"]?.reading.collinear === true && read["useful-extra"].reading.rightAngles.allRight === true && read["useful-extra"].reading.legs.squaresSum === 40000 && read["useful-extra"].savedMatchesCore === true);
+
+// Useful Extra: M=(60,120) determines the rest by quarter turns; at the farthest reach N and Q meet at the centre.
+{
+  const placed = at("useful-extra", { M: { x: 60, y: 120 }, options: { names: false, extra: true } });
+  check("useful-extra: M at (60,120) puts N,P,Q at (300,240),(380,280),(140,160) on a 26.565 degree line",
+    placed.reading.points.N.x === 300 && placed.reading.points.N.y === 240
+    && placed.reading.points.P.x === 380 && placed.reading.points.Q.y === 160
+    && placed.reading.collinear === true && placed.reading.line.angleDegrees === 26.565
+    && placed.reading.legs.squaresSum === 40000 && placed.reading.insidePair === "N and Q");
+  check("useful-extra: the extra squares PRMS and NUQV are squares sharing the centre",
+    placed.reading.extraConstruction.outerSquare.isSquare === true
+    && placed.reading.extraConstruction.innerSquare.isSquare === true
+    && placed.reading.extraConstruction.squaresShareCentre === true
+    && placed.reading.extraConstruction.diagonalsLieOnSameLine === true);
+  const far = at("useful-extra", { M: { x: 20, y: 200 } });
+  check("useful-extra: at M's farthest reach N and Q meet at the centre and the inner square shrinks to it",
+    far.reading.points.N.x === 220 && far.reading.points.N.y === 200
+    && far.reading.points.Q.x === 220 && far.reading.points.P.x === 420
+    && far.reading.extraConstruction.innerSquare.side === 0
+    && far.reading.extraConstruction.innerSquare.isSquare === false
+    && far.reading.collinear === true);
+  const fromN = at("useful-extra", { N: [300, 240] });
+  check("useful-extra: N alone rebuilds M at (60,120)",
+    fromN.rebuiltFrom === "N" && fromN.reading.points.M.x === 60 && fromN.reading.points.M.y === 120);
+}
+
+check("van-lamoen: the starting diagram at 45 degrees has M_l and M_u meeting at Bottema's midpoint", read["van-lamoen"]?.angle === 45 && read["van-lamoen"].reading.mlMuCoincide === true && read["van-lamoen"].reading.claims.allHold === true && read["van-lamoen"].reading.bottemaMidpoint.join() === "202,118.666667");
+
+check("variable-tangent-sangaku: AB = 157 with R1 = 64, R2 from AB^2 = 4*R1*R2 and the fixed circle 5/8 of AB", read["variable-tangent-sangaku"]?.ab === 157 && read["variable-tangent-sangaku"].radii.R1 === 64 && Math.abs(read["variable-tangent-sangaku"].radii.R2 - 96.285156) < 1e-6 && read["variable-tangent-sangaku"].bigRadius === 98.125 && read["variable-tangent-sangaku"].holds === true && read["variable-tangent-sangaku"].savedMatchesCore.all === true);
+
+check("varignon: the saved convex picture is a Varignon parallelogram with half the area", read.varignon?.reading.kind === "convex" && read.varignon.reading.claims.parallelogram === true && read.varignon.reading.claims.areaHalf === true && read.varignon.matchesSaved.midpoints === true && read.varignon.matchesSaved.claims === true);
+{
+  const sq = runGameLogic("varignon", "construct", { A: [80, 80], B: [320, 80], C: [320, 320], D: [80, 320], showDiagonals: true });
+  check("varignon/construct: square Varignon area 28800 of 57600 and perimeter = AC+BD", sq.kind === "convex" && sq.areas.quadrilateral === 57600 && sq.areas.varignon === 28800 && sq.perimeters.varignon === sq.perimeters.diagonalSum_AC_BD && sq.perimeters.varignonDiagonalSum_EG_FH === 480);
+  const crossed = runGameLogic("varignon", "check_claims", { points: [[80, 80], [320, 240], [80, 240], [320, 80]] });
+  check("varignon/check_claims: crossed bow-tie keeps signed halving, ordinary area claim null", crossed.kind === "crossed" && crossed.claims.areaHalf === null && crossed.claims.signedAreaHalf === true && crossed.allApplicableClaimsHold === true && crossed.failed.length === 0);
+  try { runGameLogic("varignon", "construct", { A: [0, 0] }); check("varignon/construct: a missing corner is rejected", false); } catch { check("varignon/construct: a missing corner is rejected", true); }
+}
+
+check("vecten: A was nudged to 153,190, AB = 72, all six claims hold and the length formula is 46416 = 46416", read.vecten?.mode === 0 && read.vecten.A.x === 153 && read.vecten.A.y === 190 && read.vecten.sideLengths.AB === 72 && read.vecten.allSixHold === true && Object.values(read.vecten.claims).every(Boolean) && read.vecten.lengthFormula.left === 46416 && read.vecten.lengthFormula.right === 46416);
+
+check("vecten-collinearity: the saved Vecten points and nine-point centre are collinear and match the core", read["vecten-collinearity"]?.reading.collinearity.collinear === true && read["vecten-collinearity"].saved.collinear === true && read["vecten-collinearity"].savedVsCore.outerGap === 0 && read["vecten-collinearity"].savedVsCore.innerGap === 0 && read["vecten-collinearity"].savedVsCore.nineCenterGap === 0 && read["vecten-collinearity"].savedVsCore.collinearAgrees === true);
+
+// Vecten Collinearity: 3-4-5 points are collinear; right-isosceles has no second Vecten point.
+{
+  const vc = runGameLogic("vecten-collinearity", "collinearity", { A: [0, 0], B: [4, 0], C: [0, 3] });
+  check("vecten-collinearity/collinearity: 3-4-5 gives (6/7, 6/7), (-6, 6) and (1, 3/4) collinear", vc.collinearity.collinear === true && Math.abs(vc.vectenPoints.firstOuter.x - 6 / 7) < 1e-6 && Math.abs(vc.vectenPoints.firstOuter.y - 6 / 7) < 1e-6 && vc.vectenPoints.secondInner.x === -6 && vc.vectenPoints.secondInner.y === 6 && vc.ninePointCircle.center.x === 1 && vc.ninePointCircle.center.y === 0.75 && vc.ninePointCircle.radius === 1.25);
+  const ve = runGameLogic("vecten-collinearity", "check_claims", { A: [0, 0], B: [0, 1], C: [1, 0] });
+  check("vecten-collinearity/check_claims: right-isosceles has no single second Vecten point", ve.claims.firstVectenPointExists === true && ve.claims.secondVectenPointExists === false && ve.claims.collinearWhenDefined === null && ve.claims.outerCeviansConcur === true && ve.exceptions.length === 1);
+}
+
+check("vecten-mesh: one drag, one layer, flanks match ABC", read["vecten-mesh"]?.layers === 1 && read["vecten-mesh"].moves === 1 && read["vecten-mesh"].explored === true && read["vecten-mesh"].result === "done" && read["vecten-mesh"].flanksMatchABC === true && read["vecten-mesh"].flankAreas.length === 3 && read["vecten-mesh"].trapezoidRatio === null && read["vecten-mesh"].trapezoidWreaths.length === 0 && read["vecten-mesh"].squareAreas[0].length === 3 && read["vecten-mesh"].midlineTriangles[0].homotheticToABC === true && read["vecten-mesh"].vanLamoen.concurrent === null && Math.abs(read["vecten-mesh"].points.A.x - 145.857143) < 1e-6);
+// Vecten Mesh: scalene 100,200 / 260,180 / 170,90 at 3 layers: area 8100, wreaths 5x and 24x
+{
+  const p = at("vecten-mesh", { A: { x: 100, y: 200 }, B: { x: 260, y: 180 }, C: { x: 170, y: 90 }, layers: 3, showMedians: false, showQDiagonals: false, showSDiagonals: false, showLDiagonals: true, showMidlines: true, explored: true, moves: 2 });
+  check("vecten-mesh: flanks and trapezoids at 5 and 24 times ABC, squares unequal", p.areaABC === 8100 && p.flanksMatchABC === true && p.trapezoidWreaths.map((w) => w.ratioToABC).join() === "5,24" && p.trapezoidWreaths.every((w) => w.allThreeEqual) && p.squaresEqualByLayer.join() === "false,false,false");
+  check("vecten-mesh: van Lamoen lines concur and midlines homothetic in odd layers only", p.vanLamoen.concurrent === true && p.midlineTriangles.map((m) => m.homotheticToABC).join() === "true,false,true");
+}
+
+// Vecten-Nikolin: the saved squares picture, both tutor actions, and the
+// flat / missing-point positions, all through the real core.
+{
+  const saved = read["vecten-nikolin"];
+  check("vecten-nikolin: the saved picture at k = 1 has a hexagon and every fact holds",
+    saved?.stateVersion === 1 && saved.A.x === 150 && saved.B.x === 285 && saved.k === 1 &&
+    saved.options.fact1 === false && saved.valid === true && saved.hexValid === true &&
+    saved.missingHexagonPoints.length === 0 && saved.areasEqual === true &&
+    saved.parallelPairsHold === true && saved.fact2Holds === true && saved.fact3Holds === true &&
+    saved.parallelError === 0 && saved.signedAreaDifference === 0 &&
+    Math.abs(saved.signedAreaXaXbXc - saved.signedAreaYaYbYc) < 1e-9 &&
+    Math.abs(saved.hexagon.Xc.x - 240.226131) < 1e-9);
+
+  const hex = runGameLogic("vecten-nikolin", "hexagon", {
+    A: { x: 150, y: 265 }, B: { x: 285, y: 265 }, C: { x: 230, y: 170 }, k: 1,
+  });
+  check("vecten-nikolin/hexagon: Xa and the equal signed areas come from the core",
+    hex.valid === true && hex.hexValid === true && hex.allFactsHold === true &&
+    hex.rectangleCorners.Ab.x === 380 && hex.rectangleCorners.Ab.y === 210 &&
+    hex.triangleArea === 6412.5 &&
+    Math.abs(hex.signedAreaXaXbXc - -2562.443436) < 1e-9 &&
+    Math.abs(hex.signedAreaYaYbYc - -2562.443436) < 1e-9);
+
+  const sweep = runGameLogic("vecten-nikolin", "vary_ratio", {
+    A: { x: 150, y: 265 }, B: { x: 285, y: 265 }, C: { x: 230, y: 170 },
+    ratios: [0.25, 1, 1.75],
+  });
+  check("vecten-nikolin/vary_ratio: the facts hold at every common ratio",
+    sweep.everyRatioHasHexagon === true && sweep.factsHoldForEveryRatio === true &&
+    sweep.ratios.length === 3 && sweep.ratios.map((r) => r.k).join() === "0.25,1,1.75" &&
+    sweep.ratios.every((r) => r.allFactsHold && r.signedAreaDifference === 0));
+
+  const opts = { names: false, fact1: false, fact2: false, fact3: false };
+  const flat = describePosition("vecten-nikolin",
+    { A: { x: 100, y: 100 }, B: { x: 200, y: 200 }, C: { x: 300, y: 300 }, k: 1, options: opts }, 1);
+  check("vecten-nikolin: a flat triangle has no drawing",
+    flat.valid === false && flat.hexValid === false && flat.allFactsHold === false);
+
+  const miss = describePosition("vecten-nikolin",
+    { A: { x: 100, y: 100 }, B: { x: 300, y: 100 }, C: { x: 300, y: 300 }, k: 1, options: opts }, 1);
+  check("vecten-nikolin: a joining line parallel to its side loses Xc",
+    miss.valid === true && miss.hexValid === false && miss.hexagon.Xc === null &&
+    miss.missingHexagonPoints.includes("Xc"));
+
+  check("vecten-nikolin: bad versions, forged states and bad arguments are rejected", [
+    () => describePosition("vecten-nikolin", examples["vecten-nikolin"].state, 2),
+    () => describePosition("vecten-nikolin", { ...examples["vecten-nikolin"].state, extra: 1 }, 1),
+    () => describePosition("vecten-nikolin",
+      { A: { x: 150, y: 265 }, B: { x: 285, y: 265 }, C: { x: 230, y: 170 }, k: 1 }, 1),
+    () => runGameLogic("vecten-nikolin", "hexagon", { k: 3 }),
+    () => runGameLogic("vecten-nikolin", "vary_ratio", { ratios: [] }),
+    () => runGameLogic("vecten-nikolin", "hexagon", { nope: 1 }),
+  ].every((f) => { try { f(); return false; } catch { return true; } }));
+}
+
+check("vecten-points: outward squares, centres matching the core, lines concur", read["vecten-points"]?.outward === true && read["vecten-points"].whichPoint === "first Vecten point" && read["vecten-points"].savedMatchesCore === true && read["vecten-points"].concurrencyError < 1e-6 && read["vecten-points"].cornerCentresError < 1e-6);
+
+// Vecten Points: outward/inward, the equilateral merge, and the special case.
+{
+  const scalene = { A: { x: 100, y: 300 }, B: { x: 380, y: 300 }, C: { x: 180, y: 110 } };
+  const out = at("vecten-points", scalene);
+  check("vecten-points: a scalene triangle with outward squares meets at the first point",
+    out.valid === true && out.outward === true && out.whichPoint === "first Vecten point" && out.vecten !== null && out.concurrencyError < 1e-6 && out.cornerCentresError < 1e-6);
+  const inn = at("vecten-points", { A: { x: 100, y: 300 }, B: { x: 180, y: 110 }, C: { x: 380, y: 300 } });
+  check("vecten-points: swapping B and C flips the squares inward to the second point",
+    inn.outward === false && inn.whichPoint === "second Vecten point" && inn.vecten !== null);
+  const eq = at("vecten-points", { A: { x: 190, y: 280 }, B: { x: 330, y: 280 }, C: { x: 260, y: 280 - 140 * Math.sqrt(3) / 2 } });
+  check("vecten-points: an equilateral triangle's first point is its centre",
+    eq.equilateral === true && eq.outward === true && Math.abs(eq.vecten.x - 260) < 1e-9 && Math.abs(eq.vecten.y - (280 + 280 + (280 - 140 * Math.sqrt(3) / 2)) / 3) < 1e-9);
+  const special = at("vecten-points", { A: { x: 165, y: 150 }, B: { x: 355, y: 150 }, C: { x: 260, y: 245 } });
+  check("vecten-points: the inward right-angled isosceles triangle has no single common point",
+    special.valid === true && special.outward === false && special.vecten === null && special.whichPoint === null);
+  const flat = at("vecten-points", { A: { x: 100, y: 200 }, B: { x: 250, y: 200 }, C: { x: 400, y: 200 } });
+  check("vecten-points: collinear corners are not a triangle", flat.valid === false && flat.vecten === null);
+  check("vecten-points: a bad corner throws", (() => {
+    try {
+      at("vecten-points", { A: { x: 100, y: 300 }, B: { x: 380, y: 300 } });
+      return false;
+    } catch {
+      return true;
+    }
+  })());
+}
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);
