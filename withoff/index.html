@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Corner the Lady &mdash; coolmaths</title>
+<meta name="description" content="Move the queen left, down, or diagonally down-left towards the bottom-left corner — can you get there before the computer does?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/withoff/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Corner the Lady">
+<meta property="og:description" content="Move the queen left, down, or diagonally down-left towards the bottom-left corner — can you get there before the computer does?">
+<meta property="og:url" content="https://coolmaths.ai/withoff/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 1rem;
+  }
+  .board-scroll { overflow: auto; max-width: 100%; max-height: 34rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .cell-a { fill: var(--board-a); stroke: var(--border); stroke-width: 1; }
+  #board .cell-b { fill: var(--board-b); stroke: var(--border); stroke-width: 1; }
+  #board .cell.corner { stroke: var(--good); stroke-width: 3; }
+  #board .cell.legal { cursor: pointer; }
+  #board .cell.legal.hinted { fill: var(--accent); fill-opacity: 0.38; }
+  #board .cell.legal:hover { fill-opacity: 0.65; }
+  #board .cell.legal:focus-visible { outline: none; stroke: var(--accent); stroke-width: 3; }
+  #board .queen { fill: var(--bad); stroke: var(--stage); stroke-width: 2; pointer-events: none; }
+  #board .queen-label {
+    fill: #ffffff; font-size: 12px; font-weight: 700; text-anchor: middle;
+    pointer-events: none;
+  }
+  #board .cursor-cell {
+    fill: none; stroke: var(--accent); stroke-width: 3; pointer-events: none;
+  }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .cursor-handle { fill-opacity: 0.5; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 2.5; }
+  .pos-line {
+    margin: 0.75rem 0 0; text-align: center; color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls { flex-wrap: wrap; gap: 0.5rem 1rem; }
+  #scoreLine { font-weight: 650; }
+</style>
+</head>
+<body data-game="withoff" data-kind="game">
+<main id="main">
+  <h1>Corner the Lady</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#game-strategy">Game Strategy</a><a class="tag" href="../index.html#sequences">Sequences</a><a class="tag" href="../index.html#coordinates">Coordinates</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the red queen left, down, or diagonally down-left &mdash; whoever puts it in the bottom-left corner wins.<br>
+    <strong>How to play:</strong> Click or tap a square the queen can reach, or drag the round marker there and let go. With a keyboard, focus the marker, move it with the arrow keys, and press Enter.
+  </div>
+
+  <div id="stage" class="stage">
+    <div class="board-scroll" id="boardScroll">
+      <svg id="board" viewBox="0 0 360 360" role="group"
+           aria-label="Queen board. The queen starts on the top row or the far-right column. Move it left, down, or diagonally down-left to the bottom-left corner."></svg>
+    </div>
+    <p id="posLine" class="pos-line"></p>
+  </div>
+
+  <div class="controls">
+    <label for="sizeInput">Board size</label>
+    <select id="sizeInput" aria-label="Board size N, from 4 to 40 squares"></select>
+    <label><input id="hintInput" type="checkbox"> Hint</label>
+    <button id="newBtn" type="button" class="primary">Reset</button>
+    <span id="scoreLine">Computer 0 : 0 You</span>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The queen starts somewhere on the top row or the far-right column, and it may only travel left, down, or diagonally down-left. Number the columns and rows from 0, starting at the bottom-left corner, so every square is a pair such as <code>(4, 7)</code>. The player who reaches <code>(0, 0)</code> wins, and because both numbers only ever shrink, the game cannot go on forever and cannot be drawn: somebody gets there first.</p>
+
+      <h2>Safe squares leave the other player stuck</h2>
+      <p>Call a square <em>safe</em> when the player who has just moved there is winning, with both players careful from then on. Start with <code>(0, 0)</code>, which is safe because the game has just ended there. Every square in the same row, column, or diagonal as a safe square is unsafe: the player to move there can step straight onto the safe square. The next square that shares no row, column, or diagonal with any safe square is itself safe, and so on. The first few pairs, with the smaller number written first, are:</p>
+      <blockquote><code>(0, 0), (1, 2), (3, 5), (4, 7), (6, 10), (8, 13), (9, 15), &hellip;</code></blockquote>
+      <p>Each pair also appears with its numbers swapped, by symmetry across the main diagonal. Two facts make the whole game work: from a safe square, every legal move lands on an unsafe square; and from every unsafe square, some legal move lands on a safe square. So a player who always moves to a safe square keeps doing so, move after move, and eventually steps onto <code>(0, 0)</code>. The player to move on a safe square loses against careful play, no matter what they do.</p>
+      <p>A square's safety depends only on its two numbers, not on how big the board is above it: moves only ever shrink the numbers, so squares the queen could reach later are the same on a small board and a large one. It does depend on the starting square, though. On a 6 by 6 board the queen can start on the safe squares <code>(3, 5)</code> and <code>(5, 3)</code>, where the first player is lost against careful play. For board sizes 4 and 18, no starting square along the top row or the far-right column is safe, so the first player can always reach a safe square with the first move.</p>
+
+      <h2>Building the pairs without a board</h2>
+      <p>Write the pairs in order, smaller number first, and call the two rows of numbers <code>A</code> and <code>B</code>. The rule for building them is purely numerical. Take <code>A</code>&sub1; = 1 (starting after the pair <code>(0, 0)</code>), then <code>B</code>&sub1; = 2. Each next <code>A</code> number is the smallest positive integer not used yet in either row, and its <code>B</code> number is <code>A</code> plus its position number:</p>
+      <blockquote>
+        <code>n = 1, 2, 3, 4, 5, 6, &hellip;</code><br>
+        <code>A = 1, 3, 4, 6, 8, 9, &hellip;</code><br>
+        <code>B = 2, 5, 7, 10, 13, 15, &hellip;</code>
+      </blockquote>
+      <p>Taking the smallest unused positive integer is the <a class="wiki-term" data-wiki="Mex_(mathematics)" href="https://en.wikipedia.org/wiki/Mex_(mathematics)" target="_blank" rel="noopener">mex</a> of the numbers used so far. Because <code>B</code>&subn; = <code>A</code>&subn; + <code>n</code>, no <code>B</code> number can collide with an earlier one, and the greedy choice of <code>A</code> numbers fills every gap they leave: each positive integer appears exactly once, in <code>A</code> or in <code>B</code>, never in both and never missing from both. Both rows are strictly increasing, which is why safe squares on the board spread out along two widening paths instead of falling on a straight line.</p>
+
+      <h2>The golden ratio hides inside them</h2>
+      <p>There is a closed formula. Let <code>&phi; = (1 + &radic;5) / 2 &asymp; 1.618</code> be the <a class="wiki-term" data-wiki="Golden_ratio" href="https://en.wikipedia.org/wiki/Golden_ratio" target="_blank" rel="noopener">golden ratio</a>. Then <code>A</code>&subn; is <code>n</code> times <code>&phi;</code> rounded down, and <code>B</code>&subn; is <code>n</code> times <code>&phi;&sup2;</code> rounded down:</p>
+      <blockquote><code>A<sub>n</sub> = floor(n&phi;)</code> &nbsp;and&nbsp; <code>B<sub>n</sub> = floor(n&phi;&sup2;) = A<sub>n</sub> + n</code>, since <code>&phi;&sup2; = &phi; + 1</code>.</blockquote>
+      <p>The two rows are <a class="wiki-term" data-wiki="Beatty_sequence" href="https://en.wikipedia.org/wiki/Beatty_sequence" target="_blank" rel="noopener">Beatty sequences</a> for <code>&phi;</code> and <code>&phi;&sup2;</code>, whose reciprocals add to 1, and that is exactly why they share out the positive integers between them with no overlap and no gaps. A curiosity that comes from the same identity: <code>A</code>&subn; + <code>B</code>&subn; is itself an <code>A</code> number, namely <code>A</code> at position <code>B</code>&subn;. For example <code>8 + 13 = 21</code>, and the 13th <code>A</code> number is indeed 21.</p>
+
+      <h2>Two piles, and a computer that sometimes slips</h2>
+      <p>Read the queen's numbers as the sizes of two piles. Moving left takes counters from the first pile, moving down takes them from the second, and moving diagonally takes the same number from both &mdash; which is why the same game also goes by the name <a class="wiki-term" data-wiki="Wythoff%27s_game" href="https://en.wikipedia.org/wiki/Wythoff%27s_game" target="_blank" rel="noopener">Wythoff's game</a>, a take-away cousin of <a class="wiki-term" data-wiki="Nim" href="https://en.wikipedia.org/wiki/Nim" target="_blank" rel="noopener">Nim</a>. If both piles are the same size, the next player wins immediately by moving diagonally to <code>(0, 0)</code> &mdash; unless the queen is already there, when the game is over. Safe squares are exactly the pile pairs a careful player wants to leave behind.</p>
+      <p>When the computer can move to a safe square, it usually does. But about one reply in ten is a random move instead, even when a safe square &mdash; or the corner itself &mdash; was reachable. So the statements above hold only as statements about careful play: from an unsafe square, moving to a safe square wins against every possible reply, random or not, but from a safe starting square the first player is beaten only if the computer never slips, and here it sometimes does.</p>
+      <p>Winning moves are also not always unique. From <code>(2, 2)</code> the queen can move left to the safe square <code>(1, 2)</code>, down to the safe square <code>(2, 1)</code>, or diagonally straight to <code>(0, 0)</code> for an immediate win: one choice finishes at once, the others delay the same ending.</p>
+
+      <p class="tip">Try tracing the safe squares on paper &mdash; <code>(0, 0)</code>, then <code>(1, 2)</code> and <code>(2, 1)</code>, then the next pair that shares no row, column, or diagonal with them &mdash; and check your list against the difference between the numbers: the pairs in order have differences 0, 1, 2, 3, 4, 5, &hellip;</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/pythagoras/withoff.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="withoff-core.js"></script>
+<script src="withoff.js"></script>
+</body>
+</html>
