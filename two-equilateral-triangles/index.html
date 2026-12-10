@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two Equilateral Triangles &mdash; coolmaths</title>
+<meta name="description" content="Drag D along the base of an equilateral triangle while a second equilateral triangle is built on AD. Is CE really parallel to AB for every position of D?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/two-equilateral-triangles/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Two Equilateral Triangles">
+<meta property="og:description" content="Drag D along the base of an equilateral triangle while a second equilateral triangle is built on AD. Is CE really parallel to AB for every position of D?">
+<meta property="og:url" content="https://coolmaths.ai/two-equilateral-triangles/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 1rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .fill-abc { fill: var(--accent); fill-opacity: 0.13; stroke: none; }
+  #board .fill-ade { fill: var(--highlight); stroke: none; }
+  #board .tri-side { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+  #board .base-side { stroke-width: 3.5; }
+  #board .tri2-side { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+  #board .ce-line { fill: none; stroke: var(--good); stroke-width: 2.5; stroke-dasharray: 7 5; }
+  #board .ab-line { fill: none; stroke: var(--muted); stroke-width: 2.5; stroke-dasharray: 7 5; }
+  #board .hint-seg { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 4; }
+  #board .dot { fill: var(--ink); }
+  #board .e-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .hint-dot { fill: var(--accent); }
+  #board .premise-arc { fill: none; stroke: var(--muted); stroke-width: 2; }
+  #board .tri2-arc { stroke: var(--accent); }
+  #board .stmt-arc { fill: none; stroke: var(--good); stroke-width: 3; }
+  #board .hint-arc { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 4 3; }
+  #board .glabel {
+    fill: var(--text); font-family: var(--font); font-size: 18px;
+    font-weight: 600; pointer-events: none;
+  }
+  #board .hint-label { fill: var(--accent); }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { flex-wrap: wrap; gap: 0.5rem; }
+  .controls label.opt {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    font-size: 0.95rem; padding: 0.35rem 0.4rem; cursor: pointer;
+  }
+  .controls label.opt input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); }
+</style>
+</head>
+<body data-game="two-equilateral-triangles" data-kind="demo">
+<main id="main">
+  <h1>Two Equilateral Triangles</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#geometry">Geometry</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Two equal-sided triangles share the top corner A. Slide point D along the base and see whether the line from C to E stays parallel to the left side.<br>
+    <strong>How to play:</strong> Drag D, or focus it and use the arrow keys. Tick the boxes to show the given facts, the claim, or the hint, then press Check.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 430 300" role="group"
+         aria-label="Equilateral triangle ABC with point D sliding on BC; a second equilateral triangle ADE is built on AD, and the dashed line CE is parallel to AB"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="newBtn" type="button" class="primary" aria-label="Reset point D to its starting place">Reset picture</button>
+    <button id="checkBtn" type="button" aria-label="Check that CE is parallel to AB at the current position of D">Check CE ∥ AB</button>
+    <label class="opt"><input type="checkbox" id="premisesChk"> Show premises</label>
+    <label class="opt"><input type="checkbox" id="statementChk"> Show statement</label>
+    <label class="opt"><input type="checkbox" id="hintChk"> Show hint</label>
+    <label class="opt"><input type="checkbox" id="namesChk" checked> Show names</label>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Slide D from one end of the base to the other and the second triangle swings around like a door on the segment AD. Through all of that, the line joining C to the new corner E never tilts away from the left side AB — it stays exactly parallel to it. Here is why, with one honest exception at the very start of the slide.</p>
+
+      <h2>Two equilateral triangles at A</h2>
+      <p>Tick <em>premises</em> to shade the given facts. Triangle ABC is <a class="wiki-term" data-wiki="Equilateral_triangle" href="https://en.wikipedia.org/wiki/Equilateral_triangle" target="_blank" rel="noopener">equilateral</a>: every side has the same length and every angle is 60°. Point D is somewhere on BC, and ADE is a second equilateral triangle built on AD, with E on the same side of AD as C. That last condition matters: there are two points that would complete an equilateral triangle on AD, one on each side of the segment, and only the one on C's side keeps the conclusion true. The claim to prove is <code>CE ∥ AB</code>.</p>
+
+      <h2>Turn the whole picture by 60°</h2>
+      <p>The neat move is to stop thinking of ADE as a separate construction and instead <a class="wiki-term" data-wiki="Rotation_(geometry)" href="https://en.wikipedia.org/wiki/Rotation_(geometry)" target="_blank" rel="noopener">rotate</a> the figure about A by 60°, in the direction that carries B onto C (and AB onto AC). Watch what lands where:</p>
+      <blockquote>
+        <code>B ↦ C</code>, &nbsp;<code>C ↦ C′</code>, &nbsp;<code>D ↦ D′</code> on the segment CC′.
+      </blockquote>
+      <p>Because D started on BC, its image D′ lies on the image of BC, which is the segment from C (= B′) to C′. Also <code>AD′ = AD</code> (a rotation keeps lengths) and the angle <code>DAD′</code> is 60°, so triangle ADD′ is equilateral — which means <code>D′ = E</code>. Rotating AD by 60° is the only way to build the second equilateral triangle on the C side of AD, so the rotated copy and the built triangle are the same thing. Tick <em>hint</em> to see C′ and the renamed points: C is really B′, and E is really D′.</p>
+
+      <h2>Why CE is parallel to AB</h2>
+      <p>Now the conclusion falls out. Segment CC′ is the rotated image of BC, turned by 60°. The line AB is also obtained from BC by a turn of the same size in the opposite sense (line BC runs east–west; AB leans 60° from horizontal), so <code>CC′ ∥ AB</code>, and <code>CC′ = BC</code>. But E lies on CC′ — indeed <code>E</code> sits the same fraction <code>t</code> of the way from C to C′ that D sits from B to C — so the line CE <em>is</em> the line CC′, and therefore <code>CE ∥ AB</code>. Tick <em>statement</em> to compare the two dashed lines directly. The matching angles say the same thing: the angle at C between CA and CE is 60°, exactly the angle at A between AB and AC, and equal corresponding angles are what “<a class="wiki-term" data-wiki="Parallel_(geometry)" href="https://en.wikipedia.org/wiki/Parallel_(geometry)" target="_blank" rel="noopener">parallel</a>” means. As a bonus, the rotation gives the length for free: <code>CE = t · BC</code>, so CE grows in step with BD.</p>
+
+      <h2>The one position where CE vanishes</h2>
+      <p>This holds only when there is a line CE at all. Slide D all the way to B and E lands exactly on C, so C and E coincide and “the line through C and E” is undefined — the picture shows a warning there instead of a dashed line. For every other position of D on BC the claim is genuine, including the far end D = C, where E becomes C′ itself. The same argument also works if D is allowed anywhere on the whole line through B and C, not just between them; on this page D is kept between B and C, which is where the statement is usually made.</p>
+
+      <p class="tip">Try the far end first: at D = C, triangle ADE is AC C′, and the dashed line C C′ is visibly parallel to AB. Then slide D slowly back toward B and watch CE shrink to a point.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Outline/Geometry/TwoEquilateralTriangles.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="two-equilateral-triangles-core.js"></script>
+<script src="two-equilateral-triangles.js"></script>
+</body>
+</html>
