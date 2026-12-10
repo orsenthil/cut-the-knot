@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Angle Bisectors in Ellipse &mdash; coolmaths</title>
+<meta name="description" content="Two dots slide on an ellipse and the lines touching it at those dots meet at S. Will S always split the angle at each focus into two equal parts?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/angle-bisectors-in-ellpse/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Angle Bisectors in Ellipse">
+<meta property="og:description" content="Two dots slide on an ellipse and the lines touching it at those dots meet at S. Will S always split the angle at each focus into two equal parts?">
+<meta property="og:url" content="https://coolmaths.ai/angle-bisectors-in-ellpse/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The page's own layout and the objects it draws; colours come from site.css. */
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+    border-radius: 8px;
+  }
+  #board .ellipse { stroke: var(--ink); stroke-width: 2; fill: none; }
+  #board .rect-frame { stroke: var(--border-strong); stroke-width: 1.2; stroke-dasharray: 4 4; fill: none; }
+  #board .tangent { stroke: var(--bad); stroke-width: 2.4; fill: none; }
+  #board .focal-line { stroke: var(--ink); stroke-width: 1.6; fill: none; opacity: 0.8; }
+  #board .angle-arc { stroke: var(--accent); stroke-width: 2.2; fill: none; }
+  #board .hint-line { stroke: var(--good); stroke-width: 1.8; stroke-dasharray: 6 4; fill: none; }
+  #board .hint-circle { stroke: var(--good); stroke-width: 1.8; stroke-dasharray: 8 5; fill: none; opacity: 0.85; }
+  #board .hint-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.4; }
+  #board .s-dot { fill: var(--highlight); stroke: var(--ink); stroke-width: 1.4; }
+  #board .focus-dot { fill: var(--highlight); stroke: var(--ink); stroke-width: 1.4; }
+  #board .point-label {
+    fill: var(--text);
+    font-size: 0.95rem;
+    font-weight: 600;
+    pointer-events: none;
+  }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .corner-handle { fill: var(--muted); }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .stage-note {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 0.4rem 0 0;
+  }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="angle-bisectors-in-ellpse" data-kind="demo">
+<main id="main">
+  <h1>Angle Bisectors in Ellipse</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#curves">Curves</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This picture shows a hidden rule about an oval: where the two touching lines meet, the join from each of the two special dots inside makes two equal angles; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag the two large dots around the oval, or drag a corner dot to change its shape. Focus any dot and use the arrow keys (Shift for bigger steps), and use the buttons to show names, the equal-angle marks, or the extra hint lines.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="An ellipse with foci E and F and two points A and B on it. The tangents at A and B meet at S. Lines join each focus to A, B and S, with angle arcs at E and F showing the claimed equal angles. Four corner dots resize the ellipse and can be dragged or moved with the arrow keys."></svg>
+    <p class="stage-note">Red: the two touching lines. Dark: the joins from the foci E and F to A, B and S. Purple arcs: the two equal angles at each focus. The hint button adds the reflected points M and N and their circle.</p>
+    <p class="stage-note">Keyboard: Tab to a dot, then use the arrow keys (Shift makes a bigger step).</p>
+  </div>
+
+  <div class="controls">
+    <button id="namesBtn" type="button" aria-pressed="true">Show names</button>
+    <button id="statementBtn" type="button" aria-pressed="true">Show statement</button>
+    <button id="hintBtn" type="button" aria-pressed="false">Show hint</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Let <code>A</code> and <code>B</code> be two points on an <a class="wiki-term" data-wiki="Ellipse" href="https://en.wikipedia.org/wiki/Ellipse" target="_blank" rel="noopener">ellipse</a> with foci <code>E</code> and <code>F</code>, and let the tangents at <code>A</code> and <code>B</code> meet in <code>S</code>. Then the smaller angles <code>AES</code> and <code>SEB</code> are equal, and so are <code>AFS</code> and <code>SFB</code> at the other focus. The equal angles are the smaller angles between the rays, in the sense used below.</p>
+
+      <h2>When the touching lines meet</h2>
+      <p>For an ellipse <code>(x&minus;h)&sup2;/a&sup2; + (y&minus;k)&sup2;/b&sup2; = 1</code> with centre <code>(h, k)</code>, the <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangent</a> at a point <code>A</code> is
+      <code>(x&minus;h)(x<sub>A</sub>&minus;h)/a&sup2; + (y&minus;k)(y<sub>A</sub>&minus;k)/b&sup2; = 1</code>.
+      The two tangents have a meeting point <code>S</code> only in the ordinary case. This holds only when they are neither the same line nor parallel lines: if <code>A</code> and <code>B</code> come together they share one tangent, and if <code>B</code> is the point exactly opposite <code>A</code> through the centre, the two tangents are parallel and never meet. Drag the dots into either position and there is no <code>S</code> to join to the foci.</p>
+
+      <h2>Reflect one focus in each touching line</h2>
+      <p>Turn on <em>Show hint</em>. Reflect <code>F</code> in the tangent at <code>A</code> to get <code>M</code>, and in the tangent at <code>B</code> to get <code>N</code> — a <a class="wiki-term" data-wiki="Reflection_(mathematics)" href="https://en.wikipedia.org/wiki/Reflection_(mathematics)" target="_blank" rel="noopener">reflection</a> in a line. A ray from one focus bounces off the ellipse toward the other, so the touching line at <code>A</code> bisects the outside angle there; as a consequence, <code>M</code> lands on the ray from <code>E</code> through <code>A</code>, beyond <code>A</code>, and <code>N</code> lands on the ray from <code>E</code> through <code>B</code>, beyond <code>B</code>. Merely being on the same line would not be enough for the next step: the order <code>E&ndash;A&ndash;M</code> and <code>E&ndash;B&ndash;N</code> is what lets lengths add.</p>
+      <p>By the defining property of the ellipse, <code>EA + FA = EB + FB</code>, and both sums equal twice the longer half-axis. Reflection fixes every point of the mirror line, so <code>AM = AF</code> and <code>BN = BF</code>. Hence</p>
+      <blockquote><code>EM = EA + AM = EA + FA = EB + FB = EB + BN = EN</code>.</blockquote>
+      <p>So <code>M</code> and <code>N</code> lie on the <a class="wiki-term" data-wiki="Circle" href="https://en.wikipedia.org/wiki/Circle" target="_blank" rel="noopener">circle</a> centred at <code>E</code> drawn in green, and triangle <code>MEN</code> is isosceles.</p>
+
+      <h2>Why S is on the bisector line</h2>
+      <p>The tangent at <code>A</code> is the <a class="wiki-term" data-wiki="Perpendicular_bisector" href="https://en.wikipedia.org/wiki/Perpendicular_bisector" target="_blank" rel="noopener">perpendicular bisector</a> of <code>FM</code>, because reflecting <code>F</code> to <code>M</code> swaps the endpoints of that segment across the line. Likewise, the tangent at <code>B</code> is the perpendicular bisector of <code>FN</code>. Their meeting point <code>S</code> is therefore equidistant from <code>M</code>, <code>N</code> and <code>F</code>: it is the circumcentre of triangle <code>MFN</code> and lies on the perpendicular bisector of <code>MN</code>.</p>
+      <p>In the isosceles triangle <code>MEN</code>, the perpendicular bisector of the base <code>MN</code> passes through <code>E</code> and is the <a class="wiki-term" data-wiki="Angle_bisector" href="https://en.wikipedia.org/wiki/Angle_bisector" target="_blank" rel="noopener">angle bisector</a> line of angle <code>MEN</code>. Since the rays <code>EM</code> and <code>EN</code> are the rays <code>EA</code> and <code>EB</code>, that is the bisector line of angle <code>AEB</code>, and <code>S</code> lies on it. Reflecting <code>E</code> instead of <code>F</code> gives the same result at <code>F</code>: angles <code>AFS</code> and <code>SFB</code> are equal. If the ellipse is a circle, the two foci merge at the centre and the two statements become one.</p>
+      <p>One refinement matters. The line through a focus and <code>S</code> is always a bisector line, but the ray from the focus to <code>S</code> is not always the ray inside the angle. When <code>S</code> falls on the far side of <code>E</code> from the midpoint of <code>MN</code>, the ray <code>ES</code> continues the interior bisector backward, past <code>E</code>; the two equal smaller angles are then the supplements of the interior halves, and together they add to <code>360&deg; &minus; angle AEB</code> instead of <code>angle AEB</code>. The purple arcs still mark two equal angles — they just overlap outside the wedge in that case. The same refinement applies at <code>F</code>, with <code>E</code> reflected in the two tangents in place of <code>F</code>.</p>
+
+      <p class="tip">Turn on <em>Show hint</em> and drag <code>B</code> slowly toward the point opposite <code>A</code>: <code>S</code> races away, and at the exact opposite point the two touching lines are parallel and <code>S</code> vanishes. Nudge <code>B</code> the other way and <code>S</code> comes back from the opposite side.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/AngleBisectorsInEllipse.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="angle-bisectors-in-ellpse-core.js"></script>
+<script src="angle-bisectors-in-ellpse.js"></script>
+</body>
+</html>
