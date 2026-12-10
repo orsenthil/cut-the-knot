@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Angles In Cube &mdash; coolmaths</title>
+<meta name="description" content="Turn a cube and look at the joins hidden on its faces. Why do three face diagonals make 60° angles, and six edge midpoints a flat hexagon with 120° angles?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/angles-in-cube/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Angles In Cube">
+<meta property="og:description" content="Turn a cube and look at the joins hidden on its faces. Why do three face diagonals make 60° angles, and six edge midpoints a flat hexagon with 120° angles?">
+<meta property="og:url" content="https://coolmaths.ai/angles-in-cube/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The board scales with its viewBox; every colour is a site token. */
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.75rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #board .hint { margin: 0.5rem 0 0; font-size: 0.9rem; color: var(--muted); }
+
+  #board .cube-face {
+    fill: var(--muted); fill-opacity: 0.06;
+    stroke: var(--muted); stroke-opacity: 0.5; stroke-width: 1.2;
+  }
+  #board .cube-face.opaque { fill-opacity: 0.22; stroke-opacity: 0.7; }
+  #board .cube-edge { stroke: var(--muted); stroke-width: 1.3; stroke-opacity: 0.7; }
+  #board .cube-edge.back { stroke-dasharray: 4 4; stroke-opacity: 0.32; }
+  #board .seg {
+    fill: none; stroke-width: 3.4; stroke-linecap: round;
+  }
+  #board .seg-0, #board .seg-1 { stroke: var(--accent); }
+  #board .seg-2, #board .seg-3, #board .seg-4, #board .seg-5 { stroke: var(--good); }
+  #board .seg.back { stroke-dasharray: 6 4; stroke-width: 2.4; }
+  #board .angle-arc { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+  #board .point-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.2; }
+  #board .point-label {
+    fill: var(--text); font: 700 0.95rem var(--font); pointer-events: none;
+    paint-order: stroke; stroke: var(--stage); stroke-width: 4px;
+  }
+  #board .angle-label {
+    fill: var(--accent); font: 700 0.95rem var(--font); pointer-events: none;
+    paint-order: stroke; stroke: var(--stage); stroke-width: 4px;
+  }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls button[aria-pressed="true"] {
+    background: var(--accent-soft); border-color: var(--accent);
+  }
+</style>
+</head>
+<body data-game="angles-in-cube" data-kind="demo">
+<main id="main">
+  <h1>Angles In Cube</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture, not a game: it shows two special angles hidden inside a cube.<br>
+    <strong>How to play:</strong> Press 60° or 120° to choose the picture, then 2 segments or the larger button to show all the joins. Drag the cube or a numbered point to turn it, or use the arrow keys.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 460 380" role="group" tabindex="0"
+         aria-label="A turnable cube showing joins that make a 60 degree triangle or a 120 degree hexagon. Drag the picture or a numbered point to turn it; arrow keys work when the board or a point has focus."></svg>
+    <p class="hint">Drag the picture or a numbered point to turn the cube. On a keyboard: focus the board and use the arrow keys to turn and + and &minus; to zoom, or focus a numbered point and use the arrow keys.</p>
+  </div>
+
+  <div class="controls">
+    <button id="sixtyBtn" type="button" aria-pressed="false" aria-label="Show the 60 degree picture made from face diagonals">60° diagonals</button>
+    <button id="hundredBtn" type="button" aria-pressed="true" aria-label="Show the 120 degree picture made from edge midpoints">120° hexagon</button>
+    <button id="twoBtn" type="button" aria-pressed="true" aria-label="Show only the first two joins, meeting at the marked angle">2 segments</button>
+    <button id="allBtn" type="button" aria-pressed="false" aria-label="Show all 6 segments">6 segments</button>
+    <button id="transparentBtn" type="button" aria-pressed="true" aria-label="Turn the see-through cube solid, or the solid cube see-through">See-through cube</button>
+    <button id="resetBtn" type="button" class="primary" aria-label="Put the picture back to two segments in a see-through cube, facing the starting way">Reset</button>
+    <button id="turnLeft" type="button" aria-label="Turn the cube to the left">&larr; turn</button>
+    <button id="turnRight" type="button" aria-label="Turn the cube to the right">turn &rarr;</button>
+    <button id="tiltUp" type="button" aria-label="Tilt the cube upwards">&uarr; tilt</button>
+    <button id="tiltDown" type="button" aria-label="Tilt the cube downwards">&darr; tilt</button>
+    <button id="zoomIn" type="button" aria-label="Make the cube bigger">Zoom in</button>
+    <button id="zoomOut" type="button" aria-label="Make the cube smaller">Zoom out</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A <a class="wiki-term" data-wiki="Cube" href="https://en.wikipedia.org/wiki/Cube" target="_blank" rel="noopener">cube</a> hides two neat angles. Join three corners across its faces and you get 60°. Join the midpoints of six edges and you get a flat hexagon whose angles are 120°. Turning the cube changes how the joins look on the page, but never the true angles between them.</p>
+
+      <h2>Face diagonals make 60°</h2>
+      <p>Name the bottom corners A, B, C, D round the face and the top corners E, F, G, H, with each top corner directly above a bottom one. The angle between the bottom diagonal BD and the diagonal CH, which crosses a side face, is 60°. Drawing HF parallel to BD moves the question to the corners H, C and F — and that move is the whole trick. Three joins meet there: HF on the top face, CF on a side face and CH on another side face. Each one is the <a class="wiki-term" data-wiki="Diagonal" href="https://en.wikipedia.org/wiki/Diagonal" target="_blank" rel="noopener">diagonal</a> of a face, so for a cube of side 1 each has length <code>sqrt(2)</code>. The triangle HCF is therefore <a class="wiki-term" data-wiki="Equilateral_triangle" href="https://en.wikipedia.org/wiki/Equilateral_triangle" target="_blank" rel="noopener">equilateral</a>, and the angle at F between HF and CH is 60°.</p>
+      <p>The equilateral triangle is HCF, made from the three diagonals. It is not BCH: BC is a cube edge of length 1 and BH is a body diagonal of length <code>sqrt(3)</code>, so BCH has sides 1, <code>sqrt(2)</code> and <code>sqrt(3)</code>. With coordinates this is a <a class="wiki-term" data-wiki="Dot_product" href="https://en.wikipedia.org/wiki/Dot_product" target="_blank" rel="noopener">dot product</a>: at a corner where two diagonals meet, the two direction vectors have dot product 1 and each has length <code>sqrt(2)</code>, so <code>cos = 1/(sqrt(2) x sqrt(2)) = 1/2</code> and the angle is 60°. The drawn corners sit a hair outside the faces so the diagonals show clearly; the exact corners give exactly this angle.</p>
+
+      <h2>Edge midpoints make a flat hexagon</h2>
+      <p>Now take the <a class="wiki-term" data-wiki="Midpoint" href="https://en.wikipedia.org/wiki/Midpoint" target="_blank" rel="noopener">midpoint</a> of each of six edges, going round the cube so that each pair of neighbours shares a face: (0, &frac12;, 0), (&frac12;, 1, 0), (1, 1, &frac12;), (1, &frac12;, 1), (&frac12;, 0, 1) and (0, 0, &frac12;) in a unit cube. Join consecutive midpoints and every join has length <code>sqrt(2)/2</code>. K, L and M, three consecutive midpoints, are the points of the 120° question, with the angle at L.</p>
+      <p>All six points lie in one plane: each one satisfies <code>x - y - z = -&frac12;</code>. Flatness alone would not be enough to make a regular <a class="wiki-term" data-wiki="Hexagon" href="https://en.wikipedia.org/wiki/Hexagon" target="_blank" rel="noopener">hexagon</a> — equal sides matter too, and here every side is equal and every turn from one side to the next is the same 60°. A regular hexagon turns through 360° in six equal turns of 60°, so each inside angle is <code>180° - 60° = 120°</code>. The dot product agrees: the two joins at L point along <code>(-&frac12;, -&frac12;, 0)</code> and <code>(&frac12;, 0, &frac12;)</code>, whose dot product gives <code>cos = -&frac12;</code>, and <code>arccos(-&frac12;) = 120°</code>. Opposite points of the hexagon sit on opposite sides of the cube's centre, which is also the hexagon's centre.</p>
+
+      <h2>Why turning the cube cannot change the answers</h2>
+      <p>An <a class="wiki-term" data-wiki="Angle" href="https://en.wikipedia.org/wiki/Angle" target="_blank" rel="noopener">angle</a> between two joins is measured in space, from their lengths and the dot product of their directions. Turning the whole cube rotates every direction together, so lengths, dot products and angles all stay the same — only the flat picture foreshortens them. The same symmetry explains why all angles of each picture match: a suitable turn of the cube carries any corner of the triangle to any other, and carries the hexagon's points two steps round at a time, so no angle can be different from the others.</p>
+
+      <p class="tip">Press 6 segments, then keep pressing turn and tilt until the hexagon looks face-on and regular. Then switch to 60° and show all 3 segments: the triangle looks skinnier or fatter as you turn it, but its angles stay 60°.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/AnglesInCube120.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="angles-in-cube-core.js"></script>
+<script src="angles-in-cube.js"></script>
+</body>
+</html>
