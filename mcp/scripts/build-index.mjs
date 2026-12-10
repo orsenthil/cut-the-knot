@@ -1288,6 +1288,16 @@ const CORE_GLOBALS = {
   "weitzenbock/weitzenbock-core.js": ["WeitzenbockCore"],
   "wells-tessellation/wells-tessellation-core.js": ["WellsTessellationCore"],
   "withoff/withoff-core.js": ["WithoffCore"],
+  "wittenbauer/wittenbauer-core.js": ["WittenbauerCore"],
+  "wundt-block/wundt-block-core.js": ["WundtBlockCore"],
+  "wundt-illusion/wundt-illusion-core.js": ["WundtIllusionCore"],
+  "zaslavsky/zaslavsky-core.js": ["ZaslavskyCore"],
+  "zollner/zollner-core.js": ["ZollnerCore"],
+  "age-problem/age-problem-core.js": ["AgeProblemCore"],
+  "angle-bisectors-in-ellpse/angle-bisectors-in-ellpse-core.js": ["AngleBisectorsInEllpseCore"],
+  "angle-bisectors-in-ellpse-2/angle-bisectors-in-ellpse-2-core.js": ["AngleBisectorsInEllpse2Core"],
+  "angles-in-cube/angles-in-cube-core.js": ["AnglesInCubeCore"],
+  "apollonius-gasket/apollonius-gasket-core.js": ["ApolloniusGasketCore"],
 };
 
 const games = [];

@@ -1868,6 +1868,22 @@ const GAMES = {
   weitzenbock: (page) => dragFirstHandle(page),
   "wells-tessellation": (page) => dragFirstHandle(page),
   withoff: (page) => dragFirstHandle(page),
+  // Ten more ports.
+  wittenbauer: async (page) => {
+    await page.locator("#board .div-handle").first().focus();
+    await page.keyboard.press("ArrowDown");
+  },
+  "wundt-block": (page) => dragFirstHandle(page),
+  "wundt-illusion": (page) => dragFirstHandle(page),
+  zaslavsky: (page) => dragFirstHandle(page),
+  zollner: (page) => dragFirstHandle(page),
+  "age-problem": async (page) => {
+    await page.click('[data-nudge="a:1"]');
+  },
+  "angle-bisectors-in-ellpse": (page) => dragFirstHandle(page),
+  "angle-bisectors-in-ellpse-2": (page) => dragFirstHandle(page),
+  "angles-in-cube": (page) => dragFirstHandle(page),
+  "apollonius-gasket": (page) => dragFirstHandle(page),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */

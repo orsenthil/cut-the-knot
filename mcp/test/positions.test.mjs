@@ -19275,6 +19275,70 @@ check("withoff: the saved queen at (17, 7) on an 18 board is not cold and can mo
   check("withoff: a finished corner win names the result and last move", done.finished === true && done.result === "win" && done.queen.i === 0 && done.lastMove === "You moved diagonally down-left from (1, 1) to (0, 0)");
 }
 
+/* ------------------------- the Wittenbauer to Apollonius Gasket batch */
+
+check("wittenbauer: a convex quadrilateral away from the thirds, its centre off the balance point", read.wittenbauer?.kind === "convex" && read.wittenbauer.finished === false && read.wittenbauer.hasW === true && read.wittenbauer.claims.centreEqualsBarycenter === false && read.wittenbauer.claims.barycenterEqualsLamina === true && read.wittenbauer.centreBaryError > 1 && read.wittenbauer.distanceToThirds > 0.1 && read.wittenbauer.matchesSaved.centre === true);
+
+check("wundt-block: one drag leaves both strips congruent and the touching edges off a shared circle", read["wundt-block"]?.moves === 1 && read["wundt-block"].radius === 200 && read["wundt-block"].R === 640 && read["wundt-block"].D === 48 && read["wundt-block"].stepsPerArc === 213 && read["wundt-block"].congruent === true && read["wundt-block"].edgesShareCircle === false && Math.abs(read["wundt-block"].width - 393.74539) < 1e-5 && Math.abs(read["wundt-block"].exposedArcLength - 40.212386) < 1e-5);
+
+check("wundt-illusion: the opening picture, 26 spoke positions and a true gap of 80", read["wundt-illusion"]?.n === 25 && read["wundt-illusion"].diff === 80 && read["wundt-illusion"].spokePositions === 26 && read["wundt-illusion"].fanLines === 156 && read["wundt-illusion"].blueLinesEachBundle === 3 && read["wundt-illusion"].bandGap === 80 && read["wundt-illusion"].bundlesOverlap === false && read["wundt-illusion"].atOpeningSettings === true && read["wundt-illusion"].claims.everyStrokeIsOneSegment === true && read["wundt-illusion"].result === null);
+
+// Wundt Illusion: an odd diff rounds the true gap up, diff 0 overlaps, n counts n+1 positions.
+{
+  const odd = at("wundt-illusion", { n: 25, diff: 81 });
+  check("wundt-illusion: diff 81 really puts the bundle midlines 82 apart", odd.bandGap === 82 && odd.expectedGap === 82 && odd.spokePositions === 26 && odd.claims.everyStrokeIsOneSegment === true);
+  const overlap = at("wundt-illusion", { n: 49, diff: 0 });
+  check("wundt-illusion: diff 0 overlaps the bundles on the middle line at N=49", overlap.bundlesOverlap === true && overlap.bandGap === 0 && overlap.spokePositions === 50 && overlap.fanLines === 300);
+  const sparse = at("wundt-illusion", { n: 5, diff: 80 });
+  check("wundt-illusion: N=5 draws only 6 spoke positions", sparse.spokePositions === 6 && sparse.fanLines === 36 && sparse.bandGap === 80);
+}
+
+check("zaslavsky: the saved figure has X, Y and Z on one line", read.zaslavsky?.collinear === true && read.zaslavsky.missingPoints.length === 0 && read.zaslavsky.degenerateTriangle === false && Math.abs(read.zaslavsky.menelausProduct - 1) < 1e-6 && read.zaslavsky.A.x === 97 && read.zaslavsky.showExtras === false);
+
+check("zollner: at frame 9 the test line lies on a horizontal long line and all six long lines are parallel", read.zollner?.dir === "horizontal" && read.zollner.frame === 9 && read.zollner.stationaryCount === 6 && read.zollner.shortCount === 36 && read.zollner.probeParallel === true && read.zollner.probeCoincident === true && read.zollner.probeAngleDeg === 0 && read.zollner.allStationaryParallel === true);
+
+check("age-problem: a raised to 8, both lines overshoot by 1, targets 12 and 2 need 7 and 5", read["age-problem"]?.a === 8 && read["age-problem"].b === 5 && read["age-problem"].c === 12 && read["age-problem"].d === 2 && read["age-problem"].maxNum === 20 && read["age-problem"].solved === false && read["age-problem"].relations.sum === ">" && read["age-problem"].relations.diff === ">" && read["age-problem"].leftMinusTarget.sum === 1 && read["age-problem"].leftMinusTarget.diff === 1 && read["age-problem"].integerSolution?.a === 7 && read["age-problem"].integerSolution?.b === 5 && read["age-problem"].changeSharedNumbersBy?.a === -1 && read["age-problem"].changeSharedNumbersBy?.b === 0);
+{
+  const p = at("age-problem", { a: 7, b: 5, c: 12, d: 2, maxNum: 20 });
+  check("age-problem: 7 and 5 solve 12 and 2", p.solved === true && p.texts.sum === "7 + 5 = 12" && p.changeSharedNumbersBy?.a === 0 && p.changeSharedNumbersBy?.b === 0 && p.wholeNumberSolution?.a === 7 && p.wholeNumberSolution?.b === 5);
+  const impossible = at("age-problem", { a: 7, b: 5, c: 12, d: 3, maxNum: 20 });
+  check("age-problem: 12 and 3 have no integer pair (parity)", impossible.solved === false && impossible.targetsHaveIntegerSolution === false && impossible.integerSolution === null && impossible.wholeNumberSolution === null && impossible.changeSharedNumbersBy === null);
+}
+
+check("angle-bisectors-in-ellpse: the saved picture has S bisecting at both foci",
+  read["angle-bisectors-in-ellpse"]?.hasS === true &&
+  read["angle-bisectors-in-ellpse"].angleEdiff < 1e-6 &&
+  read["angle-bisectors-in-ellpse"].angleFdiff < 1e-6 &&
+  read["angle-bisectors-in-ellpse"].bisectsAtBothFoci === true &&
+  read["angle-bisectors-in-ellpse"].explored === true);
+
+// Angle Bisectors in Ellipse: antipodal A and B have parallel tangents, so no S.
+{
+  const anti = at("angle-bisectors-in-ellpse", {
+    V: [{ x: 120, y: 210 }, { x: 280, y: 210 }, { x: 280, y: 90 }, { x: 120, y: 90 }],
+    A: { x: 280, y: 150 }, B: { x: 120, y: 150 },
+    showNames: true, showStatement: true, showHint: false, explored: true,
+  });
+  check("angle-bisectors-in-ellpse: antipodal A and B have parallel tangents and no S",
+    anti.hasS === false && anti.S === null && anti.anglesAtE === null && anti.angleEdiff === null);
+}
+
+check("angle-bisectors-in-ellpse-2: ASE equals BSF at S on the saved ellipse", read["angle-bisectors-in-ellpse-2"]?.reading.hasMeetingPoint === true && read["angle-bisectors-in-ellpse-2"].reading.claims.statementEqual === true && read["angle-bisectors-in-ellpse-2"].reading.claims.swappedPairEqual === true && read["angle-bisectors-in-ellpse-2"].reading.claims.outerConfocal === true && read["angle-bisectors-in-ellpse-2"].reading.ellipse.a === 77 && read["angle-bisectors-in-ellpse-2"].reading.ellipse.b === 60 && Math.abs(read["angle-bisectors-in-ellpse-2"].reading.anglesDegrees.ASE - read["angle-bisectors-in-ellpse-2"].reading.anglesDegrees.BSF) < 1e-6);
+
+// Angle Bisectors In Ellipse 2: dragging keeps ASE = BSF; antipodal tangents lose S.
+{
+  const seen = runGameLogic("angle-bisectors-in-ellpse-2", "inspect", { a: 80, b: 60, angleADegrees: -135, angleBDegrees: -81.81818181818183 });
+  check("angle-bisectors-in-ellpse-2/inspect: ASE equals BSF and the outer ellipse is confocal", seen.claims.statementEqual === true && seen.claims.swappedPairEqual === true && seen.claims.outerThroughS === true && seen.claims.outerConfocal === true && Math.abs(seen.anglesDegrees.ASE - seen.anglesDegrees.BSF) < 1e-6 && seen.hasMeetingPoint === true);
+  const dragged = runGameLogic("angle-bisectors-in-ellpse-2", "drag_point", { a: 80, b: 60, angleADegrees: -135, angleBDegrees: -81.81818181818183, point: "A", to: [280, 150] });
+  check("angle-bisectors-in-ellpse-2/drag_point: A snaps to (280, 150) and ASE still equals BSF", dragged.movedPoint.x === 280 && dragged.movedPoint.y === 150 && dragged.centreBefore.x === 200 && dragged.centreAfter.x === 200 && dragged.reading.claims.statementEqual === true && dragged.reading.hasMeetingPoint === true);
+  const anti = at("angle-bisectors-in-ellpse-2", { view: { width: 400, height: 300 }, V: examples["angle-bisectors-in-ellpse-2"].state.V, P: [examples["angle-bisectors-in-ellpse-2"].state.P[0], { x: 400 - examples["angle-bisectors-in-ellpse-2"].state.P[0].x, y: 300 - examples["angle-bisectors-in-ellpse-2"].state.P[0].y }], names: true, statement: false, hint: false, explored: false });
+  check("angle-bisectors-in-ellpse-2: antipodal A and B give parallel tangents and no S", anti.reading.hasMeetingPoint === false && anti.reading.S === null && anti.reading.anglesDegrees.ASE === null && anti.reading.claims.valid === false);
+}
+
+check("angles-in-cube: the saved picture is the planar regular 120° hexagon, rebuilt exactly by the core", read["angles-in-cube"]?.picture === "hundredtwenty" && read["angles-in-cube"].reading.featuredAngleDeg === 120 && read["angles-in-cube"].reading.claims.hexagonRegular === true && read["angles-in-cube"].reading.claims.hexagonPlanar === true && read["angles-in-cube"].savedMatchesCore === true);
+
+check("apollonius-gasket: the default picture at depth 3 has 13 gap circles and an enclosing second Soddy circle", read["apollonius-gasket"]?.depth === 3 && read["apollonius-gasket"].generatedCount === 13 && read["apollonius-gasket"]?.perLevel?.join(",") === "1,3,9" && read["apollonius-gasket"].secondSoddyCircle?.encloses === true && read["apollonius-gasket"].hasTriangularGap === true);
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);
