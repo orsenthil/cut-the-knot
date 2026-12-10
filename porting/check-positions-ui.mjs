@@ -1857,6 +1857,17 @@ const GAMES = {
   "vecten-mesh": (page) => dragFirstHandle(page),
   "vecten-nikolin": (page) => dragFirstHandle(page),
   "vecten-points": (page) => dragFirstHandle(page),
+  // Ten more ports.
+  venn: (page) => dragFirstHandle(page),
+  viviani: (page) => dragFirstHandle(page),
+  "viviani-isosceles": (page) => dragFirstHandle(page),
+  "viviani-pww": (page) => dragFirstHandle(page),
+  vjecsner: (page) => dragFirstHandle(page),
+  watt: (page) => dragFirstHandle(page),
+  webster: (page) => dragFirstHandle(page),
+  weitzenbock: (page) => dragFirstHandle(page),
+  "wells-tessellation": (page) => dragFirstHandle(page),
+  withoff: (page) => dragFirstHandle(page),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */

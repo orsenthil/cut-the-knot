@@ -1278,6 +1278,16 @@ const CORE_GLOBALS = {
   "vecten-mesh/vecten-mesh-core.js": ["VectenMeshCore"],
   "vecten-nikolin/vecten-nikolin-core.js": ["VectenNikolinCore"],
   "vecten-points/vecten-points-core.js": ["VectenPointsCore"],
+  "venn/venn-core.js": ["VennCore"],
+  "viviani/viviani-core.js": ["VivianiCore"],
+  "viviani-isosceles/viviani-isosceles-core.js": ["VivianiIsoscelesCore"],
+  "viviani-pww/viviani-pww-core.js": ["VivianiPwwCore"],
+  "vjecsner/vjecsner-core.js": ["VjecsnerCore"],
+  "watt/watt-core.js": ["WattCore"],
+  "webster/webster-core.js": ["WebsterCore"],
+  "weitzenbock/weitzenbock-core.js": ["WeitzenbockCore"],
+  "wells-tessellation/wells-tessellation-core.js": ["WellsTessellationCore"],
+  "withoff/withoff-core.js": ["WithoffCore"],
 };
 
 const games = [];

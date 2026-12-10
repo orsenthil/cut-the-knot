@@ -19210,6 +19210,71 @@ check("vecten-points: outward squares, centres matching the core, lines concur",
   })());
 }
 
+/* ------------------------- the Venn to Corner the Lady batch */
+
+check("venn: the saved neutral red circle paints nothing and realises both patterns", read.venn?.count === 1 && read.venn.operation === "or" && read.venn.modes.red === "irr" && read.venn.circles.length === 1 && read.venn.circles[0].radius === 100 && read.venn.circles[0].centre.x === 204 && read.venn.patterns.maximum === 2 && read.venn.patterns.realisedCount === 2 && read.venn.patterns.allRealised === true && read.venn.summary.includes("Red neutral"));
+
+check("viviani: one drag inside, distances sum to the altitude", read.viviani?.moves === 1 && read.viviani.P.x === 348.75 && read.viviani.inside === true && Math.abs(read.viviani.sum - read.viviani.altitude) < 1e-9 && Math.abs(read.viviani.distances.toAB - 24.81793068761732) < 1e-9 && read.viviani.equalPairHolds === true && read.viviani.finished === true);
+
+// Viviani: at the centre each distance is a third of the altitude; outside,
+// the signed distances still sum to the altitude while the unsigned sum does not.
+{
+  const centre = at("viviani", { P: { x: 360, y: 185 }, showNames: true, showStatement: true, showHint: false, moves: 0, explored: false });
+  check("viviani: at the centre each distance is altitude/3", centre.inside === true && Math.abs(centre.distances.toBC - centre.altitude / 3) < 1e-9 && Math.abs(centre.sum - centre.altitude) < 1e-9 && centre.finished === false);
+  const outside = at("viviani", { P: { x: 520, y: 60 }, showNames: true, showStatement: true, showHint: true, moves: 1, explored: true });
+  check("viviani: outside, signed sum is the altitude but unsigned sum passes it", outside.inside === false && outside.sum > outside.altitude && Math.abs(outside.signedSum - outside.altitude) < 1e-9 && outside.signedDistances.toBC < 0 && outside.equalPairHolds === true);
+}
+
+check("viviani-isosceles: PS + PT equals BT' and every claim holds on the saved isosceles triangle", read["viviani-isosceles"]?.isosceles === true && read["viviani-isosceles"].onBase === true && read["viviani-isosceles"].P.x === 273 && read["viviani-isosceles"].sumEqualsAltitude === true && read["viviani-isosceles"].allClaimsHold === true && Math.abs(read["viviani-isosceles"].sum - read["viviani-isosceles"].altitudeBTp) < 1e-4);
+
+check("viviani-pww: the opening P is inside and the three distances add to the altitude", read["viviani-pww"]?.inside === true && Math.abs(read["viviani-pww"].sumDistances - read["viviani-pww"].altitude) < 1e-6 && Math.abs(read["viviani-pww"].sumSigned - read["viviani-pww"].altitude) < 1e-6 && read["viviani-pww"].matchesSaved.distances === true && read["viviani-pww"].matchesSaved.altitude === true);
+check("viviani-pww: the hint stack VL+LT+TS is the altitude, with TS, LU and LT matching the three distances", read["viviani-pww"]?.hint.stackedEqualsAltitude === true && read["viviani-pww"].hint.matchesDistances.TS_toPPa.holds === true && read["viviani-pww"].hint.matchesDistances.LU_toPPb.holds === true && read["viviani-pww"].hint.matchesDistances.LT_toPPc.holds === true && read["viviani-pww"].hint.matchesDistances.VL_toLU.holds === true);
+
+check("vjecsner: the opening picture saved by the page, gap 59.31 and not yet trisecting", read.vjecsner?.finished === false && read.vjecsner.trisects === false && Math.abs(read.vjecsner.gap - 59.309895) < 1e-3 && Math.abs(read.vjecsner.angleDeg - 103.069318) < 1e-3 && Math.abs(read.vjecsner.thirdDeg - 39.117075) < 1e-3 && read.vjecsner.valid === true && read.vjecsner.savedMatchesCore === true && read.vjecsner.reading.points.A.x === 46 && read.vjecsner.reading.between === true);
+
+// Vjecsner: the opening picture is 60.74 from meeting; the converged M trisects; A on B cannot be built.
+{
+  const opening = at("vjecsner", { A: { x: 45, y: 80 }, B: { x: 72, y: 192 }, M: { x: 288, y: 192 }, C: null, D: null, gap: null, finished: false, trisects: false, angleDeg: null, thirdDeg: null });
+  check("vjecsner: the opening picture has gap 60.74 and does not trisect", Math.abs(opening.reading.gap - 60.74033) < 1e-3 && opening.reading.finished === false && opening.reading.trisects === false && opening.reading.between === true && opening.reading.inside === true && Math.abs(opening.reading.anglesDegrees.ABC - 103.553764) < 1e-3);
+  const met = at("vjecsner", { A: { x: 45, y: 80 }, B: { x: 72, y: 192 }, M: { x: 207.851864, y: 192 } });
+  check("vjecsner: M on the converged meeting trisects 2 : 1", met.reading.finished === true && met.reading.trisects === true && met.reading.result === "done" && Math.abs(met.reading.ratioABDoverDBC - 2) < 1e-6 && Math.abs(met.reading.anglesDegrees.ABD - 2 * met.reading.anglesDegrees.DBC) < 1e-3);
+  const degenerate = at("vjecsner", { A: { x: 9, y: 9 }, B: { x: 9, y: 9 }, M: { x: 90, y: 90 } });
+  check("vjecsner: A on B is invalid, reason AB", degenerate.valid === false && degenerate.reading.valid === false && degenerate.reading.reason === "AB");
+}
+
+check("watt: the saved linkage has C at the midpoint of BD, rods 176, 120 and 180, and is not at the symmetric waist", read.watt?.fraction === 0.5 && read.watt.rods.AB === 176 && read.watt.rods.BD === 120 && read.watt.rods.DE === 180 && read.watt.coreRods.BC === 60 && read.watt.cOnMiddleRodAtFraction === true && read.watt.atSymmetricWaist === false);
+
+check("webster: two equal states at 22 of 23 and no divisor fits", read.webster?.seats === 23 && read.webster.populations.join(",") === "86,270,86" && read.webster.divisor === 19.17 && read.webster.roundedTotal === 22 && read.webster.exact === false && read.webster.divisorIntervalExists === false && read.webster.fittingHundredthDivisor === null && read.webster.savedRoundedMatchesCore === true && read.webster.allocation.join(",") === "5,14,4");
+
+// Webster: the default country fits at 19.11, a tie jumps over the seat
+// count, and a narrow interval may contain no hundredth to dial.
+{
+  const fitted = at("webster", { seats: 23, states: 3, populations: [85, 270, 86], divisor: 19.11, rounded: [4, 14, 5], roundedTotal: 23 });
+  check("webster: divisor 19.11 gives 4, 14, 5 and fills 23 seats", fitted.exact === true && fitted.done === true && fitted.allocation.join(",") === "4,14,5" && fitted.fittingHundredthDivisor === 19.11);
+
+  const tie = at("webster", { seats: 1, populations: [1, 1], divisor: 2 });
+  check("webster: two equal states and one seat have no fitting divisor", tie.exact === false && tie.divisorIntervalExists === false && tie.divisorInterval.low === 2 && tie.divisorInterval.high === 2 && tie.fittingHundredthDivisor === null);
+
+  const narrow = at("webster", { seats: 38, states: 3, populations: [19, 35, 18], divisor: 1.89 });
+  check("webster: a fitting interval between hundredths cannot be dialled", narrow.divisorIntervalExists === true && narrow.fittingHundredthDivisor === null && narrow.totals.rounded === 39 && narrow.allocation.join(",") === "10,18,10");
+}
+
+check("weitzenbock: the saved triangle has AB = 97, no angle over 120°, and the Weitzenböck gap is positive", read.weitzenbock?.A.x === 153 && read.weitzenbock.B.x === 250 && Math.abs(read.weitzenbock.C.y - 96.6987) < 1e-4 && read.weitzenbock.sides.c === 97 && read.weitzenbock.moreThan120 === false && read.weitzenbock.fermatPoint !== null && read.weitzenbock.gap > 0 && read.weitzenbock.claimsHold === true);
+
+check("wells-tessellation: the saved 4-layer rhombus is flexed, not square, with 81 copies and a two-rhombus-area gap per cell", read["wells-tessellation"]?.layers === 4 && read["wells-tessellation"].colorMode === "one" && read["wells-tessellation"].width === 640 && read["wells-tessellation"].height === 460 && read["wells-tessellation"].B.x === 353 && read["wells-tessellation"].isRhombus === true && read["wells-tessellation"].isSquare === false && read["wells-tessellation"].finished === false && read["wells-tessellation"].result === null && read["wells-tessellation"].copiesDrawn === 81 && read["wells-tessellation"].copiesExpected === 81 && Math.abs(read["wells-tessellation"].side - 62.76973) < 1e-6 && Math.abs(read["wells-tessellation"].angleAtA - 142.79911) < 1e-6 && Math.abs(read["wells-tessellation"].angleAtB - 37.20089) < 1e-6 && read["wells-tessellation"].reading.lattice.copyCountMatches === true && read["wells-tessellation"].reading.areas.gapIsTwoRhombusAreas === true && read["wells-tessellation"].reading.areas.gapInRhombusAreas === 2);
+
+check("withoff: the saved queen at (17, 7) on an 18 board is not cold and can move west to the cold square (4, 7)", read.withoff?.finished === false && read.withoff.boardSize === 18 && read.withoff.queen.i === 17 && read.withoff.queen.j === 7 && read.withoff.turn === "you" && read.withoff.cold === false && read.withoff.movesSoFar === 0 && read.withoff.movesToColdSquare.length === 1 && read.withoff.movesToColdSquare[0].i === 4 && read.withoff.movesToColdSquare[0].j === 7 && read.withoff.movesToColdSquare[0].kind === "west" && read.withoff.youCanWinFromHere === true);
+
+// Corner the Lady (Wythoff): (3, 5) is cold; from (5, 5) the goal is the corner.
+{
+  const coldSquare = at("withoff", { n: 18, i: 3, j: 5, turn: "you", winner: null, over: false, moves: 0, history: [], last: null });
+  check("withoff: (3, 5) is cold, so the player to move loses against perfect play", coldSquare.cold === true && coldSquare.youCanWinFromHere === false && coldSquare.movesToColdSquare.length === 0 && coldSquare.computerGoalMove === null);
+  const computerTurn = at("withoff", { n: 18, i: 5, j: 5, turn: "computer", winner: null, over: false, moves: 0, history: [], last: null });
+  check("withoff: on the computer's turn at (5, 5) its goal move is diagonally to the corner", computerTurn.computerGoalMove.i === 0 && computerTurn.computerGoalMove.j === 0 && computerTurn.computerGoalMove.kind === "diagonal" && computerTurn.computerGoalMove.k === 0 && computerTurn.youCanWinFromHere === false);
+  const done = at("withoff", { n: 18, i: 0, j: 0, turn: "over", winner: "you", over: true, moves: 1, history: [], last: { by: "you", from: { i: 1, j: 1 }, to: { i: 0, j: 0 }, kind: "diagonal", distance: 1, mode: null } });
+  check("withoff: a finished corner win names the result and last move", done.finished === true && done.result === "win" && done.queen.i === 0 && done.lastMove === "You moved diagonally down-left from (1, 1) to (0, 0)");
+}
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);
