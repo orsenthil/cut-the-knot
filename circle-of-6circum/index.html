@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Circle of Six Circumcenters &mdash; coolmaths</title>
+<meta name="description" content="Cut a triangle by its medians into six small triangles. Will their six circumcenters always lie on one circle?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/circle-of-6circum/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Circle of Six Circumcenters">
+<meta property="og:description" content="Cut a triangle by its medians into six small triangles. Will their six circumcenters always lie on one circle?">
+<meta property="og:url" content="https://coolmaths.ai/circle-of-6circum/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.5rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  .tri-fill { fill: var(--accent-soft); stroke: var(--ink); stroke-width: 2; }
+  .ext-line { stroke: var(--muted); stroke-width: 1.2; }
+  .median-line { stroke: var(--accent); stroke-width: 1.4; }
+  .main-circle { fill: none; stroke: var(--good); stroke-width: 2.5; }
+  .extra-circle { fill: none; stroke-width: 1.2; stroke-dasharray: 5 4; }
+  .extra-po { stroke: var(--accent); }
+  .extra-qo { stroke: var(--bad); }
+  .bis-line { stroke-width: 1.4; }
+  .bis-s { stroke: var(--accent); }
+  .bis-d { stroke: var(--bad); stroke-dasharray: 6 4; }
+  .diag-line { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 4; }
+  .diag-seg { stroke: var(--good); stroke-width: 2.4; }
+  .sym-line { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 8 4; }
+  .tri-seg { stroke-width: 2.2; }
+  .tri-po { stroke: var(--accent); }
+  .tri-qo { stroke: var(--bad); }
+  .hex-seg { stroke: var(--muted); stroke-width: 2; }
+  .hex-seg.hex-hot { stroke: var(--highlight); stroke-width: 4; }
+  .trapezoid { fill: var(--highlight); fill-opacity: 0.35; stroke: var(--ink); stroke-width: 2.5; }
+  .homothety-line { stroke: var(--muted); stroke-width: 1.6; }
+  .cc-dot { stroke: var(--stage); stroke-width: 1.2; }
+  .cc-po { fill: var(--accent); }
+  .cc-qo { fill: var(--bad); }
+  .g-dot { fill: var(--stage); stroke: var(--ink); stroke-width: 2; }
+  .centre-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  .s-dot { fill: var(--accent); }
+  .d-dot { fill: var(--bad); }
+  .circum-s { fill: var(--accent); stroke: var(--stage); stroke-width: 1.5; }
+  .circum-d { fill: var(--bad); stroke: var(--stage); stroke-width: 1.5; }
+  .pivot-dot { fill: var(--highlight); stroke: var(--ink); stroke-width: 1.5; }
+  .pt-label {
+    fill: var(--text);
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 600;
+    pointer-events: none;
+  }
+  .geom-handle {
+    fill: var(--accent);
+    stroke: var(--stage);
+    stroke-width: 2.5;
+    cursor: grab;
+  }
+  .geom-handle.m-handle { fill: var(--good); }
+  .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .control-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem 1rem;
+  }
+  .control-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+  .slider-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.8rem;
+    margin-top: 0.6rem;
+    font-size: 0.92rem;
+  }
+  .slider-row input[type="range"] { flex: 1 1 10rem; min-width: 8rem; }
+</style>
+</head>
+<body data-game="circle-of-6circum" data-kind="demo">
+<main id="main">
+  <h1>Circle of Six Circumcenters</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag the corners of a triangle and watch six dots always stay on one circle.<br>
+    <strong>How to play:</strong> Drag A, B or C, or drag an M point to slide all three M points together. Focus a point and press the arrow keys to move it, and tick the boxes to show more lines.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Triangle ABC with medians meeting at G, points MA MB MC on the medians, the six circumcenters of the small triangles, and the circle through them"></svg>
+  </div>
+
+  <div class="controls">
+    <div class="control-row">
+      <label><input id="namesCheck" type="checkbox"> Show names</label>
+      <label><input id="circleCheck" type="checkbox"> Circle</label>
+      <label><input id="hexagonCheck" type="checkbox"> Hexagon</label>
+      <label><input id="bisectorsCheck" type="checkbox"> Bisectors</label>
+      <button id="pairBtn" type="button" aria-label="Highlight the next pair of opposite sides of the hexagon">++</button>
+      <label><input id="trianglesCheck" type="checkbox"> Triangles</label>
+      <label><input id="moreCirclesCheck" type="checkbox"> More circles</label>
+      <label><input id="diagonalsCheck" type="checkbox"> Diagonals</label>
+      <label><input id="symAxesCheck" type="checkbox"> Symmetry axes</label>
+      <label><input id="circumCheck" type="checkbox"> Circumcenters</label>
+      <label><input id="homothetyCheck" type="checkbox"> Homothety</label>
+      <button id="resetBtn" type="button" class="primary">Reset picture</button>
+    </div>
+    <div class="slider-row">
+      <label for="uRange">Slide the M points</label>
+      <input id="uRange" type="range" min="-150" max="200" step="1" value="50"
+             aria-label="Slide all three M points along their medians">
+    </div>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A triangle cut by its medians falls into six small triangles. Their six
+      circumcenters look scattered, yet they always lie on a single circle &mdash;
+      even while you slide the picture around. The catch is in the conditions:
+      the middle point must be the <a class="wiki-term" data-wiki="Centroid" href="https://en.wikipedia.org/wiki/Centroid" target="_blank" rel="noopener">centroid</a>,
+      and the three M points must always move together.</p>
+
+      <h2>Six small triangles, six circumcenters</h2>
+      <p>Draw the three <a class="wiki-term" data-wiki="Median_(geometry)" href="https://en.wikipedia.org/wiki/Median_(geometry)" target="_blank" rel="noopener">medians</a> of triangle <code>ABC</code>. They meet at the centroid <code>G</code>, and with the side midpoints <code>MA</code>, <code>MB</code>, <code>MC</code> they make six small triangles:
+      <code>A MB G</code>, <code>MB C G</code>, <code>C MA G</code>, <code>MA B G</code>, <code>B MC G</code> and <code>MC A G</code>.
+      The <a class="wiki-term" data-wiki="Circumcenter" href="https://en.wikipedia.org/wiki/Circumcenter" target="_blank" rel="noopener">circumcenter</a> of a triangle is the point equally far from its three corners. Each of the six small triangles has such a point, and the claim is that all six points lie on one circle.</p>
+
+      <h2>Slide the M points together</h2>
+      <p>Keep <code>G</code> fixed and let each M point slide along its own median: <code>Mk = G + u (G − Vk)</code>. The side midpoints are the case <code>u = 1/2</code>. Every value of the common slide <code>u</code> gives a
+      <a class="wiki-term" data-wiki="Homothety" href="https://en.wikipedia.org/wiki/Homothety" target="_blank" rel="noopener">homothetic</a> copy of the starting M triangle, centred at <code>G</code>, and the six circumcenters stay concyclic for every value &mdash; with one honest exception: at <code>u = 0</code> all three M points sit on top of <code>G</code>, the small triangles collapse to segments, and there is nothing whose circumcenter can be taken. A flat triangle has the same problem for every slide.</p>
+      <p>One slide value is special. At <code>u = 1</code> we get <code>GMA = AG</code>, and because the three medians share the same slide, <code>GMB = BG</code> and <code>GMC = CG</code> at the same moment. The six small triangles are then all congruent, the trapezoids below become rectangles, and the circle is centred at <code>G</code> itself. At the other end, <code>u = −1</code> puts each M point on its own vertex, and the six circumcenters merge in pairs into the three corners of the triangle called <code>S</code> below, each corner visited twice.</p>
+
+      <h2>Perpendicular bisectors, trapezoids, and the circle</h2>
+      <p>A circumcenter of a small triangle lies where two
+      <a class="wiki-term" data-wiki="Perpendicular_bisector" href="https://en.wikipedia.org/wiki/Perpendicular_bisector" target="_blank" rel="noopener">perpendicular bisectors</a> cross: one bisector of a segment <code>G</code> to a vertex, which never moves, and one bisector of a segment from <code>G</code> to an M point, which slides. The three still bisectors form a fixed triangle <code>S</code>, and the three sliding bisectors form a second triangle <code>D</code>, a homothetic copy of <code>S</code> whose size grows in proportion to <code>|u|</code>. Each circumcenter is a meeting point of one side of <code>S</code> with one side of <code>D</code>, so as you drag, the six points glide along the sides of <code>S</code>, two on each side &mdash; tick <em>Bisectors</em> to see the six lines.</p>
+      <p>Join the six circumcenters in hexagon order. Opposite sides are parallel, because each pair is perpendicular to the same median. The two sides of an opposite pair, joined by the matching sides of the two circumcenter triangles, make a
+      <a class="wiki-term" data-wiki="Trapezoid" href="https://en.wikipedia.org/wiki/Trapezoid" target="_blank" rel="noopener">trapezoid</a> whose legs are equal: the two circumcenter triangles are congruent, so their corresponding sides match. A hexagon whose opposite sides are parallel is cyclic exactly when those three trapezoids are isosceles &mdash; and here they are isosceles for every slide value, so the six points lie on a circle. Press <code>++</code> to highlight the three trapezoid pairs one at a time. The centre of that circle is not fixed: it travels along the line through <code>G</code> and the circumcenter of <code>S</code> as the slide changes.</p>
+      <p>Both of the conditions really are needed. Replace <code>G</code> by any other middle point, keeping the M points at the side midpoints, and the six circumcenters are no longer concyclic. Move just one M point on its own and the circle breaks too.</p>
+
+      <h2>Two points that refuse to move</h2>
+      <p>Turn on <em>More circles</em>. Besides the main circle you get six dashed circles, each through two circumcenters of one triangle, the two matching circumcenters of the other, and the corner of <code>S</code> where their sides meet. The three dashed circles of one family all pass through a single extra point, and likewise for the other family &mdash; and those two pivot points do not move at all while you slide. They are the two
+      <a class="wiki-term" data-wiki="Brocard_points" href="https://en.wikipedia.org/wiki/Brocard_points" target="_blank" rel="noopener">Brocard points</a> of triangle <code>S</code>. <code>G</code> turns out to be the
+      <a class="wiki-term" data-wiki="Symmedian_point" href="https://en.wikipedia.org/wiki/Symmedian_point" target="_blank" rel="noopener">Lemoine point</a> of <code>S</code>, and the line through <code>G</code> and the circumcenter of <code>S</code> &mdash; the same line the circle's centre travels along &mdash; is the perpendicular bisector of the segment joining the two Brocard points.</p>
+
+      <p class="tip">Slide the M points slowly to the exceptional position <code>u = 1</code> and watch the trapezoids straighten into rectangles. Then slide all the way to <code>u = −1</code>: where has the circle gone, and why is it now the circumcircle of <code>S</code>?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/SixCircum.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="circle-of-6circum-core.js"></script>
+<script src="circle-of-6circum.js"></script>
+</body>
+</html>
