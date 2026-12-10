@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ellipser &mdash; coolmaths</title>
+<meta name="description" content="A rod slides with its ends on two crossing tracks. What curve does the pink point on the rod draw, and what happens when you move the point?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/ellipser/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Ellipser">
+<meta property="og:description" content="A rod slides with its ends on two crossing tracks. What curve does the pink point on the rod draw, and what happens when you move the point?">
+<meta property="og:url" content="https://coolmaths.ai/ellipser/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The page's own layout and the objects it draws; colours come from site.css. */
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+    border-radius: 8px;
+  }
+  #board .track { stroke: var(--muted); stroke-width: 2; fill: none; }
+  #board .corner-mark { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+  #board .centre-dot { fill: var(--ink); }
+  #board .ladder { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+  #board .ideal-guide { stroke: var(--good); stroke-width: 2; stroke-dasharray: 7 5; fill: none; }
+  #board .trail { stroke: #c2187a; stroke-width: 2.6; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  #board .point-label {
+    fill: var(--text);
+    font-size: 1rem;
+    font-weight: 700;
+    pointer-events: none;
+  }
+  #board .geom-handle { cursor: grab; }
+  #board .handle-A, #board .handle-B { fill: var(--accent); stroke: var(--stage); stroke-width: 2; }
+  #board .handle-P { fill: #c2187a; stroke: var(--stage); stroke-width: 2; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  #board .eye-white { fill: #ffffff; stroke: var(--ink); stroke-width: 1.4; }
+  #board .eye-iris { fill: var(--accent); }
+  #board .eye-pupil { fill: var(--ink); }
+  #board .eye-lid { fill: var(--muted); opacity: 0.45; }
+  .stage-note {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 0.4rem 0 0;
+  }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="ellipser" data-kind="demo">
+<main id="main">
+  <h1>Ellipser</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#curves">Curves</a><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> A rod slides with one end on each of two crossing tracks, and a pink point on the rod draws a curve; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag an end along its track to slide the rod and trace the curve, or drag the pink point along the rod to change the curve. Focus any dot and use the arrow keys (Shift for bigger steps).
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 350" role="group"
+         aria-label="A sliding rod. End A slides on the sideways track and end B on the up-and-down track through the centre. The pink drawing point P sits on the rod and leaves a pink trail as the rod slides. Three pairs of eyes follow the pointer over the board."></svg>
+    <p class="stage-note">Purple: the rod, its ends on the crossing tracks. Pink: the drawing point and the line it leaves. The three pairs of eyes watch your pointer, and open fully just after you finish moving the pink point.</p>
+    <p class="stage-note">Keyboard: Tab to a dot, then use the arrow keys (Shift makes a bigger step). The arrow keys that leave a dot&rsquo;s track do nothing.</p>
+  </div>
+
+  <div class="controls">
+    <button id="clearBtn" type="button">Clear trail</button>
+    <button id="guideBtn" type="button" aria-pressed="false">Show ellipse guide</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A rod slides so that one end stays on a sideways track and the other on an up-and-down track, the two crossing at the centre. A point fixed on the rod is carried round a curve every time the rod slides, and the surprise is that the curve is always an <a class="wiki-term" data-wiki="Ellipse" href="https://en.wikipedia.org/wiki/Ellipse" target="_blank" rel="noopener">ellipse</a> — a special one when the point is in the middle of the rod. This kind of sliding rod is an old drawing tool, a trammel.</p>
+
+      <h2>Why the point runs round an ellipse</h2>
+      <p>Put the centre at <code>(0, 0)</code>. Let the sideways end be <code>A = (a, 0)</code> and the up-and-down end be <code>B = (0, b)</code>. The rod has a fixed length <code>L</code>, so</p>
+      <blockquote><code>a&sup2; + b&sup2; = L&sup2;</code>.</blockquote>
+      <p>Now let the drawing point <code>P</code> be a distance <code>d<sub>0</sub></code> from <code>A</code> and <code>d<sub>1</sub></code> from <code>B</code>, with <code>d<sub>0</sub> + d<sub>1</sub> = L</code>. On the rod, <code>P</code> is the fraction <code>d<sub>0</sub>/L</code> of the way from <code>A</code> to <code>B</code>, so its coordinates are</p>
+      <blockquote><code>P = ( (d<sub>1</sub>/L) a, &nbsp; (d<sub>0</sub>/L) b )</code>.</blockquote>
+      <p>Divide the squares by the squares of the two distances and add:</p>
+      <blockquote><code>x&sup2;/d<sub>1</sub>&sup2; + y&sup2;/d<sub>0</sub>&sup2; = (a&sup2; + b&sup2;)/L&sup2; = 1</code>.</blockquote>
+      <p>That is the equation of an ellipse. Read it carefully, because the two distances swap sides: the half-axis along <code>A</code>&rsquo;s track (sideways here) has length <code>d<sub>1</sub></code>, the distance from <code>P</code> to the far end <code>B</code>, and the half-axis along <code>B</code>&rsquo;s track has length <code>d<sub>0</sub></code>. The status line under the board reports exactly those two numbers. The <a class="wiki-term" data-wiki="Focus_(geometry)" href="https://en.wikipedia.org/wiki/Focus_(geometry)" target="_blank" rel="noopener">foci</a> of the curve lie on the longer axis, at distance <code>|d<sub>1</sub> &minus; d<sub>0</sub>|</code> from the centre, so moving <code>P</code> along the rod moves the foci as well as stretching the curve.</p>
+
+      <h2>The circle in the middle, and when there is no curve</h2>
+      <p>When <code>P</code> is the midpoint of the rod, <code>d<sub>0</sub> = d<sub>1</sub> = L/2</code>, the equation above becomes <code>x&sup2; + y&sup2; = (L/2)&sup2;</code>: a <a class="wiki-term" data-wiki="Circle" href="https://en.wikipedia.org/wiki/Circle" target="_blank" rel="noopener">circle</a>. That is the familiar fact that the midpoint of the hypotenuse of a right-angled triangle stays the same distance from the right angle — here the right angle is at the centre, the hypotenuse is the rod, and half the hypotenuse is the radius.</p>
+      <p>This holds only when <code>P</code> lies strictly between the two ends and each end stays on its own track. Slide <code>P</code> all the way to <code>A</code> and it simply runs back and forth along the sideways track; slide it to <code>B</code> and it runs along the other track. In either case there is no curve — just a segment walked to and fro. The same warning applies if both ends were ever on the same track: then the whole rod lies along that track and <code>P</code> never leaves the line. Ends on their own tracks, and <code>P</code> strictly between them, is exactly the case the equation above describes.</p>
+
+      <h2>Skew tracks, and a point off the rod</h2>
+      <p>The tracks do not have to be at right angles. This holds when the two tracks are straight lines that meet, at any angle: the point still runs round an ellipse, now tilted, whose axes are no longer along the tracks. The reason is that as the rod turns, every point fixed to it can be written as a fixed combination of the rod&rsquo;s direction and the direction turned through a quarter turn — in symbols, <code>alpha&middot;(cos t, sin t) + beta&middot;(&minus;sin t, cos t)</code> — and a fixed linear change applied to the unit circle always gives an ellipse.</p>
+      <p>For the same reason the point need not be on the rod at all. Fix a point anywhere relative to the rod — the third corner of a fixed triangle built on the rod will do — and it is still such a combination, so it still traces an ellipse as the ends slide. Drawing ellipses this way, with the point off the pins, is credited to Frans van Schooten in the seventeenth century.</p>
+
+      <h2>Whole units on the board</h2>
+      <p>The picture places its dots on whole units, so what you see is the perfect geometry rounded to the nearest unit. The rod starts a little under its true length (about 115.6 units for a 116-unit rod), and as the rod slides step by step the drawing point stays within about a unit of the ideal ellipse — the quantity <code>x&sup2;/d<sub>1</sub>&sup2; + y&sup2;/d<sub>0</sub>&sup2;</code> stays within a tenth of 1, and much closer for the midpoint circle. Turning on <em>Show ellipse guide</em> draws the ideal curve for the current position of <code>P</code>, so you can judge the trail against it.</p>
+
+      <p class="tip">Drag <code>P</code> about a quarter of the way along the rod from <code>A</code>, turn on the guide, and slide <code>A</code> right across its track and back: the pink trail should hug the dashed ellipse, wider than it is tall. Then drag <code>P</code> back to the middle and slide again to watch the ellipse fatten into the circle.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/pythagoras/ellipse.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="ellipser-core.js"></script>
+<script src="ellipser.js"></script>
+</body>
+</html>
