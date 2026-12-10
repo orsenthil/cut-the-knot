@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cos Lattice &mdash; coolmaths</title>
+<meta name="description" content="Drag a triangle and watch two lattices repeat it: a square grid stepped along one side, and squares on the other two sides. Why does the middle parallelogram hold exactly the correction term in the law of cosines?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/cos-lattice/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Cos Lattice">
+<meta property="og:description" content="Drag a triangle and watch two lattices repeat it: a square grid stepped along one side, and squares on the other two sides. Why does the middle parallelogram hold exactly the correction term in the law of cosines?">
+<meta property="og:url" content="https://coolmaths.ai/cos-lattice/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 46rem; margin: 0 auto; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .lattice-piece { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-linejoin: round; }
+  #board .central-ac { fill: var(--accent); fill-opacity: 0.28; stroke: var(--ink); stroke-width: 2.2; }
+  #board .central-par { fill: var(--highlight); fill-opacity: 0.5; stroke: var(--ink); stroke-width: 2.2; }
+  #board .central-bc { fill: var(--good); fill-opacity: 0.24; stroke: var(--ink); stroke-width: 2.2; }
+  #board .square-ab { fill: var(--accent); fill-opacity: 0.16; stroke: var(--accent); stroke-width: 2.6; stroke-linejoin: round; }
+  #board .grid-line { fill: none; stroke: var(--accent); stroke-width: 1.2; opacity: 0.45; }
+  #board .side { fill: none; stroke: var(--ink); stroke-width: 2.6; }
+  #board .centre-square { fill: none; stroke: var(--good); stroke-width: 2; stroke-linejoin: round; }
+  #board .centre-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .point-name { fill: var(--text); font-size: 17px; font-weight: 650; pointer-events: none; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 5; }
+  #readout {
+    margin: 0.4rem 0 0; text-align: center; font-size: 0.9rem;
+    font-variant-numeric: tabular-nums; overflow-wrap: anywhere; color: var(--text);
+  }
+  .controls { flex-wrap: wrap; gap: 0.6rem; }
+  .mode-choice { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.95rem; }
+</style>
+</head>
+<body data-game="cos-lattice" data-kind="demo">
+<main id="main">
+  <h1>Cos Lattice</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#area">Area</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This picture shows how the third side of a triangle is linked to the other two sides and the angle between them. There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag the points A, B and C, or focus a point and use the arrow keys. Choose Demonstration to see the two repeating patterns.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 560 420" role="group"
+         aria-label="Triangle ABC. In Demonstration mode, squares on AC and BC with a parallelogram between them repeat by steps along AB and its perpendicular, over a square grid stepped along AB. Drag the points A, B and C to reshape it."></svg>
+    <p id="readout" aria-live="polite"></p>
+  </div>
+
+  <div class="controls">
+    <label class="mode-choice"><input type="radio" name="mode" id="modeTriangle" checked> Triangle</label>
+    <label class="mode-choice"><input type="radio" name="mode" id="modeDemo"> Demonstration</label>
+    <button id="resetBtn" type="button" class="primary" aria-label="Reset the triangle to its starting shape">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Drag a corner and everything changes, yet one equality never breaks:
+        <code>c² = a² + b² − 2ab·cos(C)</code>. The Demonstration picture repeats the
+        same triangle by stepping along <code>AB</code> and along its perpendicular,
+        so you can see where every term in that formula lives.</p>
+
+      <h2>Two lattices, one step</h2>
+      <p>Stepping repeatedly by <code>AB</code> and by the segment of the same length
+        turned a quarter-turn at right angles to <code>AB</code> generates a
+        <a class="wiki-term" data-wiki="Lattice_(group)" href="https://en.wikipedia.org/wiki/Lattice_(group)" target="_blank" rel="noopener">lattice</a>:
+        every point reachable by whole-number steps in the two directions. The skewed
+        picture draws that lattice plainly, as a square grid whose cells are squares
+        of side <code>c = AB</code>, with the one at <code>A</code> highlighted. The
+        straight picture repeats, at every lattice point, the same three pieces:
+        the <a class="wiki-term" data-wiki="Square_(geometry)" href="https://en.wikipedia.org/wiki/Square_(geometry)" target="_blank" rel="noopener">square</a>
+        on <code>AC</code>, a <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a>
+        on <code>BC</code> whose other side is <code>AC</code> turned a quarter-turn,
+        and the square on <code>BC</code>. Both pictures use the same two steps, so
+        their fundamental cells have the same area, <code>c²</code>.</p>
+
+      <h2>The three pieces</h2>
+      <p>The squares contribute <code>b²</code> and <code>a²</code>, the areas of the
+        squares on <code>AC</code> and <code>BC</code>. The parallelogram in the middle
+        has area <code>ab·|cos(C)|</code>. When <code>C</code> is a right angle it
+        collapses to a segment and the formula becomes <code>c² = a² + b²</code>, the
+        Pythagorean theorem. When <code>C</code> is obtuse, <code>cos(C)</code> is
+        negative, the term <code>−2ab·cos(C)</code> becomes positive, and the square
+        on <code>AB</code> is larger than the other two squares together. This holds
+        only while <code>A</code> and <code>B</code> stay apart: <code>AB</code> is the
+        ruler for both lattices, and bringing the points together shrinks the whole
+        pattern towards nothing.</p>
+
+      <h2>Why the correction is counted twice</h2>
+      <p>Put <code>p = C − A</code> and <code>q = B − C</code>, so that
+        <code>AB = p + q</code>. Then <code>c² = |p + q|² = a² + b² + 2p·q</code>, where
+        the middle term is twice a
+        <a class="wiki-term" data-wiki="Dot_product" href="https://en.wikipedia.org/wiki/Dot_product" target="_blank" rel="noopener">dot product</a>.
+        Since <code>p·q = −ab·cos(C)</code>, the correction is
+        <code>−2ab·cos(C)</code>, exactly the
+        <a class="wiki-term" data-wiki="Law_of_cosines" href="https://en.wikipedia.org/wiki/Law_of_cosines" target="_blank" rel="noopener">law of cosines</a>.
+        Read with areas instead of vectors: the middle parallelogram has signed area
+        <code>ab·cos(C)</code> — positive for an acute <code>C</code>, negative for an
+        obtuse one — and <code>c² = a² + b² − 2·(signed area)</code>. One honest
+        warning: the three central pieces do <em>not</em> by themselves fill the square
+        on <code>AB</code>. Their areas add to <code>a² + b² + ab·|cos(C)|</code>, which
+        equals <code>c²</code> only in special cases such as a right angle at
+        <code>C</code>. The equality comes from the signed count, repeated over the
+        lattice, not from three pieces fitting into one square.</p>
+
+      <h2>The four centres form a square</h2>
+      <p>The triangle can be completed to a parallelogram <code>A-B-D-C</code> by adding
+        the point <code>D = B + C − A</code>. Erect squares outwardly on its four sides
+        and join their centres: the four dots in the Demonstration picture. Those
+        centres always form a square (one of Théault's theorems), however the
+        parallelogram is stretched, and dragging any corner keeps it square even
+        while the parallelogram itself changes shape completely.</p>
+
+      <p class="tip">Switch to Demonstration and drag C slowly across the line AB. Watch the angle pass through 90°, the middle parallelogram flatten to nothing, and the sign of the correction term flip.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/LawOfCosines.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="cos-lattice-core.js"></script>
+<script src="cos-lattice.js"></script>
+</body>
+</html>
