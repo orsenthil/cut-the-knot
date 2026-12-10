@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Constructible &mdash; coolmaths</title>
+<meta name="description" content="Semicircle after semicircle builds √(1+√(2+√(3+…+√n))). How far can n grow — and why does the finished number stay below 2?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/constructible/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Constructible">
+<meta property="og:description" content="Semicircle after semicircle builds √(1+√(2+√(3+…+√n))). How far can n grow — and why does the finished number stay below 2?">
+<meta property="og:url" content="https://coolmaths.ai/constructible/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The board scales with its viewBox; every colour is a site token. */
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.75rem;
+  }
+  #board { display: block; width: 100%; height: auto; }
+  #board .axis { stroke: var(--ink); stroke-width: 2; }
+  #board .arc { fill: none; stroke: var(--ink); stroke-width: 1.75; }
+  #board .arc-label {
+    fill: var(--text);
+    font-size: 0.8rem;
+    text-anchor: middle;
+    pointer-events: none;
+  }
+  .controls { align-items: center; }
+  .controls label { cursor: pointer; }
+  .stepper {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.35rem;
+    max-width: 100%;
+  }
+  .stepper input {
+    width: 3.4rem;
+    max-width: 100%;
+    padding: 0.35rem 0.4rem;
+    font: inherit;
+    text-align: center;
+    color: var(--text);
+    background: var(--stage);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+  }
+  .stepper button { min-width: 2.5rem; min-height: 2.5rem; padding-inline: 0.5rem; }
+  .controls .hint { color: var(--muted); font-size: 0.9em; }
+</style>
+</head>
+<body data-game="constructible" data-kind="demo">
+<main id="main">
+  <h1>Constructible</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#constructions">Constructions</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#sequences">Sequences</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture to explore, not a game to win or lose: curling semicircles build a long chain of square roots.<br>
+    <strong>How to play:</strong> Change n with the less and more buttons or by typing a number, tick Show labels, and set Accuracy to choose how many decimal places the labels show. Watch the finished number as n grows.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 400" role="group"
+         aria-label="Nested semicircles around two crossing axes, turning south, west, north and east, with a length label at the end of each diameter"></svg>
+  </div>
+
+  <div class="controls">
+    <span class="stepper">
+      <button id="nLess" type="button" aria-label="Decrease n">&lt;</button>
+      <label for="nInput">n</label>
+      <input id="nInput" type="number" min="2" max="124" step="1" value="5" inputmode="numeric" aria-label="n, from 2 to 124">
+      <button id="nMore" type="button" aria-label="Increase n">&gt;</button>
+    </span>
+    <label><input id="labelsBox" type="checkbox" checked> Show labels</label>
+    <span class="stepper">
+      <button id="accLess" type="button" aria-label="Decrease accuracy">&lt;</button>
+      <label for="accInput">Accuracy</label>
+      <input id="accInput" type="number" min="0" max="5" step="1" value="2" inputmode="numeric" aria-label="Accuracy exponent, from 0 to 5">
+      <button id="accMore" type="button" aria-label="Increase accuracy">&gt;</button>
+    </span>
+    <span class="hint">Accuracy is the power of ten used for rounding the labels.</span>
+    <button id="resetBtn" type="button" class="primary">Reset picture</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Each curling semicircle takes one square root. Put enough of them
+        together and they build the nested number
+        <code>√(1+√(2+√(3+…+√n)))</code>. The surprise is how that finished
+        number behaves as <code>n</code> grows: it never reaches 2.</p>
+
+      <h2>One semicircle, one square root</h2>
+      <p>Draw a
+        <a class="wiki-term" data-wiki="Semicircle" href="https://en.wikipedia.org/wiki/Semicircle" target="_blank" rel="noopener">semicircle</a>
+        on a diameter that runs along one axis from <code>−1</code> to a point
+        a distance <code>d</code> on the other side of the origin. Where the
+        semicircle crosses the other axis, it is a distance <code>√d</code>
+        from the origin. That is the
+        <a class="wiki-term" data-wiki="Geometric_mean" href="https://en.wikipedia.org/wiki/Geometric_mean" target="_blank" rel="noopener">geometric mean</a>:
+        the two parts of the diameter are <code>1</code> and <code>d</code>,
+        and the height where they are split obeys
+        <code>h² = 1 × d</code>, so <code>h = √d</code>.</p>
+      <p>Then lengthen that distance by the next whole number, counting down,
+        and use the new point as the far end of the next diameter, on the
+        next axis round. In this picture the semicircles turn south, west,
+        north, east, and round again. For <code>n = 4</code> the first
+        semicircle meets its axis at <code>√4 = 2</code>; lengthening by 3
+        gives the next length, <code>3 + √4 = 5</code>, and so on.</p>
+
+      <h2>Reading the labels backwards</h2>
+      <p>The label on each semicircle is the length <em>before</em> its square
+        root is taken. Call them <code>d₀, d₁, d₂, …</code>. They obey</p>
+      <blockquote><code>d₀ = n, &nbsp; next length = √d + m</code></blockquote>
+      <p>where <code>m</code> counts down <code>n−1, n−2, …, 1</code>. The
+        finished number is the square root of the very last label. For
+        <code>n = 5</code> the labels read <code>5.0, 6.24, 5.5, 4.34, 3.08</code>,
+        and the finished number is <code>√3.08… ≈ 1.7562</code>. So the printed
+        lengths themselves are mostly bigger than 2: the claim about staying
+        below 2 is about the finished number, after that last square root.</p>
+      <p>Every length here is built only from straight lines, circles and
+        marking off lengths on the axes, so every one is a
+        <a class="wiki-term" data-wiki="Constructible_number" href="https://en.wikipedia.org/wiki/Constructible_number" target="_blank" rel="noopener">constructible number</a>:
+        a square root of a constructible length is again constructible, by
+        exactly the semicircle trick above.</p>
+
+      <h2>Why the finished number stays below 2</h2>
+      <p>Call the tail starting at <code>k</code> by
+        <code>T<sub>k</sub> = √(k+√(k+1+…+√n))</code>, so the finished number
+        is <code>T₁</code>. The key bound is</p>
+      <blockquote><code>T<sub>k</sub> &lt; k+1 &nbsp; for every k from 2 to n</code></blockquote>
+      <p>Work backwards from the inside. The innermost tail is
+        <code>T<sub>n</sub> = √n &lt; n+1</code>. Now suppose
+        <code>T<sub>k+1</sub> &lt; k+2</code>. Then
+        <code>T<sub>k</sub> = √(k+T<sub>k+1</sub>) &lt; √(2k+2)</code>, and
+        <code>√(2k+2) &lt; k+1</code> because <code>(k+1)² = k²+2k+1</code> is
+        bigger than <code>2k+2</code> whenever <code>k ≥ 2</code>. So the bound
+        holds for <code>k</code> too, and stepping back to <code>k = 2</code>
+        gives <code>T₂ &lt; 3</code>. One more root finishes it:
+        <code>T₁ = √(1+T₂) &lt; √4 = 2</code>. This works for every
+        <code>n &gt; 1</code>, however long the chain.</p>
+
+      <h2>As n grows, the number settles</h2>
+      <p>Lengthening the chain can only push the finished number up: every
+        operation in it, adding and taking square roots of positive lengths,
+        preserves order. But the bound above caps it below 2, so the values
+        settle towards a
+        <a class="wiki-term" data-wiki="Limit_(mathematics)" href="https://en.wikipedia.org/wiki/Limit_(mathematics)" target="_blank" rel="noopener">limit</a>,
+        about <code>1.7579327566</code>. The deep terms are damped by all the
+        square roots above them, so the settling is fast: by <code>n = 17</code>
+        the value already agrees with the <code>n = 124</code> value to better
+        than a trillionth. That is why the <code>n = 124</code> picture is a
+        tight pinwheel of almost-coinciding arcs.</p>
+      <p>At <code>n = 32</code> and above the labels would crowd that pinwheel,
+        so the picture stops showing them there; the finished number still
+        appears in the line under the picture.</p>
+
+      <p class="tip">Try n = 2, then 4, then 5, and watch the finished number climb towards 1.7579… Then jump to n = 124 at Accuracy 5 and read the last length: its square root is the same settled number.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/arithmetic/constructibleExamples.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="constructible-core.js"></script>
+<script src="constructible.js"></script>
+</body>
+</html>
