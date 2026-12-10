@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chebyshev Polynomials &mdash; coolmaths</title>
+<meta name="description" content="Draw dozens of wiggly Chebyshev curves at once and slide a probe along the axis. Why do pale ghost gaps stay empty when almost everything else fills with ink?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/chebyshev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Chebyshev Polynomials">
+<meta property="og:description" content="Draw dozens of wiggly Chebyshev curves at once and slide a probe along the axis. Why do pale ghost gaps stay empty when almost everything else fills with ink?">
+<meta property="og:url" content="https://coolmaths.ai/chebyshev/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; padding: 0.6rem; }
+  #board { display: block; width: 100%; max-width: 100%; height: auto; touch-action: none; }
+  #board .plot-frame { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+  #board .axis { stroke: var(--ink); stroke-width: 1.2; }
+  #board .curve { fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; opacity: 0.9; }
+  #board .curve-0 { stroke: var(--accent); }
+  #board .curve-1 { stroke: var(--good); }
+  #board .curve-2 { stroke: #c97b1d; }
+  #board .probe-line { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  #board .probe-dot { fill: var(--stage); stroke: var(--ink); stroke-width: 1.4; }
+  #board .glabel {
+    fill: var(--text); font-family: var(--font); font-size: 17px;
+    font-weight: 600; pointer-events: none;
+  }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .readout { margin: 0.6rem 0 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .controls { flex-wrap: wrap; gap: 0.5rem; }
+  .controls fieldset { border: 1px solid var(--border); border-radius: 8px; margin: 0; padding: 0.2rem 0.7rem; display: inline-flex; flex-wrap: wrap; gap: 0 0.8rem; max-width: 100%; min-width: 0; }
+  .controls label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; min-height: 2.75rem; max-width: 100%; }
+  .controls input[type="number"] { width: 4.5rem; max-width: 100%; }
+</style>
+</head>
+<body data-game="chebyshev" data-kind="demo">
+<main id="main">
+  <h1>Chebyshev Polynomials</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#algebra">Algebra</a><a class="tag" href="../index.html#curves">Curves</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Wiggly curves fill a square between −1 and 1, and there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Type the lowest and highest curve numbers, drag the dot along the bottom, and watch the numbers change. Press Check the claims to test the pattern.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 640 400" role="group"
+         aria-label="Graphs of the Chebyshev polynomials T n (x) for x between minus 1 and 1, with a draggable probe dot on the x-axis"></svg>
+    <p class="readout" id="readout" aria-live="polite"></p>
+  </div>
+
+  <div class="controls">
+    <fieldset id="rangeBox"><legend>Degrees</legend>
+      <label>Min <input id="minIn" type="number" min="1" max="100" step="1" aria-label="Lowest degree, from 1 to 100"></label>
+      <label>Max <input id="maxIn" type="number" min="1" max="100" step="1" aria-label="Highest degree, from 1 to 100"></label>
+    </fieldset>
+    <label><input id="hideBox" type="checkbox"> Hide the Min and Max boxes</label>
+    <button id="newBtn" type="button" aria-label="Reset to degrees 1 to 3">Reset</button>
+    <button id="checkBtn" type="button" aria-label="Check the claims for the curves now showing">Check the claims</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Draw enough of these wiggly curves at once and the square fills with ink — except for pale, lens-shaped gaps that stay empty. Those gaps are the surprise, and they come straight from the definition.</p>
+
+      <h2>A cosine in disguise</h2>
+      <p>The <code>n</code>-th curve is <code>T<sub>n</sub>(x) = cos(n · arccos(x))</code>, one of the <a class="wiki-term" data-wiki="Chebyshev_polynomials" href="https://en.wikipedia.org/wiki/Chebyshev_polynomials" target="_blank" rel="noopener">Chebyshev polynomials</a> of the first kind. The arccos only covers <code>−1 ≤ x ≤ 1</code>, and that is exactly the strip on show. Put <code>x = cos θ</code> with <code>0 ≤ θ ≤ π</code>: then <code>arccos(x)</code> is just <code>θ</code>, and the rule becomes <code>T<sub>n</sub>(cos θ) = cos(nθ)</code>. So each curve is a <a class="wiki-term" data-wiki="Cosine" href="https://en.wikipedia.org/wiki/Cosine" target="_blank" rel="noopener">cosine</a> wave run <code>n</code> times fast, squeezed sideways by the change from θ to x.</p>
+      <p>Despite the cosines it is an ordinary <a class="wiki-term" data-wiki="Polynomial" href="https://en.wikipedia.org/wiki/Polynomial" target="_blank" rel="noopener">polynomial</a> in x: <code>T<sub>0</sub> = 1</code>, <code>T<sub>1</sub> = x</code>, <code>T<sub>2</sub> = 2x² − 1</code>, <code>T<sub>3</sub> = 4x³ − 3x</code>, and in general T<sub>n</sub> has degree n. Degrees here run from 1 to 100. Degree 0 is the flat line <code>y = 1</code>, and it is not offered; degrees above 50 are offered, all the way to 100.</p>
+
+      <h2>Between −1 and 1, with n roots</h2>
+      <p>Since every value is cos(nθ) for some angle θ, every curve stays between −1 and 1 on the whole strip. All the curves meet at the top right corner point <code>(1, 1)</code>, because <code>T<sub>n</sub>(1) = 1</code> for every n; at the left edge they alternate, <code>T<sub>n</sub>(−1) = (−1)<sup>n</sup></code>. The curve crosses zero exactly n times, at <code>x = cos((2k+1)π / (2n))</code> for <code>k = 0, …, n−1</code>, and its top and bottom touches — n + 1 of them, counting the corners — alternate between 1 and −1. Even-numbered curves are mirror images left-to-right, odd-numbered ones are point-symmetric; that is the <a class="wiki-term" data-wiki="Parity_(mathematics)" href="https://en.wikipedia.org/wiki/Parity_(mathematics)" target="_blank" rel="noopener">parity</a> of n showing in the picture.</p>
+
+      <h2>Two steps back</h2>
+      <p>Every curve can be built from the two before it:</p>
+      <blockquote><code>T<sub>n+1</sub>(x) = 2x · T<sub>n</sub>(x) − T<sub>n−1</sub>(x)</code></blockquote>
+      <p>This is the angle-addition rule in disguise, since <code>cos((n+1)θ) + cos((n−1)θ) = 2 cos θ · cos(nθ)</code> and <code>cos θ</code> is x. So from <code>T<sub>0</sub> = 1</code> and <code>T<sub>1</sub> = x</code>, a <a class="wiki-term" data-wiki="Recurrence_relation" href="https://en.wikipedia.org/wiki/Recurrence_relation" target="_blank" rel="noopener">recurrence</a> generates the whole family — and the two formulas agree everywhere on −1 ≤ x ≤ 1, which is what Check the claims is testing when it passes.</p>
+
+      <h2>Where the ghost gaps come from</h2>
+      <p>Look at the special angles. At <code>x = 1/2</code> the angle is θ = 60°, and <code>cos(n · 60°)</code> cycles through only four values as n grows: <code>1, 1/2, −1/2, −1</code>. At <code>x = 0</code> (θ = 90°) the values are only <code>1, 0, −1</code>, and at <code>x = 1</code> every curve passes through the single value 1. So near those x positions, dozens of curves squeeze through the same few meeting points and then fan out; the pale lenses are the empty wedges between neighbouring fan lines, with no drawn curve passing through them. They are empty space, not an extra curve hiding in the crowd.</p>
+      <p>No large crowd is needed for the squeeze itself: even degrees 1, 2 and 3 all meet at <code>(1, 1)</code>, and the two odd ones also meet at <code>(0, 0)</code> and <code>(−1, −1)</code>. Drawing more curves only makes the fan — and its gaps — easier to see.</p>
+
+      <p class="tip">Set Min to 1 and Max to 30 and watch the ghost gaps near x = −1/2, 0 and 1/2, then drag the probe dot to x = 1/2 and read off how the values jump between 1, 1/2, −1/2 and −1. Max can go on to 100, where the curves crowd into solid stripes.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Algebra/ChebyshevTest.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="chebyshev-core.js"></script>
+<script src="chebyshev.js"></script>
+</body>
+</html>
