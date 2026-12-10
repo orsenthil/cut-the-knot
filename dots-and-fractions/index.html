@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dots and Fractions &mdash; coolmaths</title>
+<meta name="description" content="Three colours divide a line into different numbers of equal parts: when do their dots meet inside, and when do all three rows collapse onto one line?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/dots-and-fractions/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Dots and Fractions">
+<meta property="og:description" content="Three colours divide a line into different numbers of equal parts: when do their dots meet inside, and when do all three rows collapse onto one line?">
+<meta property="og:url" content="https://coolmaths.ai/dots-and-fractions/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 36rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  #board .row-line {
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  #board .dot-red { fill: #c93a32; }
+  #board .dot-blue { fill: #2f6fd0; }
+  #board .dot-yellow { fill: #dd8500; }
+  #board .endpoint-dot { fill: var(--ink); }
+  #board .row-label {
+    fill: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    pointer-events: none;
+  }
+  .readout {
+    margin: 0.5rem 0 0;
+    font-size: 0.9rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+  }
+  .count-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+  }
+  .controls input[type="number"] {
+    width: 4.2rem;
+    min-height: 2.5rem;
+    font-size: 1rem;
+  }
+  .controls input[type="number"]:disabled {
+    opacity: 0.5;
+  }
+  .swatch {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    flex: none;
+  }
+  .swatch-red { background: #c93a32; }
+  .swatch-blue { background: #2f6fd0; }
+  .swatch-yellow { background: #dd8500; }
+  .controls button:focus-visible,
+  .controls input:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body data-game="dots-and-fractions" data-kind="demo">
+<main id="main">
+  <h1>Dots and Fractions</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#fractions">Fractions</a><a class="tag" href="../index.html#divisibility">Divisibility</a><a class="tag" href="../index.html#number-theory">Number Theory</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Three rows of dots share the same two ends, but each colour cuts the line into a different number of equal parts.<br>
+    <strong>How to play:</strong> Use &lt; and &gt; beside a colour, or type a number, to change its parts. Tick Link to set yellow to red plus blue, then untick it to change yellow on its own.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 360 170" role="group" aria-label="A segment cut into 3 red parts, 5 blue parts and 8 yellow parts, with all rows on one line"></svg>
+    <p id="readout" class="readout"></p>
+  </div>
+
+  <div class="controls">
+    <span class="count-group">
+      <label for="redInput"><span class="swatch swatch-red" aria-hidden="true"></span>Red parts</label>
+      <button id="redLess" type="button" aria-label="One fewer red part">&lt;</button>
+      <input id="redInput" type="number" min="2" max="60" step="1" value="3" aria-label="Number of red parts, from 2 to 60">
+      <button id="redMore" type="button" aria-label="One more red part">&gt;</button>
+    </span>
+    <span class="count-group">
+      <label for="blueInput"><span class="swatch swatch-blue" aria-hidden="true"></span>Blue parts</label>
+      <button id="blueLess" type="button" aria-label="One fewer blue part">&lt;</button>
+      <input id="blueInput" type="number" min="2" max="60" step="1" value="5" aria-label="Number of blue parts, from 2 to 60">
+      <button id="blueMore" type="button" aria-label="One more blue part">&gt;</button>
+    </span>
+    <span class="count-group">
+      <label for="yellowInput"><span class="swatch swatch-yellow" aria-hidden="true"></span>Yellow parts</label>
+      <button id="yellowLess" type="button" aria-label="One fewer yellow part">&lt;</button>
+      <input id="yellowInput" type="number" min="2" max="60" step="1" value="8" aria-label="Number of yellow parts, from 2 to 60">
+      <button id="yellowMore" type="button" aria-label="One more yellow part">&gt;</button>
+    </span>
+    <label for="linkChk" title="Yellow equals red plus blue">Link yellow = red + blue <input id="linkChk" type="checkbox" checked></label>
+    <button id="newBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Three rows of dots are squeezed between the same two ends. Each row counts a different way, so the interesting question is where two counts land on exactly the same spot.</p>
+
+      <h2>Dots are fractions</h2>
+      <p>The two black ends are 0 and 1. A row cut into <code>n</code> equal parts has its coloured dots at the <a class="wiki-term" data-wiki="Fraction_(mathematics)" href="https://en.wikipedia.org/wiki/Fraction_(mathematics)" target="_blank" rel="noopener">fractions</a></p>
+      <blockquote><code>1/n, 2/n, 3/n, ..., (n-1)/n</code></blockquote>
+      <p>along the way from one end to the other. Some of these fractions reduce: in a row of 6, the middle dot is 3/6, which is the same dot as 1/2. A dot is not really tied to the row that drew it — often the same fraction can be written with many different denominators.</p>
+
+      <h2>When two rows meet inside</h2>
+      <p>Take a row of <code>a</code> parts and a row of <code>b</code> parts. Apart from the shared ends, they have a dot in common exactly when <code>a</code> and <code>b</code> share a factor bigger than 1. If <code>g</code> is their <a class="wiki-term" data-wiki="Greatest_common_divisor" href="https://en.wikipedia.org/wiki/Greatest_common_divisor" target="_blank" rel="noopener">greatest common divisor</a>, the meetings inside are</p>
+      <blockquote><code>1/g, 2/g, ..., (g-1)/g</code></blockquote>
+      <p>so there are <code>g-1</code> of them. Rows of 4 and 6 meet only at 1/2. Rows of 4 and 5 never meet inside. Rows of 6 and 15 meet at 1/3 and 2/3. The ends 0 and 1 always meet; they are the two black dots every row shares, so they are left out of the count.</p>
+
+      <h2>One line, or three?</h2>
+      <p>All three rows sit on a single line exactly when every pair of counts is <a class="wiki-term" data-wiki="Coprime_integers" href="https://en.wikipedia.org/wiki/Coprime_integers" target="_blank" rel="noopener">coprime</a>. Then no two interior dots land in the same place, so putting the rows together hides nothing. When some pair is not coprime, the rows are drawn apart, and dots at the same fraction line up vertically: that lining-up is the meeting.</p>
+      <p>Coprime all together is not the same as coprime in pairs. The counts 6, 10 and 15 have greatest common divisor 1 all together, yet each pair shares a factor: 6 and 10 meet at 1/2, 6 and 15 meet at the thirds, and 10 and 15 meet at the fifths. No single dot belongs to all three colours inside, but the rows still belong on separate lines, because each pair still meets.</p>
+
+      <h2>Linking yellow to red and blue</h2>
+      <p>With Link on, yellow is <code>red + blue</code>. Any common <a class="wiki-term" data-wiki="Divisor" href="https://en.wikipedia.org/wiki/Divisor" target="_blank" rel="noopener">divisor</a> of red and red + blue also divides their difference, blue — and any common divisor of red and blue divides their sum. So <code>gcd(red, yellow)</code> is exactly <code>gcd(red, blue)</code>, and the same holds for blue and yellow. Linked rows therefore come in just two kinds: either every pair is coprime and all three sit on one line, or every pair shares a factor and every pair meets inside. Unticking Link breaks that tie, which is how a mixed picture like 6, 10 and 15 can happen.</p>
+
+      <p class="tip">Try red 4 and blue 6 with Link ticked: yellow is 10, and every colour has a dot at 1/2. Then untick Link and try 6, 10 and 15 — pairs meet, but no dot belongs to all three.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/WhatIs/WhatIsFraction.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="dots-and-fractions-core.js"></script>
+<script src="dots-and-fractions.js"></script>
+</body>
+</html>
