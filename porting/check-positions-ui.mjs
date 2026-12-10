@@ -1884,6 +1884,27 @@ const GAMES = {
   "angle-bisectors-in-ellpse-2": (page) => dragFirstHandle(page),
   "angles-in-cube": (page) => dragFirstHandle(page),
   "apollonius-gasket": (page) => dragFirstHandle(page),
+  // Ten more ports.
+  apportionment: async (page) => {
+    await page.click("#seatsMore");
+  },
+  "average-in-square": async (page) => {
+    await page.locator(".cell").first().click();
+  },
+  "black-hole": async (page) => {
+    const box = await page.locator("#board .digit[data-index='0']").boundingBox();
+    await page.mouse.click(box.x + box.width * 0.85, box.y + box.height / 2);
+  },
+  candy: (page) => dragFirstHandle(page),
+  "candy-down": async (page) => {
+    await page.locator("#board .candy-dot").first().focus();
+    await page.keyboard.press("ArrowRight");
+  },
+  chebyshev: (page) => dragFirstHandle(page),
+  "circle-of-6circum": (page) => dragFirstHandle(page),
+  "circumcircle-in-equal-segments": (page) => dragFirstHandle(page),
+  "circum-reflection": (page) => dragFirstHandle(page),
+  clifford: (page) => dragFirstHandle(page),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */

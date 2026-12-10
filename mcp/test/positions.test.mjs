@@ -19339,6 +19339,62 @@ check("angles-in-cube: the saved picture is the planar regular 120° hexagon, re
 
 check("apollonius-gasket: the default picture at depth 3 has 13 gap circles and an enclosing second Soddy circle", read["apollonius-gasket"]?.depth === 3 && read["apollonius-gasket"].generatedCount === 13 && read["apollonius-gasket"]?.perLevel?.join(",") === "1,3,9" && read["apollonius-gasket"].secondSoddyCircle?.encloses === true && read["apollonius-gasket"].hasTriangularGap === true);
 
+/* ------------------------- the Apportionment to Clifford's Chain batch */
+
+check("apportionment: 24 seats over [152, 79, 231] round down to 21 at the saved divisor", read.apportionment?.seats === 24 && read.apportionment.populations.join(",") === "152,79,231" && read.apportionment.standardDivisor === 19.25 && read.apportionment.downwardTotal === 21 && read.apportionment.exact === false && read.apportionment.nextStep === "lower the divisor");
+
+// Apportionment: [50, 50] at divisor 50 is exact; two equal states jump over 3 seats.
+{
+  const exact = at("apportionment", { seats: 2, states: 2, populations: [50, 50], divisor: 50 });
+  check("apportionment: quotas 1 and 1 fill 2 seats exactly", exact.exact === true && exact.downwardTotal === 2 && exact.nextStep === "exact");
+  const jumped = at("apportionment", { seats: 3, states: 2, populations: [10, 10], divisor: 5 });
+  check("apportionment: two equal states round down to 4 of 3 seats, so raise the divisor", jumped.exact === false && jumped.downwardTotal === 4 && jumped.nextStep === "raise the divisor");
+}
+
+check("average-in-square: the saved 3 by 5 grid, the corner square averaging 39 over 4", read["average-in-square"]?.rows === 3 && read["average-in-square"].cols === 5 && read["average-in-square"].selectedDetail.kind === "corner" && read["average-in-square"].selectedDetail.value === 13 && read["average-in-square"].selectedDetail.sum === 39 && read["average-in-square"].selectedDetail.count === 4 && read["average-in-square"].selectedDetail.average === "39/4" && read["average-in-square"].averages[0][0] === "39/4" && read["average-in-square"].allSquaresEqual === false);
+
+check("black-hole: the saved 67962 cubed run reaches the fixed point 153", read["black-hole"]?.startingNumber === "67962" && read["black-hole"].base === 10 && read["black-hole"].power === 3 && read["black-hole"].fixedPoint === "153" && read["black-hole"].mod3Residue === 0 && read["black-hole"].terms.join(",") === "67962,1512,135,153,153");
+
+check("candy: four dots 17,10,14,10 settle to all 14s in three more steps", read.candy?.n === 4 && read.candy.values.join(",") === "17,10,14,10" && read.candy.symmetric === false && read.candy.steps === 0 && read.candy.nextValues.join(",") === "14,12,12,14" && read.candy.settles === true && read.candy.stepsFromHereToEqual === 3 && read.candy.finalValue === 14);
+
+// Candy: 2,0,0 settles to all 2s in two steps; symmetric 0,10,0,10 swaps forever.
+{
+  const p = at("candy", { n: 3, values: [2, 0, 0], symmetric: false, random: false, steps: 0 });
+  check("candy: 2,0,0 reaches all 2s in two steps", p.nextValues.join(",") === "2,0,2" && p.settles === true && p.stepsFromHereToEqual === 2 && p.finalValue === 2);
+  const loop = at("candy", { n: 4, values: [0, 10, 0, 10], symmetric: true, random: false, steps: 0 });
+  check("candy: symmetric 0,10,0,10 loops with period 2", loop.settles === false && loop.loopAt === 2 && loop.period === 2 && loop.nextValues.join(",") === "10,0,10,0");
+}
+
+check("candy-down: the saved circle settles to all 8s after the next step loses 3", read["candy-down"]?.values.join() === "13,19,3,14" && read["candy-down"].symmetric === false && read["candy-down"].stepsSoFar === 0 && read["candy-down"].total === 49 && read["candy-down"].oddHoldings === 3 && read["candy-down"].nextValues.join() === "15,10,8,13" && read["candy-down"].candiesLostOnNextStep === 3 && read["candy-down"].settlesFromHere === true && read["candy-down"].stepsToAllEqualFromHere === 7 && read["candy-down"].finalValue === 8);
+
+// Candy Down: odd candies are discarded, so 10,0,0,0 ends at 0, not at the average 2.5.
+{
+  const p = at("candy-down", { values: [10, 0, 0, 0], symmetric: false, steps: 0 });
+  check("candy-down: 10,0,0,0 settles to all zero in 6 steps, not the average", p.settlesFromHere === true && p.stepsToAllEqualFromHere === 6 && p.finalValue === 0 && p.nextValues.join() === "5,0,0,5");
+  const loop = at("candy-down", { values: [2, 0, 2, 0], symmetric: true, steps: 0 });
+  check("candy-down: symmetric 2,0,2,0 loops with period 2", loop.settlesFromHere === false && loop.loopStart === 0 && loop.loopPeriod === 2 && loop.nextValues.join() === "0,2,0,2");
+  const done = at("candy-down", { values: [8, 8, 8, 8], symmetric: false, steps: 7 });
+  check("candy-down: all equal already", done.allEqual === true && done.stepsToAllEqualFromHere === 0 && done.finalValue === 8);
+}
+
+check("chebyshev: degrees 1 to 3 at the saved probe, with T1(x) = x and the claims holding", read.chebyshev?.nMin === 1 && read.chebyshev.nMax === 3 && read.chebyshev.degrees.join() === "1,2,3" && Math.abs(read.chebyshev.probeValues[0].y - read.chebyshev.probeX) < 1e-12 && Object.values(read.chebyshev.claims).every(Boolean));
+
+check("circle-of-6circum: at u = 1/2 the side midpoints give six concyclic circumcenters", read["circle-of-6circum"]?.valid === true && read["circle-of-6circum"]?.u === 0.5 && read["circle-of-6circum"]?.atSideMidpoints === true && read["circle-of-6circum"]?.concyclic === true && read["circle-of-6circum"]?.exceptional === false && read["circle-of-6circum"]?.reading?.circumcenters?.PO?.length === 3 && read["circle-of-6circum"]?.reading?.circumcenters?.QO?.length === 3 && read["circle-of-6circum"]?.matchesSaved?.sixCircle === true && Math.abs(read["circle-of-6circum"]?.sixCircle?.radius - 67.979459) < 1e-6);
+
+check("circumcircle-in-equal-segments: at t = 0.6 the circle through P, Q and R passes through the fixed point O", read["circumcircle-in-equal-segments"]?.t === 0.6 && read["circumcircle-in-equal-segments"].drawn === true && read["circumcircle-in-equal-segments"].passesThroughO === true && read["circumcircle-in-equal-segments"].explored === true && read["circumcircle-in-equal-segments"].trailCircles === 1 && read["circumcircle-in-equal-segments"].matchesSaved.O === true);
+
+check("circum-reflection: one move into the picture, Q on all four circles", read["circum-reflection"]?.moves === 1 && read["circum-reflection"].explored === true && read["circum-reflection"].qState === "ok" && read["circum-reflection"].Q !== null && read["circum-reflection"].invalidCircles.length === 0 && read["circum-reflection"].residuals.concurRelative < 1e-9 && read["circum-reflection"].options.circles === null);
+
+// Circum Reflection: P at the orthocenter makes all four circles coincide; a right angle at A makes the A-circle missing.
+{
+  const ortho = at("circum-reflection", { A: { x: 90, y: 240 }, B: { x: 390, y: 240 }, C: { x: 240, y: 60 }, P: { x: 240, y: 115 }, moves: 1, explored: true, perpendiculars: false, crossPoints: false, names: true });
+  check("circum-reflection: P at the orthocenter, all four circles coincide and Q is not a single point", ortho.qState === "coincident" && ortho.Q === null && ortho.invalidCircles.length === 0);
+  const right = at("circum-reflection", { A: { x: 100, y: 80 }, B: { x: 300, y: 80 }, C: { x: 100, y: 200 }, P: { x: 180, y: 130 }, moves: 1, explored: true });
+  check("circum-reflection: a right angle at A makes the A-circle collinear and missing", right.qState === "no-circle" && right.Q === null && right.invalidCircles.join() === "a");
+}
+
+check("clifford: the saved four lines, both switches on, meet at one point", read.clifford?.shownCount === 4 && read.clifford.showCircles === false && read.clifford.asSaved.eventCount === 0 && read.clifford.withBothSwitchesOn.topKind === "point" && read.clifford.withBothSwitchesOn.counts.circle3 === 4 && read.clifford.withBothSwitchesOn.counts.point4 === 1 && Math.abs(read.clifford.withBothSwitchesOn.top.point.x - 135.125217) < 1e-6 && Math.abs(read.clifford.withBothSwitchesOn.top.point.y - 242.609044) < 1e-6 && read.clifford.withBothSwitchesOn.theoremCheck.holds === true);
+
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);
   process.exit(1);

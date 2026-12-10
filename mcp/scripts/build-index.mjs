@@ -1298,6 +1298,16 @@ const CORE_GLOBALS = {
   "angle-bisectors-in-ellpse-2/angle-bisectors-in-ellpse-2-core.js": ["AngleBisectorsInEllpse2Core"],
   "angles-in-cube/angles-in-cube-core.js": ["AnglesInCubeCore"],
   "apollonius-gasket/apollonius-gasket-core.js": ["ApolloniusGasketCore"],
+  "apportionment/apportionment-core.js": ["ApportionmentCore"],
+  "average-in-square/average-in-square-core.js": ["AverageInSquareCore"],
+  "black-hole/black-hole-core.js": ["BlackHoleCore"],
+  "candy/candy-core.js": ["CandyCore"],
+  "candy-down/candy-down-core.js": ["CandyDownCore"],
+  "chebyshev/chebyshev-core.js": ["ChebyshevCore"],
+  "circle-of-6circum/circle-of-6circum-core.js": ["CircleOf6circumCore"],
+  "circumcircle-in-equal-segments/circumcircle-in-equal-segments-core.js": ["CircumcircleInEqualSegmentsCore"],
+  "circum-reflection/circum-reflection-core.js": ["CircumReflectionCore"],
+  "clifford/clifford-core.js": ["CliffordCore"],
 };
 
 const games = [];
