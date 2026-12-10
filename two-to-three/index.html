@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two To Three &mdash; coolmaths</title>
+<meta name="description" content="Slide P along AC: parallels through P meet BC and AB at E and F, and the two medians cut EF. Do they really make three equal pieces, wherever P is?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/two-to-three/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Two To Three">
+<meta property="og:description" content="Slide P along AC: parallels through P meet BC and AB at E and F, and the two medians cut EF. Do they really make three equal pieces, wherever P is?">
+<meta property="og:url" content="https://coolmaths.ai/two-to-three/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 1rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .tri-side { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+  #board .median { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 7 5; }
+  #board .parallel { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 3 4; }
+  #board .ef { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+  #board .third-piece { fill: none; stroke: var(--good); stroke-width: 5; stroke-linecap: round; }
+  #board .third-tick { fill: none; stroke: var(--stage); stroke-width: 2.5; stroke-linecap: round; }
+  #board .hint-dash { fill: none; stroke: var(--accent); stroke-width: 3; stroke-dasharray: 2 4; }
+  #board .mid-dot { fill: var(--muted); stroke: var(--stage); stroke-width: 1.5; }
+  #board .side-dot { fill: var(--ink); stroke: var(--stage); stroke-width: 1.5; }
+  #board .divider-dot { fill: var(--good); stroke: var(--stage); stroke-width: 2; }
+  #board .hint-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 1.5; }
+  #board .glabel {
+    fill: var(--text); font-family: var(--font); font-size: 18px;
+    font-weight: 600; pointer-events: none;
+  }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  #board .p-handle { fill: var(--highlight); stroke: var(--ink); }
+  .controls { flex-wrap: wrap; gap: 0.5rem 1rem; }
+  .toggle {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    font-size: 1rem; line-height: 1.3; cursor: pointer;
+  }
+  .toggle input { accent-color: var(--accent); width: 1.15rem; height: 1.15rem; margin: 0; }
+  .toggle input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+</style>
+</head>
+<body data-game="two-to-three" data-kind="demo">
+<main id="main">
+  <h1>Two To Three</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#fractions">Fractions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag the corners of a triangle and slide a point along one side; two special lines and two lines parallel to them cut a new segment into three equal pieces.<br>
+    <strong>How to play:</strong> Drag A, B, C or P with a mouse or finger, or focus a point and use the arrow keys. P slides along AC. Press “Check the thirds” to test the three pieces.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Triangle ABC with medians AK and CL, a point P on AC, parallels through P meeting BC at E and AB at F, and segment EF trisected by the medians"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="newBtn" type="button" class="primary" aria-label="Reset the triangle and point P to their starting positions">Reset</button>
+    <button id="checkBtn" type="button" aria-label="Check whether the medians cut EF into three equal parts">Check the thirds</button>
+    <label class="toggle" for="namesChk"><input id="namesChk" type="checkbox" checked> Show names</label>
+    <label class="toggle" for="statementChk"><input id="statementChk" type="checkbox"> Show statement</label>
+    <label class="toggle" for="hintChk"><input id="hintChk" type="checkbox"> Show hint</label>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Slide P anywhere along AC and the whole picture moves: E and F slide along their sides, and EF changes length and direction. Yet the two medians always cut EF at exactly its third-points. Two become three — the position of P drops out of the answer.</p>
+
+      <h2>Two medians meet at the centroid</h2>
+      <p>A <a class="wiki-term" data-wiki="Median_(geometry)" href="https://en.wikipedia.org/wiki/Median_(geometry)" target="_blank" rel="noopener">median</a> joins a corner to the midpoint of the opposite side. Here K is the midpoint of BC and L is the midpoint of AB, so AK and CL are two medians. They cross at O, the <a class="wiki-term" data-wiki="Centroid" href="https://en.wikipedia.org/wiki/Centroid" target="_blank" rel="noopener">centroid</a>, and the crossing is never in the middle:</p>
+      <blockquote><code>AO : KO = 2 : 1</code> &nbsp;and&nbsp; <code>CO : LO = 2 : 1</code>.</blockquote>
+      <p>Turn on the hint to see O, and the medians in full. That 2:1 split is the engine of everything below.</p>
+
+      <h2>Parallels through P reach E and F</h2>
+      <p>The line through P parallel to AK meets BC at E, and the line through P parallel to CL meets AB at F. Let Q be where PF crosses AK again, and R where PE crosses CL. Because PE is parallel to AK, triangles CER and CKO are <a class="wiki-term" data-wiki="Similarity_(geometry)" href="https://en.wikipedia.org/wiki/Similarity_(geometry)" target="_blank" rel="noopener">similar</a>, and so are CRP and COA. Matching corresponding sides gives</p>
+      <blockquote><code>ER/KO = CR/CO = PR/AO</code>, &nbsp;so&nbsp; <code>PR/ER = AO/KO = 2</code>.</blockquote>
+      <p>Now look at triangle EFP. The point N, where EF crosses CL, lies on EP at R, and NR runs parallel to FP, so triangle ENR is similar to EFP. With <code>PR/ER = 2</code> you get <code>FN/NE = 2</code>, hence</p>
+      <blockquote><code>NE = EF/3</code>.</blockquote>
+
+      <h2>The same trick at the other end</h2>
+      <p>Swap the roles of the two medians: PF parallel to CL makes the matching pairs of similar triangles at the F end, and the point M where EF crosses AK satisfies <code>FM = EF/3</code>. What is left in the middle is then forced:</p>
+      <blockquote><code>FM = MN = NE = EF/3</code>, &nbsp;in the order F–M–N–E along EF.</blockquote>
+      <p>Coordinates say the same thing without pictures. Put P at a fraction <code>t</code> of the way from A to C, and measure points in the directions AB and AC. Then E and F have simple coordinates, M comes out at exactly <code>1/3</code> of the way from F to E and N at exactly <code>2/3</code> — <code>t</code> cancels. This works for every genuine triangle because midpoints, parallels, intersections and ratios along a line survive any <a class="wiki-term" data-wiki="Affine_transformation" href="https://en.wikipedia.org/wiki/Affine_transformation" target="_blank" rel="noopener">affine transformation</a>: stretching or shearing the triangle cannot spoil equal thirds.</p>
+
+      <h2>Where the claim needs its conditions</h2>
+      <p>The trisection holds only when A, B and C form a genuine (non-flat) triangle and P lies <em>strictly between</em> A and C, on the side itself. At the endpoints it breaks: if P = A then F = A and E = K, so EF is the median AK itself, M is not a single point, and only N (= O) cuts it, in the ratio 2:1; if P = C the mirror-image thing happens with CL. A flat, collinear triangle is worse still — the “two” medians coincide and O is not defined at all. And if P were allowed onto the line AC beyond the segment, the line intersections would still land at the thirds of the extended EF, but E or F would have left its side; they are on BC and AB as pieces of the sides exactly when P is between A and C.</p>
+
+      <p class="tip">Turn on “Show hint” and drag P close to A, then close to C: E and F move a lot, EF changes shape, and the thirds still match. Press “Check the thirds” at each stop.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TwoToThree.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="two-to-three-core.js"></script>
+<script src="two-to-three.js"></script>
+</body>
+</html>
