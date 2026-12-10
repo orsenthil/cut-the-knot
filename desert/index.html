@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sending Scouts into the Desert &mdash; coolmaths</title>
+<meta name="description" content="Jump scouts over their neighbours, climbing from the army below into the empty desert. Can you reach the far side?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/desert/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Sending Scouts into the Desert">
+<meta property="og:description" content="Jump scouts over their neighbours, climbing from the army below into the empty desert. Can you reach the far side?">
+<meta property="og:url" content="https://coolmaths.ai/desert/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    padding: 0.75rem 0.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .legend {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin: 0;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: manipulation;
+  }
+  #board .cell { stroke: var(--border); stroke-width: 1; cursor: pointer; }
+  #board .cell.desert { fill: #dbc08d; }
+  #board .cell.army { fill: #a9c48f; }
+  :root[data-theme="dark"] #board .cell.desert { fill: #7a5f39; }
+  :root[data-theme="dark"] #board .cell.army { fill: #4c6b42; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) #board .cell.desert { fill: #7a5f39; }
+    :root:not([data-theme="light"]) #board .cell.army { fill: #4c6b42; }
+  }
+  #board .cell:hover { filter: brightness(1.07); }
+  #board .cell:focus { outline: none; }
+  #board .cell:focus-visible { stroke: var(--good); stroke-width: 3.5; }
+  #board .cell.selected { stroke: var(--accent); stroke-width: 3.5; }
+  #board .cell.target { stroke: var(--highlight); stroke-width: 3.5; stroke-dasharray: 7 4; }
+  #board .peg {
+    fill: #b94a3a;
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    pointer-events: none;
+  }
+  #board .peg.selected { fill: var(--accent); stroke-width: 3; }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+</style>
+</head>
+<body data-game="desert" data-kind="game">
+<main id="main">
+  <h1>Sending Scouts into the Desert</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#invariants">Invariants</a><a class="tag" href="../index.html#coordinates">Coordinates</a><a class="tag" href="../index.html#sequences">Sequences</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Jump scouts over neighbouring scouts into the empty desert, and get one scout to the very top row.<br>
+    <strong>How to play:</strong> Press a scout, then an empty cell two steps straight up, down or sideways over another scout. The jumped-over scout disappears.
+  </div>
+
+  <div id="stage" class="stage">
+    <p class="legend">Top rows = desert &middot; bottom rows = army</p>
+    <svg id="board" viewBox="0 0 288 240" role="group" aria-label="Desert board. Use the arrow keys to move between cells, and Enter or Space to press a cell."></svg>
+  </div>
+
+  <div class="controls">
+    <label>X <select id="colsInput" aria-label="Columns X"></select></label>
+    <label>Y <select id="armyInput" aria-label="Army rows Y"></select></label>
+    <label>Level <select id="levelInput" aria-label="Desert level, empty rows to cross"></select></label>
+    <label><input id="setPosInput" type="checkbox"> Set position</label>
+    <button id="backBtn" type="button" disabled>Take Back</button>
+    <button id="newBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>
+        This is a checker-jumping puzzle, a cousin of
+        <a class="wiki-term" data-wiki="Peg_solitaire" href="https://en.wikipedia.org/wiki/Peg_solitaire" target="_blank" rel="noopener">peg solitaire</a>:
+        a solid army of scouts sits below a line, the desert above it is empty, and
+        you climb by jumping over your own scouts. The jumped-over scout is removed,
+        so climbing higher always costs scouts.
+      </p>
+
+      <h2>Every jump spends a scout</h2>
+      <p>
+        A jump is two steps in a straight horizontal or vertical line: over a scout,
+        landing on empty ground. Diagonal steps never count, and you cannot jump
+        over an empty cell. Each jump moves one scout and removes the one it jumped
+        over, so the number of scouts falls by exactly one every jump. From the
+        solid starting army you have <code>X &times; Y</code> scouts, and after
+        <code>n</code> jumps you have <code>X &times; Y &minus; n</code> left.
+      </p>
+
+      <h2>Climbing needs help from the sides</h2>
+      <p>
+        Entering the desert is not enough: you win only when a scout reaches the
+        very top row, having crossed every desert row. To climb twice in the same
+        column, a second helper scout must stand in the cell you jumped from, so
+        sideways jumps are how you refill a column. With the default army
+        (6 wide, 3 rows deep, 2 desert rows) three jumps are enough: push a scout
+        up one row into the desert, slide a neighbouring scout sideways into the
+        gap it left, then jump that scout to the top row.
+      </p>
+
+      <h2>Wider armies climb higher</h2>
+      <p>
+        Deeper deserts need more room to manoeuvre. A solid army 4 scouts wide and
+        3 rows deep can reach the top over a 2-row desert, but it cannot reach the
+        top over 3, 4 or 5 desert rows: every possible sequence of jumps from that
+        army stays below the top row. Widening the army to 5 scouts makes a 3-row
+        desert reachable, in seven jumps.
+      </p>
+
+      <h2>Five rows up is impossible</h2>
+      <p>
+        There is a hard limit, and it shows how deep an army can ever climb. Give
+        each cell a weight: the
+        <a class="wiki-term" data-wiki="Golden_ratio" href="https://en.wikipedia.org/wiki/Golden_ratio" target="_blank" rel="noopener">golden ratio</a>&rsquo;s
+        reciprocal <code>&phi; &asymp; 0.618</code>, raised to the power of the
+        cell&rsquo;s Manhattan distance from the target cell, where
+        <code>&phi;&sup2; = 1 &minus; &phi;</code>. A jump toward the target leaves the
+        total weight unchanged, and any other jump lowers it, so the total weight
+        can never increase. For a target five rows above a completely full
+        half-plane of scouts, that starting total weight is exactly 1 &mdash; but a
+        scout standing on the target alone already weighs 1, with every other
+        remaining scout adding more. That is a contradiction.
+      </p>
+      <p>
+        So five rows into the desert is impossible, however many scouts start below
+        the line and however long the sequence of jumps. There is no smallest army
+        for that depth: the answer is never. Four rows up is possible, but it takes
+        a large army arranged with care; use Set position to try your own
+        arrangements below the line.
+      </p>
+
+      <p class="tip">
+        Try Level 3 with an army 5 wide and 3 deep, and look for a seven-jump
+        climb. Then widen the army and hunt for a way deeper.
+      </p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Games/CheckerJumping.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="desert-core.js"></script>
+<script src="desert.js"></script>
+</body>
+</html>
