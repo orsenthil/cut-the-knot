@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Venn &mdash; coolmaths</title>
+<meta name="description" content="Drag coloured circles and paint their insides or outsides. What changes when On and Off circles are combined with AND instead of OR?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/venn/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Venn">
+<meta property="og:description" content="Drag coloured circles and paint their insides or outsides. What changes when On and Off circles are combined with AND instead of OR?">
+<meta property="og:url" content="https://coolmaths.ai/venn/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 1rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .paint { stroke: none; }
+  #board .paint-red { fill: #e05252; fill-opacity: 0.48; }
+  #board .paint-green { fill: #35a852; fill-opacity: 0.48; }
+  #board .paint-blue { fill: #3f7fd0; fill-opacity: 0.48; }
+  #board .outline { fill: none; stroke-width: 3; }
+  #board .outline-red { stroke: #d63a3a; }
+  #board .outline-green { stroke: #1e8c45; }
+  #board .outline-blue { stroke: #2f6fc4; }
+  #board .circle-letter { fill: var(--text); font-size: 1.1rem; font-weight: 700; text-anchor: middle; pointer-events: none; }
+  #board .mask-dark { fill: #000; stroke: none; }
+  #board .mask-light { fill: #fff; stroke: none; }
+  #board .geom-handle { cursor: grab; }
+  #board .centre-handle { fill: var(--stage); stroke-width: 3.5; }
+  #board .centre-red { stroke: #d63a3a; }
+  #board .centre-green { stroke: #1e8c45; }
+  #board .centre-blue { stroke: #2f6fc4; }
+  #board .rim-red { fill: #d63a3a; stroke: var(--stage); stroke-width: 2; }
+  #board .rim-green { fill: #1e8c45; stroke: var(--stage); stroke-width: 2; }
+  #board .rim-blue { fill: #2f6fc4; stroke: var(--stage); stroke-width: 2; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { align-items: stretch; }
+  .controls fieldset {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem;
+    margin: 0; padding: 0.45rem 0.6rem; min-width: 0;
+    border: 1px solid var(--border); border-radius: 0.6rem;
+  }
+  .controls legend { font-weight: 700; padding: 0 0.3rem; }
+  .controls fieldset label { min-height: 2.5rem; padding: 0 0.3rem; }
+  .controls fieldset:disabled { opacity: 0.5; }
+  .controls input[type="radio"] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+  .controls button { min-height: 2.5rem; align-self: center; }
+</style>
+</head>
+<body data-game="venn" data-kind="demo">
+<main id="main">
+  <h1>Venn</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#logic">Logic</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Paint parts of one, two or three coloured circles, and see how the painted sides combine.<br>
+    <strong>How to play:</strong> Drag a centre dot to move a circle and a rim dot to resize it, or focus a dot and use the arrow keys. Choose On, Off or neutral for each colour.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="One, two or three draggable coloured circles on a board"></svg>
+  </div>
+
+  <div class="controls">
+    <fieldset>
+      <legend>Circles</legend>
+      <label><input type="radio" name="count" value="1" checked aria-label="Show one circle, R">R</label>
+      <label><input type="radio" name="count" value="2" aria-label="Show two circles, RG">RG</label>
+      <label><input type="radio" name="count" value="3" aria-label="Show three circles, RGB">RGB</label>
+    </fieldset>
+    <fieldset id="redSet">
+      <legend>Red</legend>
+      <label><input type="radio" name="mode-red" value="on" data-mode-colour="red" aria-label="Red On">On</label>
+      <label><input type="radio" name="mode-red" value="off" data-mode-colour="red" aria-label="Red Off">Off</label>
+      <label><input type="radio" name="mode-red" value="irr" data-mode-colour="red" checked aria-label="Red neutral">&ndash;</label>
+    </fieldset>
+    <fieldset id="greenSet">
+      <legend>Green</legend>
+      <label><input type="radio" name="mode-green" value="on" data-mode-colour="green" aria-label="Green On">On</label>
+      <label><input type="radio" name="mode-green" value="off" data-mode-colour="green" aria-label="Green Off">Off</label>
+      <label><input type="radio" name="mode-green" value="irr" data-mode-colour="green" checked aria-label="Green neutral">&ndash;</label>
+    </fieldset>
+    <fieldset id="blueSet">
+      <legend>Blue</legend>
+      <label><input type="radio" name="mode-blue" value="on" data-mode-colour="blue" aria-label="Blue On">On</label>
+      <label><input type="radio" name="mode-blue" value="off" data-mode-colour="blue" aria-label="Blue Off">Off</label>
+      <label><input type="radio" name="mode-blue" value="irr" data-mode-colour="blue" checked aria-label="Blue neutral">&ndash;</label>
+    </fieldset>
+    <fieldset id="opSet">
+      <legend>Combine</legend>
+      <label><input type="radio" name="operation" value="and" aria-label="Combine with AND">AND</label>
+      <label><input type="radio" name="operation" value="or" checked aria-label="Combine with OR">OR</label>
+    </fieldset>
+    <button id="resetBtn" type="button" class="primary" aria-label="Put the circles back in their starting places">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Three overlapping circles slice the board into regions. At every point, the only questions are: is this point inside the red circle? Inside the green one? Inside the blue one? The colours at that point are decided by the answers, together with what each circle is set to.</p>
+
+      <h2>Inside, outside, and not caring</h2>
+      <p>Setting a circle to <strong>On</strong> asks for its interior. Setting it to <strong>Off</strong> asks for its <a class="wiki-term" data-wiki="Complement_(set_theory)" href="https://en.wikipedia.org/wiki/Complement_(set_theory)" target="_blank" rel="noopener">complement</a>: everything on the board outside the circle. Setting it to neutral asks for neither &mdash; the circle still draws its outline, but it sets no condition and paints nothing itself. Neutral is a third choice beside On and Off, not a weak version of either.</p>
+
+      <h2>AND narrows, OR adds up</h2>
+      <p>With <strong>AND</strong>, a point is painted only where every On/Off choice holds at once: inside every On circle and outside every Off circle. That surviving region is the <a class="wiki-term" data-wiki="Intersection_(set_theory)" href="https://en.wikipedia.org/wiki/Intersection_(set_theory)" target="_blank" rel="noopener">intersection</a> of the chosen interiors and exteriors, and it is painted in each non-neutral colour &mdash; so where red and green are both On, the overlap lens gets both washes and the parts of either disc on their own stay bare. With <strong>OR</strong>, each circle paints its own side independently, in its own colour, and where the painted sides overlap the colours layer on top of each other. The combined painted area then behaves like a <a class="wiki-term" data-wiki="Union_(set_theory)" href="https://en.wikipedia.org/wiki/Union_(set_theory)" target="_blank" rel="noopener">union</a>.</p>
+      <p>So a circle set to On paints its whole interior only when there is one circle, or when circles are combined with OR. In AND mode the interior is cut down by the other choices. The same applies to Off: its whole exterior is painted only in OR mode, while in AND mode the exterior is cut by the other choices too.</p>
+
+      <h2>How many regions can the circles make?</h2>
+      <p>Each point has an inside/outside answer for every circle, so with <code>n</code> circles there are at most <code>2<sup>n</sup></code> different patterns: at most 2 with one circle, 4 with two, and 8 with three. That maximum is reached only when every pattern actually occurs somewhere on the board, as it does for the usual overlapping arrangement behind a <a class="wiki-term" data-wiki="Venn_diagram" href="https://en.wikipedia.org/wiki/Venn_diagram" target="_blank" rel="noopener">Venn diagram</a>. Move the circles apart and the inside-both pattern disappears; put one circle inside another and the pattern inside the small one but outside the big one disappears. Dragging a circle can create regions and destroy them, even though the outlines are always there.</p>
+
+      <h2>Neutral is not Off</h2>
+      <p>Off is an active demand &mdash; be outside me &mdash; and in OR mode it paints the whole exterior in its colour. Neutral makes no demand at all: in AND mode other colours can paint across its interior or its exterior, because it never narrowed the region, and in OR mode it simply adds no paint of its own. Trying the two settings side by side is the quickest way to feel the difference.</p>
+
+      <p class="tip">Try this: with RG and AND, set both circles On and look at the lens where they overlap. Then switch to OR and watch the rest of both discs fill in. Finally set Green to neutral in AND mode: the red paint now covers its whole disc again.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/LewisCarroll/Venn.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="venn-core.js"></script>
+<script src="venn.js"></script>
+</body>
+</html>
