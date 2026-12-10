@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>van Lamoen &mdash; coolmaths</title>
+<meta name="description" content="Two squares grow on a triangle's sides and split Bottema's fixed dot into two. Why do both dots and the shared corner always stay on one straight line?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/van-lamoen/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="van Lamoen">
+<meta property="og:description" content="Two squares grow on a triangle's sides and split Bottema's fixed dot into two. Why do both dots and the shared corner always stay on one straight line?">
+<meta property="og:url" content="https://coolmaths.ai/van-lamoen/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 1rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .flank-square {
+    fill: var(--accent); fill-opacity: 0.10;
+    stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round;
+  }
+  #board .flank-square.alt { fill: var(--highlight); fill-opacity: 0.13; }
+  #board .base-line { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 5; }
+  #board .extra-line { fill: none; stroke: var(--accent); stroke-width: 1.8; }
+  #board .extra-line.extended { stroke-width: 1.4; stroke-dasharray: 5 4; }
+  #board .proof-line { fill: none; stroke: var(--bad); stroke-width: 2; }
+  #board .friend-line { fill: none; stroke: var(--good); stroke-width: 2.5; }
+  #board .friend-line.alt { stroke-dasharray: 7 5; }
+  #board .ml-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 2; }
+  #board .mu-dot { fill: var(--good); stroke: var(--stage); stroke-width: 2; }
+  #board .xy-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 1.5; }
+  #board .glabel {
+    fill: var(--text); font-family: var(--font); font-size: 14px;
+    font-weight: 600; pointer-events: none;
+  }
+  #board .flank-label { fill: var(--muted); }
+  #board .geom-handle { fill: var(--ink); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { flex-wrap: wrap; gap: 0.5rem; }
+  .angle-control {
+    display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+    flex: 1 1 100%;
+  }
+  .angle-control input[type="range"] { flex: 1 1 10rem; min-width: 0; }
+  .angle-control output { font-weight: 600; min-width: 2.5rem; }
+</style>
+</head>
+<body data-game="van-lamoen" data-kind="demo">
+<main id="main">
+  <h1>van Lamoen</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Two squares share one corner of a triangle. Watch the two coloured dots: they move when you change the angle, but they always stay on one straight line with that shared corner.<br>
+    <strong>How to play:</strong> Drag A, B or C with a mouse or finger, or focus a point and use the arrow keys. Move the angle slider, then press Show line and Extra lines to see why the three points line up, and Check the claims to test it.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 250" role="group"
+         aria-label="Two squares on the sides of a triangle, with two marked points that stay on a line through their common corner"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="newBtn" type="button" class="primary" aria-label="Reset the three points to their starting positions">Reset</button>
+    <button id="namesBtn" type="button" aria-pressed="false" aria-label="Toggle the point names">Show names</button>
+    <button id="lineBtn" type="button" aria-pressed="false" aria-label="Toggle the line through C, M sub l and M sub u">Show line</button>
+    <button id="extraBtn" type="button" aria-pressed="false" aria-label="Toggle the extra X and Y lines">Extra lines</button>
+    <button id="checkBtn" type="button" aria-label="Check that C, M sub l and M sub u are on one line in the ratio tan of the angle">Check the claims</button>
+    <label class="angle-control" for="angleRange">Angle
+      <input id="angleRange" type="range" min="5" max="85" step="1" value="45"
+             aria-label="Angle in degrees, from 5 to 85">
+      <output id="angleOut" for="angleRange">45°</output>
+    </label>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Build a square on each of two sides of a triangle, both squares sharing the corner <code>C</code>. The dot halfway between two far corners of the squares never moves when <code>C</code> moves. Now slide the angle away from 45°: that one dot splits into two dots, <code>M_l</code> and <code>M_u</code>, in different places — but the three points <code>C</code>, <code>M_l</code> and <code>M_u</code> still lie on a single straight line.</p>
+
+      <h2>Two squares and a fixed dot</h2>
+      <p>On side <code>BC</code> the square is <code>B-A_b-A_c-C</code>; on side <code>CA</code> the square is <code>C-B_c-B_a-A</code>. Each far corner is made by a quarter <a class="wiki-term" data-wiki="Rotation_(mathematics)" href="https://en.wikipedia.org/wiki/Rotation_(mathematics)" target="_blank" rel="noopener">rotation</a>: <code>A_b</code> is <code>C</code> turned a quarter turn about <code>B</code>, and <code>B_a</code> is <code>C</code> turned the opposite way about <code>A</code>. Call that quarter turn <code>R</code> (clockwise as drawn). Then <code>A_b = B + R(C − B)</code> and <code>B_a = A + R(A − C)</code>, and the part depending on <code>C</code> cancels in the midpoint:</p>
+      <blockquote><code>(A_b + B_a) / 2 = (A + B) / 2 + R(A − B) / 2.</code></blockquote>
+      <p>Only <code>A</code> and <code>B</code> remain, which is Bottema's theorem: that midpoint is the same wherever <code>C</code> goes. It is also the centre of a <a class="wiki-term" data-wiki="Square_(geometry)" href="https://en.wikipedia.org/wiki/Square_(geometry)" target="_blank" rel="noopener">square</a> built on <code>AB</code>, so the triangles <code>AMB</code> and <code>A_cMB_c</code> at that point <code>M</code> are <a class="wiki-term" data-wiki="Isosceles_triangle" href="https://en.wikipedia.org/wiki/Isosceles_triangle" target="_blank" rel="noopener">isosceles triangles</a> with a right angle at <code>M</code>.</p>
+
+      <h2>One angle, two new points</h2>
+      <p>Let the slider angle be <code>θ</code> and write <code>t = tan θ</code> for its <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangent</a>. Four points are marked along the square sides: <code>X_l = B + t(A_b − B)</code> and <code>Y_l = A + t(B_a − A)</code> along two sides from <code>B</code> and <code>A</code>, and <code>X_u = A_c + (1/t)(A_b − A_c)</code> and <code>Y_u = B_c + (1/t)(B_a − B_c)</code> along the other two sides. Their midpoints are the two dots:</p>
+      <blockquote><code>M_l = (A + B) / 2 + (t / 2) R(A − B)</code><br>
+      <code>M_u = C + R(A − B) / 2 + (A + B − 2C) / (2t)</code></blockquote>
+      <p>The same two points can be described without the square sides: <code>M_l</code> is the apex of the isosceles triangle on base <code>AB</code> whose base angles are <code>θ</code>, and <code>M_u</code> is the apex of the isosceles triangle on base <code>A_cB_c</code> whose base angles are <code>90° − θ</code>. At <code>θ = 45°</code> both descriptions give Bottema's fixed dot, and the two dots on the board merge into one.</p>
+
+      <h2>Why the three points line up</h2>
+      <p>Subtract <code>C</code> from the two formulas above. Both contain the same two pieces, <code>(A + B − 2C) / 2</code> and <code>R(A − B) / 2</code>, only scaled:</p>
+      <blockquote><code>M_l − C = (A + B − 2C) / 2 + (t / 2) R(A − B)</code><br>
+      <code>t (M_u − C) = (A + B − 2C) / 2 + (t / 2) R(A − B)</code></blockquote>
+      <p>So <code>M_l − C = t (M_u − C)</code> for every position of the points and every finite non-zero <code>t</code>. That is why <code>C</code>, <code>M_l</code> and <code>M_u</code> are always on one straight line, with <code>M_l</code> exactly <code>t</code> times as far from <code>C</code> as <code>M_u</code> is. Below 45° the blue dot <code>M_l</code> sits between <code>C</code> and the green dot <code>M_u</code>; above 45° the order swaps. The slider only runs from 5° to 85° for a reason: at 0° and 90° the fraction <code>1/t</code> above would break down.</p>
+      <p>One wording needs care: as a <em>fraction</em>, <code>(M_l − C) / (M_u − C) = t</code> only makes sense when <code>M_u ≠ C</code>. If <code>C</code> happens to sit exactly on <code>M_l</code> (at 45° that is Bottema's fixed dot), then <code>M_u</code> is the same point too, and the fraction is 0/0 — while the multiplied-out form <code>M_l − C = t (M_u − C)</code> still holds, as 0 = 0.</p>
+
+      <h2>Angles you can read off the picture</h2>
+      <p>The lines <code>X_lY_l</code> and <code>X_uY_u</code> are always parallel, and the angles hide the slider angle in plain sight: the angle at <code>B</code> in <code>M_lBA</code> and the angle at <code>C</code> in <code>X_lCB</code> have the same size, <code>θ</code>, and <code>tan(X_lCB) = tan(M_lAB) = t</code>. On the other side, <code>tan(X_uCA_c) = tan(M_uA_cB_c) = 1/t</code>, the tangent of the complementary angle <code>90° − θ</code>. Pairing each angle with its complement in this way is the friendship of the title: two constructions, made with <code>θ</code> and with <code>90° − θ</code>, always land on the one line through <code>C</code>. These angle statements are about genuine angles, so they need the points that define them to be distinct — if <code>A</code> and <code>B</code> are dragged together there is no angle at <code>A</code> to measure, though the line-up of the three points survives.</p>
+
+      <p class="tip">Try 20°, then 70°. The two dots swap which side of <code>C</code> they favour, and at exactly 45° they coincide. Then drag <code>C</code> far away: the squares swing round, but the line through the three points only pivots about <code>C</code> — it does not break.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/vanLamoen.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="van-lamoen-core.js"></script>
+<script src="van-lamoen.js"></script>
+</body>
+</html>
