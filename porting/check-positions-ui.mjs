@@ -1821,6 +1821,20 @@ const GAMES = {
   "two-circles-in-parallelogram": (page) => dragFirstHandle(page),
   "two-circles-in-square": (page) => dragFirstHandle(page),
   "two-circles-in-third-sangaku": (page) => dragFirstHandle(page),
+  // Ten more ports.
+  "two-circumcircles-in-triangle": (page) => dragFirstHandle(page),
+  "two-color-coloring": (page) => dragFirstHandle(page),
+  "two-ellipses-three-squares": async (page) => {
+    await page.locator("#board .geom-handle").first().focus();
+    await page.keyboard.press("ArrowDown");
+  },
+  "two-equilateral-bumps": (page) => dragFirstHandle(page),
+  "two-equilateral-triangles": (page) => dragFirstHandle(page),
+  "two-homotheties-in-para": (page) => dragFirstHandle(page),
+  "two-intersecting-circles": (page) => dragFirstHandle(page),
+  "two-lines-two-circles": (page) => dragFirstHandle(page),
+  "two-pairs-of-parallels-in-quadrilateral": (page) => dragFirstHandle(page),
+  "two-parallelograms": (page) => dragFirstHandle(page),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */

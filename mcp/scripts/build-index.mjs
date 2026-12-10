@@ -1248,6 +1248,16 @@ const CORE_GLOBALS = {
   "two-circles-in-parallelogram/two-circles-in-parallelogram-core.js": ["TwoCirclesInParallelogramCore"],
   "two-circles-in-square/two-circles-in-square-core.js": ["TwoCirclesInSquareCore"],
   "two-circles-in-third-sangaku/two-circles-in-third-sangaku-core.js": ["TwoCirclesInThirdSangakuCore"],
+  "two-circumcircles-in-triangle/two-circumcircles-in-triangle-core.js": ["TwoCircumcirclesInTriangleCore"],
+  "two-color-coloring/two-color-coloring-core.js": ["TwoColorColoringCore"],
+  "two-ellipses-three-squares/two-ellipses-three-squares-core.js": ["TwoEllipsesThreeSquaresCore"],
+  "two-equilateral-bumps/two-equilateral-bumps-core.js": ["TwoEquilateralBumpsCore"],
+  "two-equilateral-triangles/two-equilateral-triangles-core.js": ["TwoEquilateralTrianglesCore"],
+  "two-homotheties-in-para/two-homotheties-in-para-core.js": ["TwoHomothetiesInParaCore"],
+  "two-intersecting-circles/two-intersecting-circles-core.js": ["TwoIntersectingCirclesCore"],
+  "two-lines-two-circles/two-lines-two-circles-core.js": ["TwoLinesTwoCirclesCore"],
+  "two-pairs-of-parallels-in-quadrilateral/two-pairs-of-parallels-in-quadrilateral-core.js": ["TwoPairsOfParallelsInQuadrilateralCore"],
+  "two-parallelograms/two-parallelograms-core.js": ["TwoParallelogramsCore"],
 };
 
 const games = [];
