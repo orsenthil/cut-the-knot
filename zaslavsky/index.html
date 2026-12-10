@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zaslavsky &mdash; coolmaths</title>
+<meta name="description" content="Turn a triangle by a half-turn about a point, draw three parallel lines, and watch where they meet the sides: why do the three meeting points always lie on one line?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/zaslavsky/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Zaslavsky">
+<meta property="og:description" content="Turn a triangle by a half-turn about a point, draw three parallel lines, and watch where they meet the sides: why do the three meeting points always lie on one line?">
+<meta property="og:url" content="https://coolmaths.ai/zaslavsky/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+    border-radius: 8px;
+  }
+  #board .tri-edge { stroke: var(--ink); stroke-width: 2; fill: none; }
+  #board .refl-edge { stroke: var(--accent); stroke-width: 2; fill: none; opacity: 0.9; }
+  #board .link { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 5 4; fill: none; }
+  #board .parallel { stroke: var(--good); stroke-width: 1.6; opacity: 0.8; fill: none; }
+  #board .good-line { stroke: var(--bad); stroke-width: 3; fill: none; }
+  #board .extra-line { stroke: var(--good); stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+  #board .extra-seg { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+  #board .dir-circle { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+  #board .dir-radius { stroke: var(--ink); stroke-width: 1.6; fill: none; }
+  #board .centre-dot { fill: var(--ink); }
+  #board .refl-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 1.5; }
+  #board .xyz-dot { fill: var(--bad); stroke: var(--stage); stroke-width: 1.5; }
+  #board .extra-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .point-label {
+    fill: var(--text);
+    font-size: 0.95rem;
+    font-weight: 600;
+    pointer-events: none;
+  }
+  #board .geom-handle {
+    fill: var(--accent);
+    stroke: var(--stage);
+    stroke-width: 2;
+    cursor: grab;
+  }
+  #board .geom-handle:focus-visible {
+    outline: none;
+    stroke: var(--good);
+    stroke-width: 5;
+  }
+  #board .centre-handle { fill: var(--good); }
+  #board .dir-handle { fill: var(--bad); }
+  .hint {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 0.4rem 0 0;
+  }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+  }
+</style>
+</head>
+<body data-game="zaslavsky" data-kind="demo">
+<main id="main">
+  <h1>Zaslavsky</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture to explore, not a game to win: a triangle is turned half-way round a centre point, and three parallel lines through the turned corners meet the sides.<br>
+    <strong>How to play:</strong> Drag the triangle corners, the centre point, or the dot on the small circle at the top right. Tick the boxes to show or hide the parallels, the joined-up line, the names and the helper points.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 250" role="group"
+         aria-label="Triangle ABC and its half-turn image A prime B prime C prime about P, with one parallel line through each image corner meeting the sides at X, Y and Z"></svg>
+    <p class="hint">The small circle at the top right chooses the direction of the three parallels: drag its dot round the circle. Keyboard: Tab to a dot, then use the arrow keys (Shift makes a bigger step).</p>
+  </div>
+
+  <div class="controls">
+    <label><input id="parallelsBox" type="checkbox" checked> Show parallels</label>
+    <label><input id="lineBox" type="checkbox" checked> Show line</label>
+    <label><input id="namesBox" type="checkbox" checked> Show names</label>
+    <label><input id="extrasBox" type="checkbox"> Show extras</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Take any triangle <code>ABC</code> and any point <code>P</code>. Turn the triangle by a half turn about <code>P</code> to get a second triangle <code>A′B′C′</code>. Draw a line through each of <code>A′</code>, <code>B′</code> and <code>C′</code>, all three lines parallel to each other. The line through <code>A′</code> meets sideline <code>BC</code> at <code>X</code>, the line through <code>B′</code> meets <code>CA</code> at <code>Y</code>, and the line through <code>C′</code> meets <code>AB</code> at <code>Z</code>. However you drag the picture, <code>X</code>, <code>Y</code> and <code>Z</code> stay on one straight line. This holds only when the triangle is genuine (its corners are not on one line) and the chosen direction is parallel to none of the sidelines; a parallel direction sends the meeting point off to infinity, so it is not in the picture at all.</p>
+
+      <h2>A half turn about P</h2>
+      <p>A <a class="wiki-term" data-wiki="Point_reflection" href="https://en.wikipedia.org/wiki/Point_reflection" target="_blank" rel="noopener">point reflection</a> in <code>P</code> sends each point <code>Q</code> to the point <code>Q′</code> with <code>P</code> as the midpoint of <code>QQ′</code>: in coordinates, <code>A′ = 2P − A</code>, and likewise for <code>B′</code> and <code>C′</code>. A half turn preserves lengths and flips directions, so <code>A′B′C′</code> is congruent to <code>ABC</code> with each side parallel to the matching side: <code>A′B′</code> is parallel to <code>AB</code>, and so on. The dashed joins <code>AA′</code>, <code>BB′</code> and <code>CC′</code> on the board all pass through <code>P</code>.</p>
+
+      <h2>Heights that cancel</h2>
+      <p>Three points on the sidelines of a triangle are <a class="wiki-term" data-wiki="Collinearity" href="https://en.wikipedia.org/wiki/Collinearity" target="_blank" rel="noopener">collinear</a> exactly when a product of directed-segment ratios equals 1, by <a class="wiki-term" data-wiki="Menelaus%27_theorem" href="https://en.wikipedia.org/wiki/Menelaus%27_theorem" target="_blank" rel="noopener">Menelaus' theorem</a>: for <code>X</code> on <code>BC</code>, <code>Y</code> on <code>CA</code> and <code>Z</code> on <code>AB</code>, the condition is <code>(XB/XC) · (YC/YA) · (ZA/ZB) = 1</code>, with directed segments. The heights proof computes each ratio. Draw an axis through <code>P</code> across the parallels (perpendicular to them will do) and give every point a height <code>t</code> measured along that axis from <code>P</code>. Sliding along one of the parallels does not change height, and reflection in <code>P</code> negates height, so <code>t_X = t_A′ = −t_A</code>, and likewise <code>t_Y = −t_B</code> and <code>t_Z = −t_C</code>. Along any one sideline, directed ratios are ratios of height differences, so</p>
+      <blockquote><code>XB/XC = (t_B − t_X)/(t_C − t_X) = (t_B + t_A)/(t_C + t_A)</code></blockquote>
+      <p>and cyclically <code>YC/YA = (t_C + t_B)/(t_A + t_B)</code> and <code>ZA/ZB = (t_A + t_C)/(t_B + t_C)</code>. Multiplying the three, every height sum appears once on top and once underneath, so the product telescopes to 1. That is exactly Menelaus' condition, so <code>X</code>, <code>Y</code> and <code>Z</code> lie on one line — the red line on the board.</p>
+
+      <h2>The helper line through C</h2>
+      <p>Tick "Show extras" to see a second route to the same fact. Draw the line through <code>C</code> parallel to the three parallels; it meets <code>BA′</code> at <code>N</code>, <code>AB′</code> at <code>K</code> and <code>A′B′</code> at <code>Z′</code>. The point <code>Z′</code> is the reflection of <code>Z</code> in <code>P</code>: reflecting sends the line <code>AB</code> to <code>A′B′</code> and the parallel through <code>C′</code> to the parallel through <code>C</code>, so it sends their meeting point <code>Z</code> to <code>Z′</code>. Reflection reverses directed segments, so <code>B′Z′ = −BZ</code> and <code>A′Z′ = −AZ</code> as directed segments along the two parallel sidelines, giving <code>B′Z′/A′Z′ = BZ/AZ</code>. Drag <code>P</code> with the extras showing and watch <code>Z</code> and <code>Z′</code> stay opposite ends of a segment centred on <code>P</code>.</p>
+
+      <h2>Seven lines touching one conic</h2>
+      <p>There is an even stronger fact hiding in the picture: one <a class="wiki-term" data-wiki="Conic_section" href="https://en.wikipedia.org/wiki/Conic_section" target="_blank" rel="noopener">conic</a> — a curve of the ellipse, parabola or hyperbola kind — can be tangent to all three sidelines of <code>ABC</code>, all three sidelines of <code>A′B′C′</code>, and the line <code>XYZ</code> at the same time. Seven lines in general position touch no single conic like that, so the half-turn symmetry linking the two triangles is doing real work: it makes the six sidelines share a tangent conic, and then forces the line through <code>X</code>, <code>Y</code> and <code>Z</code> to touch the same conic as well.</p>
+
+      <p class="tip">Park the centre <code>P</code> on the sideline <code>BC</code> itself, then drag the direction dot slowly round its circle: <code>X</code>, <code>Y</code> and <code>Z</code> sweep around, but the red line keeps passing through all three.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Zaslavsky.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="zaslavsky-core.js"></script>
+<script src="zaslavsky.js"></script>
+</body>
+</html>
