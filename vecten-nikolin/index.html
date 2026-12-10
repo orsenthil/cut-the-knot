@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vecten Nikolin &mdash; coolmaths</title>
+<meta name="description" content="Build squares on a triangle's sides and join the corners: which lines through the hexagon's points stay parallel, and do the habits survive when the squares become rectangles?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/vecten-nikolin/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Vecten Nikolin">
+<meta property="og:description" content="Build squares on a triangle's sides and join the corners: which lines through the hexagon's points stay parallel, and do the habits survive when the squares become rectangles?">
+<meta property="og:url" content="https://coolmaths.ai/vecten-nikolin/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.5rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  .rect-shape {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.8;
+  }
+  .tri-line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .construct-line {
+    stroke: var(--muted);
+    stroke-width: 1.4;
+    stroke-dasharray: 5 4;
+  }
+  .fact1-line {
+    stroke: var(--accent);
+    stroke-width: 2.5;
+    stroke-dasharray: 6 5;
+  }
+  .fact2-line {
+    stroke: var(--good);
+    stroke-width: 2.5;
+  }
+  .fact3-line {
+    stroke: var(--bad);
+    stroke-width: 2.5;
+  }
+  .hex-shape {
+    fill: var(--accent-soft);
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+  .hex-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 1.2; }
+  .m-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.2; }
+  .n-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 1.2; }
+  .l-dot { fill: var(--bad); stroke: var(--stage); stroke-width: 1.2; }
+  .pt-label {
+    fill: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    pointer-events: none;
+  }
+  .pt-label.vertex-label { font-weight: 700; }
+  .pt-sub { font-size: 9px; }
+  .geom-handle {
+    fill: var(--accent);
+    stroke: var(--stage);
+    stroke-width: 2.5;
+    cursor: grab;
+  }
+  .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .control-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem 1rem;
+  }
+  .control-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+  .control-row input[type="range"] {
+    width: 10rem;
+    max-width: 100%;
+  }
+  #kValue { font-size: 0.92rem; color: var(--muted); }
+</style>
+</head>
+<body data-game="vecten-nikolin" data-kind="demo">
+<main id="main">
+  <h1>Vecten Nikolin</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#area">Area</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Build a rectangle on each side of a triangle, join corners to opposite corners, and watch a hexagon appear in the middle.<br>
+    <strong>How to play:</strong> Drag A, B or C, or focus one and press the arrow keys. Move the slider to change the rectangles, and tick the Fact boxes to test what stays the same.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 480 560" role="group"
+         aria-label="Triangle ABC with a rectangle on each side and the shaded hexagon formed where lines from the vertices to the rectangle corners meet the sides"></svg>
+  </div>
+
+  <div class="controls">
+    <div class="control-row">
+      <label><input id="namesCheck" type="checkbox"> Show names</label>
+      <label><input id="fact1Check" type="checkbox"> Fact 1: parallel pairs</label>
+      <label><input id="fact2Check" type="checkbox"> Fact 2: M lines meet</label>
+      <label><input id="fact3Check" type="checkbox"> Fact 3: L lines meet</label>
+    </div>
+    <div class="control-row">
+      <label for="kSlider">Rectangle ratio</label>
+      <input id="kSlider" type="range" min="0" max="200" step="1" value="100"
+             aria-label="Rectangle height as a percentage of the side length, from 0 to 200 percent">
+      <output id="kValue" for="kSlider">1.00 — squares</output>
+      <button id="resetBtn" type="button" class="primary" aria-label="Reset the triangle, the ratio and the guides">Reset triangle</button>
+    </div>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Build a rectangle on each side of a triangle, in the same rotational direction all the way round. Join every vertex to the two far corners of the opposite rectangles. Six lines meet the sides in six points, and those points are the corners of a hexagon with hidden habits: some of its sides point in step with lines it is not joined to, two triangles made from its corners always match in area, and two triples of midpoint lines always meet in a single point. In 2012 Vladimir Nikolin reported these habits for the classical picture, where the rectangles are squares &mdash; the <a class="wiki-term" data-wiki="Vecten_point" href="https://en.wikipedia.org/wiki/Vecten_point" target="_blank" rel="noopener">Vecten configuration</a>.</p>
+
+      <h2>Building the six points</h2>
+      <p>Call the rectangle on <code>BC</code> by its two new corners <code>A<sub>b</sub></code> (next to <code>B</code>) and <code>A<sub>c</sub></code> (next to <code>C</code>), the one on <code>CA</code> by <code>B<sub>a</sub></code> and <code>B<sub>c</sub></code>, and the one on <code>AB</code> by <code>C<sub>a</sub></code> and <code>C<sub>b</sub></code>. Each rectangle has height <code>k</code> times its side, so <code>k = 1</code> gives squares and the slider's <code>k</code> runs from <code>0</code> to <code>2</code>. The lines <code>AA<sub>c</sub></code> and <code>AA<sub>b</sub></code> meet the line through <code>BC</code> at <code>X<sub>c</sub></code> and <code>Y<sub>b</sub></code>; the lines from <code>B</code> meet the line through <code>CA</code> at <code>X<sub>a</sub></code> and <code>Y<sub>c</sub></code>; and the lines from <code>C</code> meet the line through <code>AB</code> at <code>X<sub>b</sub></code> and <code>Y<sub>a</sub></code>. Together they make the hexagon <code>X<sub>a</sub>Y<sub>a</sub>X<sub>b</sub>Y<sub>b</sub>X<sub>c</sub>Y<sub>c</sub></code>. Say &ldquo;line through a side&rdquo; rather than just &ldquo;side&rdquo;: for an obtuse triangle, or a tall rectangle, a point can fall on the extension beyond the segment.</p>
+
+      <h2>Why three pairs of lines are parallel</h2>
+      <p>Put vectors <code>u = B &minus; A</code> and <code>v = C &minus; A</code>, and write <code>&Delta;</code> for the signed quantity <code>u<sub>x</sub>v<sub>y</sub> &minus; u<sub>y</sub>v<sub>x</sub></code> &mdash; twice the signed area of the triangle. A rectangle corner is its endpoint plus <code>k</code> times a quarter-turn of the side. Writing a point on <code>AB</code> as a fraction of <code>u</code> and imposing that it lies on the line from <code>C</code> to a rectangle corner (a cross product equal to zero) gives the two fractions on that side:</p>
+      <blockquote><code>AY<sub>a</sub>/AB = k(u&middot;v)/(&Delta; + k|u|&sup2;)</code> &nbsp;and&nbsp; <code>AX<sub>b</sub>/AB = (&Delta; + k(u&middot;v))/(&Delta; + k|u|&sup2;)</code>.</blockquote>
+      <p>The same calculation on <code>AC</code> gives <code>AX<sub>a</sub>/AC = k(u&middot;v)/(&Delta; + k|v|&sup2;)</code> and <code>AY<sub>c</sub>/AC = (&Delta; + k(u&middot;v))/(&Delta; + k|v|&sup2;)</code>. Divide one fraction by its partner on each side and the denominators cancel:</p>
+      <blockquote><code>AY<sub>a</sub>/AX<sub>b</sub> = AX<sub>a</sub>/AY<sub>c</sub> = k(u&middot;v)/(&Delta; + k(u&middot;v))</code>.</blockquote>
+      <p>So the segments <code>X<sub>a</sub>Y<sub>a</sub></code> and <code>X<sub>b</sub>Y<sub>c</sub></code> cut the two rays <code>AB</code> and <code>AC</code> from <code>A</code> in the same ratio, and by the <a class="wiki-term" data-wiki="Basic_proportionality_theorem" href="https://en.wikipedia.org/wiki/Basic_proportionality_theorem" target="_blank" rel="noopener">basic proportionality theorem</a> they are <a class="wiki-term" data-wiki="Parallel_(geometry)" href="https://en.wikipedia.org/wiki/Parallel_(geometry)" target="_blank" rel="noopener">parallel</a>. Repeating the calculation at <code>B</code> and at <code>C</code> gives the other two pairs: <code>X<sub>b</sub>Y<sub>b</sub></code> is parallel to <code>X<sub>c</sub>Y<sub>a</sub></code>, and <code>X<sub>c</sub>Y<sub>c</sub></code> is parallel to <code>X<sub>a</sub>Y<sub>b</sub></code>. Notice what the proof used: one common <code>k</code> for all three rectangles. Give the rectangles three different ratios and the two ratios above no longer match, so the parallels generally disappear.</p>
+
+      <h2>Equal areas, and two meeting points</h2>
+      <p>Triangles <code>X<sub>a</sub>X<sub>b</sub>X<sub>c</sub></code> and <code>Y<sub>a</sub>Y<sub>b</sub>Y<sub>c</sub></code> always have equal signed area. One way to see it is to measure where the six points sit along their sides. If points on <code>BC</code>, <code>CA</code>, <code>AB</code> sit at fractions <code>u</code>, <code>v</code>, <code>w</code> of the way from <code>B</code>, <code>C</code>, <code>A</code>, expanding a <a class="wiki-term" data-wiki="Shoelace_formula" href="https://en.wikipedia.org/wiki/Shoelace_formula" target="_blank" rel="noopener">determinant</a> gives the signed area ratio <code>1 &minus; (u+v+w) + (uv+vw+wu)</code>. Substituting the fractions from the previous section &mdash; and their cyclic copies at <code>B</code> and <code>C</code> &mdash; the two triangles give the same expression, so their areas match for every triangle shape and every common ratio <code>k</code>.</p>
+      <p>Now take midpoints: <code>M<sub>a</sub></code> of <code>BC</code> (and <code>M<sub>b</sub></code>, <code>M<sub>c</sub></code>), <code>N<sub>a</sub></code> of <code>X<sub>a</sub>Y<sub>a</sub></code> (and <code>N<sub>b</sub></code>, <code>N<sub>c</sub></code>), and <code>L<sub>a</sub></code> of <code>X<sub>c</sub>Y<sub>b</sub></code> (and <code>L<sub>b</sub></code>, <code>L<sub>c</sub></code>). The three lines <code>N<sub>a</sub>M<sub>a</sub></code>, <code>N<sub>b</sub>M<sub>b</sub></code>, <code>N<sub>c</sub>M<sub>c</sub></code> pass through one point, and so do the three lines <code>N<sub>a</sub>L<sub>a</sub></code>, <code>N<sub>b</sub>L<sub>b</sub></code>, <code>N<sub>c</sub>L<sub>c</sub></code> &mdash; two separate <a class="wiki-term" data-wiki="Ceva%27s_theorem" href="https://en.wikipedia.org/wiki/Ceva%27s_theorem" target="_blank" rel="noopener">concurrency</a> facts, in the spirit of Ceva's theorem. In coordinates based at <code>A</code>, a midpoint's coordinates are just averages of the fractions above, and the three line equations have determinant zero: substituting the fractions makes all the <code>&Delta;</code>, dot-product and <code>k</code> terms cancel identically, for both triples at once. Tick Fact 2 and Fact 3 and drag: the green lines still meet in one place, and so do the red ones &mdash; just not the same place.</p>
+
+      <h2>Squares, rectangles, and the positions to avoid</h2>
+      <p>Nothing in the algebra cared that <code>k = 1</code>: squares are only the rectangle ratio where the height equals the side. That is why the habits survive when all three squares are stretched into similar rectangles of any ratio <code>k &gt; 0</code>, built in the same rotational direction. Two cautions keep the statements honest. First, the triangle must be a genuine triangle: flatten it and there is nothing to build on. Second, each joining line must actually meet its side line, which is exactly the condition that denominators like <code>&Delta; + k|u|&sup2;</code> are not zero. For special positions a line can be parallel to its side, and then that hexagon point is missing altogether &mdash; drag a corner and it returns. At a right angle the picture degenerates in a gentler way: if the angle at <code>B</code> is a right angle, both neighbouring hexagon points land on <code>B</code> itself for every <code>k</code>, so one side of the hexagon shrinks to a point. And at <code>k = 0</code> the rectangles collapse onto the sides and the hexagon onto the vertices. Inside those limits, the parallels, the equal areas and the two meeting points hold without exception.</p>
+
+      <p class="tip">Try this: make the triangle very flat, then turn on Fact 1 and watch the parallel pairs stay parallel even as the hexagon stretches into a sliver. Then slide <code>k</code> towards <code>0</code> and guess where the two concurrency points go as the rectangles flatten.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/VectenNikolin.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="vecten-nikolin-core.js"></script>
+<script src="vecten-nikolin.js"></script>
+</body>
+</html>
