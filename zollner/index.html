@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zollner &mdash; coolmaths</title>
+<meta name="description" content="The long lines look tilted where the short lines turn. Are they really tilted, or can a test line laid over them prove they are parallel?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/zollner/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Zollner">
+<meta property="og:description" content="The long lines look tilted where the short lines turn. Are they really tilted, or can a test line laid over them prove they are parallel?">
+<meta property="og:url" content="https://coolmaths.ai/zollner/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.5rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .stationary { stroke: var(--ink); stroke-width: 3; }
+  #board .short { stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; }
+  #board .probe { stroke: var(--bad); stroke-width: 3.5; }
+  #board .geom-handle { fill: var(--bad); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+  .controls { gap: 0.5rem 1rem; max-width: 100%; }
+  .controls label { flex-wrap: wrap; white-space: normal; max-width: 100%; }
+  .controls select { max-width: 100%; }
+  .controls input[type="range"] { width: 8rem; max-width: 42vw; }
+  .controls output { min-width: 2em; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body data-game="zollner" data-kind="demo">
+<main id="main">
+  <h1>Zollner</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#paradoxes">Paradoxes</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture of long lines crossed by short turning lines. The long lines can look tilted, but they never tilt.<br>
+    <strong>How to play:</strong> Drag the two red dots to lay the red test line over a long line, or focus a dot and use the arrow keys. Change the controls and watch the short lines turn.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Long lines crossed by short turning lines, with a red test line whose two ends can be dragged"></svg>
+  </div>
+
+  <div class="controls">
+    <label for="dir">Long lines
+      <select id="dir" aria-label="Direction of the long lines">
+        <option value="horizontal">Horizontal</option>
+        <option value="vertical">Vertical</option>
+        <option value="slanted">Slanted</option>
+      </select>
+    </label>
+    <label for="rotDir">Short lines
+      <select id="rotDir" aria-label="How the short lines turn">
+        <option value="same">Same</option>
+        <option value="alternate">Line alternate</option>
+        <option value="checker">Checker alternate</option>
+      </select>
+    </label>
+    <label for="running"><input id="running" type="checkbox" checked> Turning</label>
+  </div>
+
+  <div class="controls">
+    <label for="side">Short-line half-length <input id="side" type="range" min="0" max="35" step="1" value="20" aria-label="Half-length of the short lines, from 0 to 35"><output id="sideVal" for="side">20</output></label>
+    <label for="nx">Columns <input id="nx" type="range" min="0" max="18" step="1" value="6" aria-label="Number of columns of short lines, from 0 to 18"><output id="nxVal" for="nx">6</output></label>
+    <label for="ny">Rows <input id="ny" type="range" min="0" max="18" step="1" value="6" aria-label="Number of rows of short lines, from 0 to 18"><output id="nyVal" for="ny">6</output></label>
+    <label for="interval">Interval <input id="interval" type="range" min="0" max="195" step="1" value="160" aria-label="Interval between steps of the turn, from 5 to 200 milliseconds"><output id="intervalVal" for="interval">40 ms</output></label>
+  </div>
+
+  <div class="controls">
+    <button id="stepBtn" type="button" aria-label="Turn the short lines by one step">Step the turn</button>
+    <button id="newBtn" type="button" class="primary" aria-label="Reset the picture">Reset the picture</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Rows of short lines turn over a set of long lines, and the long lines can seem to lean or spread apart. This is a classic <a class="wiki-term" data-wiki="Optical_illusion" href="https://en.wikipedia.org/wiki/Optical_illusion" target="_blank" rel="noopener">optical illusion</a>: the looking changes while the drawing does not. The red test line is there so you can check the drawing rather than trust the looking.</p>
+
+      <h2>The long lines point the same way</h2>
+      <p>Each setting draws one family of long lines. Horizontal ones run from <code>(0, y)</code> to <code>(width, y)</code>, so every one has direction <code>(1, 0)</code>. Vertical ones run from <code>(x, 0)</code> to <code>(x, height)</code>, with direction <code>(0, 1)</code>. Slanted ones all run by the same vector, <code>(W, -H)</code> scaled up, where <code>W</code> and <code>H</code> are the width and height of one grid cell. Lines with the same direction are <a class="wiki-term" data-wiki="Parallel_(geometry)" href="https://en.wikipedia.org/wiki/Parallel_(geometry)" target="_blank" rel="noopener">parallel</a>, and neighbouring lines are shifted by the same step each time — a <a class="wiki-term" data-wiki="Translation_(geometry)" href="https://en.wikipedia.org/wiki/Translation_(geometry)" target="_blank" rel="noopener">translation</a> of a line is a line pointing the same way, so the gaps are equal too. None of this involves the short lines at all: their length, their turn step and their pattern can change without moving a single end of a long line. When a count is set to 0 there are no horizontal or vertical long lines to compare, and with only one long line there is no pair to compare either; whenever at least two are drawn, they are parallel and equally spaced.</p>
+
+      <h2>The short lines turn in steps</h2>
+      <p>At each grid point a short line is centred, and its two ends are the centre plus and minus <code>(dx, dy)</code>, where <code>dx</code> and <code>dy</code> come from turning through one of 100 steps: <code>dx</code> is the rounded value of <code>Side × cos θ</code> and <code>dy</code> is the rounded value of <code>Side × sin θ</code>, with <code>θ</code> growing by one hundredth of a full turn each step. Its length is <code>2 × √(dx² + dy²)</code>, which is close to <code>2 × Side</code> but need not be exact, because <code>dx</code> and <code>dy</code> are whole numbers. The three patterns decide whether a short line is mirrored. <code>Same</code> mirrors none of them. <code>Line alternate</code> mirrors alternate rows for horizontal long lines and alternate columns for vertical ones; for slanted long lines it alternates along the diagonals, using the swapped ends <code>(dy, -dx)</code> on one diagonal and the mirrored ends on the other. <code>Checker alternate</code> mirrors a short line exactly when the sum of its column and row numbers is odd — a <a class="wiki-term" data-wiki="Parity_(mathematics)" href="https://en.wikipedia.org/wiki/Parity_(mathematics)" target="_blank" rel="noopener">parity</a> test. Mirroring or swapping changes which way a short line points, and lines pointing many different ways around a long line are what make its direction hard to judge by eye.</p>
+
+      <h2>Lay a test line on top</h2>
+      <p>Two lines are parallel exactly when their direction vectors have cross product <code>0</code>: for direction vectors <code>(a, b)</code> and <code>(c, d)</code> that is <code>ad − bc = 0</code>. The angle between the lines is then <code>0°</code>, and the picture reports that angle for your red test line against the long lines. Parallel is not the same as lying on top: the test line also has to be at distance <code>0</code> from a long line for the two to coincide, which happens at the start and whenever you slide the test line onto one. A <a class="wiki-term" data-wiki="Line_(geometry)" href="https://en.wikipedia.org/wiki/Line_(geometry)" target="_blank" rel="noopener">straight line</a> through two points is fixed by those points, so dragging the two red dots to the ends of any long line settles the question for that line exactly, with no measuring needed.</p>
+
+      <h2>Tilt is in the looking</h2>
+      <p>Surrounding lines give a reference for what counts as level or upright, and a field of short lines pointing at many angles can pull that reference sideways, so a long line between them can look tilted even though its two ends have the same <code>y</code> (or the same <code>x</code>, or the same slope as every neighbour). The exact statements are the ones above: the long lines keep one direction and equal gaps in every setting, and the short lines only change their own direction. Seeing follows one set of facts, drawing follows the other.</p>
+
+      <p class="tip">Try this: switch the turning off, set the number of rows to 18, and step the turn one step at a time. Then set the short-line half-length to 0, so the short lines shrink to points, and notice that the long lines suddenly look level. Step the half-length back up and watch the tilt come back.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Zollner.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="zollner-core.js"></script>
+<script src="zollner.js"></script>
+</body>
+</html>
