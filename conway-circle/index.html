@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Conway Circle &mdash; coolmaths</title>
+<meta name="description" content="Extend a triangle's sides past its corners: can six points, two at each corner, always land on a single circle?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/conway-circle/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Conway Circle">
+<meta property="og:description" content="Extend a triangle's sides past its corners: can six points, two at each corner, always land on a single circle?">
+<meta property="og:url" content="https://coolmaths.ai/conway-circle/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 1rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .tri-side { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+  #board .ext-line { fill: none; stroke: var(--accent); stroke-width: 2; }
+  #board .ext-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 1.5; }
+  #board .conway-circle { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 4; }
+  #board .bisector { fill: none; stroke: var(--bad); stroke-width: 2; stroke-dasharray: 7 5; }
+  #board .center-line { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  #board .foot-dot { fill: var(--muted); }
+  #board .incenter-dot { fill: var(--good); stroke: var(--stage); stroke-width: 2; }
+  #board .slider-line { fill: none; stroke: var(--muted); stroke-width: 2; }
+  #board .zero-dot { fill: var(--muted); }
+  #board .glabel {
+    fill: var(--text); font-family: var(--font); font-size: 18px;
+    font-weight: 600; pointer-events: none;
+  }
+  #board .small-label { font-size: 14px; font-weight: 400; }
+  #board .center-label { fill: var(--good); }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .slider-handle { fill: var(--bad); }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; }
+</style>
+</head>
+<body data-game="conway-circle" data-kind="demo">
+<main id="main">
+  <h1>Conway Circle</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#geometry">Geometry</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Stretch each side of a triangle past its corners and six new dots appear — they always land on one circle.<br>
+    <strong>How to play:</strong> Drag corners A, B or C, or slide the red dot at the bottom to change how far the sides stretch. Tick &ldquo;Show hint&rdquo; to see why the dots share a circle.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 340" role="group"
+         aria-label="A draggable triangle whose sides are extended past each corner, with six points on a circle"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="newBtn" type="button" class="primary" aria-label="Replace the triangle with a new random one">New triangle</button>
+    <button id="zeroBtn" type="button" aria-label="Set the extra length to zero">Set extra length to 0</button>
+    <label><input id="hintBox" type="checkbox"> Show hint</label>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Extend every side of a <a class="wiki-term" data-wiki="Triangle" href="https://en.wikipedia.org/wiki/Triangle" target="_blank" rel="noopener">triangle</a> past both of its corners and you get six new points. The surprise is that those six points always lie on a single circle — and the centre of that circle never moves, however far you extend the sides.</p>
+
+      <h2>Extending the sides</h2>
+      <p>Call the side lengths <code>a = BC</code>, <code>b = CA</code> and <code>c = AB</code>. At corner A, both neighbouring sides are extended past A by the length <code>a</code> — the side opposite A. The same rule at the other corners uses <code>b</code> at B and <code>c</code> at C, giving two points at each corner, six in all. The red dot at the bottom adds one common extra amount <code>x</code> to all six extensions, so the corner A extensions measure <code>a + x</code>, those at B measure <code>b + x</code>, and those at C measure <code>c + x</code>. The statement above is about every value of <code>x</code>, not just <code>x = 0</code>.</p>
+
+      <h2>Why the centre is the incenter</h2>
+      <p>The <a class="wiki-term" data-wiki="Incenter" href="https://en.wikipedia.org/wiki/Incenter" target="_blank" rel="noopener">incenter</a> I is where the three internal <a class="wiki-term" data-wiki="Angle_bisector" href="https://en.wikipedia.org/wiki/Angle_bisector" target="_blank" rel="noopener">angle bisectors</a> meet — the bisectors shown by the hint. Look at corner A and its two extended points. They sit on opposite rays of the two sides through A, at the same distance <code>a + x</code> from A, and the line AI bisects the vertical angle between those rays just as it bisects the angle of the triangle at A. So the two triangles from A to I and to the extended points have a side <code>a + x</code>, the included half-angle, and the common side AI in common: they are congruent, and I is the same distance from both extended points. Repeating this at B and at C shows all six points are the same distance from I.</p>
+
+      <h2>How big is the circle?</h2>
+      <p>Let <code>s = (a + b + c)/2</code> be the <a class="wiki-term" data-wiki="Semiperimeter" href="https://en.wikipedia.org/wiki/Semiperimeter" target="_blank" rel="noopener">semiperimeter</a> and <code>r</code> the radius of the <a class="wiki-term" data-wiki="Incircle_and_excircles" href="https://en.wikipedia.org/wiki/Incircle_and_excircles" target="_blank" rel="noopener">incircle</a>. At corner A, write the angle as <code>2α</code>. Then <code>AI = r / sin α</code>, and the angle between AI and an extended point is <code>180° − α</code>, so by the cosine rule the distance from I to that point satisfies</p>
+      <blockquote><code>R² = (a + x)² + AI² + 2(a + x)·AI·cos α</code>.</blockquote>
+      <p>Since <code>tan α = r / (s − a)</code>, this simplifies to <code>R² = (s + x)² + r²</code> — the same at B and at C, which is exactly why the six points match up. Only <code>s + x</code> and <code>r</code> appear, so changing <code>x</code> merely changes the radius: every choice of <code>x</code> gives a circle with the same centre I, a family of concentric circles.</p>
+
+      <h2>Two special positions</h2>
+      <p>At <code>x = 0</code> the construction is the classical one: each side extended past a corner by exactly the opposite side. At <code>x = −s</code> the formula gives <code>R = r</code>, so the six points lie on the incircle itself — some of them now fall back along the sides instead of sticking out, because <code>a − s</code> is negative. The concyclicity holds for every <code>x</code>, even then. It holds only for a genuine triangle, though: if the corners are dragged onto one line, or two corners coincide, there is no incenter and the six points have no common circle.</p>
+
+      <p class="tip">Slide the red dot all the way left: the circle shrinks onto the incircle, and the six dots end up inside the triangle, on the circle that touches all three sides.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ConwaysCircle.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="conway-circle-core.js"></script>
+<script src="conway-circle.js"></script>
+</body>
+</html>
