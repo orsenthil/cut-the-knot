@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Viviani &mdash; coolmaths</title>
+<meta name="description" content="Drag a point inside an equilateral triangle: why do its distances to the three sides always add up to the altitude?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/viviani/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Viviani">
+<meta property="og:description" content="Drag a point inside an equilateral triangle: why do its distances to the three sides always add up to the altitude?">
+<meta property="og:url" content="https://coolmaths.ai/viviani/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .triangle-main {
+    fill: var(--accent-soft);
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+  #board .triangle-shifted {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  #board .feetseg { stroke: var(--bad); stroke-width: 2.2; stroke-linecap: round; }
+  #board .psseg { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 5 4; }
+  #board .cq-thin { stroke: var(--bad); stroke-width: 2.2; stroke-linecap: round; }
+  #board .partition-thick { stroke: var(--bad); stroke-width: 4; stroke-linecap: round; }
+  #board .equal-thin { stroke: var(--good); stroke-width: 2.2; stroke-linecap: round; }
+  #board .equal-thick { stroke: var(--good); stroke-width: 7; stroke-linecap: round; }
+  #board .footdot { fill: var(--bad); }
+  #board .shifteddot { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 3; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  #board .point-label {
+    fill: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .hint-line {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+  }
+</style>
+</head>
+<body data-game="viviani" data-kind="demo">
+<main id="main">
+  <h1>Viviani</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#area">Area</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Add up how far point P is from the three sides of a triangle; inside the triangle the total never changes.<br>
+    <strong>How to play:</strong> Drag P, or focus it and use the arrow keys. Tick Statement to see a shifted copy of the triangle, and Hint to mark two segments that are always equal.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 560 340" role="group"
+         aria-label="Equilateral triangle ABC with a movable point P. Lines join P to its feet on the three side lines, and a shifted copy of the triangle can be shown."></svg>
+    <p class="hint-line">Drag P, or focus it and press the arrow keys (Shift for bigger steps).</p>
+  </div>
+
+  <div class="controls">
+    <label><input id="namesBox" type="checkbox" data-label="names"> Show names</label>
+    <label><input id="statementBox" type="checkbox" data-label="the shifted copy"> Show statement</label>
+    <label><input id="hintBox" type="checkbox" data-label="the hint"> Show hint</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>As P moves, the three red lengths trade size with each other, yet while P stays inside the triangle their total never changes at all: it is always the height of the triangle. At a corner, two of the lengths are zero and the third is that height itself.</p>
+
+      <h2>Three distances, one altitude</h2>
+      <p>Call the feet from P to the side lines BC, CA and AB by the names P<sub>a</sub>, P<sub>b</sub> and P<sub>c</sub>. The claim is <code>h = PP<sub>a</sub> + PP<sub>b</sub> + PP<sub>c</sub></code>, where <code>h</code> is the length of an <a class="wiki-term" data-wiki="Altitude_(triangle)" href="https://en.wikipedia.org/wiki/Altitude_(triangle)" target="_blank" rel="noopener">altitude</a> of the <a class="wiki-term" data-wiki="Equilateral_triangle" href="https://en.wikipedia.org/wiki/Equilateral_triangle" target="_blank" rel="noopener">equilateral triangle</a> ABC; all three altitudes have this same length.</p>
+      <p>Join P to the corners. While P is not outside the triangle, the three small triangles exactly fill the big one, so their <a class="wiki-term" data-wiki="Area" href="https://en.wikipedia.org/wiki/Area" target="_blank" rel="noopener">areas</a> add up: <code>[ABC] = [ABP] + [BCP] + [CAP]</code>. Let <code>m</code> be the side length. Then <code>[ABC] = mh/2</code>, and each small triangle has base <code>m</code> with height equal to one of the three distances, giving <code>mh/2 = (m/2)(PP<sub>c</sub> + PP<sub>a</sub> + PP<sub>b</sub>)</code>. Cancelling <code>m/2</code> leaves the claim.</p>
+
+      <h2>Outside the triangle, signs matter</h2>
+      <p>The feet lie on the side <em>lines</em>, not only on the side segments, so P can be dragged anywhere. Give a distance a sign: positive on the inner side of a side line, negative beyond it. The three signed distances add to <code>h</code> for every position of P, inside or out. With ordinary unsigned lengths, though, the total equals <code>h</code> <strong>only while P is inside the triangle or on a side</strong>. Outside, a signed distance that should count negatively is counted positively instead, so the ordinary total is larger than <code>h</code> — by twice as much as P has crossed beyond a side line, for each line crossed. Drag P outside and watch the total in the status line pass the altitude.</p>
+
+      <h2>The shifted copy</h2>
+      <p>Tick <em>Statement</em> to see a copy A′B′C′ of the triangle shifted sideways until P lies on B′C′. The line through P parallel to AB meets C′A′ at S and is written PS, a horizontal line in the drawing. Q is the foot from C′ onto PS, and L is the foot from P onto A′C′; L is also the foot from P<sub>b</sub> onto A′C′, because P, P<sub>b</sub> and L lie on one straight line perpendicular to CA and to A′C′. Then</p>
+      <blockquote>
+        <code>h = C′Q + PP<sub>c</sub><br>
+        = PL + PP<sub>c</sub><br>
+        = P<sub>b</sub>L + PP<sub>b</sub> + PP<sub>c</sub><br>
+        = PP<sub>a</sub> + PP<sub>b</sub> + PP<sub>c</sub>.</code>
+      </blockquote>
+      <p>Read the chain from the bottom up. P<sub>b</sub>L is the perpendicular distance between the parallel lines CA and A′C′, while PP<sub>a</sub> is the perpendicular distance between BC and B′C′, the parallel line through P. The same sideways shift separates both pairs of lines by the same perpendicular distance, so <code>P<sub>b</sub>L = PP<sub>a</sub></code> — the green pair the hint makes thick. While P is inside, P<sub>b</sub> lies between P and L, so <code>PL = PP<sub>b</sub> + P<sub>b</sub>L</code>. Also <code>PL = C′Q</code>: in the right-angled triangle C′PL the segment PL is <code>C′P·sin 60°</code>, and C′Q is the vertical drop of that same segment C′P along B′C′, which makes 60° with the horizontal, again <code>C′P·sin 60°</code>. Finally C′Q is the piece of the altitude from the top line down to P, and PP<sub>c</sub> is the remaining piece from P down to AB; together they fill the altitude <code>h</code>.</p>
+
+      <h2>Other polygons</h2>
+      <p>The area argument travels well. For a <a class="wiki-term" data-wiki="Convex_polygon" href="https://en.wikipedia.org/wiki/Convex_polygon" target="_blank" rel="noopener">convex</a> polygon whose sides all have length <code>m</code>, joining an interior point P to the corners splits the area into pieces of area <code>m·d/2</code>, one for each side distance <code>d</code>; hence the distances add to <code>2·area/m</code>, whatever P is chosen. This holds only for a convex shape with P inside it: for a dented shape the pieces can overlap and ordinary distances need not add to a constant.</p>
+      <p>Something similar holds for a convex <a class="wiki-term" data-wiki="Equiangular_polygon" href="https://en.wikipedia.org/wiki/Equiangular_polygon" target="_blank" rel="noopener">equiangular polygon</a>, where every angle is the same. The side directions turn steadily around the shape, the signed distances always add to a constant, and inside the polygon those are the ordinary distances. The constant is not a single altitude in general: for a rectangle it is width plus height, and for a regular polygon it is the side count times the distance from the centre to a side.</p>
+
+      <p class="tip">Try this: drag P onto a side, then step just outside it, and watch the total jump above the altitude. Then tick <em>Hint</em> — the green pair P<sub>b</sub>L and PP<sub>a</sub> stays equal even out there, although their sum with the other distance is no longer <code>h</code>.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Viviani.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="viviani-core.js"></script>
+<script src="viviani.js"></script>
+</body>
+</html>
