@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Webster's Apportionment Method &mdash; coolmaths</title>
+<meta name="description" content="Round each state's share to the nearest seat by nudging one divisor until the seats add up exactly. Can you land on the total?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/webster/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Webster's Apportionment Method">
+<meta property="og:description" content="Round each state's share to the nearest seat by nudging one divisor until the seats add up exactly. Can you land on the total?">
+<meta property="og:url" content="https://coolmaths.ai/webster/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+    overflow-x: auto;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .pop-track {
+    stroke: var(--border-strong);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  #board .pop-bar {
+    stroke: var(--accent);
+    stroke-width: 7;
+    stroke-linecap: round;
+  }
+  #board .geom-handle {
+    fill: var(--accent);
+    stroke: var(--stage);
+    stroke-width: 2;
+    cursor: grab;
+  }
+  #board .geom-handle:focus-visible {
+    outline: none;
+    stroke: var(--good);
+    stroke-width: 5;
+  }
+  #board .bar-label {
+    fill: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    pointer-events: none;
+  }
+  #board .pop-label {
+    fill: var(--text);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  .apportion-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .apportion-table th, .apportion-table td {
+    padding: 0.3rem 0.18rem;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+  }
+  .apportion-table th:first-child, .apportion-table td:first-child {
+    text-align: left;
+    font-weight: 700;
+  }
+  .apportion-table th {
+    color: var(--muted);
+    font-size: 0.62rem;
+    line-height: 1.15;
+  }
+  .apportion-table .totals {
+    border-top: 2px solid var(--border-strong);
+    font-weight: 700;
+  }
+  .apportion-table .exact {
+    color: var(--good);
+  }
+  .control-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+  }
+  .control-label {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .stepper output {
+    min-width: 2.5rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+  #divisorInput {
+    width: 5rem;
+    font: inherit;
+    padding: 0.2rem 0.35rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.35rem;
+    background: var(--card);
+    color: var(--text);
+  }
+  button:focus-visible, input:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body data-game="webster" data-kind="demo">
+<main id="main">
+  <h1>Webster's Apportionment Method</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#arithmetic">Arithmetic</a><a class="tag" href="../index.html#counting">Counting</a><a class="tag" href="../index.html#algorithms">Algorithms</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Share the seats between places fairly, according to how many people live in each one.<br>
+    <strong>How to play:</strong> Drag a round handle to change how many people a place has. Then make the divisor a little bigger or smaller until the seats add up.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 360 86" role="group" aria-label="Bars showing each state's population. Drag a round handle, or focus it and use the arrow keys, to change that population."></svg>
+    <div id="tableHolder"></div>
+  </div>
+
+  <div class="controls">
+    <div class="control-row">
+      <span class="control-label">Number of seats</span>
+      <span class="stepper"><button id="seatsLess" type="button" aria-label="Fewer seats">&minus;</button><output id="seatsOut">23</output><button id="seatsMore" type="button" aria-label="More seats">+</button></span>
+      <span class="control-label">States</span>
+      <span class="stepper"><button id="statesLess" type="button" aria-label="Fewer states">&minus;</button><output id="statesOut">3</output><button id="statesMore" type="button" aria-label="More states">+</button></span>
+      <span class="control-label">Divisor</span>
+      <span class="stepper"><button id="divisorLess" type="button" aria-label="Divisor a hundredth smaller">&minus;</button><input id="divisorInput" type="number" min="1" max="1000" step="0.01" aria-label="Divisor"><button id="divisorMore" type="button" aria-label="Divisor a hundredth larger">+</button></span>
+      <button id="resetBtn" type="button" class="primary">Reset</button>
+    </div>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Daniel Webster put this way of sharing seats forward in 1832, and Congress adopted it in 1842. The seats go to the states <a class="wiki-term" data-wiki="Apportionment_(politics)" href="https://en.wikipedia.org/wiki/Apportionment_(politics)" target="_blank" rel="noopener">in proportion</a> to their populations — but seats come in whole numbers, so the shares have to be rounded somehow.</p>
+
+      <h2>Quotas that add up</h2>
+      <p>Divide the total population by the number of seats. That number is the <em>standard divisor</em>: <code>D = total population / seats</code>. Each state's <em>standard quota</em> is its population divided by <code>D</code>, and the standard quotas add up to the seat count exactly, because they are the populations scaled by the same factor. With 85, 270 and 86 people and 23 seats, <code>D</code> is about 19.17 and the quotas are about 4.43, 14.08 and 4.49.</p>
+      <p>Round each quota <em>down</em> and some seats are left over: the lower quotas here are 4, 14 and 4, adding to 22. There can never be more missing seats than states, since each state loses less than one whole seat by rounding down.</p>
+
+      <h2>Rounding to the nearest seat</h2>
+      <p>Webster's idea is to change the divisor a little and round each new quota to the <em>nearest</em> whole number, halves rounding up. Lowering the divisor raises every quota, so the rounded total climbs in steps. A state's rounded number rises from <code>k</code> to <code>k + 1</code> exactly when the divisor reaches <code>population / (k + 1/2)</code>. Here state C reaches 4.5 when the divisor falls to <code>86 / 4.5</code>, about 19.11, and its rounded quota becomes 5 — the missing seat, giving 4, 14 and 5.</p>
+      <p>Seen one seat at a time, this is the <a class="wiki-term" data-wiki="Sainte-Lagu%C3%AB_method" href="https://en.wikipedia.org/wiki/Sainte-Lagu%C3%AB_method" target="_blank" rel="noopener">Sainte-Laguë</a> priority rule: the next seat goes to the state with the largest <code>population / (seats already held + 1/2)</code>. Handed out that way, seats are never taken away when the house grows, and a state that grows on its own never loses a seat to that growth.</p>
+
+      <h2>When no divisor fits</h2>
+      <p>“Change the divisor until the rounded quotas add up” holds only when the step that reaches the seat count is a single step. Two equal states competing for one seat each cross the halfway point at the same divisor, so their rounded total jumps straight from 0 to 2 and no divisor gives exactly 1. The divisor controls also move in hundredths between 1 and 1000, so an interval that fits can still be out of reach: populations 19, 35 and 18 with 38 seats fit only for divisors between about 1.8919 and 1.8947, which contains no hundredth. With no people at all, every quota is 0 and there is nothing to round.</p>
+
+      <p class="tip">Try two states with equal populations and one seat. Slide the divisor and watch the total jump over 1 — then change a population by one and see a fitting divisor appear.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/SocialScience/Webster.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="webster-core.js"></script>
+<script src="webster.js"></script>
+</body>
+</html>
