@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two Lines Two Circles &mdash; coolmaths</title>
+<meta name="description" content="Move P and R until the two dashed circles become one. Then the centre of that circle has to lie on line XY — but why?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/two-lines-two-circles/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Two Lines Two Circles">
+<meta property="og:description" content="Move P and R until the two dashed circles become one. Then the centre of that circle has to lie on line XY — but why?">
+<meta property="og:url" content="https://coolmaths.ai/two-lines-two-circles/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 36rem; padding: 0.75rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .guide-line { stroke: var(--muted); stroke-width: 1.5; }
+  #board .line-xy { stroke: var(--accent); stroke-width: 2.5; }
+  #board .circle-e { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+  #board .circle-f { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+  #board .circle-prq { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 7 5; }
+  #board .circle-prs { fill: none; stroke: var(--good); stroke-width: 2; stroke-dasharray: 7 5; }
+  #board .finished-circle { stroke: var(--good); stroke-width: 3.5; }
+  #board .hint-line { stroke: var(--good); stroke-width: 2; }
+  #board .centre-link { stroke: var(--bad); stroke-width: 2.5; stroke-dasharray: 2 4; }
+  #board .right-angle { fill: none; stroke: var(--good); stroke-width: 1.5; }
+  #board .dot-q, #board .dot-s { fill: var(--highlight); stroke: var(--ink); stroke-width: 1.5; }
+  #board .dot-e { fill: var(--accent); stroke: var(--stage); stroke-width: 1.5; }
+  #board .dot-f { fill: var(--ink); stroke: var(--stage); stroke-width: 1.5; }
+  #board .dot-o1 { fill: var(--muted); stroke: var(--stage); stroke-width: 1.5; }
+  #board .dot-o2 { fill: var(--good); stroke: var(--stage); stroke-width: 1.5; }
+  #board .dot-o { fill: var(--good); stroke: var(--stage); stroke-width: 2; }
+  #board .dot-h { fill: var(--highlight); stroke: var(--ink); stroke-width: 1.2; }
+  #board .pt-label {
+    fill: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    pointer-events: none;
+  }
+  #board .geom-handle { stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .handle-x, #board .handle-y { fill: var(--accent); }
+  #board .handle-p { fill: var(--good); }
+  #board .handle-r { fill: var(--ink); }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--highlight); stroke-width: 5; }
+  .controls { flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .controls button { min-height: 2.5rem; }
+  .control-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem 1rem;
+  }
+  .control-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+  #status { min-height: 1.5rem; }
+</style>
+</head>
+<body data-game="two-lines-two-circles" data-kind="demo">
+<main id="main">
+  <h1>Two Lines Two Circles</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Two circles cross, and two dashed circles move as you drag the dots &mdash; there is nothing to win, the goal is to make the dashed circles land on top of each other.<br>
+    <strong>How to play:</strong> Drag X, Y, P or R, or focus a dot and use the arrow keys. In Move points mode P and R slide along their circles; in Adjust circles mode the circles follow them.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 560 400" role="group"
+         aria-label="Two solid circles meeting at X and Y with centres E and F, the lines through P and R meeting them again at Q and S, and two dashed circles through P, R and Q or S."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="control-row">
+      <button id="resetBtn" type="button" class="primary" aria-label="Reset the diagram to the starting positions">Reset</button>
+      <label><input id="modeMove" type="radio" name="mode" value="movePoints" checked> Move points</label>
+      <label><input id="modeAdjust" type="radio" name="mode" value="adjustCircles"> Adjust circles</label>
+      <label><input id="namesCheck" type="checkbox"> Show names</label>
+      <label><input id="hintCheck" type="checkbox"> Show hint</label>
+    </div>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Two circles cross at <code>X</code> and <code>Y</code>. This is problem 1 from the 2009 USA Mathematical Olympiad: let <code>C(E)</code> be the circle through <code>X</code>, <code>Y</code> and <code>R</code> (so <code>E</code> is its centre), let <code>C(F)</code> be the circle through <code>X</code>, <code>Y</code> and <code>P</code>, let the line through <code>P</code> and <code>E</code> meet <code>C(F)</code> again at <code>Q</code>, and let the line through <code>R</code> and <code>F</code> meet <code>C(E)</code> again at <code>S</code>. <em>If <code>P</code>, <code>Q</code>, <code>R</code> and <code>S</code> lie on a circle, prove that the centre of that circle lies on line <code>XY</code>.</em> On this page the two dashed circles are the circles through <code>PRQ</code> and <code>PRS</code>: hunting for the moment they coincide is hunting for the hypothesis of the problem. There is nothing to win &mdash; the picture is yours to take apart.</p>
+
+      <h2>What the moving points do</h2>
+      <p>Both centres <code>E</code> and <code>F</code> are the same distance from <code>X</code> as from <code>Y</code>, so both lie on the <a class="wiki-term" data-wiki="Perpendicular_bisector" href="https://en.wikipedia.org/wiki/Perpendicular_bisector" target="_blank" rel="noopener">perpendicular bisector</a> of <code>XY</code>: line <code>EF</code> is always perpendicular to line <code>XY</code>, however you drag things. The segment <code>PQ</code> is a <a class="wiki-term" data-wiki="Chord_(geometry)" href="https://en.wikipedia.org/wiki/Chord_(geometry)" target="_blank" rel="noopener">chord</a> of <code>C(F)</code> and <code>RS</code> is a chord of <code>C(E)</code>. In <em>Move points</em> mode <code>P</code> slides round the fixed circle <code>C(F)</code> and <code>R</code> round the fixed <code>C(E)</code>; in <em>Adjust circles</em> mode the circles follow <code>P</code> and <code>R</code> instead. <code>X</code> and <code>Y</code> reshape both circles in either mode. When two named points are brought within 2 units of each other, or when three points meant to define a circle become collinear, nothing is drawn except the dots: there is no circle to draw.</p>
+
+      <h2>When the dashed circles coincide</h2>
+      <p>Call the centres of the dashed circles <code>O<sub>1</sub></code> and <code>O<sub>2</sub></code>, and their radii <code>r<sub>1</sub></code> and <code>r<sub>2</sub></code>. If the centres are exactly the same point <code>O</code>, the radii are equal too, because both dashed circles pass through <code>P</code> and each radius is just <code>OP</code>. So the two dashed circles are then <em>the same circle</em>: <code>S</code> lies on the <code>PRQ</code> circle and <code>Q</code> lies on the <code>PRS</code> circle, which is exactly saying that <code>P</code>, <code>Q</code>, <code>R</code>, <code>S</code> are concyclic with centre <code>O</code>. The other way round is just as direct: if the four points lie on a circle with centre <code>O</code>, then both dashed centres are <code>O</code>. Coincidence and concyclicity are the same event.</p>
+      <p>One qualification matters on a screen. Coincidence is declared here when the centres are within <code>0.6</code> drawing units, and that is a tolerance, not exact geometry. It is still honest, with room to spare: both dashed circles pass through <code>P</code>, so <code>|r<sub>1</sub> &minus; r<sub>2</sub>|</code> is at most the distance between the centres, and <code>S</code> is then within twice that distance of the <code>PRQ</code> circle &mdash; within <code>1.2</code> units for a declared coincidence. Treat a near-coincidence as <em>nearly</em> concyclic, and exact coincidence as the case of the theorem. The degenerate cases are excluded along the way: if a line is tangent then <code>Q = P</code> or <code>S = R</code>, and if <code>P</code>, <code>R</code>, <code>Q</code> (or <code>P</code>, <code>R</code>, <code>S</code>) are collinear there is no circumcircle at all.</p>
+
+      <h2>Two altitudes</h2>
+      <p>Now suppose the coincidence is exact, with common centre <code>O</code>, and that <code>E</code>, <code>F</code> and <code>O</code> form a genuine triangle. The segment <code>PQ</code> is a common chord of <code>C(F)</code> and of the dashed circle <code>C(O)</code>, so the line joining their centres, <code>FO</code>, is perpendicular to <code>PQ</code>. Likewise <code>RS</code> is a common chord of <code>C(E)</code> and <code>C(O)</code>, so <code>RS</code> is perpendicular to <code>EO</code>. But the line <code>PQ</code> is the line through <code>E</code> perpendicular to <code>FO</code>, and the line <code>RS</code> is the line through <code>F</code> perpendicular to <code>EO</code>: in triangle <code>EFO</code> these are two <a class="wiki-term" data-wiki="Altitude_(triangle)" href="https://en.wikipedia.org/wiki/Altitude_(triangle)" target="_blank" rel="noopener">altitudes</a>. Where they meet, at <code>H</code>, is the <a class="wiki-term" data-wiki="Orthocenter" href="https://en.wikipedia.org/wiki/Orthocenter" target="_blank" rel="noopener">orthocenter</a> of triangle <code>EFO</code>, so the third altitude says <code>OH</code> is perpendicular to <code>EF</code> too. Tick <em>Show hint</em> after a coincidence and the triangle <code>EFO</code>, the point <code>H</code> and the right angles at the feet on <code>PQ</code>, <code>RS</code> and <code>EF</code> are drawn; before a coincidence the hint instead links the two dashed centres, the gap you are trying to close.</p>
+
+      <h2>The radical centre finishes it</h2>
+      <p>For a point <code>T</code> and a circle with centre <code>C</code> and radius <code>r</code>, the <a class="wiki-term" data-wiki="Power_of_a_point" href="https://en.wikipedia.org/wiki/Power_of_a_point" target="_blank" rel="noopener">power</a> of <code>T</code> is <code>|TC|&sup2; &minus; r&sup2;</code>. Line <code>RS</code> joins the two common points of <code>C(E)</code> and <code>C(O)</code>, so it is their <a class="wiki-term" data-wiki="Radical_axis" href="https://en.wikipedia.org/wiki/Radical_axis" target="_blank" rel="noopener">radical axis</a>: every point on it has the same power in both circles. Line <code>EP</code> (the line <code>PQ</code>) is likewise the radical axis of <code>C(F)</code> and <code>C(O)</code>. Their meeting point <code>H</code> therefore has the same power in all three circles, so <code>H</code> lies on the radical axis of <code>C(E)</code> and <code>C(F)</code> &mdash; and since those two circles meet at <code>X</code> and <code>Y</code>, that axis is line <code>XY</code>. Finally, <code>XY</code> is perpendicular to <code>EF</code> and <code>OH</code> is perpendicular to <code>EF</code>, and only one line through <code>H</code> is perpendicular to <code>EF</code>: that line is <code>XY</code>, and <code>O</code> is on it, as required.</p>
+      <p>The argument as drawn needs its non-degenerate case: <code>E</code>, <code>F</code>, <code>O</code> not collinear (otherwise the two altitudes would be parallel and <code>H</code> would not be in the picture) and the chords <code>PQ</code>, <code>RS</code> genuine, as in the last section. In every exact coincidence with a genuine triangle <code>EFO</code> the centre really does land on <code>XY</code> &mdash; drag to a coincidence and check where the green centre dot sits.</p>
+
+      <p class="tip">First make the dashed circles coincide in Move points mode, then switch to Adjust circles and drag <code>X</code> a little: watch the coincidence break, and watch line <code>EF</code> stay perpendicular to <code>XY</code> throughout. Can you find a second coincidence with <code>P</code> low on its circle?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TwoLinesTwoCircles.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="two-lines-two-circles-core.js"></script>
+<script src="two-lines-two-circles.js"></script>
+</body>
+</html>
