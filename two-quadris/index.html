@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two Quadris &mdash; coolmaths</title>
+<meta name="description" content="Four points slide round a circle and the tangents at them make another quadrilateral. Do the crossing points always land on its diagonals?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/two-quadris/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Two Quadris">
+<meta property="og:description" content="Four points slide round a circle and the tangents at them make another quadrilateral. Do the crossing points always land on its diagonals?">
+<meta property="og:url" content="https://coolmaths.ai/two-quadris/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The board scales with its viewBox; every colour is a site token. */
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.75rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .circle { fill: none; stroke: var(--muted); stroke-width: 2; }
+  #board .radius-bar { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  #board .outer-side { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+  #board .outer-line { fill: none; stroke: var(--ink); stroke-width: 2; }
+  #board .inner-side { fill: none; stroke: var(--accent); stroke-width: 2; }
+  #board .inner-line { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 6 4; }
+  #board .outer-diag { fill: none; stroke: var(--good); stroke-width: 2; stroke-dasharray: 7 5; }
+  #board .inner-diag { fill: none; stroke: var(--good); stroke-width: 1.5; }
+  #board .outer-point { fill: var(--ink); stroke: var(--stage); stroke-width: 1.5; }
+  #board .meet-point { fill: var(--bad); stroke: var(--stage); stroke-width: 1.5; }
+  #board .point-label {
+    fill: var(--text); font: 600 0.95rem var(--font); pointer-events: none;
+  }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .radius-handle { fill: var(--good); }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls label { cursor: pointer; }
+</style>
+</head>
+<body data-game="two-quadris" data-kind="demo">
+<main id="main">
+  <h1>Two Quadris</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture to explore, not a game to win: four points on a circle make a second four-sided shape from the touching lines at those points.<br>
+    <strong>How to play:</strong> Drag A, B, C or D around the circle, or drag O or R to move or resize it. Focus a point and use the arrow keys, and tick the boxes to show names, long lines or diagonals.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 460 360" role="group"
+         aria-label="A circle with points A, B, C and D on it. The tangents at those points form an outer quadrilateral A prime, B prime, C prime, D prime. M lies on diagonal B prime D prime and K lies on diagonal A prime C prime"></svg>
+  </div>
+
+  <div class="controls">
+    <label><input id="names" type="checkbox"> Show names</label>
+    <label><input id="extendLines" type="checkbox"> Extend lines</label>
+    <label><input id="diagonals" type="checkbox"> Show diagonals</label>
+    <button id="resetBtn" type="button" class="primary">Reset diagram</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Put four points A, B, C, D on a circle. The <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangent</a> at each point touches the circle only there, and neighbouring tangents meet in a second quadrilateral A&prime;B&prime;C&prime;D&prime; wrapped around the circle. However the four points move, the sideline AB meets sideline CD at a point M that stays exactly on the diagonal B&prime;D&prime; &mdash; and the same happens for the other pair. Here is why.</p>
+
+      <h2>Equal tangent lengths</h2>
+      <p>From any point outside a circle, the two tangents to the circle are equal in length. The corner A&prime; is where the tangents at A and B meet, so <code>A&prime;A = A&prime;B</code>. Likewise <code>B&prime;B = B&prime;C</code>, <code>C&prime;C = C&prime;D</code> and <code>D&prime;D = D&prime;A</code>. These four equalities are the whole engine of what follows. Everything below is about whole sidelines, not just the segments between corners: M and K are often outside the segments AB and CD.</p>
+
+      <h2>Why M lands on B&prime;D&prime;</h2>
+      <p>Let M be where AB and CD meet, and suppose, for a moment, that CD meets B&prime;D&prime; at a different point S. In triangle A&prime;B&prime;D&prime;, the line AB cuts the sides A&prime;B, B&prime;D&prime; and D&prime;A&prime; at B, M and A. By <a class="wiki-term" data-wiki="Menelaus_theorem" href="https://en.wikipedia.org/wiki/Menelaus_theorem" target="_blank" rel="noopener">Menelaus&rsquo; theorem</a>, with signed lengths along the lines,</p>
+      <blockquote><code>(B&prime;M / MD&prime;) &middot; (D&prime;A / AA&prime;) &middot; (A&prime;B / BB&prime;) = &minus;1</code></blockquote>
+      <p>Since <code>A&prime;A = A&prime;B</code>, this shrinks to <code>B&prime;M / MD&prime; = &minus;BB&prime; / D&prime;A</code>. Do the same in triangle B&prime;C&prime;D&prime; for the line CD meeting B&prime;D&prime; at S, and you get <code>B&prime;S / SD&prime; = &minus;CB&prime; / D&prime;D</code>. The tangent equalities <code>BB&prime; = CB&prime;</code> and <code>D&prime;A = D&prime;D</code> make the two right-hand sides identical, so the ratios are equal. A ratio like <code>B&prime;M / MD&prime;</code> picks out exactly one point on the line, so M and S are the same point: AB and CD really do meet on B&prime;D&prime;. Repeating the argument with the other pair of sides puts K, where AD and BC meet, on A&prime;C&prime;.</p>
+
+      <h2>One crossing point, four points in a row</h2>
+      <p>Two more meetings come for free. The diagonals AC and BD of the inner quadrilateral and the diagonals A&prime;C&prime; and B&prime;D&prime; of the outer one all pass through a single point P. And the four points where opposite sidelines meet &mdash; M and K from the inner quadrilateral, plus the two points where opposite sides of the outer quadrilateral meet &mdash; all lie on one straight line, the polar line of P for this circle. Drag the points and watch P stay glued to all four diagonals at once.</p>
+
+      <h2>The converse needs the matching sides</h2>
+      <p>The meeting fact also has a converse, but it needs care. Given an outer quadrilateral A&prime;B&prime;C&prime;D&prime;, put a point A on side D&prime;A&prime;, B on A&prime;B&prime;, C on B&prime;C&prime; and D on C&prime;D&prime; &mdash; the matching sides, as in the tangent picture. Then AB and CD meet on B&prime;D&prime; <em>if and only if</em> AD and BC meet on A&prime;C&prime;. (This is the condition <code>AA&prime;&middot;BB&prime; / A&prime;B&middot;D&prime;A = CB&prime;&middot;DC&prime; / C&prime;C&middot;D&prime;D</code>.) The words &ldquo;one vertex on each side&rdquo; alone are not enough: shift every inner vertex one side further round and the first meeting can lie on B&prime;D&prime; while the second misses A&prime;C&prime; completely.</p>
+      <p>Parallel lines are the one loose end, and they behave well. If AB happens to be parallel to B&prime;D&prime;, the argument above forces CD to be parallel to B&prime;D&prime; as well, so all three lines meet at infinity &mdash; in that shared direction &mdash; and the statement still holds. The picture only truly breaks when two neighbouring points are opposite each other on the circle: their tangents are parallel, the outer corner between them goes off to infinity, and there is no outer quadrilateral to draw until you drag a point away again.</p>
+
+      <p class="tip">Try pulling B all the way round past C: the quadrilaterals cross themselves, the outer corner flies off the board, yet M still sits on B&prime;D&prime; when you bring it back.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TwoQuadris.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="two-quadris-core.js"></script>
+<script src="two-quadris.js"></script>
+</body>
+</html>
