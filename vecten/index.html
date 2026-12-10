@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vecten &mdash; coolmaths</title>
+<meta name="description" content="Build a square on every side of a triangle and join the corners to the squares' outer corners. Why are some joins equal and perpendicular, where do they meet, and what do the centres do?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/vecten/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Vecten">
+<meta property="og:description" content="Build a square on every side of a triangle and join the corners to the squares' outer corners. Why are some joins equal and perpendicular, where do they meet, and what do the centres do?">
+<meta property="og:url" content="https://coolmaths.ai/vecten/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+    border-radius: 8px;
+  }
+  #board .square-face {
+    fill: var(--accent);
+    fill-opacity: 0.13;
+    stroke: var(--ink);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+  #board .tri-edge { stroke: var(--ink); stroke-width: 2.4; fill: none; }
+  #board .prop-line { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+  #board .rot-line { stroke: var(--good); stroke-width: 2; fill: none; }
+  #board .guide-line { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+  #board .alt-line { stroke: var(--good); stroke-width: 2; stroke-dasharray: 6 5; fill: none; }
+  #board .right-mark { stroke: var(--bad); stroke-width: 1.8; fill: none; }
+  #board .angle-arc { stroke: var(--good); stroke-width: 3; fill: none; }
+  #board .outer-dot { fill: var(--ink); }
+  #board .centre-dot { fill: var(--accent); }
+  #board .s-dot { fill: var(--bad); }
+  #board .join-dot { fill: var(--good); }
+  #board .foot-dot { fill: var(--muted); }
+  #board .point-label {
+    fill: var(--text);
+    font-size: 0.95rem;
+    font-weight: 600;
+    pointer-events: none;
+  }
+  #board .geom-handle {
+    fill: var(--accent);
+    stroke: var(--stage);
+    stroke-width: 2;
+    cursor: grab;
+  }
+  #board .geom-handle:focus-visible {
+    outline: none;
+    stroke: var(--good);
+    stroke-width: 5;
+  }
+  .hint {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 0.4rem 0 0;
+  }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+  }
+  .controls select,
+  .controls input[type="range"] {
+    max-width: 100%;
+  }
+  #rotateOut {
+    min-width: 2.6rem;
+    text-align: left;
+  }
+</style>
+</head>
+<body data-game="vecten" data-kind="demo">
+<main id="main">
+  <h1>Vecten</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> A triangle has a square built on each side. There is nothing to win or lose &mdash; just spot what stays true while you move it.<br>
+    <strong>How to play:</strong> Drag the three corner dots. Pick Property 1 to 4 to highlight its lines, and use the Rotate slider to turn a copy of the figure.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 360 280" role="group"
+         aria-label="Triangle ABC with a square standing outward on each side"></svg>
+    <p class="hint">Keyboard: Tab to a dot, then use the arrow keys (Shift makes a bigger step).</p>
+  </div>
+
+  <div class="controls">
+    <label for="modeSel">Highlight
+      <select id="modeSel">
+        <option value="0">Overview</option>
+        <option value="1">Property 1</option>
+        <option value="2">Property 2</option>
+        <option value="3">Property 3</option>
+        <option value="4">Property 4</option>
+      </select>
+    </label>
+    <label><input id="namesBox" type="checkbox"> Show names</label>
+    <label><input id="hintBox" type="checkbox"> Extra info</label>
+    <label for="rotateRange">Rotate</label>
+    <input id="rotateRange" type="range" min="0" max="90" step="1" value="0" disabled aria-label="Rotate a copy of the highlighted triangles, in degrees">
+    <output id="rotateOut">0&deg;</output>
+    <button id="checkBtn" type="button">Check properties</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Build a <a class="wiki-term" data-wiki="Square_(geometry)" href="https://en.wikipedia.org/wiki/Square_(geometry)" target="_blank" rel="noopener">square</a> outward on each side of a <a class="wiki-term" data-wiki="Triangle" href="https://en.wikipedia.org/wiki/Triangle" target="_blank" rel="noopener">triangle</a>. Join the corners of the triangle to the squares' outer corners. Five things happen, for every (non-degenerate) triangle, however lopsided: some of the joins are equal and perpendicular, some meet on an altitude, some are bisected, three lines meet in one point, and the centre triangle is tied to the corners by equal perpendicular segments. One idea &mdash; a quarter turn &mdash; explains almost all of it.</p>
+
+      <h2>Naming the outer corners</h2>
+      <p>On side <code>BC</code> the square's outer corners are <code>A_c</code> (next to <code>C</code>) and <code>A_b</code> (next to <code>B</code>), so the square reads <code>B C A_c A_b</code>. On <code>CA</code> they are <code>B_c</code> and <code>B_a</code>; on <code>AB</code> they are <code>C_b</code> and <code>C_a</code>. The subscript tells you which neighbouring corner the point sits next to. Let <code>T_a</code>, <code>T_b</code>, <code>T_c</code> be the centres of the squares on <code>BC</code>, <code>CA</code>, <code>AB</code>. Write <code>J</code> for the quarter turn that carries a directed side to the outward offset of its square: for example <code>A_b = B + J(C &minus; B)</code>, and likewise round the triangle. Then <code>T_a = (B + C)/2 + J(C &minus; B)/2</code>, and cyclically.</p>
+
+      <h2>A turn of a quarter circle</h2>
+      <p>Turn the whole picture about <code>B</code> by a quarter turn in the outward direction. The point <code>C</code> lands exactly on <code>A_b</code> (that is how the square on <code>BC</code> was built), and <code>C_b</code> lands on <code>A</code>. So the segment <code>C C_b</code> is carried onto the segment <code>A_b A</code>: the two joins <code>A A_b</code> and <code>C C_b</code> have the same length and are <a class="wiki-term" data-wiki="Perpendicular" href="https://en.wikipedia.org/wiki/Perpendicular" target="_blank" rel="noopener">perpendicular</a>. The same turn at each corner gives the other two pairs. This is a <a class="wiki-term" data-wiki="Rotation_(mathematics)" href="https://en.wikipedia.org/wiki/Rotation_(mathematics)" target="_blank" rel="noopener">rotation</a> carrying one segment onto another, the usual way to prove such a pair equal and perpendicular.</p>
+      <p>The same <code>J</code> algebra shows that <code>A A_b</code> and <code>B B_a</code> meet at a point <code>P</code> with <code>(P &minus; C) &middot; (B &minus; A) = 0</code> &mdash; that is, <code>P</code> lies on the <code>C</code>-altitude, the line through <code>C</code> perpendicular to <code>AB</code>. It is a statement about the altitude <em>line</em>: for an obtuse triangle the foot of the altitude falls outside the side <code>AB</code>, and <code>P</code> can be outside the triangle too, but it is still on that line.</p>
+
+      <h2>The line through S_b</h2>
+      <p>Let <code>S_b</code> be where <code>A A_b</code> and <code>C C_b</code> meet, and define <code>S_a</code> and <code>S_c</code> from the other two subscript pairs. Look at the quadrilateral <code>A C_a C_b S_b</code>. Its angle at <code>C_a</code> is a corner of the square on <code>AB</code>, so it is 90&deg;; its angle at <code>S_b</code> is 90&deg; too, because the two joins through <code>S_b</code> are perpendicular. So the four points lie on one circle &mdash; they form a <a class="wiki-term" data-wiki="Cyclic_quadrilateral" href="https://en.wikipedia.org/wiki/Cyclic_quadrilateral" target="_blank" rel="noopener">cyclic quadrilateral</a> with diameter <code>A C_b</code>. Angles subtending the chord <code>A C_a</code> at <code>C_b</code> and at <code>S_b</code> are equal or supplementary; at <code>C_b</code> the angle is 45&deg;, half the square's corner, cut by its diagonal. The same argument at the other end puts <code>S_b</code> on the line <code>A_c C_a</code> as well. The upshot: that line passes through <code>S_b</code> and is at 45&deg; to both of the perpendicular lines through <code>S_b</code>, so it bisects a pair of (vertical) angles there &mdash; an <a class="wiki-term" data-wiki="Angle_bisector" href="https://en.wikipedia.org/wiki/Angle_bisector" target="_blank" rel="noopener">angle bisector</a> of one pair, and of the opposite pair. One caution about rays: the single ray angle <code>&ang;A S_b C_a</code> is 45&deg; for some triangles and its supplement 135&deg; for others, according to which side of <code>A C_a</code> the point <code>S_b</code> falls; what never changes is the 45&deg; between the <em>lines</em>.</p>
+
+      <h2>Centres, one meeting point, and lengths</h2>
+      <p>The lines <code>A S_a</code>, <code>B S_b</code> and <code>C S_c</code> all pass through one point, and each goes through a square's centre: <code>A S_a</code> through <code>T_a</code>, <code>B S_b</code> through <code>T_b</code>, <code>C S_c</code> through <code>T_c</code>. In <code>J</code> coordinates this is a substitution: writing the <code>S</code> points and the centres from the formulas above, <code>T_a</code> is on the line from <code>A</code> to <code>S_a</code>, and the three lines share a point. There is one right-angled exception to the wording: if the angle at <code>B</code> is exactly 90&deg;, then <code>S_b</code> is <code>B</code> itself, so &ldquo;the line <code>B S_b</code>&rdquo; has no meaning; read it as the line through <code>B</code> and <code>T_b</code>, and the concurrency still holds. The same happens at the other corners for right angles there.</p>
+      <p>For the centres, the <code>J</code> formulas give <code>T_b T_c</code> as a quarter turn of <code>A T_a</code> (up to sign): a short expansion of <code>T_b &minus; T_c</code> and <code>T_a &minus; A</code> from the expressions for the centres shows <code>T_b &minus; T_c = &minus;J(T_a &minus; A)</code>. So <code>A T_a</code> and <code>T_b T_c</code> are equal and perpendicular, and cyclically for the other two pairs.</p>
+      <p>Finally, lengths. The join <code>A_c B_c</code> near corner <code>C</code> is <code>J(2C &minus; A &minus; B)</code> as a vector, so its squared length is <code>|2C &minus; A &minus; B|^2</code>; the other two joins near <code>A</code> and <code>B</code> are similar. Adding the three squares and expanding,</p>
+      <blockquote><code>A_c B_c^2 + B_a C_a^2 + A_b C_b^2 = 3(AB^2 + BC^2 + CA^2)</code>.</blockquote>
+      <p>The left side counts the three short joins between neighbouring squares, the right side three times the sum of the squared sides &mdash; a <a class="wiki-term" data-wiki="Pythagorean_theorem" href="https://en.wikipedia.org/wiki/Pythagorean_theorem" target="_blank" rel="noopener">Pythagorean</a> flavour, though the proof is just expanding squares of vectors.</p>
+
+      <p class="tip">Try Property 2 with the Rotate slider at 90&deg;: the turned copy lands exactly on the other pair of points, which is the quarter-turn proof made visible. Then drag a corner until the triangle is obtuse and watch Property 1's meeting point stay on the altitude line, outside the triangle.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Vecten.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="vecten-core.js"></script>
+<script src="vecten.js"></script>
+</body>
+</html>
