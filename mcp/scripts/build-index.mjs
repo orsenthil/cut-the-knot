@@ -1328,6 +1328,16 @@ const CORE_GLOBALS = {
   "fibonacci-dissection/fibonacci-dissection-core.js": ["FibonacciDissectionCore"],
   "fifteen-bars/fifteen-bars-core.js": ["FifteenBarsCore"],
   "fill-cardioid/fill-cardioid-core.js": ["FillCardioidCore"],
+  "four-travellers/four-travellers-core.js": ["FourTravellersCore"],
+  "fractions/fractions-core.js": ["FractionsCore"],
+  "from-500-2/from-500-2-core.js": ["From5002Core"],
+  "gen-ft/gen-ft-core.js": ["GenFtCore"],
+  "gray/gray-core.js": ["GrayCore"],
+  "grunbaum/grunbaum-core.js": ["GrunbaumCore"],
+  "heron/heron-core.js": ["HeronCore"],
+  "hex-design/hex-design-core.js": ["HexDesignCore"],
+  "hex-design-partition/hex-design-partition-core.js": ["HexDesignPartitionCore"],
+  "hidden-word/hidden-word-core.js": ["HiddenWordCore"],
 };
 
 const games = [];

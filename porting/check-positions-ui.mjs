@@ -1944,6 +1944,30 @@ const GAMES = {
     await page.locator("#board .dot").focus();
     await page.keyboard.press("ArrowUp");
   },
+  // Ten more ports.
+  "four-travellers": (page) => dragFirstHandle(page),
+  fractions: (page) => dragFirstHandle(page),
+  "from-500-2": (page) => dragFirstHandle(page),
+  "gen-ft": async (page) => {
+    await page.click("#stepBtn");
+  },
+  gray: async (page) => {
+    await page.click("#plus");
+  },
+  grunbaum: (page) => dragFirstHandle(page),
+  heron: (page) => dragFirstHandle(page),
+  "hex-design": async (page) => {
+    await page.locator("#board .dot").nth(0).click();
+    await page.locator("#board .dot").nth(11).click();
+  },
+  "hex-design-partition": async (page) => {
+    await page.locator('#board circle[data-i="0"][data-j="0"]').click();
+    await page.locator('#board circle[data-i="1"][data-j="1"]').click();
+  },
+  "hidden-word": async (page) => {
+    await page.locator("#problems .problem:nth-child(1) .blank").click();
+    await page.click('#problems .problem:nth-child(1) .menu button[data-word="5"]');
+  },
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */
