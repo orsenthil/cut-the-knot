@@ -165,6 +165,9 @@ const EquilicQuadOneTriangleCore = (() => {
     if (v.equilateral && v.longArc) {
       return `Triangle ABQ is equilateral and Q is the middle of the long arc. ${sizes}`;
     }
+    if (v.equilateral && Math.abs(state.length) > 1) {
+      return `A rare case: ABCD is not equilic, yet triangle ABQ is equilateral, below AB. ${sizes}`;
+    }
     if (v.equilateral) {
       return `C and D are at B and A, so triangle ABQ is the equilateral one. ${sizes}`;
     }

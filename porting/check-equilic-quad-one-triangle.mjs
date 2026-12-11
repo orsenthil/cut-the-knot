@@ -225,7 +225,10 @@ const at = (deg, len) => {
       if (v.equilateral || v.longArc) equil++;
     }
   }
-  check(`ABQ is not equilateral in any of ${cases} cases with S below AB`, equil === 0, `${equil}`);
+  check(`ABQ is not equilateral in any of ${cases} sampled cases with S below AB`, equil === 0, `${equil}`);
+  check("the one other case below AB: S at the bottom with AD = BC = 1.5 radii, and the status says so",
+    C.view(at(90, C.CIRCLE.r * 1.5)).equilateral && !C.view(at(90, C.CIRCLE.r * 1.5)).longArc
+    && /yet triangle ABQ is equilateral/.test(C.describe(at(90, C.CIRCLE.r * 1.5))));
   check("with length 0, C = B, D = A and ABQ is equilateral even there",
     C.view(at(90, 0)).equilateral && closeP(C.view(at(90, 0)).Q, apex, 1e-6));
   check("below AB the sides lean the other way (120 degrees from A and B)", (() => {
