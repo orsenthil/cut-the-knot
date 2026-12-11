@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lemoine Homothety &mdash; coolmaths</title>
+<meta name="description" content="Stretch a triangle from its Lemoine point and the sides of the two triangles cross in six points. Why do all six always land on one circle?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/lemoine-homothety/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Lemoine Homothety">
+<meta property="og:description" content="Stretch a triangle from its Lemoine point and the sides of the two triangles cross in six points. Why do all six always land on one circle?">
+<meta property="og:url" content="https://coolmaths.ai/lemoine-homothety/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 42rem;
+    padding: 0.5rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .side-line { stroke: var(--muted); stroke-width: 1; opacity: 0.5; }
+  #board .base-side { stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+  #board .base-fill { fill: var(--ink); fill-opacity: 0.03; }
+  #board .image-line { stroke: #d1495b; stroke-width: 1.2; opacity: 0.75; }
+  #board .image-side { stroke: #d1495b; stroke-width: 1.6; }
+  #board .image-fill { fill: #d1495b; fill-opacity: 0.06; }
+  #board .centre-line { stroke: #d1495b; stroke-width: 1.1; stroke-dasharray: 5 5; opacity: 0.8; }
+  #board .tucker-circle { fill: none; stroke: #7a5ea8; stroke-width: 2; }
+  #board .tucker-side { stroke: #2f7d46; stroke-width: 3; stroke-linecap: round; }
+  #board .pedal-side { stroke: #c46a12; stroke-width: 2.5; stroke-linejoin: round; }
+  #board .pedal-median { stroke: #c46a12; stroke-width: 1; stroke-dasharray: 4 4; opacity: 0.8; }
+  #board .cross-dot { fill: #7a5ea8; }
+  #board .lemoine-dot { fill: var(--accent); }
+  #board .lemoine-name {
+    fill: var(--accent); font-size: 1.2rem; font-weight: 700; pointer-events: none;
+  }
+  #board .image-name {
+    fill: #d1495b; font-size: 1rem; font-weight: 600; pointer-events: none;
+  }
+  #board .geom-handle {
+    fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab;
+  }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .controls input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+  .controls input[type="range"] { width: min(15rem, 60vw); accent-color: var(--accent); }
+  #tValue { display: inline-block; font-variant-numeric: tabular-nums; min-width: 3.4rem; }
+</style>
+</head>
+<body data-game="lemoine-homothety" data-kind="demo">
+<main id="main">
+  <h1>Lemoine Homothety</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> A triangle has a special point K inside it: stretch the triangle from K and watch a second triangle grow.<br>
+    <strong>How to play:</strong> Drag A, B or C with a mouse or finger, or focus one and use the arrow keys. Slide the stretch, and tick the boxes to show the circle, the hexagon and more.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 640 480" role="group"
+         aria-label="A triangle ABC with its Lemoine point K and a stretched copy A-prime B-prime C-prime, with the six crossings of their sides"></svg>
+  </div>
+
+  <div class="controls">
+    <label for="tSlider">Stretch</label>
+    <input id="tSlider" type="range" min="-4" max="4" step="0.001" value="-0.5"
+           aria-label="Stretch factor T, from minus four to four">
+    <output id="tValue" for="tSlider">-0.500</output>
+    <label><input id="homothetyChk" type="checkbox"> Homothety</label>
+    <label><input id="circleChk" type="checkbox"> Circle</label>
+    <label><input id="tuckerChk" type="checkbox"> Tucker</label>
+    <label><input id="triangleChk" type="checkbox"> Base Triangle</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This is a picture to explore, not a game. K is the Lemoine point of the triangle, and the red triangle is its image under a stretch centred at K. Wherever the stretch is set, the six places where the sides of the two triangles cross lie on one circle. The cut-the-knot page <a href="https://www.cut-the-knot.org/Curriculum/Geometry/TuckerByHomothety.shtml" target="_blank" rel="noopener">Tucker Circles Through Homothety</a> states this; each claim below is checked by the logic test over 269 triangles and 27 stretches.</p>
+      <h2>The Lemoine point</h2>
+      <p>A <a class="wiki-term" data-wiki="Median_(geometry)" href="https://en.wikipedia.org/wiki/Median_(geometry)" target="_blank" rel="noopener">median</a> joins a corner to the midpoint of the opposite side. Mirror it in the <a class="wiki-term" data-wiki="Angle_bisector" href="https://en.wikipedia.org/wiki/Angle_bisector" target="_blank" rel="noopener">angle bisector</a> at that corner and it becomes a <a class="wiki-term" data-wiki="Symmedian" href="https://en.wikipedia.org/wiki/Symmedian" target="_blank" rel="noopener">symmedian</a>. The three symmedians meet at K, the <a class="wiki-term" data-wiki="Symmedian_point" href="https://en.wikipedia.org/wiki/Symmedian_point" target="_blank" rel="noopener">Lemoine point</a>. In barycentric coordinates, which weigh the three corners, K is <code>(a² : b² : c²)</code>, the three side lengths squared. The applet builds K by exactly that mirror trick: reflect the midpoint of a side in the bisector from the opposite corner, then cross two of the lines you get. The test confirms that this K equals the <code>a² : b² : c²</code> formula, and that each symmedian cuts the opposite side in the ratio of the squares of the neighbouring sides.</p>
+
+      <h2>Stretching from K</h2>
+      <p>A <a class="wiki-term" data-wiki="Homothety" href="https://en.wikipedia.org/wiki/Homothety" target="_blank" rel="noopener">homothety</a> (a stretch) with centre K and factor T sends each point P to <code>K + T (P − K)</code>. It sends every line to a parallel line, so the red triangle A'B'C' has its sides parallel to ABC's and is <code>|T|</code> times as big; a negative T puts it on the other side of K, turned half way round. The slider runs from -4 to 4 and the applet starts at T = -0.5. Because the stretch keeps the barycentric weights, K is the Lemoine point of A'B'C' as well - the page's "two triangles homothetic in their common Lemoine point" - and the test checks that too.</p>
+
+      <h2>Tucker's hexagon and circle</h2>
+      <p>Each side of ABC meets two sides of A'B'C', giving six crossings. The page says Tucker hexagons - hexagons inscribed in a triangle whose sides alternate between parallel to the triangle's sides and parallel to its <a class="wiki-term" data-wiki="Orthic_triangle" href="https://en.wikipedia.org/wiki/Orthic_triangle" target="_blank" rel="noopener">orthic triangle</a>'s - are always cyclic. Every hexagon built here is: the test fits one <a class="wiki-term" data-wiki="Concyclic_points" href="https://en.wikipedia.org/wiki/Concyclic_points" target="_blank" rel="noopener">circle</a> through all six crossings for every stretch of every triangle it tries. The applet draws the circle twice, once through three crossings and once through the other three; the test confirms the two are the same circle, and that its centre is the midpoint of the circumcentres of the two triangles, as the page's proof-without-words says. Walking round the hexagon, three sides lie on the sides of A'B'C' and the other three are <a class="wiki-term" data-wiki="Antiparallel_(mathematics)" href="https://en.wikipedia.org/wiki/Antiparallel_(mathematics)" target="_blank" rel="noopener">antiparallel</a>, equal in length and parallel to the sides of the orthic triangle - the page's "antiparallel sides are always equal", confirmed. The reason is that a symmedian bisects every line antiparallel to the opposite side: in the parallelogram whose diagonal joins a corner to its image, the other diagonal is such an antiparallel.</p>
+
+      <h2>The Base Triangle box</h2>
+      <p>The page's explanation goes on to say: double the red triangle about K and "the base triangle is then found as the <a class="wiki-term" data-wiki="Pedal_triangle" href="https://en.wikipedia.org/wiki/Pedal_triangle" target="_blank" rel="noopener">pedal triangle</a> of K". The applet does draw the pedal triangle of that doubled triangle - the feet of the perpendiculars from K to its sides - but the test shows what those feet really are: the pedal triangle of K in ABC, stretched about K by 2T. They are not ABC itself; the claim failed in every case the test tried. What is true, and visible, is that the three lines from each foot to the midpoint of the opposite side all pass through K, because K is the <a class="wiki-term" data-wiki="Centroid" href="https://en.wikipedia.org/wiki/Centroid" target="_blank" rel="noopener">centroid</a> of its own pedal triangle.</p>
+
+      <p class="tip">Set the stretch to 0.5: the feet are then exactly the pedal triangle of K. Slide towards 1 and watch the hexagon shrink onto the triangle.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TuckerByHomothety.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="lemoine-homothety-core.js"></script>
+<script src="lemoine-homothety.js"></script>
+</body>
+</html>
