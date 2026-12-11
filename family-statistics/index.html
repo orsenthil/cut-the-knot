@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Family Statistics &mdash; coolmaths</title>
+<meta name="description" content="A boy with two sisters, or a girl who cannot count herself: make thousands of families and see. Do men have more sisters than women?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/family-statistics/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Family Statistics">
+<meta property="og:description" content="A boy with two sisters, or a girl who cannot count herself: make thousands of families and see. Do men have more sisters than women?">
+<meta property="og:url" content="https://coolmaths.ai/family-statistics/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The applet's table and totals; colours come from site.css. */
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.75rem 0.5rem;
+    box-sizing: border-box;
+  }
+  .table-scroll { overflow-x: auto; max-width: 100%; }
+  #layout {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  #layout th, #layout td { padding: 0.35rem 0.12rem; border: 1px solid var(--border); }
+  #layout thead th { font-weight: 600; line-height: 1.25; }
+  #layout td.none { border-color: transparent; }
+  #layout td.total, #layout th.total { font-weight: 700; border-left: 2px solid var(--ink); }
+  #layout td.newest { background: var(--highlight); }
+  #totals {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 1rem;
+    margin: 1rem 0 0;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+  #totals dt { font-weight: 600; }
+  #totals dt.sub { font-weight: 400; color: var(--muted); padding-left: 1.25rem; }
+  #totals dd { margin: 0; text-align: right; }
+  #totals .sisters { border-top: 1px solid var(--border); padding-top: 0.35rem; }
+  #totals .sisters + dd { border-top: 1px solid var(--border); padding-top: 0.35rem; font-weight: 700; color: var(--accent); }
+  #last { color: var(--muted); margin: 0.75rem 0 0; text-align: left; }
+  .add-label { color: var(--muted); flex-basis: 100%; text-align: center; }
+  .controls button { min-height: 2.75rem; min-width: 2.75rem; }
+  .controls #resetBtn { align-self: flex-end; }
+  .add-row { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; justify-content: center; }
+  .add-row button { padding-left: 0.65rem; padding-right: 0.65rem; }
+</style>
+</head>
+<body data-game="family-statistics" data-kind="demo">
+<main id="main">
+  <h1>Family Statistics</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#probability">Probability</a><a class="tag" href="../index.html#counting">Counting</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Make many pretend families and find out who has more sisters, a boy or a girl; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Guess first, then press a number to add that many families and watch the last two numbers. Press Reset to start again.
+  </div>
+
+  <div id="stage" class="stage">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Table of families by number of children and number of boys">
+      <table id="layout">
+        <thead>
+          <tr>
+            <th scope="col" rowspan="2">Number of<br>children</th>
+            <th scope="colgroup" colspan="6">Number of boys in family</th>
+            <th scope="col" rowspan="2" class="total">Totals</th>
+          </tr>
+          <tr><th scope="col">0</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <dl id="totals">
+      <dt>Number of families:</dt><dd id="families">0</dd>
+      <dt>Number of children:</dt><dd id="children">0</dd>
+      <dt class="sub">Average per family:</dt><dd id="avgChildren">0.000</dd>
+      <dt>Number of boys:</dt><dd id="boys">0</dd>
+      <dt class="sub">Average per family:</dt><dd id="avgBoys">0.000</dd>
+      <dt>Number of girls:</dt><dd id="girls">0</dd>
+      <dt class="sub">Average per family:</dt><dd id="avgGirls">0.000</dd>
+      <dt class="sisters">Average sisters per boy:</dt><dd id="sisBoy">0.000</dd>
+      <dt class="sisters">Average sisters per girl:</dt><dd id="sisGirl">0.000</dd>
+    </dl>
+    <p id="last">(Last family: boys 0, girls 0)</p>
+  </div>
+
+  <div class="controls">
+    <div class="add-row" role="group" aria-label="Add families">
+      <span class="add-label">Add families:</span>
+      <button type="button" data-add="1" aria-label="Add 1 family">1</button>
+      <button type="button" data-add="10" aria-label="Add 10 families">10</button>
+      <button type="button" data-add="100" aria-label="Add 100 families">100</button>
+      <button type="button" data-add="1000" aria-label="Add 1000 families">1000</button>
+      <button type="button" data-add="10000" aria-label="Add 10000 families">10000</button>
+    </div>
+    <button id="resetBtn" type="button">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Do men have more sisters than women? It is tempting to say yes. With one son and one daughter, the boy has a sister and the girl has none. With a son and two daughters, the boy has two sisters and each girl only one. A girl never counts herself, so surely boys do better. They do not: over all families, a boy and a girl have the same number of sisters on average. The puzzle is taken by the original page from Ruma Falk&rsquo;s book on understanding probability.</p>
+
+      <h2>The families the argument forgets</h2>
+      <p>Take every family of three children, listed in birth order, so that there are <code>8</code> equally likely ones. One has three boys, three have two boys and a girl, three have a boy and two girls, and one has three girls.</p>
+      <blockquote><code>boys&rsquo; sisters: 0 + 3&times;2 + 3&times;2 + 0 = 12</code><br>
+      <code>girls&rsquo; sisters: 0 + 0 + 3&times;2 + 1&times;6 = 12</code></blockquote>
+      <p>In the mixed families the boys are ahead. The all-girl family gives six sisters to girls and none to boys, and that makes up the difference exactly. There are also <code>12</code> boys and <code>12</code> girls, so the average is one sister each.</p>
+
+      <h2>Every family size</h2>
+      <p>A family with <code>s</code> girls and <code>n &minus; s</code> boys gives its boys <code>s(n &minus; s)</code> sisters and its girls <code>s(s &minus; 1)</code>. The number of birth orders with <code>s</code> girls is a <a class="wiki-term" data-wiki="Binomial_coefficient" href="https://en.wikipedia.org/wiki/Binomial_coefficient" target="_blank" rel="noopener">binomial coefficient</a>, and adding up over all <code>s</code> gives the same total, <code>n(n &minus; 1)2<sup>n&minus;2</sup></code>, for boys and for girls. That is <code>n(n &minus; 1)/4</code> per family on each side, or <code>(n &minus; 1)/2</code> sisters for each boy and each girl.</p>
+      <p>There is a shorter way to see it. Pick any child. Whether that child is a boy or a girl says nothing about the other <code>n &minus; 1</code> children: each of them is a girl with the same chance. This is <a class="wiki-term" data-wiki="Independence_(probability_theory)" href="https://en.wikipedia.org/wiki/Independence_(probability_theory)" target="_blank" rel="noopener">independence</a>, and it works even if girls and boys are not equally likely, as long as every birth has the same chance.</p>
+
+      <h2>What the numbers should come to</h2>
+      <p>Here a family has 0 to 5 children, with chances of about 32.5, 33.8, 19.5, 9.1, 3.3 and 1.8 in a hundred, and each child is a girl or a boy on a fair coin. In the long run the <a class="wiki-term" data-wiki="Expected_value" href="https://en.wikipedia.org/wiki/Expected_value" target="_blank" rel="noopener">expected</a> number of children per family is about <code>1.222</code>, half of them boys, and the average number of sisters is <code>65/94</code>, about <code>0.691</code>, for a boy and for a girl alike. With ten or a hundred families the two averages can be far apart, either way round. Add thousands and they close in, as the <a class="wiki-term" data-wiki="Law_of_large_numbers" href="https://en.wikipedia.org/wiki/Law_of_large_numbers" target="_blank" rel="noopener">law of large numbers</a> says they should.</p>
+
+      <h2>When it stops being true</h2>
+      <p>The equality needs the sex of one child to tell you nothing about the others. Suppose every couple had children until the first boy and then stopped. The family size would now depend on who was born. A boy would have <code>1</code> sister on average and a girl <code>2</code>. The same happens if some families are more likely than others to have girls: then a girl is a hint that she has more sisters. The simulation here does neither.</p>
+
+      <p class="tip">Press 10 a few times, pressing Reset in between, and note which average is larger each time. Then do the same with 10000.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Probability/FamilyStats.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="family-statistics-core.js"></script>
+<script src="family-statistics.js"></script>
+</body>
+</html>
