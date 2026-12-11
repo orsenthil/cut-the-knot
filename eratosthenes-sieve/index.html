@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sieve of Eratosthenes &mdash; coolmaths</title>
+<meta name="description" content="Cross out the multiples of one number after another until only the primes are left. How soon can you stop and be sure of the rest?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/eratosthenes-sieve/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Sieve of Eratosthenes">
+<meta property="og:description" content="Cross out the multiples of one number after another until only the primes are left. How soon can you stop and be sure of the rest?">
+<meta property="og:url" content="https://coolmaths.ai/eratosthenes-sieve/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The page's own layout and the number grid; colours come from site.css. */
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #scroller {
+    overflow-x: auto;
+    max-width: 100%;
+    border-radius: 8px;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
+  }
+  #board .box { fill: transparent; stroke: transparent; stroke-width: 3; }
+  #board .num { fill: var(--text); font-size: 13px; text-anchor: middle; dominant-baseline: central; }
+  #board .cross { stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; opacity: 0.6; display: none; }
+  #board .prime .box { stroke: var(--accent); }
+  #board .prime .num { font-weight: 700; }
+  #board .composite .num { fill: var(--muted); }
+  #board .composite .cross { display: inline; }
+  #board .fresh .box { fill: var(--highlight); }
+  #board .fresh .num { fill: var(--text); }
+  .stage-note {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 0.4rem 0 0;
+  }
+  #primeList {
+    max-width: 34rem;
+    margin: 0.5rem auto 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+  }
+  .controls button { min-height: 2.75rem; min-width: 2.75rem; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.4rem; }
+  #sizeInput {
+    width: 5rem;
+    min-height: 2.75rem;
+    font: inherit;
+    text-align: center;
+    color: var(--text);
+    background: var(--stage);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+</style>
+</head>
+<body data-game="eratosthenes-sieve" data-kind="demo">
+<main id="main">
+  <h1>Sieve of Eratosthenes</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#number-theory">Number Theory</a><a class="tag" href="../index.html#divisibility">Divisibility</a><a class="tag" href="../index.html#algorithms">Algorithms</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Cross out numbers until only the prime numbers are left, the ones that only 1 and themselves divide; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Press the big button to keep the number on it and cross out its other multiples, again and again until it turns off. Change the last number of the grid to try a bigger or smaller list.
+  </div>
+
+  <div id="stage" class="stage">
+    <div id="scroller" tabindex="0" role="region" aria-label="The number grid. A large grid scrolls sideways.">
+      <svg id="board" viewBox="0 0 400 400" role="img" aria-label="A grid of numbers"></svg>
+    </div>
+    <p class="stage-note">A box marks a prime, a cross marks a number struck out, and shading shows what the last step struck. A large grid slides sideways.</p>
+  </div>
+
+  <div class="controls">
+    <button id="stepBtn" type="button" class="primary">Sieve with 2</button>
+    <button id="resetBtn" type="button">Reset</button>
+  </div>
+  <div class="controls">
+    <button id="downBtn" type="button" aria-label="100 fewer numbers">&minus;100</button>
+    <label for="sizeInput">Up to <input id="sizeInput" type="number" min="5" max="1000" step="1" value="100" inputmode="numeric"></label>
+    <button id="upBtn" type="button" aria-label="100 more numbers">+100</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+  <p id="primeList"></p>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The <a class="wiki-term" data-wiki="Sieve_of_Eratosthenes" href="https://en.wikipedia.org/wiki/Sieve_of_Eratosthenes" target="_blank" rel="noopener">sieve of Eratosthenes</a> collects <a class="wiki-term" data-wiki="Prime_number" href="https://en.wikipedia.org/wiki/Prime_number" target="_blank" rel="noopener">prime numbers</a> without ever dividing. It is named after Eratosthenes of Cyrene, the librarian at Alexandria who also measured the size of the Earth. The surprise is how early it can stop: for the numbers up to 100, four steps settle all of them.</p>
+
+      <h2>What one step does</h2>
+      <p>Write the whole numbers from 1 to <code>N</code> and cross out 1, which is not a prime. The first number that is neither boxed nor crossed cannot be a multiple of any smaller prime, or it would have been crossed already. So it is a prime. Box it, and cross out its other multiples by counting on: <code>2p, 3p, 4p, &hellip;</code>. Each of those is a <a class="wiki-term" data-wiki="Composite_number" href="https://en.wikipedia.org/wiki/Composite_number" target="_blank" rel="noopener">composite number</a>. The grid goes up to <code>N</code> and includes it.</p>
+
+      <h2>Why you can stop at the square root</h2>
+      <p>If a composite number <code>A</code> is written as <code>a &times; b</code>, then <code>a</code> and <code>b</code> cannot both be bigger than <code>&radic;A</code>, or their product would be bigger than <code>A</code>. So <code>A</code> has a prime factor no bigger than <code>&radic;A</code>, and so no bigger than <code>&radic;N</code>. Once the number on the button is past <code>&radic;N</code>, every composite number has been crossed out, and everything left over can be boxed at once.</p>
+      <p>The original page says that <em>any</em> prime factor of <code>A</code> cannot exceed <code>&radic;A</code>. That is not so: <code>10 = 2 &times; 5</code>, and 5 is bigger than <code>&radic;10</code>. What is true, and all the sieve needs, is that the <em>smallest</em> prime factor cannot exceed it.</p>
+
+      <h2>Work that could be skipped</h2>
+      <p>The same argument shows that a step with <code>p</code> never finds anything new below <code>p &times; p</code>: a smaller multiple <code>k &times; p</code> has <code>k &lt; p</code> and was struck by a prime factor of <code>k</code>. Watch the shading at step 7 on a grid of 100: the only new strikes are 49, 77 and 91. Up to 1000 the sieve needs 11 steps, with the primes 2 to 31. Starting at <code>2p</code>, as here, makes 1549 strikes; starting at <code>p &times; p</code> would make 1411.</p>
+
+      <h2>How many primes are left</h2>
+      <p>There are 25 primes up to 100 and 168 up to 1000: ten times as many numbers, but less than seven times as many primes. They thin out. The <a class="wiki-term" data-wiki="Prime-counting_function" href="https://en.wikipedia.org/wiki/Prime-counting_function" target="_blank" rel="noopener">number of primes up to <code>N</code></a> is roughly <code>N / ln N</code> when <code>N</code> is large, a fact that was proved only in 1896.</p>
+
+      <p class="tip">Set the grid to 120, then 121. How many steps does each need, and which single number makes the difference?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Arithmetic/Eratosthenes.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="eratosthenes-sieve-core.js"></script>
+<script src="eratosthenes-sieve.js"></script>
+</body>
+</html>
