@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Illusion 2 &mdash; coolmaths</title>
+<meta name="description" content="Two sheets of slanted stripes overlap, and the square in the middle seems to twist and bulge. Move the sliders: is anything in the picture really bent?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/illusion-2/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Illusion 2">
+<meta property="og:description" content="Two sheets of slanted stripes overlap, and the square in the middle seems to twist and bulge. Move the sliders: is anything in the picture really bent?">
+<meta property="og:url" content="https://coolmaths.ai/illusion-2/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+  }
+  #board .board-bg,
+  #board .inner-bg { fill: var(--stage); }
+  #board .paper { fill: var(--bg); }
+  #board .ink { fill: var(--ink); }
+  #board .border { fill: none; stroke: var(--ink); stroke-width: 1; }
+  .options { flex-wrap: wrap; gap: 0.4rem 1rem; }
+  .opt { display: inline-flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+  .opt label { font-size: 0.9rem; }
+  .opt output { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 2ch; }
+  .opt input[type="range"] { width: 7rem; max-width: 100%; }
+  .hint { color: var(--muted); font-size: 0.9rem; margin: 0.5rem 0 0; }
+</style>
+</head>
+<body data-game="illusion-2" data-kind="demo">
+<main id="main">
+  <h1>Illusion 2</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#paradoxes">Paradoxes</a><a class="tag" href="../index.html#coordinates">Coordinates</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>What it shows:</strong> Two sheets of slanted stripes overlap, and the square in the middle seems to twist and bulge although every stripe is straight.<br>
+    <strong>How to play:</strong> Move the three sliders or tick the two boxes to change the picture. Press Reset to go back to the original.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="img"
+         aria-label="Two overlapping sheets of slanted stripes, the smaller copy in the middle leaning the other way"></svg>
+    <p class="hint">Nothing in this picture is bent: the stripes only cross.</p>
+  </div>
+
+  <div class="controls options" aria-label="Picture settings">
+    <div class="opt"><label for="distRange">Stripe gap <output id="distOut" for="distRange">20</output></label><input id="distRange" type="range" min="1" max="45" step="1" value="20" aria-label="Gap between stripes, 1 to 45"></div>
+    <div class="opt"><label for="angleRange">Slant <output id="angleOut" for="angleRange">45</output>&deg;</label><input id="angleRange" type="range" min="15" max="87" step="1" value="45" aria-label="Slant of the stripes in degrees, 15 to 87"></div>
+    <div class="opt"><label for="widthRange">Stripe width <output id="widthOut" for="widthRange">10</output></label><input id="widthRange" type="range" min="5" max="44" step="1" value="10" aria-label="Width of a stripe, 5 to 44"></div>
+    <div class="opt"><label for="fgrBox">White/Black</label><input id="fgrBox" type="checkbox"></div>
+    <div class="opt"><label for="dirBox">Same direction</label><input id="dirBox" type="checkbox"></div>
+  </div>
+
+  <div class="controls">
+    <button id="newBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Every edge in this picture is straight, and every stripe is an exact copy of the one before it: the same parallelogram, shifted sideways. Yet the square in the middle seems to lean the other way and the whole picture seems to twist. The applet draws one striped sheet, then a smaller copy of the very same sheet over the middle, slanted the opposite way. Your eye does the rest.</p>
+
+      <h2>One stripe, repeated</h2>
+      <p>Let the slant be <code>&theta;</code> degrees and the board <code>W &times; H</code>. A stripe is a <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a> with horizontal top and bottom edges <code>Width</code> long, and sides that lean <code>dx = round(2H / tan &theta;)</code> across the board's full height <code>2H</code>: from <code>-H</code> above the top edge to <code>H</code> below the bottom. The next stripe starts <code>Dist + Width</code> further right, and the applet keeps drawing while the stripe's left edge is at most <code>W + |dx|</code>. So the whole picture is fixed by three numbers: Dist, Angle and Width.</p>
+      <blockquote>The gap between two neighbouring stripes is exactly <code>Dist</code> at every height: the stripes never touch, and none is bent.</blockquote>
+      <p>The logic test compares each drawing with a second transcription of the applet's <code>DrawLines</code> bytecode: all 73 slants, all 45 gaps &times; 40 widths, 3000 random settings, and every stripe's parallelogram shape.</p>
+
+      <h2>The second sheet, three fifths of the way</h2>
+      <p>After the big sheet the applet makes an image <code>3W/5</code> by <code>3H/5</code> (integer division), paints the same pattern into it, and lays it centred over the middle: on a 400&times;300 board, a 240&times;180 window at (80,&nbsp;60). The small copy is drawn with the same formula and the same board height as the big one; it is only clipped to the window. With <em>Same direction</em> unticked the slant is negated for that second pass, so the two families cross; ticking the box keeps the same slant and the crossing disappears. <em>White/Black</em> swaps the two colours.</p>
+
+      <h2>What the eye adds</h2>
+      <p>Where two slanted families cross, each corner suggests a tilt, and the eye adds the little tilts up into a big one: the middle square looks rotated and the edges look bent. This is the family of the <a class="wiki-term" data-wiki="Z%C3%B6llner_illusion" href="https://en.wikipedia.org/wiki/Z%C3%B6llner_illusion" target="_blank" rel="noopener">Z&ouml;llner illusion</a>, and it is an <a class="wiki-term" data-wiki="Optical_illusion" href="https://en.wikipedia.org/wiki/Optical_illusion" target="_blank" rel="noopener">optical illusion</a>, not a fact about the drawing. Nothing in the picture is measured as bent, because nothing is: the test checks every edge is straight.</p>
+
+      <h2>From the applet to this page</h2>
+      <p>The applet's own cut-the-knot page is gone: <code>.../Curriculum/Geometry/Illusion2</code> answers 404, and the Wayback Machine has no copy of its content. So this port is read from the bytecode in <code>classes/Illusion2.zip</code>, and the byline points at the site's visual illusions index instead. Two harmless leftovers of the original code: the canvas's <code>Side</code> field is set to 100 and never used, and <code>reset()</code> computes <code>min(width, height)/3</code> and throws it away. The three scrollbars are <code>Scrollbar(0, 20, 5, 1, 50)</code>, <code>(0, 45, 8, 15, 95)</code> and <code>(0, 10, 6, 5, 50)</code>; AWT keeps a value between the minimum and maximum minus the visible amount, so the sliders here run 1&ndash;45, 15&ndash;87 and 5&ndash;44. The applet's fixed grey, white and black are replaced by the site's theme colours, with the same light/dark roles. There is no win or loss, as in the applet.</p>
+
+      <p class="tip">Set the slant near 87&deg; and the gap to 1, then tick <em>Same direction</em>: the crossing disappears and the twist with it. Untick it and the square starts to lean again.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/VisualIllusions.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="illusion-2-core.js"></script>
+<script src="illusion-2.js"></script>
+</body>
+</html>
