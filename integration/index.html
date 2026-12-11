@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Riemann Sums &mdash; coolmaths</title>
+<meta name="description" content="Rectangles under a curve estimate the area beneath it. Choose how each height is picked and how many there are, and watch the sum close in on the exact integral.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/integration/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Riemann Sums">
+<meta property="og:description" content="Rectangles under a curve estimate the area beneath it. Choose how each height is picked and how many there are, and watch the sum close in on the exact integral.">
+<meta property="og:url" content="https://coolmaths.ai/integration/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 42rem; padding: 0.4rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; user-select: none; }
+  #board .axis { stroke: var(--border-strong); stroke-width: 1.2; }
+  #board .frame { fill: none; stroke: var(--border); stroke-width: 1; }
+  #board .rect { fill: var(--accent); fill-opacity: 0.14; stroke: var(--accent); stroke-opacity: 0.45; stroke-width: 0.8; }
+  #board .curve { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  #board .exact { fill: none; stroke: var(--bad); stroke-width: 2; }
+  #board .approx { fill: none; stroke: var(--good); stroke-width: 2; }
+  #board .geom-handle { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5; cursor: ns-resize; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.85rem; color: var(--muted); margin: 0.5rem 0 0; }
+  .legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .swatch { display: inline-block; width: 1rem; height: 0.35rem; border-radius: 0.2rem; }
+  .controls { align-items: flex-start; }
+  .controls fieldset { border: 0; padding: 0; margin: 0 0 0.6rem; display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; align-items: center; }
+  .controls fieldset legend { font-weight: 600; padding: 0; margin-right: 0.4rem; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .interval-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+  #intervals { width: min(14rem, 100%); }
+  #intervalOut { font-family: var(--mono); min-width: 2.5ch; }
+</style>
+</head>
+<body data-game="integration" data-kind="demo">
+<main id="main">
+  <h1>Riemann Sums</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#curves">Curves</a><a class="tag" href="../index.html#area">Area</a><a class="tag" href="../index.html#limits">Limits</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> A curve runs through a row of dots, and rectangles under it estimate the area beneath it. More, thinner rectangles give a closer estimate.<br>
+    <strong>How to play:</strong> Drag a dot up or down to bend the curve. Pick how each rectangle's height is chosen, slide the number of intervals, and tick Show integral to compare the exact area curve with the running sum.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 600 380" role="group" aria-label="A curve with Riemann-sum rectangles, draggable control points, and the exact and approximate integral curves"></svg>
+    <p class="legend" aria-hidden="true">
+      <span><i class="swatch" style="background:var(--accent)"></i>rectangles</span>
+      <span><i class="swatch" style="background:var(--ink)"></i>curve</span>
+      <span><i class="swatch" style="background:var(--bad)"></i>exact integral</span>
+      <span><i class="swatch" style="background:var(--good)"></i>running sum</span>
+    </p>
+  </div>
+
+  <div class="controls">
+    <fieldset class="methods">
+      <legend>Height of each rectangle:</legend>
+      <label><input type="radio" name="method" value="left"> Left</label>
+      <label><input type="radio" name="method" value="right"> Right</label>
+      <label><input type="radio" name="method" value="random"> Random</label>
+      <label><input type="radio" name="method" value="midpoint"> Midpoint</label>
+      <label><input type="radio" name="method" value="lower"> Lower</label>
+      <label><input type="radio" name="method" value="upper"> Upper</label>
+    </fieldset>
+    <div class="interval-row">
+      <label for="intervals">Number of intervals:</label>
+      <input id="intervals" type="range" min="1" max="110" step="1" value="20">
+      <output id="intervalOut" for="intervals">20</output>
+    </div>
+    <label><input id="showIntegral" type="checkbox"> Show integral</label>
+    <button id="rerollBtn" type="button">New sample</button>
+    <button id="newBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The area under a curve is the limit of sums of rectangles. Bend the curve, switch the height rule and change how many rectangles there are, and watch the sums close in on the exact area.</p>
+
+      <h2>Six ways to choose a rectangle's height</h2>
+      <p>Split the interval into <code>n</code> pieces of width <code>h = (b - a)/n</code>. On each piece pick one height and add up <code>h &times; height</code>: that is a <a class="wiki-term" data-wiki="Riemann_sum" href="https://en.wikipedia.org/wiki/Riemann_sum" target="_blank" rel="noopener">Riemann sum</a>. The height can be the value at the left end, at the right end, at the midpoint, at a random point, or the smaller or larger of the two end values.</p>
+      <p>Careful with the last two: <em>Lower</em> and <em>Upper</em> are only the smaller and larger of the two <em>end</em> values, not of the whole piece. A curve that bulges between its ends can rise above both. At one interval the page's own curve does: both sums fall below the exact integral, so neither is a bound. On a piece where the curve only goes one way they do bracket it, and the test checks that for a constant curve all three agree.</p>
+
+      <h2>The exact integral, drawn as a curve</h2>
+      <p>The red curve is <code>F(x) = &int;<sub>a</sub><sup>x</sup> f</code>, and the green staircase is the running total of the rectangles. The slope of <code>F</code> at <code>x</code> is <code>f(x)</code> itself: that is the <a class="wiki-term" data-wiki="Fundamental_theorem_of_calculus" href="https://en.wikipedia.org/wiki/Fundamental_theorem_of_calculus" target="_blank" rel="noopener">fundamental theorem of calculus</a>, and the test checks it at hundreds of places. As the rectangles get thinner the staircase hugs the red curve. The midpoint error quarters every time <code>n</code> doubles, while left and right only halve - the test measures this on the page's curve.</p>
+      <p>The original applet's staircase was one rectangle ahead of its own sum: it added the first sample before drawing. This page draws the true running total.</p>
+
+      <h2>Why the curve is smooth</h2>
+      <p>The curve is a <a class="wiki-term" data-wiki="Spline_(mathematics)" href="https://en.wikipedia.org/wiki/Spline_(mathematics)" target="_blank" rel="noopener">natural cubic spline</a>: a cubic on each piece, and the pieces meet with the same value, slope and curvature, with zero curvature at the two ends. The curvatures at the knots solve a tridiagonal system. Because each piece is a cubic, both the curve and its integral are computed exactly, not sampled: on one piece the area is <code>h(y<sub>i</sub> + y<sub>i+1</sub>)/2 - h&sup3;(M<sub>i</sub> + M<sub>i+1</sub>)/24</code>.</p>
+
+      <h2>Random is fair, not usually closest</h2>
+      <p>The page says random selection "in most cases gives a better approximation". What is true: a random point is equally likely anywhere on its piece, so the average of the random sums is exactly the integral, for every <code>n</code> - no bias. What is not true: that it is usually closer. Its spread is wide, and the test finds the midpoint sum closer at every <code>n</code> it tries. Left and right err in opposite directions, and their average is much better than either: that is the trapezoid rule, and the test checks the errors cancel.</p>
+
+      <p class="tip">Set the intervals to 1 and compare Lower and Upper with the exact integral: both can be on the same side. Then push it to 110 and watch the staircase settle onto the red curve.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Calculus/RiemannSums.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="integration-core.js"></script>
+<script src="integration.js"></script>
+</body>
+</html>
