@@ -1338,6 +1338,15 @@ const CORE_GLOBALS = {
   "hex-design/hex-design-core.js": ["HexDesignCore"],
   "hex-design-partition/hex-design-partition-core.js": ["HexDesignPartitionCore"],
   "hidden-word/hidden-word-core.js": ["HiddenWordCore"],
+  "illusion-2/illusion-2-core.js": ["Illusion2Core"],
+  "imo1959-5/imo1959-5-core.js": ["IMO1959Core"],
+  "imo1984-4/imo1984-4-core.js": ["Imo19844Core"],
+  "incircle-in-segment-2/incircle-in-segment-2-core.js": ["IncircleInSegment2Core"],
+  "in-ex-paralellogram/in-ex-paralellogram-core.js": ["InExParalellogramCore"],
+  "integer-fractal/integer-fractal-core.js": ["IntegerFractalCore"],
+  "integration/integration-core.js": ["IntegrationCore"],
+  "iterations-on-parabola/iterations-on-parabola-core.js": ["IterationsOnParabolaCore"],
+  "jess-sticks/jess-sticks-core.js": ["JessSticksCore"],
 };
 
 const games = [];

@@ -1968,6 +1968,43 @@ const GAMES = {
     await page.locator("#problems .problem:nth-child(1) .blank").click();
     await page.click('#problems .problem:nth-child(1) .menu button[data-word="5"]');
   },
+  // Ten more ports (nine; Java3D is a skipped library).
+  "illusion-2": async (page) => {
+    await page.evaluate(() => {
+      const el = document.querySelector("#angleRange");
+      el.value = "87";
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  },
+  "imo1959-5": (page) => dragFirstHandle(page),
+  "imo1984-4": (page) => dragFirstHandle(page),
+  "incircle-in-segment-2": async (page) => {
+    await page.locator('#board [aria-label^="Point C"]').focus();
+    await page.keyboard.press("ArrowRight");
+  },
+  "in-ex-paralellogram": async (page) => {
+    await page.locator('#board [aria-label^="Corner C"]').focus();
+    await page.keyboard.press("ArrowRight");
+  },
+  "integer-fractal": async (page) => {
+    await page.locator("#rows").evaluate((el) => {
+      el.value = "64";
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  },
+  integration: async (page) => {
+    await page.locator('#board .geom-handle[data-i="0"]').focus();
+    await page.keyboard.press("ArrowUp");
+  },
+  "iterations-on-parabola": (page) => dragFirstHandle(page),
+  "jess-sticks": async (page) => {
+    await page.getByRole("button", { name: "You go first" }).click();
+    await page.selectOption("#pileSelect", "39");
+    await page.getByRole("button", { name: "Deal" }).click();
+    await page.selectOption("#maxSelect", "10");
+    await page.getByRole("button", { name: "Start" }).click();
+    await page.locator(".take:not(:disabled)").first().click();
+  },
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */
