@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lagrange &mdash; coolmaths</title>
+<meta name="description" content="Drag the dots and watch a smooth curve follow all of them. Move just one dot and see how much of the curve changes.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/lagrange/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Lagrange">
+<meta property="og:description" content="Drag the dots and watch a smooth curve follow all of them. Move just one dot and see how much of the curve changes.">
+<meta property="og:url" content="https://coolmaths.ai/lagrange/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 40rem;
+    padding: 1rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .axis { stroke: var(--border); stroke-width: 1.5; stroke-dasharray: 4 6; }
+  #board .curve { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  #board .geom-handle { fill: var(--ink); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 4; }
+  .controls { align-items: center; }
+  .control-group { display: inline-flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+  .controls button { min-height: 2.5rem; min-width: 2.5rem; }
+  .controls label { white-space: nowrap; }
+  .controls input[type="number"] {
+    width: 4.5rem;
+    max-width: 100%;
+    min-height: 2.5rem;
+    font: inherit;
+    color: var(--text);
+    background: var(--stage);
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    padding: 0 0.4rem;
+  }
+</style>
+</head>
+<body data-game="lagrange" data-kind="demo">
+<main id="main">
+  <h1>Lagrange</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#curves">Curves</a><a class="tag" href="../index.html#algebra">Algebra</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>What it shows:</strong> a smooth curve through every dot on the board &mdash; and how moving just one dot changes all of it.<br>
+    <strong>How to play:</strong> Drag a dot, or focus it and use the arrow keys. Change how many dots there are, or show one of the polynomials the curve is built from.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 600 370" role="group"
+         aria-label="A curve through draggable dots, with a dashed centre line"></svg>
+  </div>
+
+  <div class="controls">
+    <span class="control-group">
+      <label for="nInput">Dots</label>
+      <button id="nMinus" type="button" aria-label="One dot fewer">&minus;</button>
+      <input id="nInput" type="number" min="1" max="25" step="1" value="11" inputmode="numeric" aria-label="Number of dots, from 1 to 25">
+      <button id="nPlus" type="button" aria-label="One dot more">+</button>
+    </span>
+    <span class="control-group">
+      <label for="lInput">Show polynomial #</label>
+      <button id="lMinus" type="button" aria-label="Previous polynomial">&minus;</button>
+      <input id="lInput" type="number" min="0" max="11" step="1" value="0" inputmode="numeric" aria-label="Polynomial number, from 0 to the number of dots">
+      <button id="lPlus" type="button" aria-label="Next polynomial">+</button>
+    </span>
+    <button id="resetBtn" type="button">Reset dots</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>One curve through any number of dots sounds as if it needs a special rule for each dot. Lagrange interpolation shows that a single polynomial does the whole job &mdash; and the applet lets you take it apart.</p>
+
+      <h2>A curve through every dot</h2>
+      <p>Fix N dots with different x positions. There is exactly one polynomial of degree at most N&minus;1 through them. Why at most? If two such polynomials agreed at all N dots, their difference would be a polynomial of degree at most N&minus;1 with N roots, so it would have to be zero everywhere. The logic test checks that the drawn curve passes through every dot for every dot count from 1 to 25 and every polynomial number, and compares it with the page's Lagrange sum, which has degree at most N&minus;1 by construction.</p>
+
+      <h2>Lagrange's building blocks</h2>
+      <p>For each dot k define <code>P<sub>k</sub>(x) = &prod;<sub>j&ne;k</sub> (x &minus; x<sub>j</sub>) / (x<sub>k</sub> &minus; x<sub>j</sub>)</code>. Every factor is 1 when x = x<sub>k</sub> and 0 when x is another dot, so <code>P<sub>k</sub>(x<sub>k</sub>) = 1</code> and <code>P<sub>k</sub>(x<sub>j</sub>) = 0</code> for j &ne; k. With <code>P&prime;<sub>k</sub>(x) = &prod;<sub>j&ne;k</sub> (x &minus; x<sub>j</sub>)</code> the same polynomial is <code>P<sub>k</sub>(x) = P&prime;<sub>k</sub>(x) / P&prime;<sub>k</sub>(x<sub>k</sub>)</code>. Both forms are checked for every dot count and every k. "Show polynomial #k" sets dot k to height 1 and all the others to 0, so the curve it draws is exactly P<sub>k</sub>, stretched to the screen.</p>
+
+      <h2>Adding the blocks up</h2>
+      <p>Multiply each block by the height of its dot and add: <code>P(x) = y<sub>1</sub>P<sub>1</sub>(x) + y<sub>2</sub>P<sub>2</sub>(x) + &hellip; + y<sub>N</sub>P<sub>N</sub>(x)</code>. At dot k every term except the k-th vanishes and the k-th is y<sub>k</sub>, so the sum passes through all the dots. The applet never builds this sum: it uses Newton's divided differences instead, filling a table where <code>D[i] = y<sub>i</sub></code> and then <code>D[j] = (D[j] &minus; D[j&minus;1]) / (x<sub>j</sub> &minus; x<sub>j&minus;i</sub>)</code>, and evaluates with Horner's rule. It is the same polynomial with fewer operations. The test compares the two forms at every pixel column for every setting, and against a literal transcription of the applet's own loops.</p>
+
+      <h2>What the screen changes</h2>
+      <p>The dots are rounded to whole pixels, and y grows downward, so the drawn curve interpolates rounded screen positions, not exact mathematical ones. The page calls the starting picture "a parabola": the dots lie on <code>y = 1/3 &minus; t&sup2;</code>, and for N &ge; 3 the curve through the exact positions is exactly that parabola. But with one dot it is a single point, with two dots a straight line (not the parabola), and with many dots the rounding pulls the curve far from the parabola between the dots &mdash; Runge's phenomenon. The test measures this: at 23 dots the curve is about 2,500 pixels away from the parabola between the dots. The applet's own quirk is kept too: shrinking the dot count clamps the polynomial number shown but keeps drawing with the old one, and the status line says what is really drawn.</p>
+
+      <p class="tip">Set the polynomial number to 1, then drag one of the other dots: the curve must still pass through 1 at dot 1 and 0 at every other dot.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Calculus/LagrangeInterpolation.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="lagrange-core.js"></script>
+<script src="lagrange.js"></script>
+</body>
+</html>
