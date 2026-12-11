@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Heron's Shortest Path &mdash; coolmaths</title>
+<meta name="description" content="Two points A and B sit above a straight line. Slide C along the line: where is the path A-C-B shortest, and why do the two angles at C match exactly there?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/heron/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Heron's Shortest Path">
+<meta property="og:description" content="Two points A and B sit above a straight line. Slide C along the line: where is the path A-C-B shortest, and why do the two angles at C match exactly there?">
+<meta property="og:url" content="https://coolmaths.ai/heron/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The page's own layout and the objects it draws; colours come from site.css. */
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .mirror { stroke: var(--ink); stroke-width: 2.5; }
+  #board .helper { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 7 5; }
+  #board .perp { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 2 5; }
+  #board .normal { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 4 4; }
+  #board .path { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+  #board .mirror-dot { fill: var(--muted); }
+  #board .k-dot { fill: var(--good); }
+  #board .angle-arc { fill: none; stroke: var(--good); stroke-width: 2; }
+  #board .glabel {
+    fill: var(--text);
+    font-family: var(--font);
+    font-size: 17px;
+    font-weight: 600;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+  }
+  #board .geom-handle { stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .handle-A, #board .handle-B { fill: var(--accent); }
+  #board .handle-C { fill: var(--good); }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--ink); stroke-width: 5; }
+  .controls { flex-wrap: wrap; gap: 0.25rem 1rem; align-items: center; justify-content: center; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.5rem; }
+  .controls button { min-height: 2.75rem; }
+  .stage-note { color: var(--muted); font-size: 0.9rem; margin: 0.4rem 0 0; }
+</style>
+</head>
+<body data-game="heron" data-kind="demo">
+<main id="main">
+  <h1>Heron's Shortest Path</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#constructions">Constructions</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Two points A and B sit above a straight line, and C slides along it. Find where C makes the path A-C-B as short as possible.<br>
+    <strong>How to play:</strong> Drag A, B or C, or focus a dot and use the arrow keys. The dashed lines are the mirror pictures of A and B; when C reaches their crossing point, the path is shortest.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="A straight line with points A and B above it and C on it. Dashed lines join A to the mirror image of B and B to the mirror image of A; they cross at the shortest point."></svg>
+    <p class="stage-note">Purple: the path A-C-B. Dashed: the mirror lines, crossing at the best spot for C. When C sits there, the picture also shows the two matching angles at C.</p>
+  </div>
+
+  <div class="controls">
+    <label><input id="helperBox" type="checkbox" checked> Show mirror lines</label>
+    <button id="shortestBtn" type="button">Shortest point</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Two points A and B sit on the same side of a straight line <code>l</code>. Which point M on <code>l</code> makes <code>AM + MB</code> smallest? <a class="wiki-term" data-wiki="Heron_of_Alexandria" href="https://en.wikipedia.org/wiki/Heron_of_Alexandria" target="_blank" rel="noopener">Heron of Alexandria</a> answered this two thousand years ago for a ray of light: light takes the shortest path, and at the mirror it bounces off with equal angles. Here you slide C along the line and watch the answer appear.</p>
+
+      <h2>The mirror trick</h2>
+      <p>Reflect B in the line. Its mirror image B' is placed so that the line is the perpendicular bisector of <code>BB'</code>, and every point M of the line is as far from B as from B':</p>
+      <blockquote><code>MB = MB'</code></blockquote>
+      <p>So <code>AM + MB = AM + MB'</code>, and by the <a class="wiki-term" data-wiki="Triangle_inequality" href="https://en.wikipedia.org/wiki/Triangle_inequality" target="_blank" rel="noopener">triangle inequality</a> <code>AM + MB' &ge; AB'</code>, with equality exactly when M lies on the straight segment <code>AB'</code>. The best M is therefore the crossing K of <code>AB'</code> with <code>BA'</code>: slide C to K and both dashed lines become straight, A-C-B' in one and B-C-A' in the other.</p>
+      <p>The page says equality is reached &ldquo;only when M lies on AB'&rdquo;. For a point on the same line but beyond A or beyond B' the path is strictly longer, so the sentence is true only because <code>AB'</code> means the segment. The logic test tries 432 layouts and points all along the line to confirm exactly that.</p>
+
+      <h2>Why the two angles match</h2>
+      <p>The two straight lines <code>AB'</code> and <code>BA'</code> have opposite slopes: reflecting one in the vertical line through K gives the other. So KA and KB lean off the line <code>l</code> by the same angle on opposite sides, and their angles with the perpendicular are equal too. That is the law of reflection: the <a class="wiki-term" data-wiki="Angle_of_incidence" href="https://en.wikipedia.org/wiki/Angle_of_incidence" target="_blank" rel="noopener">angle of incidence</a> equals the angle of reflection. The test checks it at every crossing of a grid of A and B positions.</p>
+
+      <h2>Where the shortest point is</h2>
+      <p>Write <code>A = (a, h<sub>A</sub>)</code> and <code>B = (b, h<sub>B</sub>)</code>, with the line at height <code>L</code>. Let <code>d<sub>A</sub> = L &minus; h<sub>A</sub></code> and <code>d<sub>B</sub> = L &minus; h<sub>B</sub></code> be the heights above the line. Dropping perpendiculars from A and B onto the line gives two right triangles that share the angle at K, so they are similar and</p>
+      <blockquote><code>K.x = (a&middot;d<sub>B</sub> + b&middot;d<sub>A</sub>) / (d<sub>A</sub> + d<sub>B</sub>)</code></blockquote>
+      <p>a weighted average that leans towards the lower point. If A and B are equally high it is halfway between their feet; if A almost touches the line it is right under B. The applet does not use this formula: it reflects both points and crosses the two lines with <code>GeoSDoub.Intersect</code>. The test writes those applet methods out a second time and compares them with the formula over a grid, so the two agree to rounding error.</p>
+
+      <h2>The Japanese variant on the page</h2>
+      <p>The page also gives a sangaku version: P moves on <code>AB = k</code>, C stands <code>c</code> above A and D stands <code>d</code> below B, and <code>CP + PD</code> is to be smallest. Reflect D to D' above the line: the best P is where <code>CD'</code> crosses AB, and similar triangles give</p>
+      <blockquote><code>p = kc / (c + d)</code></blockquote>
+      <p>The test checks this in 1100 layouts: the reflected crossing is exactly <code>kc/(c+d)</code>, and a brute-force scan by quarter units agrees that it is the minimum. The page's history (Heron's <em>Catoptrica</em>, an 1830 sangaku tablet) cannot be checked by a computer and is taken as it stands. Its remark that the <a class="wiki-term" data-wiki="Ellipse" href="https://en.wikipedia.org/wiki/Ellipse" target="_blank" rel="noopener">ellipse</a> is an application can be: at every point of an ellipse the tangent splits the two focus directions equally, so a ray from one focus reflects to the other, and the test confirms it at 720 points.</p>
+
+      <h2>What the applet does, and what the test checks</h2>
+      <p>The applet starts A and B at random heights above the line and C at a random spot on it, folds A or B back above the line when you drag them below, glues C to the line, and opens its &ldquo;eyes&rdquo; when C is less than one unit from K. The port keeps all of that: the test checks the opening, the fold, the projection onto the line, and the threshold (a distance of exactly 1 does not count). It also checks <code>MB = MB'</code> and <code>AM + MB = AM + MB'</code> for every point M of the line, that K really minimises the path, and that no point of the line beats <code>AB'</code>. The live cut-the-knot page now shows still pictures instead of the Java applet; this port follows the applet itself (<code>Heron.zip</code>) and an archived 2007 copy of the page.</p>
+
+      <p class="tip">Set A and B at almost the same height and slide C: K stays halfway between their feet. Lower A until it nearly touches the line and K jumps under B. Then park C on K and watch the two angles at C.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/HeronsProblem.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="heron-core.js"></script>
+<script src="heron.js"></script>
+</body>
+</html>
