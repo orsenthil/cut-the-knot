@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Iterations On Parabola &mdash; coolmaths</title>
+<meta name="description" content="Feed a number into 1 − x² again and again, drawing each step as a cobweb: does it settle into a loop, get stuck, or run away?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/iterations-on-parabola/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Iterations On Parabola">
+<meta property="og:description" content="Feed a number into 1 − x² again and again, drawing each step as a cobweb: does it settle into a loop, get stuck, or run away?">
+<meta property="og:url" content="https://coolmaths.ai/iterations-on-parabola/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; padding: 0.75rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .frame { fill: none; stroke: var(--border); stroke-width: 1.5; }
+  #board .axis { stroke: var(--border-strong); stroke-width: 1; stroke-dasharray: 3 7; }
+  #board .diagonal { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 7 5; }
+  #board .parabola { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+  #board .cobweb { fill: none; stroke: var(--good); stroke-width: 2.5; stroke-linejoin: round; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--accent); stroke-width: 6; }
+  .readout {
+    margin: 0.5rem 0 0;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .controls { flex-wrap: wrap; gap: 0.5rem; }
+</style>
+</head>
+<body data-game="iterations-on-parabola" data-kind="demo">
+<main id="main">
+  <h1>Iterations On Parabola</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#sequences">Sequences</a><a class="tag" href="../index.html#curves">Curves</a><a class="tag" href="../index.html#algebra">Algebra</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Watch a number go round and round through a simple rule: it bounces between a curve and a straight line.<br>
+    <strong>How to play:</strong> Drag the dot on the bottom line, or click anywhere in the picture, to choose where to start. Press Play, Step or Reset.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 520 520" role="group"
+         aria-label="The parabola y = 1 − x², the line y = x, and the cobweb path of a number fed into the rule again and again"></svg>
+    <p id="readout" class="readout"></p>
+  </div>
+
+  <div class="controls">
+    <button id="playBtn" type="button" class="primary">Pause</button>
+    <button id="stepBtn" type="button">Step</button>
+    <button id="resetBtn" type="button">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The picture follows a number as it is fed into <code>f(x) = 1 − x²</code> again and again. The
+        <a class="wiki-term" data-wiki="Parabola" href="https://en.wikipedia.org/wiki/Parabola" target="_blank" rel="noopener">parabola</a>
+        is the graph of f, the straight line is <code>y = x</code>, and the zigzag is the number's journey.</p>
+
+      <h2>The cobweb</h2>
+      <p>To iterate f from x, start at <code>(x, x)</code> on the line, go up to the parabola at
+        <code>(x, f(x))</code>, then across to <code>(f(x), f(x))</code> on the line, and repeat. The staircase
+        is called a
+        <a class="wiki-term" data-wiki="Cobweb_plot" href="https://en.wikipedia.org/wiki/Cobweb_plot" target="_blank" rel="noopener">cobweb plot</a>.
+        Where the parabola crosses the line, <code>f(x) = x</code>: the number repeats for ever. The
+        applet draws on a pixel grid and rounds every point to a whole pixel; the port keeps that rounding,
+        so the picture is the applet's own. (The applet reads a <code>width</code> parameter that its page
+        never passes; the port uses the 520 pixels of the applet tag.)</p>
+
+      <h2>Fixed points and a 2-cycle</h2>
+      <p>Solving <code>x = 1 − x²</code> gives <code>x² + x − 1 = 0</code>, so the
+        <a class="wiki-term" data-wiki="Fixed_point_(mathematics)" href="https://en.wikipedia.org/wiki/Fixed_point_(mathematics)" target="_blank" rel="noopener">fixed points</a>
+        are <code>x = (−1 ± √5)/2 ≈ 0.618</code> and <code>−1.618</code>. Squaring the rule gives
+        <code>f(f(x)) = 1 − (1 − x²)² = x²(2 − x²)</code>. Setting <code>f(f(x)) = x</code> factors as
+        <code>x(x − 1)(x² + x − 1) = 0</code>: besides the two fixed points, 0 and 1 repeat too, as the
+        2-cycle <code>0 → 1 → 0 → 1 …</code></p>
+
+      <h2>What the page claims</h2>
+      <p>Each claim of the cut-the-knot page is checked by the logic test.</p>
+      <p><strong>Confirmed:</strong> <code>f(f(x)) = x²(2 − x²)</code> (on 601 values), and for even n the
+        system has the extra solutions that start at 0 and at 1.</p>
+      <p><strong>Corrected:</strong> the page says "if <code>x ≠ 1 − x²</code> then also
+        <code>x ≠ 1 − (1 − x²)²</code>". That is false: <code>x = 0</code> gives <code>0 ≠ 1</code> yet
+        <code>f(f(0)) = 0</code>, and <code>x = 1</code> is the mirror case. The page itself lists 0 and 1
+        as extra solutions two paragraphs earlier.</p>
+      <p><strong>Corrected:</strong> "wherever you start in the interval …, the iteration settles into the
+        2-loop 1, 0, 1, 0". It does for 1000 sampled starts, but not at
+        <code>x = (√5 − 1)/2 ≈ 0.618</code>: that is a fixed point and it stays put (so do its preimages,
+        such as −0.618).</p>
+      <p><strong>Corrected:</strong> "if outside the interval, the iteration will certainly diverge to
+        −∞". Just outside, yes; exactly at the two endpoints it is fixed, not divergent.</p>
+      <p>"Are there any other solutions? The answer is No": scanning <code>f<sup>n</sup>(x) = x</code> for
+        n = 1…8 finds only those roots. The page's own proof of it is a sketch for one interval.</p>
+
+      <h2>Why the loop wins</h2>
+      <p>Near a fixed point p, a small distance shrinks or grows by about <code>|f′(p)|</code> each step.
+        Here <code>f′(x) = −2x</code>, so at 0.618 and −1.618 the multipliers have size 1.236 and 3.236:
+        both fixed points push nearby numbers away. On the 2-cycle the product is
+        <code>|f′(0)·f′(1)| = 0</code>, so the pair pulls numbers in. That is why almost everything
+        inside the interval ends in the same little square.</p>
+
+      <p class="tip">Park the dot near x = 0.618 and watch the orbit hesitate before it picks a side.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/arithmetic/algebra/SystemFromIterations2.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="iterations-on-parabola-core.js"></script>
+<script src="iterations-on-parabola.js"></script>
+</body>
+</html>
