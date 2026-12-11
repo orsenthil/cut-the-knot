@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Squares in Circles &mdash; coolmaths</title>
+<meta name="description" content="Two squares stand on a segment AB, and their circumscribed circles meet again at N. Drag the point M that splits AB: why does MN always pass through one fixed point, and why does the midpoint of PQ never change its height?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/imo1959-5/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Squares in Circles">
+<meta property="og:description" content="Two squares stand on a segment AB, and their circumscribed circles meet again at N. Drag the point M that splits AB: why does MN always pass through one fixed point, and why does the midpoint of PQ never change its height?">
+<meta property="og:url" content="https://coolmaths.ai/imo1959-5/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 38rem;
+    padding: 0.5rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+
+  #board .base { stroke: var(--muted); stroke-width: 1.5; }
+  #board .square { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+  #board .circum { fill: none; stroke: var(--muted); stroke-width: 1.3; opacity: 0.85; }
+  #board .stmt { stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; }
+  #board .stmt-circle { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 8 5; }
+  #board .hint-circle { fill: none; stroke: var(--good); stroke-width: 1.6; stroke-dasharray: 5 5; }
+  #board .hint-line { stroke: var(--good); stroke-width: 1.4; }
+  #board .hint-line.faint { opacity: 0.5; }
+  #board .hint-arc { fill: none; stroke: var(--good); stroke-width: 1.6; }
+
+  #board .pt { fill: var(--ink); }
+  #board .pt.key { fill: var(--accent); }
+  #board .pt.centre { fill: var(--good); }
+  #board .pt.soft { fill: var(--muted); }
+
+  #board .pt-label {
+    fill: var(--text); font: 600 1.2rem var(--font); pointer-events: none;
+    paint-order: stroke; stroke: var(--stage); stroke-width: 4; stroke-linejoin: round;
+  }
+  #board .pt-label .sub { font-size: 0.7em; }
+
+  #board .geom-handle {
+    fill: var(--accent); stroke: transparent; stroke-width: 14; cursor: grab;
+  }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 6; }
+
+  .controls label {
+    white-space: normal; cursor: pointer; min-height: 2.5rem;
+    display: inline-flex; align-items: center; gap: 0.4rem;
+  }
+  .controls input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+  .controls button { min-height: 2.5rem; }
+</style>
+</head>
+<body data-game="imo1959-5" data-kind="demo">
+<main id="main">
+  <h1>Squares in Circles</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture to explore, not a game to win: two squares stand on a segment, and you can drag the point that splits it.<br>
+    <strong>How to play:</strong> Drag the dots A, B and M (or focus one and use the arrow keys), and tick the boxes to show each statement or its hint.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 600 560" role="group"
+         aria-label="Two squares on a segment AB, their circumscribed circles meeting at M and N, and the points the statements add"></svg>
+  </div>
+
+  <div class="controls">
+    <label><input id="s1Box" type="checkbox"> (1)</label>
+    <label><input id="s2Box" type="checkbox"> (2)</label>
+    <label><input id="s3Box" type="checkbox"> (3)</label>
+    <label><input id="extraBox" type="checkbox"> extra</label>
+    <label><input id="hintBox" type="checkbox" checked> hint</label>
+    <label><input id="namesBox" type="checkbox" checked> names</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This is Problem 5 of the <a class="wiki-term" data-wiki="International_Mathematical_Olympiad" href="https://en.wikipedia.org/wiki/International_Mathematical_Olympiad" target="_blank" rel="noopener">1959 International Mathematical Olympiad</a>, as Alexander Bogomolny drew it: a point M splits a segment AB, squares stand on AM and MB, and their circumscribed circles meet again at N. Drag M and the base, and watch which points move together. (The cut-the-knot page now shows a GeoGebra version; this port follows the archived Java applet.)</p>
+
+      <h2>N is in two places at once</h2>
+      <p>The circles have centres P and Q, the middles of the square diagonals AC and BF. The problem asks you to prove that N, the second meeting of the two circles, is also where the lines AF and BC cross. Here is the page's proof. Triangles ABN′ and CBM are right-angled and similar, and their matching legs are at right angles, so their hypotenuses are too: AN′ is perpendicular to BC. That makes ∠AN′C a right angle, and since AC is a diameter of the circle around the first square, N′ lies on it. The same argument puts N′ on the second circle, so N′ is N.</p>
+
+      <h2>Two 45° angles and one fixed point</h2>
+      <p>In the circle around the first square, the side AM is a chord whose centre angle is 90° (P sees two neighbouring corners of a square), so the <a class="wiki-term" data-wiki="Inscribed_angle" href="https://en.wikipedia.org/wiki/Inscribed_angle" target="_blank" rel="noopener">inscribed angle</a> ∠ANM is half of it: 45°. Likewise ∠MNB = 45°. Together ∠ANB = 90°, so by <a class="wiki-term" data-wiki="Thales%27s_theorem" href="https://en.wikipedia.org/wiki/Thales%27s_theorem" target="_blank" rel="noopener">Thales's theorem</a> N lies on the circle with AB as diameter. And because the two 45° angles are equal, MN is the <a class="wiki-term" data-wiki="Angle_bisector" href="https://en.wikipedia.org/wiki/Angle_bisector" target="_blank" rel="noopener">bisector</a> of the right angle at N: it always passes through the bottom point S of that circle, however M moves. The logic test checked N on both circles, N = AF ∩ BC, N on the AB circle, and MN through S, on thousands of drawings.</p>
+
+      <h2>The midpoint of PQ runs along a segment</h2>
+      <p>Let T be the midpoint of PQ, and drop P and Q straight down to P<sub>0</sub> and Q<sub>0</sub> on AB. P<sub>0</sub> is the midpoint of AM and Q<sub>0</sub> is the midpoint of BM, and P and Q sit on the diagonals AC and BF, so AP<sub>0</sub> = PP<sub>0</sub> and BQ<sub>0</sub> = QQ<sub>0</sub>. Adding:</p>
+      <blockquote><code>PP<sub>0</sub> + QQ<sub>0</sub> = AP<sub>0</sub> + BQ<sub>0</sub> = AB/2</code></blockquote>
+      <p>So T, halfway between P and Q, is always AB/4 above AB: the <a class="wiki-term" data-wiki="Locus_(mathematics)" href="https://en.wikipedia.org/wiki/Locus_(mathematics)" target="_blank" rel="noopener">locus</a> is the segment P′Q′ at that height, running from the first square's diagonal to the second's. When M leaves AB, one square flips to the other side and T stays on the line P′Q′ but outside the segment. The test confirms both, and that PP<sub>0</sub> + QQ<sub>0</sub> is only AB/2 while M is inside AB: outside, it is (AM + BM)/2.</p>
+
+      <h2>One more circle</h2>
+      <p>The page ends with a bonus: U, where the diagonals AC and BF meet, also lies on the circle with PQ as diameter, together with M. Tick <em>extra</em> to see that circle and <em>hint</em> for the lines that show it. U is the point of the AB circle opposite S, so the picture carries both ends of the diameter at once. Every claim on the page held in the test; the only care needed is that M is in the interior of AB, as the problem says, for the two 45° angles and for PP<sub>0</sub> + QQ<sub>0</sub> = AB/2.</p>
+
+      <p class="tip">Drag M slowly from A to B with (2) and (3) ticked: N slides around the circle on AB while T slides along a straight line. Then drag A or B and see that S moves with the base, but never with M.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/IMO1959-5.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="imo1959-5-core.js"></script>
+<script src="imo1959-5.js"></script>
+</body>
+</html>
