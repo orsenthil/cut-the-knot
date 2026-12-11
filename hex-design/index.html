@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hex Design &mdash; coolmaths</title>
+<meta name="description" content="Pick two dots on a triangular grid and watch a sixth of a turn build a third. Every pair of dots hides two equilateral triangles: can you see where both go?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/hex-design/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Hex Design">
+<meta property="og:description" content="Pick two dots on a triangular grid and watch a sixth of a turn build a third. Every pair of dots hides two equilateral triangles: can you see where both go?">
+<meta property="og:url" content="https://coolmaths.ai/hex-design/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The page's own layout and the objects it draws; colours are tokens. */
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #board .dot {
+    fill: var(--ink);
+    cursor: pointer;
+  }
+  #board .dot:focus { outline: none; }
+  #board .dot.pick1 { fill: var(--accent); }
+  #board .dot.pick2 { fill: var(--good); }
+  #board .derived-a { stroke: var(--text); stroke-width: 2.6; }
+  #board .derived-b { stroke: var(--text); stroke-width: 2.6; stroke-dasharray: 3 2.6; }
+  #board .dot:focus-visible {
+    outline: none;
+    stroke: var(--accent);
+    stroke-width: 5;
+  }
+  #board .caption {
+    fill: var(--muted);
+    font-family: var(--font);
+    font-size: 0.8rem;
+    text-anchor: middle;
+    pointer-events: none;
+  }
+  #legend {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 0.4rem 0 0;
+  }
+  .controls { flex-wrap: wrap; gap: 0.35rem 1rem; align-items: center; justify-content: center; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.5rem; }
+  .controls input[type="number"] { width: 5rem; }
+  .controls fieldset {
+    display: flex; flex-wrap: wrap; gap: 0 1rem;
+    border: 0; margin: 0; padding: 0; min-width: 0;
+    background: none; box-shadow: none;
+  }
+  .controls legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body data-game="hex-design" data-kind="demo">
+<main id="main">
+  <h1>Hex Design</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#algebra">Algebra</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Pick two dots on a grid of dots, and two more dots light up: there is nothing to win or lose, just patterns to find.<br>
+    <strong>How to play:</strong> Click or tap a dot, then a second one. The ring and the dashed ring show the two dots they make. Change the number of dots, or turn wrapping on and off, in the controls below.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 360 300" role="group"
+         aria-label="A rhombus of dots on the triangular grid. Two chosen dots are filled and the two product dots get a ring. Tab to a dot, move with the arrow keys, and press Enter to choose it."></svg>
+    <p id="legend"></p>
+  </div>
+
+  <div class="controls">
+    <label for="nInput">Dots per side
+      <input id="nInput" type="number" min="3" max="40" step="1" value="10">
+    </label>
+    <fieldset>
+      <legend>Wrapping at the edges</legend>
+      <label><input type="radio" name="wrap" value="wrap" checked> Wrap</label>
+      <label><input type="radio" name="wrap" value="nowrap"> Do not wrap</label>
+    </fieldset>
+    <button id="resetBtn" type="button" class="primary">Start over</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The dots are the points of the <a class="wiki-term" data-wiki="Triangular_tiling" href="https://en.wikipedia.org/wiki/Triangular_tiling" target="_blank" rel="noopener">triangular grid</a>, and choosing two dots builds a product. The cut-the-knot page for the applet is <em>Freaky Links</em>, by William A. McWorter Jr.; its claims are marked below as checked or corrected.</p>
+
+      <h2>A turn that makes a product</h2>
+      <p>Write a grid point as <code>(i, j) = i·u + j·v</code>, with <code>u = (1, 0)</code> and <code>v</code> one sixth of a turn anticlockwise from <code>u</code>. Let <code>f</code> be a sixth of a turn clockwise about the origin: it sends <code>u</code> to <code>u &minus; v</code> and <code>v</code> to <code>u</code>. The product of <code>p = (i, j)</code> and <code>q = (k, l)</code> is <code>q</code> turned clockwise about <code>p</code>:</p>
+      <blockquote><code>p * q = p + f(q &minus; p) = (k + l &minus; j, i + j &minus; k)</code></blockquote>
+      <p>That is exactly the pair of index sums the applet computes. Two facts follow at once. First, <code>p * p = p</code>: every dot is its own product with itself. Second, <code>p</code>, <code>q</code> and <code>p * q</code> are the corners of an <a class="wiki-term" data-wiki="Equilateral_triangle" href="https://en.wikipedia.org/wiki/Equilateral_triangle" target="_blank" rel="noopener">equilateral triangle</a>, and <code>q * p</code> is the same triangle on the other side. The page says any two points are corners of <em>exactly two</em> equilateral triangles of grid points. <strong>Checked:</strong> the test tries every pair on a wide grid, confirms both products give equilateral triangles, and finds no third grid vertex in a wide window. It also confirms that on the whole grid <code>p * q</code> and <code>q * p</code> differ whenever <code>p &ne; q</code> (the page's word is <em>anticommutative</em>).</p>
+
+      <h2>Every row is a shuffle</h2>
+      <p>Fix <code>p</code>. Then <code>q &rarr; p * q</code> is a rotation of the grid, so it is a bijection: every dot appears exactly once in each row of the multiplication table, and likewise in each column. A table with that property is a <a class="wiki-term" data-wiki="Latin_square" href="https://en.wikipedia.org/wiki/Latin_square" target="_blank" rel="noopener">Latin square</a>, which is what makes the grid a <a class="wiki-term" data-wiki="Quasigroup" href="https://en.wikipedia.org/wiki/Quasigroup" target="_blank" rel="noopener">quasigroup</a>. The page also states <code>q * (p * q) = p</code>, <code>(q * p) * q = p</code>, and that left multiplication is an automorphism, <code>(p * x) * (p * y) = p * (x * y)</code>. <strong>Checked:</strong> all three identities hold for every triple on the tested range, and the wrapped board's table (below) is a Latin square for every side 3 to 12.</p>
+
+      <h2>Wrapping the rhombus round</h2>
+      <p>The <em>Wrap</em> switch is the applet's: an index that runs past the edge is taken modulo the side <code>n</code>. Java's remainder keeps the sign, so an index that is a negative multiple of <code>n</code> lands on <code>n</code>, one past the edge &mdash; but a product of two dots of the board never gets that small, so the quirk never shows. What does show: once the board is wrapped, the anticommutative rule can fail. <strong>Checked:</strong> it fails for a side divisible by 3 and holds for every other side from 3 to 12. On a board of side 3, for instance, <code>(0,0) * (1,1)</code> and <code>(1,1) * (0,0)</code> both come out as <code>(2,2)</code>. The page's condition, that the finite grid is anticommutative exactly when <code>a &minus; b</code> is not a multiple of 3, is about the coset grid of the next section; this wrapped board is the case <code>a = n</code>, <code>b = 0</code>.</p>
+
+      <h2>The article's finite examples</h2>
+      <p>Starting from <code>(a, b)</code> and <code>(&minus;b, a + b)</code>, the subgrid <code>H</code> they generate has <code>a&sup2; + ab + b&sup2;</code> cosets, and the triangular grid folded by <code>H</code> is still a quasigroup. The page then claims block design parameters <code>v = a&sup2; + ab + b&sup2;</code>, <code>b = v(v&minus;1)/3</code>, <code>r = v&minus;1</code>, <code>k = 3</code>, <code>&lambda; = 2</code> whenever <code>a &minus; b</code> is not divisible by 3. <strong>Checked:</strong> the coset count is <code>a&sup2; + ab + b&sup2;</code> for every <code>a, b</code> from &minus;8 to 8; the parameter list holds for six example pairs; every block is distinct and every pair of cosets lies in exactly two blocks. The values <code>4, 7, 13, 16, 19, 25, 31</code> are all produced, and <code>v = 6</code> never is.</p>
+      <p><strong>One slip on the page:</strong> for <code>a = b = 1</code> it lists the cosets as <code>H</code>, <code>H + (1, 1)</code>, <code>H + (2, 2)</code>. But <code>(1, 1)</code> is one of the vectors that generates <code>H</code>, and <code>(2, 2)</code> twice it, so all three are the same coset. Its 3 by 3 table is still correct if its three labels are read in the order <code>H</code>, <code>H + (1, 0)</code>, <code>H + (2, 0)</code>. The <code>a = 2, b = 0</code> table on the page is correct as printed.</p>
+
+      <p class="tip">Set the side to 3 with Wrap on and pick the dots (0, 0) and (1, 1): both products land on the same dot, because 3 divides 3. Turn wrapping off and pick them again: both products now fall outside the rhombus.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/ctk/Quasi.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="hex-design-core.js"></script>
+<script src="hex-design.js"></script>
+</body>
+</html>
