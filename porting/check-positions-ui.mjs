@@ -2005,6 +2005,60 @@ const GAMES = {
     await page.getByRole("button", { name: "Start" }).click();
     await page.locator(".take:not(:disabled)").first().click();
   },
+  // Ten more ports.
+  "j-power-indices": async (page) => {
+    await page.selectOption("#setSel", "Security Council");
+    await page.fill("#quotaIn", "40");
+    await page.dispatchEvent("#quotaIn", "change");
+    await page.click("#modeSS");
+    await page.click("#computeBtn");
+  },
+  kardemsky: async (page) => {
+    const cells = page.locator(".cell");
+    const count = await cells.count();
+    const boxes = [];
+    for (let i = 0; i < count; i++) boxes.push(await cells.nth(i).boundingBox());
+    const vals = await page.evaluate(() =>
+      [...document.querySelectorAll(".cell")].map((c) => parseInt(c.textContent, 10) || 0));
+    let pair = null;
+    for (let a = 0; a < count && !pair; a++) {
+      for (let b = a + 1; b < count && !pair; b++) {
+        const dx = Math.abs(boxes[a].x - boxes[b].x), dy = Math.abs(boxes[a].y - boxes[b].y);
+        const adjacent = (dx < 5 && dy > 5 && dy < boxes[a].height * 1.5) ||
+          (dy < 5 && dx > 5 && dx < boxes[a].width * 1.5);
+        if (adjacent && vals[a] > 0 && vals[b] > 0) pair = [a, b];
+      }
+    }
+    if (pair) {
+      await cells.nth(pair[0]).click();
+      await cells.nth(pair[1]).click();
+    }
+  },
+  lagrange: (page) => dragFirstHandle(page),
+  "l-carroll": async (page) => {
+    await page.locator(".chip-red").focus();
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("Enter");
+  },
+  lemoine: async (page) => {
+    await page.locator("#board .start-handle").focus();
+    await page.keyboard.press("ArrowRight");
+  },
+  "lemoine-homothety": (page) => dragFirstHandle(page),
+  "letter-counting": async (page) => {
+    await page.focus('.num[data-index="0"]');
+    await page.keyboard.press("ArrowRight");
+  },
+  limacon: (page) => dragFirstHandle(page),
+  "linear-func": async (page) => {
+    await page.locator('#board circle[aria-label^="Point A of line 1"]').focus();
+    await page.keyboard.press("ArrowRight");
+  },
+  "lucky-sieve": async (page) => {
+    await page.click("#stepBtn");
+  },
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */

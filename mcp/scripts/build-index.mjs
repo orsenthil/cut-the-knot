@@ -1347,6 +1347,16 @@ const CORE_GLOBALS = {
   "integration/integration-core.js": ["IntegrationCore"],
   "iterations-on-parabola/iterations-on-parabola-core.js": ["IterationsOnParabolaCore"],
   "jess-sticks/jess-sticks-core.js": ["JessSticksCore"],
+  "j-power-indices/j-power-indices-core.js": ["JPowerIndicesCore"],
+  "kardemsky/kardemsky-core.js": ["KardemskyCore"],
+  "lagrange/lagrange-core.js": ["LagrangeCore"],
+  "l-carroll/l-carroll-core.js": ["LCarrollCore"],
+  "lemoine/lemoine-core.js": ["LemoineCore"],
+  "lemoine-homothety/lemoine-homothety-core.js": ["LemoineHomothetyCore"],
+  "letter-counting/letter-counting-core.js": ["LetterCountingCore"],
+  "limacon/limacon-core.js": ["LimaconCore"],
+  "linear-func/linear-func-core.js": ["LinearFuncCore"],
+  "lucky-sieve/lucky-sieve-core.js": ["LuckySieveCore"],
 };
 
 const games = [];
