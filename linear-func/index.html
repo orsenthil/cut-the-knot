@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Equations of a Line &mdash; coolmaths</title>
+<meta name="description" content="Drag a line and its two points across a grid, then read the same line as eight different equations: general, normalized, intercepts, point-slope, slope, parametric and implicit. Which form is clearest for a line you choose?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/linear-func/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Equations of a Line">
+<meta property="og:description" content="Drag a line and its two points across a grid, then read the same line as eight different equations: general, normalized, intercepts, point-slope, slope, parametric and implicit. Which form is clearest for a line you choose?">
+<meta property="og:url" content="https://coolmaths.ai/linear-func/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .grid-line { stroke: var(--border); stroke-width: 1; }
+  #board .axis { stroke: var(--ink); stroke-width: 1.4; }
+  #board .tick { stroke: var(--ink); stroke-width: 1; }
+  #board .tick-label { fill: var(--muted); font-size: 13px; font-family: var(--font); }
+  #board .line-body { stroke: var(--ink); stroke-width: 2.5; pointer-events: none; }
+  #board .line-body.selected { stroke: var(--accent); stroke-width: 3.5; }
+  #board .line-hit { stroke: transparent; stroke-width: 26; cursor: grab; }
+  #board .line-hit:focus-visible { outline: none; stroke: var(--highlight); stroke-opacity: .6; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  #board .center-handle { fill: var(--ink); }
+  #board .scale-handle { fill: var(--muted); }
+  #board .trace { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; pointer-events: none; }
+  #status {
+    min-height: 1.7em;
+    margin: 0.4rem 0 0;
+    font-family: var(--mono);
+    font-size: 1.05rem;
+    overflow-wrap: anywhere;
+  }
+  .controls { flex-wrap: wrap; align-items: center; }
+  .controls select { font: inherit; padding: 0.25rem 0.4rem; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--card); color: var(--text); }
+  .stage { max-width: 34rem; }
+</style>
+</head>
+<body data-game="linear-func" data-kind="demo">
+<main id="main">
+  <h1>Equations of a Line</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#algebra">Algebra</a><a class="tag" href="../index.html#coordinates">Coordinates</a><a class="tag" href="../index.html#fractions">Fractions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move a line on the grid and read its equation in eight different forms.<br>
+    <strong>How to play:</strong> Drag the line or one of its two dots. Pick a form below, and tick Reduce to divide the numbers down.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 440 320" role="group"
+         aria-label="A coordinate grid with a draggable line, two draggable points, an origin and a scale dot"></svg>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <div class="controls">
+    <label for="eqType">Equation</label>
+    <select id="eqType"></select>
+    <label><input type="checkbox" id="reduceBox"> Reduce</label>
+    <label><input type="checkbox" id="gridBox"> Show grid</label>
+    <label><input type="checkbox" id="traceBox"> Trace cursor</label>
+    <label><input type="checkbox" id="dupBox"> Duplicate</label>
+    <button id="removeBtn" type="button">Remove last</button>
+  </div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>One line, written eight ways. Drag the line or its dots and the numbers change, but every form is meant to describe exactly the same set of points.</p>
+
+      <h2>One line, eight equations</h2>
+      <p>Name the two defining points <code>(x<sub>1</sub>, y<sub>1</sub>)</code> and <code>(x<sub>2</sub>, y<sub>2</sub>)</code>, and put <code>dx = x<sub>1</sub> &minus; x<sub>2</sub></code>, <code>dy = y<sub>1</sub> &minus; y<sub>2</sub></code>. With <code>p</code> the first point and <code>q</code> the second, the menu prints:</p>
+      <blockquote>
+        <code>dx&middot;(y &minus; q.y) = dy&middot;(x &minus; q.x)</code> &mdash; two points<br>
+        <code>A x + B y + C = 0</code> with <code>A = dy</code>, <code>B = dx</code>, <code>C = &minus;q.x&middot;dy + q.y&middot;dx</code> &mdash; general<br>
+        <code>(A x + B y + C) / &radic;(A&sup2; + B&sup2;) = 0</code> &mdash; normalized<br>
+        <code>x/a + y/b = 1</code> &mdash; intercepts<br>
+        <code>y &minus; q.y = m(x &minus; q.x)</code> &mdash; point-slope<br>
+        <code>y = m x + c</code> &mdash; slope-intercept<br>
+        <code>(x, y) = p + t&middot;(dx, dy)</code> &mdash; parametric<br>
+        <code>dx&middot;(y &minus; q.y) &plusmn; dy&middot;(x &minus; q.x) = 0</code> &mdash; implicit
+      </blockquote>
+      <p>Each one says "this point lies on the line", so plugging either defining point in must make it true. The logic test parses every printed equation back into an expression and checks both points satisfy it, for every form and a few hundred random lines. The one form that can miss is the intercept form of a line through the origin, which the applet gets wrong (see below).</p>
+
+      <h2>The normal vector, and what "normalized" means</h2>
+      <p>In <code>Ax + By + C = 0</code> the pair <code>(A, B)</code> is a <a class="wiki-term" data-wiki="Normal_(geometry)" href="https://en.wikipedia.org/wiki/Normal_(geometry)" target="_blank" rel="noopener">normal vector</a>: it is perpendicular to the line, because two points on the line have the same value of <code>A x + B y</code>, and their difference is a direction along the line. Dividing the whole equation by <code>&radic;(A&sup2; + B&sup2;)</code> makes that vector a unit vector. The page says the applet rounds the normalized coefficients to up to six digits; it does not. The code asks for <code>CutDigits(..., 2)</code>, so each coefficient keeps two decimals (and no leading zero: <code>.45</code>, not <code>0.45</code>), and <code>A&sup2; + B&sup2;</code> is only about 1. The test measures the error and pins it to the applet's real bound.</p>
+
+      <h2>What "Reduce" really does</h2>
+      <p>The general form multiplies out to whole numbers, so the same line has infinitely many coefficient triples: any common factor can be divided out. With Reduce on, the applet divides by <code>gcd(A, B, C)</code>, and the fractions in the intercept and slope forms are cancelled the same way, with the <a class="wiki-term" data-wiki="Greatest_common_divisor" href="https://en.wikipedia.org/wiki/Greatest_common_divisor" target="_blank" rel="noopener">greatest common divisor</a> of numerator and denominator. That is what makes the reduced general form have no common factor left. The page calls the result "the simplest form"; it is simpler, but not always simplest. For a vertical line it still prints <code>x/1 = 1</code> rather than <code>x = 1</code>, and a negative coefficient after the equals sign comes out as <code>=  - 4</code>, with a double space. The test records those exact outputs rather than pretending otherwise.</p>
+
+      <h2>Where the page and the applet disagree</h2>
+      <p>The page says that when <code>x<sub>1</sub> = x<sub>2</sub></code> the two-point equation "is simplified to <code>x = x<sub>1</sub></code>". The applet only does that for point-slope, slope-intercept and implicit; the two-point form itself still prints <code>0(y &minus; y<sub>2</sub>) = dx(x &minus; x<sub>2</sub>)</code>, which reduces to <code>0 = x &minus; x<sub>1</sub></code>.</p>
+      <p>The page also says the intercept form <code>xb + ya = ab</code> is more general because it "allows either a or b to be 0". For a line through the origin both intercepts are infinite, and the applet's intercept form then prints the wrong sign for the y coefficient: the line through <code>(0, 0)</code> and <code>(-4, -5)</code> comes out as <code>5x + 4y = 0</code>, and <code>5&middot;(-4) + 4&middot;(-5) = -40</code>, not 0. This port keeps the applet's output (it is a faithful port) and the logic test records the slip instead of hiding it; every other printed form really is its line.</p>
+      <p>Finally, when the two points are the same point, the applet divides by zero for several forms (it throws, so its label simply stops updating); the port shows a message instead.</p>
+      <p class="tip">Try a steep line and switch to Intercepts, then to Parametric: the intercepts blow up as the line passes through the origin, while the parametric form just changes its direction vector.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Calculus/StraightLine.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="linear-func-core.js"></script>
+<script src="linear-func.js"></script>
+</body>
+</html>
