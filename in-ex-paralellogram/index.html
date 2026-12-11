@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>In Ex Paralellogram &mdash; coolmaths</title>
+<meta name="description" content="Drag a triangle's corners and watch four of its centres: the incenter, the orthocenter, the Nagel point and the Bevan point. Those four always make a parallelogram. Can you see why?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/in-ex-paralellogram/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="In Ex Paralellogram">
+<meta property="og:description" content="Drag a triangle's corners and watch four of its centres: the incenter, the orthocenter, the Nagel point and the Bevan point. Those four always make a parallelogram. Can you see why?">
+<meta property="og:url" content="https://coolmaths.ai/in-ex-paralellogram/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 1rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .tri { fill: var(--accent); fill-opacity: 0.07; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+  #board .tri.dim { fill-opacity: 0.02; stroke: var(--muted); }
+  #board .para { fill: none; stroke: var(--bad); stroke-width: 2; }
+  #board .para.claimed { stroke-width: 3.5; }
+  #board .nagel { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
+  #board .bevan { stroke: var(--accent); stroke-width: 1.3; stroke-dasharray: 3 5; }
+  #board .altitude { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 3; }
+  #board .incircle { fill: none; stroke: var(--good); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  #board .excircle { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+  #board .extra-line { stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 2 3; }
+  #board .in-dot { fill: var(--good); }
+  #board .ex-dot { fill: var(--accent); }
+  #board .key-dot { fill: var(--bad); }
+  #board .extra-dot { fill: var(--accent); }
+  #board .in-dot, #board .ex-dot, #board .key-dot, #board .extra-dot {
+    stroke: var(--stage); stroke-width: 2;
+  }
+  #board .glabel {
+    fill: var(--text); font-family: var(--font); font-size: 16px;
+    font-weight: 600; pointer-events: none;
+    text-anchor: middle; dominant-baseline: central;
+  }
+  #board .in-label { fill: var(--good); }
+  #board .ex-label { fill: var(--accent); }
+  #board .key-label { fill: var(--bad); }
+  #board .extra-label { fill: var(--muted); }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { flex-wrap: wrap; gap: 0.5rem; }
+</style>
+</head>
+<body data-game="in-ex-paralellogram" data-kind="demo">
+<main id="main">
+  <h1>In Ex Paralellogram</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Drag the corners of a triangle and watch four of its special points: the centre inside it, the point where its heights meet, and two more. Do they always make a parallelogram?<br>
+    <strong>How to play:</strong> Drag A, B or C with a mouse or finger, or focus a corner and use the arrow keys. Turn the layers on and press Check claim.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="A draggable triangle with its incenter, orthocenter, Nagel point and Bevan point joined as a parallelogram"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="newBtn" type="button" class="primary" aria-label="Reset the triangle to its starting shape">Reset triangle</button>
+    <button id="namesBtn" type="button" aria-pressed="true" aria-label="Toggle the point names">Hide names</button>
+    <button id="claimBtn" type="button" aria-pressed="false" aria-label="Emphasise the claimed parallelogram">Show claim</button>
+    <button id="premisesBtn" type="button" aria-pressed="false" aria-label="Toggle the cevians, perpendiculars, altitudes and circles">Show premises</button>
+    <button id="hintBtn" type="button" aria-pressed="false" aria-label="Reveal the circumcenter O">Show hint</button>
+    <button id="extraBtn" type="button" aria-pressed="false" aria-label="Toggle the Euler and Nagel line segments and the extra points">Show extra</button>
+    <button id="checkBtn" type="button" aria-label="Check the parallelogram claim for this triangle">Check claim</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Four famous centres of a triangle seem to have nothing to do with each other: one sits inside, one where the heights meet, and two are defined by the circles that touch the sides from outside. Drag the corners of the triangle above and keep an eye on the four dots labelled H, I, V and N. They always form the same shape.</p>
+
+      <h2>Four centres of a triangle</h2>
+      <p>The <a class="wiki-term" data-wiki="Incenter" href="https://en.wikipedia.org/wiki/Incenter" target="_blank" rel="noopener">incenter</a> I is the middle of the circle that just fits inside the triangle, so it is equally far from all three sides. The <a class="wiki-term" data-wiki="Orthocenter" href="https://en.wikipedia.org/wiki/Orthocenter" target="_blank" rel="noopener">orthocenter</a> H is where the three heights (altitudes) meet.</p>
+      <p>The <a class="wiki-term" data-wiki="Nagel_point" href="https://en.wikipedia.org/wiki/Nagel_point" target="_blank" rel="noopener">Nagel point</a> N joins each corner to the point where the <em>opposite</em> excircle touches that side: those three lines meet at N. The <a class="wiki-term" data-wiki="Bevan_point" href="https://en.wikipedia.org/wiki/Bevan_point" target="_blank" rel="noopener">Bevan point</a> V is the circumcenter of the triangle of the three excenters, so it is also where the perpendiculars from the excenters to the sides meet, and it is the incenter reflected in the circumcenter O.</p>
+      <p>The claim, from a 1953 problem in <em>Mathematics Magazine</em> quoted by the cut-the-knot page: H, I, V and N, in that order, form a <a class="wiki-term" data-wiki="Parallelogram" href="https://en.wikipedia.org/wiki/Parallelogram" target="_blank" rel="noopener">parallelogram</a>. The logic test checks this on every triangle the applet can draw from a 5&times;5 lattice of points and on over a thousand random ones: it always holds.</p>
+
+      <h2>Why it must be a parallelogram</h2>
+      <p>Two lines settle it. On the Nagel line, the centroid G lies one third of the way from I to N, so <code>N = 3G - 2I</code>. On the <a class="wiki-term" data-wiki="Euler_line" href="https://en.wikipedia.org/wiki/Euler_line" target="_blank" rel="noopener">Euler line</a>, G lies one third of the way from O to H, so <code>H = 3G - 2O</code>. Subtracting,</p>
+      <blockquote><code>N - H = 2(O - I)</code></blockquote>
+      <p>which says the side HN is parallel to IO and twice as long. In the applet's own terms (Bankoff's solution, from Johnson's <em>Advanced Euclidean Geometry</em>): O is the midpoint of IV and S is the midpoint of IN, so OS is parallel to NV and half as long. In triangle IHN, S and U are the midpoints of IN and HN, so SU is parallel to HI and half as long; and S is also the midpoint of OU, so OS = SU. Therefore HI and NV are parallel and equal. Turn on <em>extra</em> to see OH, IN, OU and IU drawn, and <em>claim</em> to emphasise the quadrilateral.</p>
+
+      <h2>The nine-point circle and the other dots</h2>
+      <p>The midpoint F of OH is the centre of the <a class="wiki-term" data-wiki="Nine-point_circle" href="https://en.wikipedia.org/wiki/Nine-point_circle" target="_blank" rel="noopener">nine-point circle</a>. The cut-the-knot page calls F the <a class="wiki-term" data-wiki="Feuerbach_point" href="https://en.wikipedia.org/wiki/Feuerbach_point" target="_blank" rel="noopener">Feuerbach point</a>, but that is a different point: the Feuerbach point is where the nine-point circle touches the incircle. What is true, and checked, is that F is the midpoint of OH. The page's next phrase, that F is &ldquo;also the midpoint of I&rdquo;, is garbled: no such midpoint exists.</p>
+      <p>The <a class="wiki-term" data-wiki="Centroid" href="https://en.wikipedia.org/wiki/Centroid" target="_blank" rel="noopener">centroid</a> G trisects both OH and IN, and is the centroid of the triangle IOU. The point S, the midpoint of IN, is also the midpoint of HV and of OU: it is the <a class="wiki-term" data-wiki="Spieker_center" href="https://en.wikipedia.org/wiki/Spieker_center" target="_blank" rel="noopener">Spieker center</a>, the incenter of the triangle's medial triangle. U is the midpoint of HN, so it is the centre of the circle with diameter HN (the Fuhrmann circle).</p>
+
+      <h2>What the applet computes and never draws</h2>
+      <p>The bytecode also computes the midpoints of I with each excenter, the points where the incircle touches the sides, and a circle through three points, but never uses any of them: they have no effect on the picture. The <em>hint</em> checkbox only reveals O; the interesting extra lines belong to <em>extra</em>. The cut-the-knot page still embeds the 500&times;400 Java applet, but no current browser runs Java, so this port was rebuilt from the applet's bytecode (the page's construction and the explanation's claims were both checked against it).</p>
+
+      <p class="tip">Make a very thin triangle and watch H and V slide far outside the picture while I and N stay inside: the parallelogram just gets long and skinny, and the claim survives.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/InExParallelogram.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="in-ex-paralellogram-core.js"></script>
+<script src="in-ex-paralellogram.js"></script>
+</body>
+</html>
