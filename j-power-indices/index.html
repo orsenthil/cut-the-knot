@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Power Index Calculator &mdash; coolmaths</title>
+<meta name="description" content="Give each player a weight and set the votes needed to win, then see who really holds the power: Banzhaf counts the coalitions where a player is critical, Shapley-Shubik counts the orders where they are pivotal. Why do the two disagree?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/j-power-indices/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Power Index Calculator">
+<meta property="og:description" content="Give each player a weight and set the votes needed to win, then see who really holds the power: Banzhaf counts the coalitions where a player is critical, Shapley-Shubik counts the orders where they are pivotal. Why do the two disagree?">
+<meta property="og:url" content="https://coolmaths.ai/j-power-indices/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 46rem; padding: 0.9rem; }
+  .modes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.8rem; }
+  .modes button { min-height: 2.75rem; }
+  .modes button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .modes button[aria-pressed="true"]:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .setup { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: flex-end; }
+  .setup label { display: inline-flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; color: var(--muted); max-width: 100%; }
+  .setup select, .setup input { font-size: 1rem; min-height: 2.75rem; max-width: 100%; }
+  .setup input { width: 7rem; }
+  .table-wrap { overflow: auto; max-height: 32rem; margin-top: 0.9rem; }
+  #table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  #table th, #table td { padding: 0.35rem 0.35rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+  #table thead th { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+  #table th.num, #table td.num { text-align: right; }
+  #table tbody th { font-weight: 600; }
+  #table td input { width: 4.2rem; font-size: 1rem; min-height: 2.5rem; text-align: right; }
+  #table .idx { color: var(--muted); width: 2rem; }
+  #table tr.dummy td.num { color: var(--muted); }
+  #table .remove { min-width: 2.4rem; min-height: 2.4rem; padding: 0 0.3rem; }
+  #table tfoot th, #table tfoot td { border-bottom: 0; font-weight: 650; }
+  #note { margin: 0.7rem 0 0; color: var(--muted); font-size: 0.9rem; }
+  .credit { font-size: 0.85rem; color: var(--muted); max-width: 600px; }
+</style>
+</head>
+<body data-game="j-power-indices" data-kind="demo">
+<main id="main">
+  <h1>Power Index Calculator</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#counting">Counting</a><a class="tag" href="../index.html#algebra">Algebra</a><a class="tag" href="../index.html#permutations">Permutations</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Give every player in a vote a weight, say how many votes are needed to win, and find out who really has the power.<br>
+    <strong>How to play:</strong> Pick a voting body or make your own table, press Compute, and compare each player's share of the votes with their share of the power.
+  </div>
+
+  <div id="stage" class="stage">
+    <div class="modes" role="group" aria-label="Which power index">
+      <button id="modeBanzhaf" type="button" aria-pressed="true">Banzhaf</button>
+      <button id="modeSS" type="button" aria-pressed="false">Shapley&ndash;Shubik</button>
+    </div>
+    <div class="setup">
+      <label>Voting body
+        <select id="setSel"></select>
+      </label>
+      <label>Quota (votes needed to win)
+        <input id="quotaIn" type="number" min="1" step="1" inputmode="numeric">
+      </label>
+    </div>
+    <div class="table-wrap">
+      <table id="table">
+        <thead>
+          <tr>
+            <th scope="col" class="idx">#</th>
+            <th scope="col">Player</th>
+            <th scope="col" class="num">Weight</th>
+            <th scope="col" class="num" id="countHead">Critical count</th>
+            <th scope="col" class="num" id="powerHead">Banzhaf power</th>
+            <th scope="col" aria-label="Remove"></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colspan="3">Totals</th>
+            <td class="num" id="totalCount">&ndash;</td>
+            <td class="num" id="totalPower">&ndash;</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <p id="note"></p>
+  </div>
+
+  <div class="controls">
+    <button id="computeBtn" type="button" class="primary">Compute</button>
+    <button id="addBtn" type="button">Add Row</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>In a weighted vote each player has a number of votes, and a coalition wins once it has enough. But having votes is not the same as having <a class="wiki-term" data-wiki="Weighted_voting" href="https://en.wikipedia.org/wiki/Weighted_voting" target="_blank" rel="noopener">power</a>: what matters is whether your votes change the result. Two standard ways of measuring that are the <a class="wiki-term" data-wiki="Banzhaf_power_index" href="https://en.wikipedia.org/wiki/Banzhaf_power_index" target="_blank" rel="noopener">Banzhaf</a> and the <a class="wiki-term" data-wiki="Shapley–Shubik_power_index" href="https://en.wikipedia.org/wiki/Shapley%E2%80%93Shubik_power_index" target="_blank" rel="noopener">Shapley&ndash;Shubik</a> indices, and they do not always agree.</p>
+
+      <h2>Two ways to measure power</h2>
+      <p>Write <code>w₁, …, wₙ</code> for the weights and <code>q</code> for the quota. A player is <em>critical</em> in a winning coalition when taking them out makes it lose; a player of weight 0 is a dummy, never critical anywhere (the instructions ask for a positive weight, but the applet's table accepts 0, and so does this page). The Banzhaf power of player <code>i</code> is the number of coalitions where they are critical, divided by that number summed over all players.</p>
+      <p>Shapley&ndash;Shubik looks at orders instead of coalitions: the players join one at a time, and the <em>pivotal</em> player is the one who first pushes the total to <code>q</code>. Every order has exactly one pivotal player, so the pivotal counts add up to <code>n!</code>, and player <code>i</code>'s power is their count divided by <code>n!</code>.</p>
+
+      <h2>Counting without listing every coalition</h2>
+      <p>There are <code>2ⁿ</code> coalitions and <code>n!</code> orders: for the 51 players of the Electoral College, <code>2⁵¹</code> (about 2.25 quadrillion) coalitions and <code>51!</code> (about 1.55 &times; 10⁶⁶) orders. The trick is a <a class="wiki-term" data-wiki="Generating_function" href="https://en.wikipedia.org/wiki/Generating_function" target="_blank" rel="noopener">generating function</a>. For player <code>i</code>, multiply <code>(1 + x^wⱼ)</code> over all the other players. A term picks from each bracket either <code>1</code> (that player stays out) or <code>x^w</code> (that player joins), so the coefficient of <code>x^s</code> is exactly the number of coalitions of the others with <code>s</code> votes. Player <code>i</code> is critical exactly when <code>q - wᵢ &le; s &lt; q</code>, so adding those coefficients gives their Banzhaf count. Only powers below <code>q</code> matter, so the work is roughly <code>n &times; n &times; q</code>, not <code>2ⁿ</code>.</p>
+
+      <h2>Why the orders need a second variable</h2>
+      <p>For Shapley&ndash;Shubik the <em>size</em> of the coalition matters too. If <code>k</code> players join before <code>i</code>, then <code>i</code> is pivotal in <code>k! (n - 1 - k)!</code> orders: arrange the <code>k</code> before and the rest after. So keep a table of coefficients <code>c[k][s]</code> of <code>y^k x^s</code> in the product of <code>(1 + y&middot;x^w)</code>. The pivotal count of <code>i</code> is then <code>∑ₖ k!(n-1-k)! · ∑ₛ c[k][s]</code> over <code>q - wᵢ &le; s &lt; q</code>. The applet computes players of equal weight once, since their rows are identical.</p>
+
+      <h2>What the numbers say</h2>
+      <p>In the <a class="wiki-term" data-wiki="United_Nations_Security_Council" href="https://en.wikipedia.org/wiki/United_Nations_Security_Council" target="_blank" rel="noopener">UN Security Council</a> (quota 39 of 45 votes, five permanent members with 7 votes and ten with 1), a permanent member has Shapley&ndash;Shubik power <code>421/2145 &asymp; 19.63%</code> and a non-permanent member <code>4/2145 &asymp; 0.19%</code>, about 105 times less. Under Banzhaf the same two are <code>848/5080 &asymp; 16.69%</code> and <code>84/5080 &asymp; 1.65%</code>, only about ten times less. Both indices are honest; they weight majorities differently, because a winning coalition counts once for Banzhaf but as many times as there are orders that build it for Shapley&ndash;Shubik.</p>
+      <p>The checks behind this page count every coalition and every order for small systems and compare them with both indices, and compare the polynomial step with a second transcription of the applet's own code. If no coalition can reach the quota, the applet's Banzhaf column divides 0 by 0 and shows <code>NaN</code>; this page shows 0% instead.</p>
+
+      <p class="tip">Open the Security Council and switch between the two indices: the ten non-permanent members come out very differently. Then pick the European Union (2007) and raise the quota to see who loses all their power.</p>
+    </div>
+  </details>
+
+  <p class="credit">The original applet was written to accompany Peter Tannenbaum's <em>Excursions in Modern Mathematics</em>; this page is an independent port of its rules and calculation.</p>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/SocialScience/BanzhafIndex.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="j-power-indices-core.js"></script>
+<script src="j-power-indices.js"></script>
+</body>
+</html>
