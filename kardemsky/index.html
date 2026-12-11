@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Subtraction in a Rectangular Array &mdash; coolmaths</title>
+<meta name="description" content="A grid of piles: take the same amount from two neighbouring piles. Can you always empty the board — and which boards can never be emptied?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/kardemsky/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Subtraction in a Rectangular Array">
+<meta property="og:description" content="A grid of piles: take the same amount from two neighbouring piles. Can you always empty the board — and which boards can never be emptied?">
+<meta property="og:url" content="https://coolmaths.ai/kardemsky/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    align-items: center;
+  }
+
+  /* A big board slides sideways here rather than shrinking below a fingertip. */
+  .board-scroll {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 0.25rem;
+  }
+  #board {
+    display: block;
+    width: max(min(100%, 20rem), calc(var(--m, 3) * 2.75rem));
+    height: auto;
+    margin: 0 auto;
+    touch-action: manipulation;
+  }
+
+  .cell { cursor: pointer; }
+  .cell-bg { stroke: var(--stage); stroke-width: 3; }
+  .cell-bg.dark { fill: var(--board-a); }
+  .cell-bg.light { fill: var(--board-b); }
+  .cell-bg.zero { opacity: 0.5; }
+  .cell-bg.picked { stroke: var(--accent); stroke-width: 8; }
+  .cell:focus-visible .cell-bg { stroke: var(--accent); stroke-width: 8; }
+  .cell:hover .cell-bg { stroke: var(--border-strong); }
+  .cell-num {
+    font-size: 44px;
+    font-weight: 600;
+    fill: var(--ink);
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #tally { margin: 0; font-size: 0.9rem; color: var(--muted); text-align: center; }
+
+  .controls { flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.9rem; color: var(--muted); }
+  .controls select {
+    font: inherit;
+    padding: 0.3rem 0.4rem;
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: 0.5rem;
+  }
+  #status { min-height: 1.5em; }
+</style>
+</head>
+<body data-game="kardemsky" data-kind="demo">
+<main id="main">
+  <h1>Subtraction in a Rectangular Array</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#invariants">Invariants</a><a class="tag" href="../index.html#parity">Parity</a><a class="tag" href="../index.html#graph-theory">Graph Theory</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>What it shows:</strong> A grid of piles. Take the same amount from two neighbouring piles and try to empty the board &mdash; but some boards can never be emptied.<br>
+    <strong>How to play:</strong> Click a pile, then a neighbour; Take sets how much is removed, and Speed subtraction keeps removing while both piles have enough. Put back undoes the last take.
+  </div>
+
+  <div id="stage" class="stage">
+    <div class="board-scroll">
+      <svg id="board" viewBox="0 0 316 316" role="group"
+           aria-label="Board of numbered squares. Each square is a button: press one, then a neighbour, to take the same amount from both."></svg>
+    </div>
+    <p id="tally"></p>
+  </div>
+
+  <div class="controls">
+    <label for="nSel">Rows <select id="nSel" aria-label="Number of rows, 2 to 10"></select></label>
+    <label for="mSel">Columns <select id="mSel" aria-label="Number of columns, 2 to 10"></select></label>
+    <label for="dSel">Take <select id="dSel" aria-label="How much to take, 1 to 20"></select></label>
+    <label for="fastChk"><input type="checkbox" id="fastChk"> Speed subtraction</label>
+    <button id="undoBtn" type="button" disabled>Put back</button>
+    <button id="resetBtn" type="button" class="primary">New board</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The applet fills a rectangle with numbers by laying weighted
+        <a class="wiki-term" data-wiki="Domino_tiling" href="https://en.wikipedia.org/wiki/Domino_tiling" target="_blank" rel="noopener">dominoes</a>
+        on it, then lets you take the same amount from two neighbouring squares. Can you always empty
+        the board? The page asks for the exact conditions and does not give a full answer; here is
+        what is true.</p>
+
+      <h2>A board made of dominoes</h2>
+      <p>The applet is named after B. A. Kordemsky (spelled &ldquo;Kardemsky&rdquo; here), whose
+        bird-cage puzzle opens the page. It starts from all zeros and, for every horizontal and
+        vertical pair of neighbours, adds one random amount to both squares &mdash; exactly what a
+        pile of weighted dominoes looks like from above. Then it adds one extra pair between the
+        top-left corner and a square at the bottom edge: two squares of opposite colour that are
+        <em>not</em> neighbours unless N = 2. That extra pair is why the applet can hand you a board
+        that cannot be cleared. Each pair gets a weight in <code>0..5</code> (the applet rounds
+        <code>5 &middot; random</code>), so a square can be 0 and the board can even start empty.</p>
+
+      <h2>The colouring invariant</h2>
+      <p>Colour the squares like a chessboard. Every take removes the same amount from one dark
+        and one light square, so <code>dark total - light total</code> never changes: it is an
+        <a class="wiki-term" data-wiki="Invariant_(mathematics)" href="https://en.wikipedia.org/wiki/Invariant_(mathematics)" target="_blank" rel="noopener">invariant</a>.
+        A cleared board has both totals 0, so a board can be cleared only if the two totals are
+        equal. Every board the applet makes passes this test &mdash; the extra pair joins opposite
+        colours too &mdash; which is why the invariant alone is necessary but not enough. The logic
+        test checks it on every board reachable from zero on small boards.</p>
+
+      <h2>Two conditions are not enough</h2>
+      <p>A second necessary condition: every square is at most the sum of its neighbours. Each
+        unit taken from a square is taken together with a unit from a neighbour, and a neighbour
+        can only give what it started with. The page shows a 4&times;4 board that meets both
+        conditions and still cannot be cleared; the test confirms that with its own search, and
+        finds a smaller one on a 3&times;4 board:
+        <code>1 0 1 1 / 1 0 1 0 / 1 0 0 0</code>. Neither condition alone is enough either
+        (for example <code>0 0 1 / 1 0 0</code> has equal totals but cannot be cleared). The page's
+        text and its two pictures do not line up exactly, but the mathematical point is the one
+        the test checks.</p>
+
+      <h2>The complete answer</h2>
+      <p>Think of the board as a
+        <a class="wiki-term" data-wiki="Bipartite_graph" href="https://en.wikipedia.org/wiki/Bipartite_graph" target="_blank" rel="noopener">bipartite graph</a>:
+        dark squares supply their number, light squares demand theirs, and each domino is a route
+        between neighbours. Clearing the board means shipping every unit along routes.
+        <a class="wiki-term" data-wiki="Hall&#39;s_marriage_theorem" href="https://en.wikipedia.org/wiki/Hall%27s_marriage_theorem" target="_blank" rel="noopener">Hall's theorem</a>
+        (equivalently the
+        <a class="wiki-term" data-wiki="Max-flow_min-cut_theorem" href="https://en.wikipedia.org/wiki/Max-flow_min-cut_theorem" target="_blank" rel="noopener">max-flow min-cut theorem</a>)
+        says this is possible exactly when the two totals are equal and, for <em>every</em> set of
+        dark squares, their total is at most the total of all the light squares next to them. The
+        single-square condition is just the smallest case; the page's counterexample passes that
+        test but fails the bigger one. The logic test checks this condition against an exhaustive
+        search on small boards, and against the flow answer on hundreds of random ones.</p>
+
+      <h2>What the applet shows</h2>
+      <p>&ldquo;Speed subtraction&rdquo; simply repeats the same take while both squares still
+        hold at least D. Taking pairs in a greedy order can get stuck even when a board
+        <em>can</em> be cleared &mdash; with Take 7, on <code>1 0 0 / 7 10 4</code>, taking 7 from the bottom pair
+        and then 3 leaves two isolated 1s &mdash; which is what &ldquo;Put back&rdquo; is for. One
+        small difference from the page's words: the applet will not pick a square whose neighbours
+        are all zero, though the page says to click any square.</p>
+
+      <p>The page's opening puzzle is a 3&times;3 board with two empty cages,
+        <code>0 3 2 / 6 7 0 / 4 9 5</code>. The page says the children freed all the birds in 5
+        steps; the test finds a 5-step solution and confirms none is shorter.</p>
+
+      <p class="tip">Try a 3&times;3 board with Take 1 and no Speed subtraction, and clear it by
+        hand. Then press New board until you meet one you cannot clear &mdash; can you see which
+        condition fails?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Arithmetic/Kordemsky.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="kardemsky-core.js"></script>
+<script src="kardemsky.js"></script>
+</body>
+</html>
