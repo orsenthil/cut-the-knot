@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gray Codes &mdash; coolmaths</title>
+<meta name="description" content="A table of numbers in binary, each beside a code where only one digit changes from row to row. How many such codes are there, and what can you do with them?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/gray/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Gray Codes">
+<meta property="og:description" content="A table of numbers in binary, each beside a code where only one digit changes from row to row. How many such codes are there, and what can you do with them?">
+<meta property="og:url" content="https://coolmaths.ai/gray/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The page's own layout: one table of codes on an SVG board. */
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.75rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  #board .head {
+    fill: var(--muted);
+    font-size: 12px;
+  }
+  #board .head.num,
+  #board .num {
+    text-anchor: end;
+  }
+  #board .num,
+  #board .code {
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  #board .num {
+    fill: var(--muted);
+  }
+  #board .code {
+    fill: var(--text);
+  }
+  #board .etc {
+    fill: var(--muted);
+    font-style: italic;
+  }
+  #board .changed {
+    fill: var(--accent);
+    font-weight: 700;
+  }
+  #board .row-band {
+    fill: var(--highlight);
+  }
+  .digits {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .digits output {
+    min-width: 2ch;
+    text-align: center;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .controls button {
+    min-height: 2.75rem;
+  }
+</style>
+</head>
+<body data-game="gray" data-kind="demo">
+<main id="main">
+  <h1>Gray Codes</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#sequences">Sequences</a><a class="tag" href="../index.html#algorithms">Algorithms</a><a class="tag" href="../index.html#parity">Parity</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> A table of counting numbers, each in binary and beside a Gray code, where only one digit changes from row to row; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Press + or &minus; to show 2 to 15 digits. Watch the Gray code column: every row differs from the one above it in a single digit.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 380 350" role="group"
+         aria-label="A table with three columns: the number, its binary form, and its Gray code. The digit that changes from the row above is highlighted."></svg>
+  </div>
+
+  <div class="controls">
+    <div class="digits" role="group" aria-label="Number of digits">
+      <button id="minus" type="button" aria-label="One digit fewer">&minus;</button>
+      <output id="digitsOut" aria-live="polite">2</output>
+      <button id="plus" type="button" aria-label="One digit more">+</button>
+    </div>
+    <button id="markBtn" type="button" aria-pressed="true">Highlight the changing digit</button>
+    <button id="resetBtn" type="button">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The third column is not the binary number again: it is a <a class="wiki-term" data-wiki="Gray_code" href="https://en.wikipedia.org/wiki/Gray_code" target="_blank" rel="noopener">Gray code</a>. Moving down the table flips exactly one digit each time, and that small rule turns out to be both useful and beautiful.</p>
+
+      <h2>One digit at a time</h2>
+      <p>An <code>n</code>-digit Gray code is a list of strings of <code>n</code> zeros and ones in which any two neighbours differ in a single position. The applet builds it by reflection: start with <code>0</code> and <code>1</code>; to go from <code>n&minus;1</code> digits to <code>n</code>, put a <code>0</code> in front of the list in order, then a <code>1</code> in front of the list backwards. For <code>n = 2</code> that gives <code>00, 01, 11, 10</code>.</p>
+      <p>Why does the join work? The first half ends with <code>010&hellip;0</code> and the second half begins with <code>110&hellip;0</code>, which differ only in the first digit; inside each half the property holds by induction. The logic test checks every one of the <code>2<sup>n</sup></code> codes for each <code>n</code> from 2 to 15: all have <code>n</code> digits, all are distinct, and every neighbouring pair differs in exactly one bit.</p>
+
+      <h2>The same list as a formula</h2>
+      <p>Count from <code>0</code> and the code at place <code>i</code> is <code>i XOR (i &gt;&gt; 1)</code> (the number xor half of itself). For <code>i = 6</code>, that is <code>110 xor 011 = 101</code>. The logic test compares this formula with the reflected construction for every code at every size, and they agree. The list is even a cycle: after the last code, <code>100&hellip;0</code>, the first, <code>000&hellip;0</code>, differs in one digit too, so the <code>2<sup>n</sup></code> codes close into a ring.</p>
+
+      <h2>Why it is useful</h2>
+      <p>In ordinary binary, 7 is <code>0111</code> and 8 is <code>1000</code>: every one of the four digits changes. That is exactly what a mechanical dial or a <a class="wiki-term" data-wiki="Rotary_encoder" href="https://en.wikipedia.org/wiki/Rotary_encoder" target="_blank" rel="noopener">rotary encoder</a> must avoid, since a single misread position would be badly wrong. In Gray code only one digit changes at a time, so a misread is at most one step off. The same idea arranges the cells of a Karnaugh map, and Gray codes appear in error-correcting codes and in puzzles such as the Towers of Hanoi.</p>
+
+      <h2>Every string exactly once: de Bruijn</h2>
+      <p>Write all <code>2<sup>n</sup></code> codes one after another and you get a string of <code>n&middot;2<sup>n</sup></code> digits with many repeats. How short can a string be that contains every <code>n</code>-bit word exactly once as a window? The answer is <code>2<sup>n</sup> + n &minus; 1</code>: for <code>n = 4</code>, <code>0000100110101111</code> plus <code>000</code>. The logic test searches for the shortest such string at <code>n = 1</code> to 4 and finds exactly that length. Wrapping such a string into a ring gives a <a class="wiki-term" data-wiki="De_Bruijn_sequence" href="https://en.wikipedia.org/wiki/De_Bruijn_sequence" target="_blank" rel="noopener">de Bruijn cycle</a>, and there are <code>2<sup>2<sup>n&minus;1</sup> &minus; n</sup></code> of them: 1 for <code>n = 2</code>, 2 for <code>n = 3</code>, 16 for <code>n = 4</code>, which the logic test confirms by trying every string of length <code>2<sup>n</sup></code>. For <code>n = 2</code> the article's example is <code>00011110</code>: the overlapping windows give &ldquo;00&rdquo; twice (the two share the middle of the run of three zeros) and &ldquo;11&rdquo; three times. And a de Bruijn cycle written from its run of <code>n</code> zeros ends with the <code>n&minus;1</code> zeros copied from the front, which is why it is called a <em>cycle</em>.</p>
+
+      <p class="tip">Set the table to 4 digits and follow the highlighted digit down the Gray column: it moves like a bouncing ball, one place at a time. Can you predict which digit changes in the next row?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Combinatorics/GrayCodes.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="gray-core.js"></script>
+<script src="gray.js"></script>
+</body>
+</html>
