@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hex Design Partition &mdash; coolmaths</title>
+<meta name="description" content="Two dots of a triangular grid split it into equal classes. Pick a pair and watch the pattern, the table and the blocks change: how many classes do you get?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/hex-design-partition/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Hex Design Partition">
+<meta property="og:description" content="Two dots of a triangular grid split it into equal classes. Pick a pair and watch the pattern, the table and the blocks change: how many classes do you get?">
+<meta property="og:url" content="https://coolmaths.ai/hex-design-partition/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The page's own layout and the game's own objects. The eight coset
+     colours are the applet's own palette (a rainbow over the classes), so
+     they are fixed colours; everything else comes from the site tokens. */
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.75rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: manipulation;
+  }
+  #board .dot {
+    fill: var(--surface-2);
+    stroke: var(--ink);
+    stroke-width: 1;
+    cursor: pointer;
+  }
+  #board .dot:hover { stroke-width: 2.5; }
+  #board .dot:focus { outline: none; }
+  #board .dot:focus-visible { stroke: var(--accent); stroke-width: 3.5; }
+  #board .num {
+    fill: #fff;
+    stroke: rgba(0, 0, 0, 0.55);
+    stroke-width: 1.4;
+    paint-order: stroke;
+    text-anchor: middle;
+    font-weight: 700;
+    pointer-events: none;
+  }
+  #board .sel-label {
+    fill: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+  /* The applet's own palette: eight mid-tone colours that read on both
+     stage backgrounds. */
+  .c0 { --coset: #d1495b; }
+  .c1 { --coset: #e08e2c; }
+  .c2 { --coset: #7b9e2b; }
+  .c3 { --coset: #2e9e6b; }
+  .c4 { --coset: #2d8fb3; }
+  .c5 { --coset: #4a6fd4; }
+  .c6 { --coset: #9a5bd1; }
+  .c7 { --coset: #d15bb0; }
+  #board .dot.c0, #board .dot.c1, #board .dot.c2, #board .dot.c3,
+  #board .dot.c4, #board .dot.c5, #board .dot.c6, #board .dot.c7 {
+    fill: var(--coset);
+  }
+  #board .dot.sel { fill: var(--accent); stroke: var(--ink); stroke-width: 3; }
+  .controls { flex-wrap: wrap; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .controls input[type="number"] {
+    width: 4.2rem;
+    font: inherit;
+    padding: 0.3rem 0.45rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--text);
+  }
+  .view { min-height: 6rem; }
+  .table-scroll, .block-scroll {
+    max-height: 24rem;
+    overflow: auto;
+  }
+  .cayley {
+    border-collapse: collapse;
+    margin: 0 auto;
+    font-variant-numeric: tabular-nums;
+  }
+  .cayley th, .cayley td {
+    min-width: 1.7rem;
+    padding: 0.15rem 0.3rem;
+    text-align: center;
+    border: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+  .cayley th { background: var(--surface-2); font-weight: 650; }
+  .cayley td { font-weight: 650; color: var(--coset, var(--text)); }
+  .block-stats { margin: 0 0 0.5rem; color: var(--muted); }
+  .block-list {
+    margin: 0;
+    padding-left: 1.5rem;
+    columns: 5rem 4;
+    font-variant-numeric: tabular-nums;
+  }
+  .apology { color: var(--muted); font-style: italic; }
+  @media (max-width: 30rem) {
+    .block-list { columns: 5rem 2; }
+  }
+</style>
+</head>
+<body data-game="hex-design-partition" data-kind="demo">
+<main id="main">
+  <h1>Hex Design Partition</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#counting">Counting</a><a class="tag" href="../index.html#algebra">Algebra</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Pick two dots of a triangular grid and watch the grid split into equal coloured classes; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Click one dot, then another (or Tab to a dot and press Enter). Change the size, or look at the table and the blocks.
+  </div>
+
+  <div id="stage" class="stage">
+    <div id="gridView">
+      <svg id="board" viewBox="0 0 360 300" role="group"
+           aria-label="A triangular grid of dots. Two chosen dots split it into coloured classes."></svg>
+    </div>
+    <div id="tableView" class="view" hidden></div>
+    <div id="blocksView" class="view" hidden></div>
+  </div>
+
+  <div class="controls">
+    <label for="sizeM">M <input id="sizeM" type="number" min="3" max="25" value="3" inputmode="numeric"></label>
+    <label for="sizeN">N <input id="sizeN" type="number" min="3" max="25" value="3" inputmode="numeric"></label>
+    <label class="check"><input id="equalMN" type="checkbox" checked> M = N</label>
+    <button id="clearBtn" type="button">Clear dots</button>
+  </div>
+  <div class="controls" role="radiogroup" aria-label="What to show">
+    <label><input type="radio" name="view" value="grid" checked> Grid</label>
+    <label><input type="radio" name="view" value="table"> Cayley factor table</label>
+    <label><input type="radio" name="view" value="blocks"> Blocks</label>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The dots form the <a class="wiki-term" data-wiki="Triangular_lattice" href="https://en.wikipedia.org/wiki/Triangular_lattice" target="_blank" rel="noopener">triangular lattice</a>: every point <code>x&middot;u + y&middot;v</code>, where <code>u = (1, 0)</code> and <code>v</code> is <code>u</code> turned 60&deg;. Turning a point 60&deg; about another point keeps it on the lattice, so the dots have a product of their own. Two chosen dots span a small copy of that pattern inside the lattice, and the lattice falls apart into equal copies of it.</p>
+
+      <h2>A product of dots</h2>
+      <p>A 60&deg; clockwise turn about the origin sends <code>u</code> to <code>u &minus; v</code> and <code>v</code> to <code>u</code>, so it is <code>f(x, y) = (x + y, &minus;x)</code>. Then <code>p * q</code>, &ldquo;<code>q</code> turned about <code>p</code>&rdquo;, is</p>
+      <blockquote><code>p * q = p + f(q &minus; p) = (qx + qy &minus; py, px + py &minus; qx)</code>.</blockquote>
+      <p>Every dot is its own product (<code>p * p = p</code>), and <code>q * (p * q) = p</code>, so <code>p</code>, <code>q</code> and <code>p * q</code> form an equilateral triangle. For two different dots <code>p * q</code> and <code>q * p</code> differ, so any pair of dots is in exactly two equilateral triangles. The product is not associative, but left multiplication is an automorphism: <code>(p * x) * (p * y) = p * (x * y)</code>. The logic test tries all of these on every pair in a box of the lattice.</p>
+
+      <h2>Cosets, and why a&sup2; + ab + b&sup2;</h2>
+      <p>Pick <code>S1</code> and <code>S2</code>, and let <code>(a, b) = S2 &minus; S1</code> and <code>(&minus;b, a + b) = S1 * S2 &minus; S1</code>. These two vectors have the same length and 60&deg; between them, and adding either one walks a dot round its class: a <a class="wiki-term" data-wiki="Coset" href="https://en.wikipedia.org/wiki/Coset" target="_blank" rel="noopener">coset</a> of the <a class="wiki-term" data-wiki="Subgroup" href="https://en.wikipedia.org/wiki/Subgroup" target="_blank" rel="noopener">subgroup</a> <code>H</code> they span. The number of cosets is the area ratio <code>a(a + b) + b&sup2; = a&sup2; + ab + b&sup2;</code>, which is also the number of lattice points in the half-open parallelogram <code>r(a, b) + s(&minus;b, a + b)</code> with <code>0 &le; r, s &lt; 1</code>. Both statements on the original page are checked rather than copied.</p>
+      <p>The grid is only a window on the infinite lattice. When it is too small to hold every coset, the page says so (&ldquo;the grid is too small. Sorry.&rdquo;) and does not draw the table, because a table of only some cosets need not close up.</p>
+
+      <h2>The table is a Latin square</h2>
+      <p>The product passes to the cosets, <code>(H + p) * (H + q) = H + (p * q)</code>, and that is well defined: any dot of a coset gives the same answer. Every row and column of the table is a permutation of the classes, so it is a <a class="wiki-term" data-wiki="Latin_square" href="https://en.wikipedia.org/wiki/Latin_square" target="_blank" rel="noopener">Latin square</a>, and the diagonal is fixed (<code>p * p = p</code>). A set with a product whose rows and columns are permutations is a <a class="wiki-term" data-wiki="Quasigroup" href="https://en.wikipedia.org/wiki/Quasigroup" target="_blank" rel="noopener">quasigroup</a>; it usually has no identity.</p>
+      <p>The original page gives two examples. For <code>a = 2, b = 0</code> its table is reproduced exactly by the port's arithmetic. But its first example, <code>a = b = 1</code>, has a slip: it names the cosets <code>H</code>, <code>H + (1, 1)</code> and <code>H + (2, 2)</code>, and since <code>(1, 1)</code> and <code>(2, 2)</code> are both in <code>H</code>, those are not three cosets but one. The table it shows is still a fine Latin square of the quotient; only its labels should be <code>H</code>, <code>H + (1, 0)</code>, <code>H + (2, 0)</code>. The logic test checks that the table is the quotient's up to relabelling, and that the three labels are one coset.</p>
+
+      <h2>Blocks and the round robin</h2>
+      <p>Each pair of different classes <code>p, q</code> gives a <a class="wiki-term" data-wiki="Block_design" href="https://en.wikipedia.org/wiki/Block_design" target="_blank" rel="noopener">block</a> <code>{p, q, p * q}</code>. When 3 does not divide <code>a &minus; b</code> the product is anticommutative and each block comes from exactly three ordered pairs; then <code>v = a&sup2; + ab + b&sup2;</code>, <code>b = v(v &minus; 1)/3</code>, <code>r = v &minus; 1</code>, <code>k = 3</code> and <code>&lambda; = 2</code>, exactly as the page says. The blocks are then a <a class="wiki-term" data-wiki="Mendelsohn_design" href="https://en.wikipedia.org/wiki/Mendelsohn_design" target="_blank" rel="noopener">Mendelsohn triple system</a>: every ordered pair appears once in a cyclic order, which is a round-robin schedule with the black pieces. The test checks all of this for every <code>(a, b)</code> with <code>3 &le; a&sup2; + ab + b&sup2; &le; 70</code>. The page's own example (<code>a = 2, b = 0</code>): <code>v = 4</code>, <code>b = 4</code>, <code>r = 3</code>, <code>k = 3</code>, <code>&lambda; = 2</code>, and its four blocks are exactly the design's. The <code>v</code> it lists, 4, 7, 13, 16, 19, 25 and 31, are all of this form.</p>
+
+      <p class="tip">Set M = N = 6 and put the two dots side by side: count the colours. Then move the second dot one step and count again. Can you see why <code>a&sup2; + ab + b&sup2;</code> only depends on the difference?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/ctk/Quasi.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="hex-design-partition-core.js"></script>
+<script src="hex-design-partition.js"></script>
+</body>
+</html>
