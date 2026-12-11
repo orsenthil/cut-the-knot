@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jess Sticks &mdash; coolmaths</title>
+<meta name="description" content="Take turns taking sticks from one pile, but whoever must take the last stick loses. Can you leave the computer forced to take it?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/jess-sticks/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Jess Sticks">
+<meta property="og:description" content="Take turns taking sticks from one pile, but whoever must take the last stick loses. Can you leave the computer forced to take it?">
+<meta property="og:url" content="https://coolmaths.ai/jess-sticks/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    margin: 0 auto;
+    padding: 1rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  #board { display: block; width: 100%; height: auto; }
+  #board .stick { stroke: var(--ink); stroke-width: 7; stroke-linecap: round; }
+  #board .stick.taken { stroke: var(--muted); opacity: 0.22; }
+  #count {
+    margin: 0;
+    min-height: 1.4em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  #log {
+    min-height: 6.5rem;
+    max-height: 9rem;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--card);
+    color: var(--text);
+    font-size: 0.9rem;
+    line-height: 1.35;
+    white-space: pre-wrap;
+  }
+  #log:empty { display: none; }
+  .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+  .choices button { min-height: 2.5rem; min-width: 2.5rem; }
+  .choices label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+  .choices select {
+    min-height: 2.5rem;
+    max-width: 100%;
+    padding: 0 0.4rem;
+    font: inherit;
+    color: var(--text);
+    background: var(--stage);
+    border: 1px solid var(--border-strong);
+    border-radius: 0.4rem;
+  }
+  #status { min-height: 1.5em; text-align: center; }
+</style>
+</head>
+<body data-game="jess-sticks" data-kind="game">
+<main id="main">
+  <h1>Jess Sticks</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#game-strategy">Game Strategy</a><a class="tag" href="../index.html#number-theory">Number Theory</a><a class="tag" href="../index.html#algorithms">Algorithms</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> You and the computer take turns taking sticks from one pile, and whoever must take the last stick loses.<br>
+    <strong>How to play:</strong> Say who starts, how many sticks are in the pile and the most anyone may take, then press how many sticks to take.
+  </div>
+
+  <div id="stage" class="stage">
+    <p id="count"></p>
+    <svg id="board" viewBox="0 0 360 160" role="img" aria-label="The pile of sticks"></svg>
+    <div id="log" class="log"></div>
+  </div>
+
+  <div class="controls" id="controls">
+    <div id="choices" class="choices" role="group" aria-label="Your choices"></div>
+    <button id="newBtn" type="button" class="primary">New Game</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>
+        This applet is a demo of Jess, an
+        <a class="wiki-term" data-wiki="Expert_system" href="https://en.wikipedia.org/wiki/Expert_system" target="_blank" rel="noopener">expert system</a>
+        shell: the game is played by a handful of if-then rules over facts,
+        and the computer's move is one of those rules. The game itself is an
+        old one &mdash; one pile of sticks, take a few at a time, and the
+        player forced to take the last stick loses.
+      </p>
+
+      <h2>The last stick loses</h2>
+      <p>
+        This is a
+        <a class="wiki-term" data-wiki="Misère_game" href="https://en.wikipedia.org/wiki/Mis%C3%A8re" target="_blank" rel="noopener">mis&egrave;re game</a>:
+        the usual rule of Nim is turned around, and the player who takes the
+        last object loses. Equivalently, the player who cannot move wins. So a
+        pile of exactly one stick is a loss for whoever is to move, because
+        they must take it. The logic test solves the game from this definition
+        alone and confirms that the applet's rule (<em>You must take the last
+        stick!</em>) is exactly mis&egrave;re play. The cut-the-knot article
+        calls the applet a restricted version of Scoring Mis&egrave;re &mdash;
+        restricted because there is only one pile.
+      </p>
+
+      <h2>The safe piles</h2>
+      <p>
+        Write <code>n</code> for the sticks left and <code>m</code> for the
+        largest take. The piles that lose for the player to move are exactly
+        the ones with
+      </p>
+      <blockquote>
+        <code>n &equiv; 1 (mod m + 1)</code>
+      </blockquote>
+      <p>
+        that is, <code>1, m+2, 2m+3, ...</code>. Whatever you take from such a
+        pile, the next player can put it back to <code>1 (mod m+1)</code>, and
+        a pile of one has no escape. From any other pile you can always reach
+        such a pile: if <code>n mod (m+1)</code> is <code>r &ge; 2</code>, take
+        <code>r-1</code>; if <code>r</code> is <code>0</code>, take
+        <code>m</code>. This is the shape of a
+        <a class="wiki-term" data-wiki="Subtraction_game" href="https://en.wikipedia.org/wiki/Subtraction_game" target="_blank" rel="noopener">subtraction game</a>,
+        and the logic test checks it by solving the game for every
+        <code>m</code> from 1 to 10 and every pile up to 100.
+      </p>
+
+      <h2>What the computer does</h2>
+      <p>
+        The computer's rule is one line:
+        <code>move = (n + m) mod (m + 1)</code>, which is the same as
+        <code>(n - 1) mod (m + 1)</code>. When that is not 0, taking that many
+        leaves <code>1 (mod m+1)</code>: a lost pile for you. When it is 0, the
+        computer is already in a lost position and takes 1. That last part is
+        a quirk worth knowing: the Jess program says
+        <code>(mod (random) m) + 1</code>, but Jess's <code>mod</code> cuts
+        both numbers to integers, and <code>random</code> is below 1, so the
+        "random" take is always 1. The test transcribes Jess's
+        <code>mod</code> and <code>selectMove</code> independently and gets
+        the same move for piles 2 to 200 and every maximum from 1 to 10.
+      </p>
+
+      <h2>Rules all the way down</h2>
+      <p>
+        Nothing in the game is hard-wired in Java: the bridge only draws
+        buttons. The Jess program holds facts &mdash; <code>(phase ...)</code>,
+        <code>(pile-size 6)</code>, <code>(player-move h)</code>,
+        <code>(human-takes 2)</code>, <code>(max-take 5)</code> &mdash; and
+        rules that match them: if the phase is <code>select-pile-size</code>,
+        ask for the size; if a take is valid, subtract it and hand the turn
+        over. The
+        <a class="wiki-term" data-wiki="Rete_algorithm" href="https://en.wikipedia.org/wiki/Rete_algorithm" target="_blank" rel="noopener">Rete</a>
+        network keeps track of which rules match which facts, so a new fact
+        only rechecks the rules it can touch. That is why the same handful of
+        rules can run a game and answer a question.
+      </p>
+
+      <h2>What differs from the applet</h2>
+      <p>
+        Same pile sizes (6 to 39), same largest take (1 to
+        <code>min(10, pile)</code>), same computer move, same messages. Here
+        the pile is drawn as sticks, which the applet never did &mdash; its
+        pile buttons only asked for the starting size, and those two rows of
+        numbered buttons are a drop-down here. One change in the play: the
+        applet's take buttons offered every number up to the maximum even
+        when the pile held no more than that. The Jess rule that accepts a
+        take refuses one that would clear the pile, and nothing asks again,
+        so the applet could wait forever. Here a take is limited to what
+        leaves at least one stick. The program's own comment claims the
+        interface precludes invalid answers; that is true of the pile size
+        and the maximum, but not of the takes.
+      </p>
+
+      <p class="tip">
+        Try a pile of 6 with a largest take of 5. You can win in one move.
+        Then let the computer go first from the same pile.
+      </p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/classes/Last.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="jess-sticks-core.js"></script>
+<script src="jess-sticks.js"></script>
+</body>
+</html>
