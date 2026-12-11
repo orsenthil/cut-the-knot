@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lewis Carroll's Bilateral Diagram &mdash; coolmaths</title>
+<meta name="description" content="Red says some, grey says none, and a counter on the line says at least one of the two: write facts on Lewis Carroll's square and read back everything they force. Can two counters do logic?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/l-carroll/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Lewis Carroll's Bilateral Diagram">
+<meta property="og:description" content="Red says some, grey says none, and a counter on the line says at least one of the two: write facts on Lewis Carroll's square and read back everything they force. Can two counters do logic?">
+<meta property="og:url" content="https://coolmaths.ai/l-carroll/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; padding: 1rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .cell { fill: var(--board-a); }
+  #board .frame { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+  #board .fence { stroke: var(--ink); stroke-width: 2.5; }
+  #board .mark { stroke: var(--stage); stroke-width: 2; }
+  #board .mark-red { fill: #d0463b; }
+  #board .mark-grey { fill: #8c92a0; }
+  #board .target { fill: transparent; stroke: none; cursor: pointer; pointer-events: all; }
+  #board .target:focus-visible { stroke: var(--accent); stroke-width: 3; }
+  #board .diagram-label {
+    fill: var(--muted); font-size: 1.1rem; font-weight: 700;
+    text-anchor: middle; dominant-baseline: central; pointer-events: none;
+  }
+  #board .tray { fill: var(--surface-2); stroke: var(--border-strong); stroke-width: 1.5; }
+  #board .chip-handle { stroke: var(--stage); stroke-width: 2.5; cursor: grab; }
+  #board .chip-red { fill: #d0463b; }
+  #board .chip-grey { fill: #8c92a0; }
+  #board .chip-handle:focus-visible { outline: none; stroke: var(--accent); stroke-width: 5; }
+
+  .controls { flex-wrap: wrap; }
+  .controls button { min-height: 2.5rem; }
+  .chip-btn[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .swatch {
+    display: inline-block; width: 0.8rem; height: 0.8rem;
+    border-radius: 50%; margin-right: 0.35rem; vertical-align: -1px;
+  }
+  .swatch.red { background: #d0463b; }
+  .swatch.grey { background: #8c92a0; }
+
+  #says { width: 100%; max-width: 34rem; margin: 0.5rem 0 0; padding-left: 1.4rem; color: var(--text); }
+  #says:empty { display: none; }
+  #says li { margin: 0.15rem 0; overflow-wrap: anywhere; }
+  #says li.equiv { padding-left: 0.6rem; color: var(--muted); list-style: circle; }
+</style>
+</head>
+<body data-game="l-carroll" data-kind="demo">
+<main id="main">
+  <h1>Lewis Carroll's Bilateral Diagram</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#logic">Logic</a><a class="tag" href="../index.html#algorithms">Algorithms</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Two counters write facts on Lewis Carroll's square: red means "some exist" and grey means "none exist"; a counter on a line means "at least one of these two".<br>
+    <strong>How to play:</strong> Pick a counter, then press a box or a line, or drag a counter onto the square. Press Interpret to read back what the square says, and Reset to clear it.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 360 380" role="group"
+         aria-label="Lewis Carroll's square: four boxes for x and y, the lines between them, and the red and grey counters below"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="redChip" type="button" class="chip-btn" aria-pressed="true" aria-label="Use the red counter, meaning some exist">
+      <span class="swatch red" aria-hidden="true"></span>Red: some
+    </button>
+    <button id="grayChip" type="button" class="chip-btn" aria-pressed="false" aria-label="Use the grey counter, meaning none exist">
+      <span class="swatch grey" aria-hidden="true"></span>Grey: none
+    </button>
+    <button id="interpretBtn" type="button" disabled>Interpret</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+  <ul id="says" class="says" aria-label="What the square says" aria-live="polite"></ul>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>
+        Lewis Carroll, the mathematician Charles Dodgson, published <em>The Game of Logic</em> in 1886.
+        His square is a machine for turning what you know into every sentence it forces. Two counters
+        and eight places are enough to write quite a lot.
+      </p>
+
+      <h2>Four boxes, two questions</h2>
+      <p>
+        A <a class="wiki-term" data-wiki="Lewis_Carroll" href="https://en.wikipedia.org/wiki/Lewis_Carroll" target="_blank" rel="noopener">Lewis Carroll</a>
+        bilateral diagram asks two yes-or-no questions about a thing at once: is it <code>x</code>?
+        is it <code>y</code>? Four answers, so four boxes. <code>x</code> and <code>x'</code> split the
+        rows, <code>y</code> and <code>y'</code> the columns, and every thing belongs in exactly one box.
+        The lines between boxes are places too: a line touches the two boxes it separates.
+      </p>
+
+      <h2>Red is some, grey is none</h2>
+      <p>
+        A red counter in a box says that some things are there &mdash; the old verse calls red <em>full</em>.
+        A grey counter says that nothing is there &mdash; grey is <em>empty</em>. So one red counter in
+        <code>x y</code> is three sentences at once: <code>Some x y exist</code>,
+        <code>= Some x are y</code>, <code>= Some y are x</code>. One grey counter in each of the two
+        boxes of the <code>x</code> row says <code>No x exist</code>: between them the row is empty.
+      </p>
+
+      <h2>A counter on the line</h2>
+      <p>
+        A red counter may also sit on a line between two boxes, meaning that at least one of the two
+        holds something. That is why a grey counter is never accepted on a line: "none of these two"
+        is not a fact that one counter can state, and each box would need its own grey. When a red
+        counter is on a line and one of its boxes receives a grey counter, the red slides into the
+        other box, because now it has to be there. If both boxes are grey, the line contradicts them
+        and the applet refuses the move.
+      </p>
+
+      <h2>Keeping the square honest</h2>
+      <p>
+        Dropping a counter is not just copying it onto the square: the square is kept consistent as
+        you write. A red counter dropped in a box removes any neighbouring line counter that it makes
+        redundant, and a red counter dropped on a line between two occupied boxes is refused. The
+        logic test checks all of this the long way: it transcribes the applet's own methods from the
+        bytecode and compares them with the port on all <code>3<sup>8</sup> = 6561</code> possible
+        squares with both counters in all 8 places &mdash; 104,976 drops &mdash; and it checks that
+        every drop the applet accepts from a consistent square leaves it consistent. From an empty
+        square the applet can reach exactly 338 different squares.
+      </p>
+
+      <h2>Reading it back, and what it misses</h2>
+      <p>
+        Interpret reads the square as a list of sentences, in a fixed order. The reading is
+        <em>sound</em>: over all 6561 squares, each of the 72,900 sentences it prints is true in every
+        world the counters allow, checked by brute force over the 16 possible worlds. It is not
+        <em>complete</em>: one red counter in <code>x y</code> already forces <code>Some x exist</code>,
+        yet the applet prints only the two-attribute sentence. Under Carroll's reading of
+        <code>All a are b</code> &mdash; some <code>a</code> exist and no <code>a</code> is not
+        <code>b</code> &mdash; 1148 sentences are missed over the 338 reachable squares. And
+        <code>All a are b</code> is printed only when <code>a b</code> is red and
+        <code>a b'</code> is grey: Carroll's "All" carries existence, unlike the modern universal,
+        which is why assuming it is called the
+        <a class="wiki-term" data-wiki="Existential_fallacy" href="https://en.wikipedia.org/wiki/Existential_fallacy" target="_blank" rel="noopener">existential fallacy</a>
+        when the subject is not known to exist. The applet also printed its words run together
+        (<code>Somex exist</code>); here they are spaced.
+      </p>
+
+      <p class="tip">
+        Put a red counter on the line between <code>x y</code> and <code>x y'</code> and press
+        Interpret: it says <code>Some x exist</code>. Now put a grey counter in <code>x y</code>:
+        the line counter slides into <code>x y'</code>. Press Interpret again and see what changed.
+      </p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/LewisCarroll/biapplet.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="l-carroll-core.js"></script>
+<script src="l-carroll.js"></script>
+</body>
+</html>
