@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Genetic Frogs and Toads &mdash; coolmaths</title>
+<meta name="description" content="Ten guesses at the shortest way to swap the frogs and toads are crossed, mutated and bred. Watch the fittest survive, generation after generation. Can the whole population find the answer?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/gen-ft/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Genetic Frogs and Toads">
+<meta property="og:description" content="Ten guesses at the shortest way to swap the frogs and toads are crossed, mutated and bred. Watch the fittest survive, generation after generation. Can the whole population find the answer?">
+<meta property="og:url" content="https://coolmaths.ai/gen-ft/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The page's own layout and the objects it draws. Frogs and toads keep
+     their own colours, with dark edges, so they read in both themes. */
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.5rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: manipulation;
+  }
+  #board .square { fill: var(--stage); stroke: var(--border); stroke-width: 1.5; }
+  #board .goal { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; opacity: 0.6; }
+  #board .goal.frog { stroke: #3aa757; }
+  #board .goal.toad { stroke: #c98a3b; }
+  #board .frog { fill: #3aa757; stroke: #123d1c; stroke-width: 1.5; }
+  #board .frog-eye { fill: #123d1c; }
+  #board .frog-mouth { stroke: #123d1c; stroke-width: 1.6; stroke-linecap: round; fill: none; }
+  #board .toad { fill: #c98a3b; stroke: #4a2c06; stroke-width: 1.5; }
+  #board .toad-eye { fill: #4a2c06; }
+  #board .toad-mouth { stroke: #4a2c06; stroke-width: 1.6; stroke-linecap: round; fill: none; }
+  #board .cell.movable { cursor: pointer; }
+  #board .cell:focus { outline: none; }
+  #board .cell:focus-visible .square { stroke: var(--accent); stroke-width: 4; }
+
+  .controls { flex-wrap: wrap; align-items: center; }
+  .controls .field { display: inline-flex; gap: 0.35rem; align-items: center; }
+  .controls select {
+    font: inherit;
+    color: var(--text);
+    background: var(--surface, var(--stage));
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    padding: 0.3rem 0.5rem;
+    min-height: 2.75rem;
+  }
+  .controls fieldset.policy {
+    display: inline-flex;
+    gap: 0.6rem;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    padding: 0.25rem 0.6rem;
+    margin: 0;
+  }
+  .controls fieldset.policy legend { padding: 0 0.25rem; font-size: 0.85rem; color: var(--muted); }
+  .controls fieldset.policy label {
+    display: inline-flex;
+    gap: 0.35rem;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.15rem;
+  }
+  .controls fieldset.policy input { width: 1.15rem; height: 1.15rem; }
+  .controls button { min-height: 2.75rem; }
+
+  #population {
+    list-style: none;
+    margin: 0.75rem 0 0.25rem;
+    padding: 0;
+    display: grid;
+    gap: 0.2rem;
+    max-width: 34rem;
+  }
+  #population .bar {
+    position: relative;
+    min-height: 1.35rem;
+    background: var(--stage);
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    overflow: hidden;
+  }
+  #population .fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    background: var(--accent);
+    opacity: 0.4;
+  }
+  #population .best { border-color: var(--accent); border-width: 2px; }
+  #population .solved { box-shadow: inset 0 0 0 2px var(--good); }
+  #population .num {
+    position: relative;
+    padding: 0 0.45rem;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35rem;
+  }
+  #genes {
+    margin: 0.25rem 0 0;
+    max-width: 34rem;
+    max-height: 5.5rem;
+    overflow-y: auto;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  .legend {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin: 0.35rem 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .legend span { display: inline-flex; gap: 0.35rem; align-items: center; }
+  .legend i { width: 0.9rem; height: 0.9rem; border-radius: 50%; display: inline-block; border: 1.5px solid #123d1c; }
+  .legend i.frog { background: #3aa757; }
+  .legend i.toad { background: #c98a3b; border-color: #4a2c06; }
+  @media (max-width: 30rem) {
+    .controls fieldset.policy { flex-basis: 100%; }
+  }
+</style>
+</head>
+<body data-game="gen-ft" data-kind="demo">
+<main id="main">
+  <h1>Genetic Frogs and Toads</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#algorithms">Algorithms</a><a class="tag" href="../index.html#probability">Probability</a><a class="tag" href="../index.html#counting">Counting</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> A computer breeds ten guesses at the shortest way to swap the frogs and the toads; press Puzzle to try the row yourself.<br>
+    <strong>How to play:</strong> Press 1 Step, 100 Steps or 1000 Steps to breed a generation, and pick the puzzle size and the Best or Worst strategy.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 360 130" role="group"
+         aria-label="A row of squares holding frogs and toads around one empty square: the best guess of the genetic algorithm. A faint dashed row below shows the goal, with toads on the left and frogs on the right."></svg>
+    <p class="legend"><span><i class="frog"></i> frog, moves right</span><span><i class="toad"></i> toad, moves left</span></p>
+  </div>
+
+  <div class="controls">
+    <label class="field">Frogs <select id="frogsInput"></select></label>
+    <label class="field">Toads <select id="toadsInput"></select></label>
+    <button id="resetBtn" type="button">Reset</button>
+    <button id="puzzleBtn" type="button" aria-pressed="false">Puzzle</button>
+  </div>
+
+  <div class="controls" id="watchControls">
+    <button id="stepBtn" type="button" class="primary">1 Step</button>
+    <button id="step100Btn" type="button">100 Steps</button>
+    <button id="step1000Btn" type="button">1000 Steps</button>
+    <fieldset class="policy">
+      <legend>Replace</legend>
+      <label><input type="radio" name="policy" value="best" checked> Best</label>
+      <label><input type="radio" name="policy" value="worst"> Worst</label>
+    </fieldset>
+  </div>
+
+  <div class="controls" id="puzzleControls" hidden>
+    <button id="backBtn" type="button">Back</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <ol id="population" aria-label="The ten guesses, best first, with their scores"></ol>
+  <p id="genes" aria-label="The best guess's move numbers"></p>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The computer here is not solving the puzzle directly. It is breeding guesses, the way a farmer breeds better crops: ten guesses are kept at a time, each is scored by how far it gets, and the better-scoring ones are more likely to become parents. A
+        <a class="wiki-term" data-wiki="Genetic_algorithm" href="https://en.wikipedia.org/wiki/Genetic_algorithm" target="_blank" rel="noopener">genetic algorithm</a>
+        is this idea turned into a loop.</p>
+
+      <h2>A guess is a string of moves</h2>
+      <p>The puzzle is <a class="wiki-term" data-wiki="Toads_and_Frogs" href="https://en.wikipedia.org/wiki/Toads_and_Frogs" target="_blank" rel="noopener">Toads and Frogs</a>: N frogs on the left, M toads on the right, one empty square between them. Frogs move right, toads move left, by sliding into the hole next door or jumping over one animal of the other kind. Every solution takes exactly <code>MN + M + N</code> moves: <code>MN</code> jumps and <code>M + N</code> slides.</p>
+      <p>The applet numbers the squares from 0 and writes a guess as a string of square numbers: <em>make the move that starts on square i</em>. The whole string is a chromosome, and each number is a gene. To score a guess, start from the opening row and follow the string: a number naming a legal move is played and scores one point; the rest are skipped. The score is called the guess&rsquo;s <a class="wiki-term" data-wiki="Fitness_function" href="https://en.wikipedia.org/wiki/Fitness_function" target="_blank" rel="noopener">fitness</a>.</p>
+
+      <h2>Breeding better guesses</h2>
+      <p>Ten chromosomes are kept, sorted with the fittest first. Two parents are picked by a roulette weighted by fitness: each one&rsquo;s slice of the wheel is as big as its score, so a guess that scores 9 is three times as likely to be picked as one that scores 3.</p>
+      <p>One cut point is chosen and each child takes the front of one parent and the back of the other. Then, with probability one half, a child is changed: either one gene is replaced by a random square number (a mutation), or a stretch of genes is shifted round by one place (a rotation). The applet&rsquo;s two strategies decide who is replaced. <strong>Best</strong> keeps the top chromosome and fills the other nine places with children. <strong>Worst</strong> throws away the two weakest and puts children in their places, and once in ten steps it throws away two chromosomes chosen at random instead.</p>
+
+      <h2>The numbers the applet really uses</h2>
+      <p>The original page says the chromosomes are &ldquo;5 genes longer than necessary&rdquo;. The applet&rsquo;s code builds <code>10&middot;MN + M + N + 5</code> genes: 101 for the 3+3 puzzle, where a solution needs 15 moves and 20 would be five longer. The page&rsquo;s &ldquo;720 elements&rdquo; for 3+3 is <code>6!</code>, the orders of six <em>labelled</em> animals; the puzzle has 140 positions, <code>7!/(3!&middot;3!)</code>, and the guesses are strings of 101 numbers from 0 to 6.</p>
+      <p>Some of the page&rsquo;s counts do hold. For 3+3 there are exactly two solutions, each 15 moves long. &ldquo;Usually finds one in less than 1000 iterations&rdquo; held in all 40 seeded replays of the algorithm, with a median of 28; &ldquo;about 20-30 steps&rdquo; for 2+2 did not, since its 49 genes usually score a solution on the very first step. The essay&rsquo;s relatedness arithmetic (1/2 for parent and child, 1/4 for grandparents, 3/4 for sisters among ants and bees) is also correct: each shared ancestor contributes <code>(1/2)<sup>generations</sup></code>.</p>
+
+      <h2>Why the search is hard</h2>
+      <p>Fitness rewards a string that moves many pieces, but a long legal run can end in a dead end, and the score cannot see that. So a population can settle on a good-looking guess that leads nowhere: a
+        <a class="wiki-term" data-wiki="Hill_climbing" href="https://en.wikipedia.org/wiki/Hill_climbing" target="_blank" rel="noopener">local maximum</a>,
+        as the page says. On the 5+5 puzzle a guess has 265 genes, and in 40 replays only 12 found a solution within 1000 steps. Evolution is not a puzzle solver, and it is not in a hurry.</p>
+
+      <p class="tip">Set the size to 1 and 5 and press 1 Step: with one frog the puzzle is so easy that the answer turns up almost at once. Then try 5 and 5 and watch how long the best score sits still.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/SimpleGames/evolutions.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="gen-ft-core.js"></script>
+<script src="gen-ft.js"></script>
+</body>
+</html>
