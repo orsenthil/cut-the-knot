@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Euler Lines in Siamese Triangles &mdash; coolmaths</title>
+<meta name="description" content="Two triangles share a side, and each has its Euler line. Turn one line parallel to a side of the big triangle: what happens to the other?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/euler-lines/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Euler Lines in Siamese Triangles">
+<meta property="og:description" content="Two triangles share a side, and each has its Euler line. Turn one line parallel to a side of the big triangle: what happens to the other?">
+<meta property="og:url" content="https://coolmaths.ai/euler-lines/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The page's own layout and the objects it draws. */
+  #stage {
+    width: 100%;
+    max-width: 36rem;
+    padding: 0.4rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+    border-radius: 8px;
+  }
+  #board .carrier { stroke: var(--muted); stroke-width: 1.2; opacity: 0.55; }
+  #board .line-hit { stroke: transparent; stroke-width: 20; cursor: move; }
+  #board .side { stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+  #board .altitude { stroke: var(--good); stroke-width: 1.2; }
+  #board .extension { stroke: var(--good); stroke-width: 1.2; stroke-dasharray: 4 4; }
+  #board .bisector { stroke: #e0558f; stroke-width: 1.2; }
+  #board .median { stroke: #3b82f6; stroke-width: 1.2; }
+  #board .euler { stroke-width: 2.4; }
+  #board .euler-ABC { stroke: #c026d3; }
+  #board .euler-ACD { stroke: #d97706; }
+  #board .euler-ABD { stroke: #0d9488; stroke-dasharray: 8 4; }
+  #board .match { stroke-width: 9; opacity: 0.45; stroke-linecap: round; }
+  #board .match-ABC { stroke: #c026d3; }
+  #board .match-ACD { stroke: #d97706; }
+  #board .meet-ring { fill: none; stroke: var(--accent); stroke-width: 3; }
+  #board .centre { stroke: var(--ink); stroke-width: 1; }
+  #board .ortho { fill: var(--good); }
+  #board .circum { fill: #e0558f; }
+  #board .centroid { fill: #3b82f6; }
+  #board .cross-dot { fill: var(--ink); }
+  #board .end-dot { fill: var(--accent); stroke: var(--stage); stroke-width: 2; }
+  #board .point-label {
+    fill: var(--text);
+    stroke: var(--stage);
+    stroke-width: 4;
+    paint-order: stroke;
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-anchor: middle;
+    pointer-events: none;
+  }
+  #board .geom-handle { fill: transparent; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--accent); stroke-width: 3; }
+  .stage-note {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 0.4rem 0.2rem 0;
+  }
+  .key { display: inline-block; font-weight: 700; color: var(--text); }
+  .key::before {
+    content: "";
+    display: inline-block;
+    width: 0.8em;
+    height: 0.25em;
+    margin-right: 0.25em;
+    vertical-align: middle;
+    background: var(--swatch);
+  }
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1rem;
+    width: 100%;
+    max-width: 36rem;
+  }
+  .options fieldset {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .options legend { color: var(--muted); font-size: 0.85rem; padding: 0; }
+  .options label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    cursor: pointer;
+  }
+  .options input { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="euler-lines" data-kind="demo">
+<main id="main">
+  <h1>Euler Lines in a Quadrilateral</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Three triangles share the point A, and each has a special straight line in it; can you turn two of those lines so they run alongside the sides? There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Tick Euler lines, then drag the dots or the grey lines (or Tab to a dot and use the arrow keys). Tick the other boxes to see how the lines are made.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 360" role="group"
+         aria-label="A base line crossed at B, C and D by three lines through A, making triangles ABC and ACD side by side. Six dots can be dragged to change the picture."></svg>
+    <p class="stage-note">Euler lines: <span class="key" style="--swatch:#c026d3">ABC</span>,
+      <span class="key" style="--swatch:#d97706">ACD</span>,
+      <span class="key" style="--swatch:#0d9488">ABD</span>.</p>
+    <p class="stage-note">Dots: <span class="key" style="--swatch:var(--good)">orthocenter</span>,
+      <span class="key" style="--swatch:#e0558f">circumcenter</span>,
+      <span class="key" style="--swatch:#3b82f6">centroid</span>.</p>
+  </div>
+
+  <div class="options">
+    <fieldset>
+      <legend>Centres</legend>
+      <label><input type="checkbox" data-option="orthocenters"> Orthocenters</label>
+      <label><input type="checkbox" data-option="circumcenters"> Circumcenters</label>
+      <label><input type="checkbox" data-option="centroids"> Centroids</label>
+    </fieldset>
+    <fieldset>
+      <legend>Lines inside</legend>
+      <label><input type="checkbox" data-option="altitudes"> Altitudes</label>
+      <label><input type="checkbox" data-option="bisectors"> Perp bisectors</label>
+      <label><input type="checkbox" data-option="medians"> Medians</label>
+    </fieldset>
+    <fieldset>
+      <legend>Triangles</legend>
+      <label><input type="radio" name="triangles" value="two" checked> ABC, ACD</label>
+      <label><input type="radio" name="triangles" value="three"> ABC, ACD, ABD</label>
+    </fieldset>
+    <fieldset>
+      <legend>Show</legend>
+      <label><input type="checkbox" data-option="euler"> Euler lines</label>
+      <label><input type="checkbox" data-option="names" checked> Show names</label>
+    </fieldset>
+  </div>
+
+  <div class="controls">
+    <button id="parallelBtn" type="button">Make them parallel</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Take a triangle <code>ABD</code> and a point <code>C</code> on its base line <code>BD</code>. The two smaller triangles <code>ABC</code> and <code>ACD</code> are joined along <code>AC</code>, like Siamese twins. Each has an <a class="wiki-term" data-wiki="Euler_line" href="https://en.wikipedia.org/wiki/Euler_line" target="_blank" rel="noopener">Euler line</a>. The surprise: if the Euler line of <code>ACD</code> is parallel to <code>AB</code>, then the Euler line of <code>ABC</code> is parallel to <code>AD</code>, and the two lines meet on <code>BD</code>.</p>
+
+      <h2>One line through three centres</h2>
+      <p>The <a class="wiki-term" data-wiki="Altitude_(triangle)" href="https://en.wikipedia.org/wiki/Altitude_(triangle)" target="_blank" rel="noopener">altitudes</a> of a triangle meet at its orthocenter <code>H</code>, the perpendicular bisectors of its sides at its <a class="wiki-term" data-wiki="Circumcircle" href="https://en.wikipedia.org/wiki/Circumcircle" target="_blank" rel="noopener">circumcenter</a> <code>O</code>, and its medians at its <a class="wiki-term" data-wiki="Centroid" href="https://en.wikipedia.org/wiki/Centroid" target="_blank" rel="noopener">centroid</a> <code>G</code>. These three always lie on one line, with <code>HG = 2&middot;GO</code>. An equilateral triangle is the exception: the three points are one point, and there is no line.</p>
+
+      <h2>Two helper lines that meet on the base</h2>
+      <p>Wherever <code>C</code> is, draw a line through the centroid of <code>ACD</code> parallel to <code>AB</code>, and one through the centroid of <code>ABC</code> parallel to <code>AD</code>. A centroid is the average of the three corners, <code>(A + C + D)/3</code>. Moving from it by <code>(B &minus; A)/3</code> goes parallel to <code>AB</code> and lands on <code>(B + C + D)/3</code>. Moving from <code>(A + B + C)/3</code> by <code>(D &minus; A)/3</code> lands on the same point:</p>
+      <blockquote>both lines cross <code>BD</code> at <code>(B + C + D)/3</code>.</blockquote>
+      <p>The two lines drawn the same way through the circumcenters also meet on <code>BD</code>, though at a different point.</p>
+
+      <h2>Why the twins turn together</h2>
+      <p>Suppose the Euler line of <code>ACD</code> is parallel to <code>AB</code>. It goes through the centroid and the circumcenter of <code>ACD</code>, so both helper lines of <code>ACD</code> are that one line, and it crosses <code>BD</code> at a single point <code>X</code>. Then the lines from <code>X</code> to the centroid and to the circumcenter of <code>ABC</code> are both parallel to <code>AD</code>, so they are one line too: the Euler line of <code>ABC</code>. And <code>X = (B + C + D)/3</code> is where the two Euler lines meet.</p>
+      <p>The page this picture comes from states the result with no conditions. One is needed: if <code>ABC</code> is equilateral, the Euler line of <code>ACD</code> is parallel to <code>AB</code>, but <code>ABC</code> has no Euler line at all.</p>
+
+      <h2>Where to put C</h2>
+      <p>Measure along the base from the foot of the perpendicular from <code>A</code>. Let <code>B</code>, <code>C</code>, <code>D</code> be at <code>b</code>, <code>c</code>, <code>d</code> and let <code>A</code> be at height <code>h</code>. The lines are parallel exactly when</p>
+      <blockquote><code>c = &minus;h&sup2;(b + d) / (h&sup2; + 3bd)</code>.</blockquote>
+      <p>So there is just one such <code>C</code>, which the button <em>Make them parallel</em> finds; it may lie outside the segment <code>BD</code>. If the bottom of the fraction is zero there is usually none. But if <code>ABD</code> is equilateral, top and bottom are both zero, and every <code>C</code> works.</p>
+
+      <p class="tip">Press <em>Make them parallel</em>, then tick <em>Centroids</em> and <em>Circumcenters</em> and drag <code>A</code>. Press the button again: the ringed meeting point is again <code>(B + C + D)/3</code>, the average of the three points on the base.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/Siamese1.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="euler-lines-core.js"></script>
+<script src="euler-lines.js"></script>
+</body>
+</html>
