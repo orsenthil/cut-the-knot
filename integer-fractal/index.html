@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Integer Fractal &mdash; coolmaths</title>
+<meta name="description" content="Every dot takes its shade from its row and column numbers, combined by a sum, a product or a bitwise operation. Which operations draw the Sierpinski gasket, and why?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/integer-fractal/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Integer Fractal">
+<meta property="og:description" content="Every dot takes its shade from its row and column numbers, combined by a sum, a product or a bitwise operation. Which operations draw the Sierpinski gasket, and why?">
+<meta property="og:url" content="https://coolmaths.ai/integer-fractal/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 0.75rem;
+    margin-inline: auto;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  #board .dot { fill: var(--ink); }
+  #board .row-label {
+    fill: var(--muted);
+    font-family: var(--mono);
+    text-anchor: end;
+  }
+  .controls fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.15rem 0.8rem;
+  }
+  .controls legend {
+    padding: 0;
+    margin-right: 0.2rem;
+    font-weight: 600;
+  }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.5rem;
+  }
+  .controls input[type="range"] {
+    width: min(10rem, 40vw);
+    accent-color: var(--accent);
+  }
+  .controls select {
+    min-height: 2.5rem;
+    max-width: 100%;
+    font: inherit;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 0.5rem;
+    padding: 0 0.5rem;
+  }
+  .controls output {
+    min-width: 2.2ch;
+    font-variant-numeric: tabular-nums;
+  }
+  .controls input:focus-visible,
+  .controls select:focus-visible,
+  .controls button:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body data-game="integer-fractal" data-kind="demo">
+<main id="main">
+  <h1>Integer Fractal</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#number-theory">Number Theory</a><a class="tag" href="../index.html#parity">Parity</a><a class="tag" href="../index.html#logic">Logic</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Every dot in the grid gets its shade from its row and column numbers, added, multiplied or combined bit by bit.<br>
+    <strong>How to play:</strong> Choose an operation and slide the number of rows and colours. Tick Binary to keep only two shades, or Triangle to see half the square.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 360 340" role="img"
+         aria-label="A square array of 32 rows of dots shaded by x OR y modulo 31 colours"></svg>
+  </div>
+
+  <div class="controls">
+    <fieldset>
+      <legend>Shape</legend>
+      <label><input type="radio" name="shape" value="square" checked> Square</label>
+      <label><input type="radio" name="shape" value="triangle"> Triangle</label>
+    </fieldset>
+    <fieldset>
+      <legend>Mode</legend>
+      <label><input type="radio" name="mode" value="mod" checked> Modulus</label>
+      <label><input type="radio" name="mode" value="binary"> Binary</label>
+    </fieldset>
+    <label>Rows <input id="rows" type="range" min="2" max="64" step="1" value="32" aria-label="Number of rows, from 2 to 64"> <output id="rowsOut" for="rows">32</output></label>
+    <label>Colours <input id="colors" type="range" min="2" max="256" step="1" value="31" aria-label="Number of grey shades, from 2 to 256"> <output id="colorsOut" for="colors">31</output></label>
+    <label>Operation
+      <select id="op" aria-label="Operation combining the column x and the row y"></select>
+    </label>
+    <label><input id="reverse" type="checkbox"> Reverse colours</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The applet draws a dot for every pair of whole numbers and shades it by a number worked out from the pair. The same grid turns into bands, a chequerboard or a <a class="wiki-term" data-wiki="Sierpinski_triangle" href="https://en.wikipedia.org/wiki/Sierpinski_triangle" target="_blank" rel="noopener">Sierpinski gasket</a> just by changing the operation. Every statement below was checked by the test for every operation, both shapes, both colour modes and every pair of coordinates up to 63.</p>
+
+      <h2>Two numbers, one shade</h2>
+      <p>Count the columns as <code>x</code> and the rows as <code>y</code>, from the upper left corner. The dot at <code>(x, y)</code> gets the number <code>f(x, y)</code>, where <code>f</code> is the chosen <a class="wiki-term" data-wiki="Bitwise_operation" href="https://en.wikipedia.org/wiki/Bitwise_operation" target="_blank" rel="noopener">bitwise</a> or arithmetic operation: <code>x OR y</code>, <code>x AND y</code>, <code>x XOR y</code>, <code>x MOD y</code>, <code>x*y OR x+y</code>, and the rest. In Modulus mode the shade is <code>f(x, y) MOD n</code> for <code>n</code> colours; in Binary mode zero stays the first shade and every other number becomes the last. Reverse Colours flips the shades.</p>
+      <p>The shades are grey: colour <code>i</code> is <code>round(255 i / (n - 1))</code>, so 0 is black and <code>n-1</code> is white, which vanishes into the applet's white background. The triangular shape draws only the lower left half, sheared to the middle; the square mirrors each dot across the diagonal. That mirroring is invisible for every operation except <code>x MOD y</code>, where the upper half shows <code>y MOD x</code> instead.</p>
+
+      <h2>Pascal's triangle in disguise</h2>
+      <p>Choose <code>x AND y</code> and tick Binary. A dot is black exactly when <code>x AND y = 0</code>. Along the anti-diagonal <code>x + y = n</code> the pairs are <code>(k, n-k)</code>, and <a class="wiki-term" data-wiki="Lucas%27s_theorem" href="https://en.wikipedia.org/wiki/Lucas%27s_theorem" target="_blank" rel="noopener">Lucas's theorem</a> says <code>binom(n, k)</code> is odd exactly when <code>k AND (n-k) = 0</code> - when adding <code>k</code> and <code>n-k</code> in base 2 carries nothing. So each anti-diagonal of the picture is a row of <a class="wiki-term" data-wiki="Pascal%27s_triangle" href="https://en.wikipedia.org/wiki/Pascal%27s_triangle" target="_blank" rel="noopener">Pascal's triangle</a> modulo 2, and the black dots are the Sierpinski gasket. The test compared all 4096 pairs with exact binomial coefficients, and checked the gasket's three-copy self-similarity: at size <code>2n</code> the picture is three copies of the size-<code>n</code> picture.</p>
+      <p>The cut-the-knot page credits Simone Severini with noticing that the gasket also comes out of <code>x AND y</code> in Binary mode. That is exactly right, read along the anti-diagonals as above; in the square array each anti-diagonal is complete, while the triangle shows its left half.</p>
+
+      <h2>What the modulus does</h2>
+      <p>With 32 rows and 31 colours, <code>x OR y</code> is at most 31, so taking the remainder modulo 31 changes exactly one value: 31 becomes 0. The picture is the OR table with a single shade relabelled. That table is self-similar: in the table of size <code>2n</code> each quarter is the size-<code>n</code> table, and the three quarters off the top-left corner are it plus <code>n</code>.</p>
+      <p>The page says this picture resembles Pascal's triangle in <a class="wiki-term" data-wiki="Modular_arithmetic" href="https://en.wikipedia.org/wiki/Modular_arithmetic" target="_blank" rel="noopener">modular arithmetic</a>. It is a resemblance, not an identity: along <code>x + y = n</code> we have <code>x OR y = n - (x AND y)</code>, not the parity of a binomial coefficient. The exact Pascal picture is the AND one above.</p>
+
+      <h2>The remainder tables</h2>
+      <p>For <code>x MOD y</code> row 0 is all zero - the applet writes 0 instead of dividing by zero - and row <code>y</code> counts <code>0, 1, ..., y-1</code> round and round, so the triangle is a fan of sawtooths. <code>x+y MOD x*y</code> divides by <code>x*y</code>, except that the applet divides by 1 when <code>x*y = 0</code>; <code>x*y MOD x+y</code> uses 0 when <code>x+y = 0</code>. The test checked each of those corner cases.</p>
+
+      <p class="tip">Try <code>x AND y</code> with Binary ticked and 64 rows: the black dots are exactly Pascal's triangle mod 2. Then set 64 rows, 64 colours, <code>x*y AND x+y</code> and Reverse colours - the picture the page calls a koala bear.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/ArithDisguise.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="integer-fractal-core.js"></script>
+<script src="integer-fractal.js"></script>
+</body>
+</html>
