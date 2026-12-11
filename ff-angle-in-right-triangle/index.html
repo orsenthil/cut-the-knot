@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Acute Angle Bisectors in a Right Triangle &mdash; coolmaths</title>
+<meta name="description" content="Halve the two sharp angles of a right triangle, drop two perpendiculars to the long side, and join their feet to the square corner. How big is that angle?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/ff-angle-in-right-triangle/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Acute Angle Bisectors in a Right Triangle">
+<meta property="og:description" content="Halve the two sharp angles of a right triangle, drop two perpendiculars to the long side, and join their feet to the square corner. How big is that angle?">
+<meta property="og:url" content="https://coolmaths.ai/ff-angle-in-right-triangle/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The page's own layout and the objects it draws; colours come from site.css. */
+  #stage { width: 100%; max-width: 38rem; padding: 0.4rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; border-radius: 8px; }
+  #board .inside { fill: var(--accent); fill-opacity: 0.09; cursor: move; }
+  #board .inside:focus { outline: none; }
+  #board .inside:focus-visible { outline: none; stroke: var(--good); stroke-width: 7; }
+  #board line, #board path, #board .ring { fill: none; pointer-events: none; stroke-linecap: round; }
+  #board .side { stroke: var(--ink); stroke-width: 2.4; }
+  #board .cut { stroke: var(--muted); stroke-width: 2; }
+  #board .sought { stroke: var(--accent); stroke-width: 3.2; }
+  #board .premise { stroke: var(--ink); stroke-width: 1.6; }
+  #board .height { stroke: var(--good); stroke-width: 2; stroke-dasharray: 6 5; }
+  #board .hint { stroke: var(--good); stroke-width: 1.8; }
+  #board .ring, #board .radius { stroke: var(--bad); stroke-width: 1.8; stroke-dasharray: 6 5; }
+  #board .tick { stroke: var(--bad); stroke-width: 1.8; }
+  #board .dot { fill: var(--ink); pointer-events: none; }
+  #board .corner { fill: var(--accent); stroke: var(--stage); stroke-width: 2; pointer-events: none; }
+  #board .corner.focused { stroke: var(--good); stroke-width: 6; }
+  #board .point-label {
+    fill: var(--text); stroke: var(--stage); stroke-width: 4; paint-order: stroke;
+    font-size: 22px; font-weight: 700; text-anchor: middle; dominant-baseline: central;
+    pointer-events: none;
+  }
+  /* a wide unseen circle: a fingertip target even when the board is small */
+  #board .geom-handle { fill: transparent; cursor: grab; }
+  #board .geom-handle:focus { outline: none; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; cursor: pointer; }
+  .controls input { width: 1.2rem; height: 1.2rem; accent-color: var(--accent); }
+  .controls button { min-height: 2.75rem; }
+  .stage-note { color: var(--muted); font-size: 0.9rem; margin: 0.4rem 0 0; }
+</style>
+</head>
+<body data-game="ff-angle-in-right-triangle" data-kind="demo">
+<main id="main">
+  <h1>Acute Angle Bisectors in a Right Triangle</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#geometry">Geometry</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> This triangle always has a square corner at C: can you find how big the angle between the two blue lines is? There is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag a corner, or drag inside the triangle to move it all (or press Tab, then the arrow keys). Tick the boxes to see the letters, the facts, a hint and something extra.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 550 418" role="group"
+         aria-label="A right triangle ABC with its right angle at C. The grey lines cut the angles at A and B in half, then drop straight down to side AB at M and N. The blue lines join C to M and N."></svg>
+    <p class="stage-note">Grey: the two halving lines and the two straight drops to AB. Blue: the lines from C that make the angle in question.</p>
+  </div>
+
+  <div class="controls" role="group" aria-label="What to show">
+    <label><input type="checkbox" id="show-names"> names</label>
+    <label><input type="checkbox" id="show-premises"> premises</label>
+    <label><input type="checkbox" id="show-hint"> hint</label>
+    <label><input type="checkbox" id="show-extra"> extra</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This is problem 4 of the 1995 British Mathematical Olympiad. Triangle <code>ABC</code> has a right angle at <code>C</code>. The <a class="wiki-term" data-wiki="Bisection" href="https://en.wikipedia.org/wiki/Bisection" target="_blank" rel="noopener">bisectors</a> of the angles at <code>A</code> and <code>B</code> meet the opposite sides at <code>P</code> and <code>Q</code>, and <code>M</code> and <code>N</code> are the feet of the perpendiculars from <code>P</code> and <code>Q</code> to <code>AB</code>. Whatever shape you give the triangle, <code>&ang;MCN = 45&deg;</code>.</p>
+
+      <h2>Two kites</h2>
+      <p>The right triangles <code>CAP</code> and <code>MAP</code> share the side <code>AP</code> and have equal angles at <code>A</code>, so they are <a class="wiki-term" data-wiki="Congruence_(geometry)" href="https://en.wikipedia.org/wiki/Congruence_(geometry)" target="_blank" rel="noopener">congruent</a>: <code>AC = AM</code> and <code>PC = PM</code>. That makes <code>ACPM</code> a <a class="wiki-term" data-wiki="Kite_(geometry)" href="https://en.wikipedia.org/wiki/Kite_(geometry)" target="_blank" rel="noopener">kite</a>, and its diagonals cross at right angles: <code>AP &perp; CM</code>. In the same way <code>BC = BN</code>, <code>QC = QN</code> and <code>BQ &perp; CN</code>.</p>
+
+      <h2>Half of the right angle</h2>
+      <p>Draw the height <code>CH</code>. It is parallel to <code>PM</code> and to <code>QN</code>. Since <code>PC = PM</code>, the triangle <code>CPM</code> is isosceles, so</p>
+      <blockquote><code>&ang;HCM = &ang;CMP = &ang;BCM</code>, and likewise <code>&ang;HCN = &ang;CNQ = &ang;ACN</code>.</blockquote>
+      <p>So <code>CM</code> halves the angle <code>HCB</code>, and <code>CN</code> halves the angle <code>ACH</code>. Those two angles make up the right angle, and <code>MCN</code> takes one half of each:</p>
+      <blockquote><code>&ang;MCN = &ang;HCM + &ang;HCN = &ang;ACB / 2 = 45&deg;</code>.</blockquote>
+      <p>The original page writes two lines of this argument wrongly. It says <code>&ang;CNQ = &ang;BCN</code> and <code>CQ = CN</code>; neither is true for any right triangle. The correct statements are <code>&ang;CNQ = &ang;ACN</code> and <code>CQ = QN</code>, as used above. The hint arcs on the picture are right.</p>
+
+      <h2>A hidden circle</h2>
+      <p>In a kite the long diagonal cuts the short one in half at right angles. So <code>AP</code> is the perpendicular bisector of <code>CM</code>, and <code>BQ</code> is that of <code>CN</code>. Where they cross, at <code>L</code>, the distances to <code>C</code>, <code>M</code> and <code>N</code> are equal: the <a class="wiki-term" data-wiki="Incircle_and_excircles" href="https://en.wikipedia.org/wiki/Incircle_and_excircles" target="_blank" rel="noopener">incentre</a> of <code>ABC</code> is also the <a class="wiki-term" data-wiki="Circumscribed_circle" href="https://en.wikipedia.org/wiki/Circumscribed_circle" target="_blank" rel="noopener">circumcentre</a> of <code>CMN</code>. By the <a class="wiki-term" data-wiki="Inscribed_angle" href="https://en.wikipedia.org/wiki/Inscribed_angle" target="_blank" rel="noopener">inscribed angle theorem</a> the angle at the centre is twice the angle at <code>C</code>, so <code>&ang;MLN = 90&deg;</code>.</p>
+      <p>One step further: if <code>r</code> is the radius of the circle that fits inside <code>ABC</code>, then <code>MN = AM + BN &minus; AB = AC + BC &minus; AB = 2r</code>, and the dashed circle has radius <code>r&radic;2</code>.</p>
+
+      <h2>What differs from the original</h2>
+      <p>As in the original, all four boxes start unticked, and when <code>C</code> crosses the line <code>AB</code> the names <code>A</code> and <code>B</code> change places. This version also keeps the corners on the picture, keeps <code>A</code> and <code>B</code> a little apart, and stops the acute angles one degree short of flat.</p>
+
+      <p class="tip">Tick names and hint, then drag <code>C</code> round: the arcs with two lines and with three lines keep changing size, but one of each always adds up to the angle <code>MCN</code>.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/45AngleInRightTriangle.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="ff-angle-in-right-triangle-core.js"></script>
+<script src="ff-angle-in-right-triangle.js"></script>
+</body>
+</html>
