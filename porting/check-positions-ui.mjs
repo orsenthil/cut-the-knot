@@ -1925,6 +1925,25 @@ const GAMES = {
   "dynamic-of-orthodiagonal-quadrilateral": (page) => dragFirstHandle(page),
   "ellipse-descrates": (page) => dragFirstHandle(page),
   ellipser: (page) => dragFirstHandle(page),
+  "eratosthenes-sieve": (page) => page.locator("#stepBtn").click(),
+  "equilic-quad-one-triangle": (page) => dragFirstHandle(page),
+  "euler-and-napoleon": (page) => dragFirstHandle(page),
+  "euler-lines": (page) => page.locator("#parallelBtn").click(),
+  "family-statistics": (page) => page.locator('button[data-add="1000"]').click(),
+  fejer: (page) => dragFirstHandle(page),
+  "ff-angle-in-right-triangle": (page) => dragFirstHandle(page),
+  "fibonacci-dissection": async (page) => {
+    await page.locator(".handle-blue").focus();
+    await page.keyboard.press("ArrowRight");
+  },
+  "fifteen-bars": async (page) => {
+    await page.locator('#board [aria-label^="Joint 1"]').focus();
+    await page.keyboard.press("ArrowRight");
+  },
+  "fill-cardioid": async (page) => {
+    await page.locator("#board .dot").focus();
+    await page.keyboard.press("ArrowUp");
+  },
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */

@@ -1318,6 +1318,16 @@ const CORE_GLOBALS = {
   "dynamic-of-orthodiagonal-quadrilateral/dynamic-of-orthodiagonal-quadrilateral-core.js": ["DynamicOfOrthodiagonalQuadrilateralCore"],
   "ellipse-descrates/ellipse-descrates-core.js": ["EllipseDescratesCore"],
   "ellipser/ellipser-core.js": ["EllipserCore"],
+  "eratosthenes-sieve/eratosthenes-sieve-core.js": ["EratosthenesSieveCore"],
+  "equilic-quad-one-triangle/equilic-quad-one-triangle-core.js": ["EquilicQuadOneTriangleCore"],
+  "euler-and-napoleon/euler-and-napoleon-core.js": ["EulerAndNapoleonCore"],
+  "euler-lines/euler-lines-core.js": ["EulerLinesCore"],
+  "family-statistics/family-statistics-core.js": ["FamilyStatisticsCore"],
+  "fejer/fejer-core.js": ["FejerCore"],
+  "ff-angle-in-right-triangle/ff-angle-in-right-triangle-core.js": ["FfAngleInRightTriangleCore"],
+  "fibonacci-dissection/fibonacci-dissection-core.js": ["FibonacciDissectionCore"],
+  "fifteen-bars/fifteen-bars-core.js": ["FifteenBarsCore"],
+  "fill-cardioid/fill-cardioid-core.js": ["FillCardioidCore"],
 };
 
 const games = [];
