@@ -2086,6 +2086,19 @@ const GAMES = {
   "orthic-hex": (page) => dragFirstHandle(page),
   "ortho-slant": (page) => dragFirstHandle(page),
   ot: (page) => page.locator(".shape:not(.gone)").first().click(),
+  pantogram: (page) => dragFirstHandle(page),
+  "para-for-quadri": (page) => dragFirstHandle(page),
+  "para-ngon": (page) => dragFirstHandle(page),
+  patterns: (page) => page.click('#board [data-top="0"]'),
+  "pedal-reflection": (page) => dragFirstHandle(page),
+  "perspective-illusion": (page) => page.locator("#lines").focus().then(() => page.keyboard.press("ArrowLeft")),
+  "polynomial-test": async (page) => {
+    const box = await page.locator('#formula .coef[data-power="0"]').boundingBox();
+    await page.mouse.click(box.x + box.width * 0.8, box.y + box.height / 2);
+  },
+  poncelet: (page) => dragFirstHandle(page),
+  propeller: (page) => dragFirstHandle(page),
+  "propeller-2": (page) => dragFirstHandle(page),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */

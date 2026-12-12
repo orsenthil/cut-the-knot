@@ -1376,6 +1376,16 @@ const CORE_GLOBALS = {
   "orthic-hex/orthic-hex-core.js": ["OrthicHexCore"],
   "ortho-slant/ortho-slant-core.js": ["OrthoSlantCore"],
   "ot/ot-core.js": ["OtCore"],
+  "pantogram/pantogram-core.js": ["PantogramCore"],
+  "para-for-quadri/para-for-quadri-core.js": ["ParaForQuadriCore"],
+  "para-ngon/para-ngon-core.js": ["ParaNgonCore"],
+  "patterns/patterns-core.js": ["PatternsCore"],
+  "pedal-reflection/pedal-reflection-core.js": ["PedalReflectionCore"],
+  "perspective-illusion/perspective-illusion-core.js": ["PerspectiveIllusionCore"],
+  "polynomial-test/polynomial-test-core.js": ["PolynomialTestCore"],
+  "poncelet/poncelet-core.js": ["PonceletCore"],
+  "propeller/propeller-core.js": ["PropellerCore"],
+  "propeller-2/propeller-2-core.js": ["Propeller2Core"],
 };
 
 const games = [];
