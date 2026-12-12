@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One-Two &mdash; coolmaths</title>
+<meta name="description" content="Merge squares and circles until one shape is left: a circle means you win, a square means the computer does. Can you tell who will win before you start?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/ot/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="One-Two">
+<meta property="og:description" content="Merge squares and circles until one shape is left: a circle means you win, a square means the computer does. Can you tell who will win before you start?">
+<meta property="og:url" content="https://coolmaths.ai/ot/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  /* The board: a wrapping row of shape buttons, each holding one small SVG. */
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 1.1rem 0.8rem;
+  }
+  #board {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    justify-content: center;
+  }
+  .shape {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.28rem;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    border: 2px solid transparent;
+    border-radius: 0.6rem;
+  }
+  .shape svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+  .shape rect,
+  .shape circle {
+    fill: var(--accent);
+    stroke: var(--ink);
+    stroke-width: 2.5;
+  }
+  .shape.selected {
+    background: var(--highlight);
+    border-color: var(--accent);
+  }
+  .shape.gone {
+    visibility: hidden;
+  }
+  .shape.pulse svg {
+    animation: pop 0.4s ease;
+  }
+  @keyframes pop {
+    0% { transform: scale(0.55); }
+    70% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .shape.pulse svg { animation: none; }
+  }
+</style>
+</head>
+<body data-game="ot" data-kind="game">
+<main id="main">
+  <h1>One-Two</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#parity">Parity</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Merge shapes until one is left: a circle left means you win, a square left means the computer wins.<br>
+    <strong>How to play:</strong> Click two shapes: two alike make a square, two different make a circle. Then the computer picks two of its own.
+  </div>
+
+  <div id="stage" class="stage">
+    <div id="board" role="group" aria-label="The row of shapes"></div>
+  </div>
+
+  <div class="controls">
+    <label for="nInput"># Shapes
+      <input id="nInput" type="number" min="1" max="20" step="1" value="5" inputmode="numeric">
+    </label>
+    <label><input id="randomBox" type="checkbox" checked> Random size</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+    <button id="goBtn" type="button">Go, computer, go!</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Squares and circles merge, a pair at a time, until a single shape is left. It looks like a game of choices. It is not: the last shape is already settled by the first row. No original cut-the-knot page for this applet could be found, so this port follows the applet's own code and messages.</p>
+
+      <h2>The merge rule</h2>
+      <p>Two shapes become one. Alike pairs make a square; a mixed pair makes a circle:</p>
+      <blockquote>
+        <code>Square + Square = Square</code><br>
+        <code>Circle + Circle = Square</code><br>
+        <code>Square + Circle = Circle</code>
+      </blockquote>
+      <p>The second shape always disappears, so every move leaves one shape fewer.</p>
+
+      <h2>Count the circles</h2>
+      <p>Watch the number of circles. Merging two circles removes both and adds a square: two circles fewer. Merging two squares adds no circle. Merging a circle with a square keeps exactly one circle. So the number of circles changes by 0 or by 2, and its <a class="wiki-term" data-wiki="Parity_(mathematics)" href="https://en.wikipedia.org/wiki/Parity_(mathematics)" target="_blank" rel="noopener">parity</a> never changes.</p>
+      <p>When one shape is left it is a circle exactly when the row started with an odd number of circles, and a square otherwise.</p>
+
+      <h2>The winner is settled at the start</h2>
+      <p>That parity is an <a class="wiki-term" data-wiki="Invariant_(mathematics)" href="https://en.wikipedia.org/wiki/Invariant_(mathematics)" target="_blank" rel="noopener">invariant</a>: no click, yours or the computer's, can change it. An odd number of circles leaves a circle and you win; an even number leaves a square and the computer wins. The applet's message says &ldquo;I won!&rdquo; when the computer wins, because &ldquo;I&rdquo; is the applet.</p>
+
+      <h2>Why the computer's move cannot matter</h2>
+      <p>If a square counts as 0 and a circle as 1, the merge rule is just addition mod 2: <code>0 + 0 = 0</code>, <code>1 + 1 = 0</code>, <code>0 + 1 = 1</code>. Addition is commutative and associative, so the final value is the sum of the starting values, however the pairs are chosen. Every shape starts as 0 or 1 with equal chance, which makes the game a fair coin toss that the players only watch.</p>
+
+      <p class="tip">Try a row with an odd number of circles and click anything: a circle is always left, and you win.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="ot-core.js"></script>
+<script src="ot.js"></script>
+</body>
+</html>
