@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reversed Walk &mdash; coolmaths</title>
+<meta name="description" content="Send a random walk from A and watch a red walk replay the same steps backwards from B. Why is the red one just as random as the blue one?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/reversed-walk/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Reversed Walk">
+<meta property="og:description" content="Send a random walk from A and watch a red walk replay the same steps backwards from B. Why is the red one just as random as the blue one?">
+<meta property="og:url" content="https://coolmaths.ai/reversed-walk/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 30rem;
+    padding: 1rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .grid { fill: none; stroke: var(--border); stroke-width: 1; }
+  #board .axis { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  #board .walk { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  #board .walk-forward { stroke: var(--accent); stroke-width: 3; }
+  #board .walk-back { stroke: var(--bad); stroke-width: 1.6; }
+  #board .walk-dots { fill: var(--bad); stroke: none; }
+  #board .pt-label { fill: var(--text); font-size: 0.85rem; font-weight: 600; pointer-events: none; }
+  #board .geom-handle { stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .handle-origin { fill: var(--text); }
+  #board .handle-scale { fill: var(--muted); }
+  #board .handle-end { fill: var(--accent); }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { align-items: center; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.5rem; }
+  #namesBox { width: 1.25rem; height: 1.25rem; accent-color: var(--accent); }
+</style>
+</head>
+<body data-game="reversed-walk" data-kind="demo">
+<main id="main">
+  <h1>Reversed Walk</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#probability">Probability</a><a class="tag" href="../index.html#parity">Parity</a><a class="tag" href="../index.html#coordinates">Coordinates</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Two walks run between A and B: a blue one, and a red one that takes the same steps in the opposite order.<br>
+    <strong>How to play:</strong> Drag the dots (or focus one and use the arrow keys) to move the grid or the ends of the walk, then press One walk.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 250" role="group"
+         aria-label="A grid with draggable points O, X, Y, A and B, and two walks between A and B"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="oneBtn" type="button" class="primary" aria-label="Send one random walk from A and undo it from B">One walk</button>
+    <label><input id="namesBox" type="checkbox" aria-label="Show the names of the points"> Show names</label>
+    <button id="resetBtn" type="button" aria-label="Put the grid and the points back where they started">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Two walks run between the same two grid points: a blue one drawn from A, and a red one built from B by undoing the blue steps. Read from A, the red one takes the blue one's steps in the opposite order &mdash; and that is the surprise: a random walk looks just as random when you play it backwards.</p>
+
+      <h2>A walk that must arrive</h2>
+      <p>Each step goes one square right and one square up or down. While the walk is far from B's row a fair coin decides the up or down; when it gets close the step is forced toward the row, so the walk lands on it exactly. The applet counts <code>N = B.x - A.x</code> steps and has to change the height by <code>B.y - A.y</code>. After N steps the height has changed by an amount with the same <a class="wiki-term" data-wiki="Parity_(mathematics)" href="https://en.wikipedia.org/wiki/Parity_(mathematics)" target="_blank" rel="noopener">parity</a> as N, so when the two disagree - and the goal row is within reach - the applet drops one step: the walk can still arrive, but it then ends one square short of B.</p>
+
+      <h2>Backwards is still random</h2>
+      <p>A <a class="wiki-term" data-wiki="Random_walk" href="https://en.wikipedia.org/wiki/Random_walk" target="_blank" rel="noopener">random walk</a> here is just a list of <a class="wiki-term" data-wiki="Fair_coin" href="https://en.wikipedia.org/wiki/Fair_coin" target="_blank" rel="noopener">fair coin</a> tosses: up for heads, down for tails. The red walk takes the blue walk's list in the opposite order. Reversing a list of independent fair tosses gives another list of independent fair tosses, so the red walk is exactly as likely as the blue one.</p>
+
+      <h2>Why the red path is the blue one turned around</h2>
+      <p>The blue walk is at <code>(A.x + k, y<sub>k</sub>)</code> after k steps. The red walk is built from B by undoing the steps one at a time, <code>(first.x - 1, first.y - step)</code>, so its k-th point is <code>(A.x + k, A.y + B.y - y<sub>N-k</sub>)</code> when no step was dropped: the blue path rotated half a turn about the midpoint of A and B. A half turn keeps a +1 or -1 step a +1 or -1 step, so the red walk is a random walk too. The logic test checks this for every A and B on the 20 by 10 grid, three seeds each, against a second transcription of the applet's own methods.</p>
+
+      <h2>The limit that stayed</h2>
+      <p>If B's row is further from A's row than the number of steps, no walk can arrive, and the applet does not lengthen the walk: the blue path stops short of B's row. That is the applet's own limit, kept as it is.</p>
+
+      <p class="tip">Put A and B on the same row and press One walk a few times: the blue and red paths are mirror images. Then move B one row up and watch the walk come out one step shorter.</p>
+
+      <p>The applet's own page on cut-the-knot.org is gone. Its address, <code>Curriculum/Combinatorics/ReversedWalk</code>, now answers 404, and the Wayback Machine holds only a 2024 copy of that 404 page (its 2021 record points at the same copy), so the page's text could not be read. The claims above are the applet's own behaviour, checked against its bytecode in the logic test.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="reversed-walk-core.js"></script>
+<script src="reversed-walk.js"></script>
+</body>
+</html>
