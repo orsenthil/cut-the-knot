@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Medial Parallel &mdash; coolmaths</title>
+<meta name="description" content="Start at a point on one side of a triangle and draw six parallels to its sides, round and round. Where does the sixth one end, and what happens when you start at the midpoint?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/medial-parallel/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Medial Parallel">
+<meta property="og:description" content="Start at a point on one side of a triangle and draw six parallels to its sides, round and round. Where does the sixth one end, and what happens when you start at the midpoint?">
+<meta property="og:url" content="https://coolmaths.ai/medial-parallel/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 32rem;
+    padding: 0.75rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .tri { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+  #board .medial { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 4; stroke-linejoin: round; }
+  #board .median { fill: none; stroke: var(--good); stroke-width: 1.8; stroke-dasharray: 2 4; }
+  #board .step { fill: none; stroke: var(--bad); stroke-width: 2.4; stroke-linecap: round; }
+  #board .q-dot { fill: var(--bad); stroke: var(--stage); stroke-width: 1.2; }
+  #board .centroid-dot { fill: var(--good); stroke: var(--stage); stroke-width: 1.2; }
+  #board .glabel {
+    fill: var(--text); font-family: var(--font); font-size: 0.95rem;
+    font-weight: 600; pointer-events: none;
+  }
+  #board .p-label { fill: var(--bad); }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle.point-handle { fill: var(--highlight); stroke: var(--bad); stroke-width: 2.5; }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { flex-wrap: wrap; gap: 0.5rem; }
+</style>
+</head>
+<body data-game="medial-parallel" data-kind="demo">
+<main id="main">
+  <h1>Medial Parallel</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Pull a triangle about and watch a red path of six lines always find its way back to where it started.<br>
+    <strong>How to play:</strong> Drag a corner, or drag the round dot P along the bottom side. You can also focus a dot and use the arrow keys.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 250" role="group"
+         aria-label="A triangle ABC with a point P on side AB and a red path of six lines, each parallel to a side, that ends back at P"></svg>
+  </div>
+
+  <div class="controls">
+    <button id="newBtn" type="button" class="primary" aria-label="Put the triangle and P back where they started">Reset</button>
+    <button id="medialBtn" type="button" aria-pressed="false" aria-label="Show or hide the medial triangle">Show medial triangle</button>
+    <button id="mediansBtn" type="button" aria-pressed="false" aria-label="Show or hide the three medians">Show medians</button>
+    <button id="checkBtn" type="button" aria-label="Check that the sixth line ends on P">Does it close?</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Start at P on side AB. Draw the parallel to BC until it meets CA, then the parallel to AB from there until it meets BC, then the parallel to CA until it meets AB, and go round again in the same order: BC, AB, CA, BC, AB, CA. Six lines later you are back at P, however you pull the triangle and wherever P sits. The applet draws exactly this, plus the <a class="wiki-term" data-wiki="Medial_triangle" href="https://en.wikipedia.org/wiki/Medial_triangle" target="_blank" rel="noopener">medial triangle</a> and the <a class="wiki-term" data-wiki="Median_(geometry)" href="https://en.wikipedia.org/wiki/Median_(geometry)" target="_blank" rel="noopener">medians</a> as options. I could not find the applet's own cut-the-knot page, so what follows is what the construction itself says; the logic test checks each statement on thousands of triangles.</p>
+
+      <h2>Why it closes</h2>
+      <p>Give P the fraction <code>t</code> of the way along AB from B. A line parallel to BC cuts the other two sides in the same ratio (<a class="wiki-term" data-wiki="Intercept_theorem" href="https://en.wikipedia.org/wiki/Intercept_theorem" target="_blank" rel="noopener">the intercept theorem</a>), so each parallel carries the fraction along to the next side, but measured from the other end. After three lines you land on AB again at the fraction <code>1 &minus; t</code>, at the mirror image of P in the midpoint of AB. Three more lines mirror it back to <code>t</code>: that is P. The test confirms that the sixth point is P to rounding error, including when P is at a corner of the triangle.</p>
+
+      <h2>The hexagon</h2>
+      <p>The six lines form a hexagon whose opposite sides are parallel: the first and fourth are both parallel to BC, the second and fifth to AB, the third and sixth to CA. Its vertices sit in pairs, one pair on each side of the triangle, each pair symmetric about that side's midpoint. So their average is the same as the average of the three midpoints, which is the <a class="wiki-term" data-wiki="Centroid" href="https://en.wikipedia.org/wiki/Centroid" target="_blank" rel="noopener">centroid</a> of ABC: the point where the three medians meet. Show the medians to see the green dot, which does not move however you move P.</p>
+
+      <h2>When P is the midpoint</h2>
+      <p>At the midpoint of AB the mirror image of P is P itself, so the six lines collapse. The first parallel to BC through the midpoint of AB reaches the midpoint of CA, the next reaches the midpoint of BC, and the path runs round the medial triangle twice. That is why the applet offers the medial triangle: it is the one case where the hexagon becomes a triangle, and each of its sides is parallel to a side of ABC and half as long.</p>
+      <p>When two sides of the triangle are nearly parallel, as in a flattened triangle, the applet's own intersection formula gives up (it answers NaN when its determinant is below 1), so this page says so and hides the path rather than draw nonsense.</p>
+
+      <p class="tip">Show the medial triangle and slide P slowly towards the middle of AB. Watch the hexagon shrink onto the blue triangle.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="medial-parallel-core.js"></script>
+<script src="medial-parallel.js"></script>
+</body>
+</html>
