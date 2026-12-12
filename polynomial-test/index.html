@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Graph of a Polynomial &mdash; coolmaths</title>
+<meta name="description" content="Change a polynomial's coefficients, its degree and the window, and watch the curve bend: where does it cross the axis, and why must an odd degree cross at least once?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/polynomial-test/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Graph of a Polynomial">
+<meta property="og:description" content="Change a polynomial's coefficients, its degree and the window, and watch the curve bend: where does it cross the axis, and why must an odd degree cross at least once?">
+<meta property="og:url" content="https://coolmaths.ai/polynomial-test/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 36rem; padding: 0.8rem; }
+  #board { display: block; width: 100%; height: auto; }
+  #board .axis { stroke: var(--border-strong); stroke-width: 1.5; }
+  #board .curve-line { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  #formula { margin: 0.8rem 0 0.2rem; font-size: 1.1rem; font-weight: 700; line-height: 2.4; overflow-wrap: anywhere; }
+  #formula .x { font-style: italic; }
+  #formula sup { font-size: 0.7em; }
+  .num {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0 0.5rem;
+    font: inherit;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 0.5rem;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+  }
+  .num:hover { border-color: var(--accent); }
+  .num:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .frame-numbers { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; align-items: center; margin-top: 0.4rem; font-size: 0.95rem; }
+  .frame-numbers span { display: inline-flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+  .controls { align-items: center; flex-wrap: wrap; }
+  .degree-control { display: inline-flex; align-items: center; gap: 0.45rem; }
+</style>
+</head>
+<body data-game="polynomial-test" data-kind="demo">
+<main id="main">
+  <h1>Graph of a Polynomial</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#algebra">Algebra</a><a class="tag" href="../index.html#curves">Curves</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Change the numbers and watch the curve move: this is a picture to play with, with nothing to win.<br>
+    <strong>How to play:</strong> Click the right half of a number to make it bigger, or the left half to make it smaller. Drag a number to change it faster, or use the arrow keys.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 600 380" role="group"
+         aria-label="The graph of a polynomial over a window with adjustable bounds"></svg>
+    <div id="formula" role="group" aria-label="The polynomial, one button per coefficient"></div>
+    <div class="frame-numbers">
+      <span>x from <button class="num" id="minX" type="button">-15</button> to <button class="num" id="maxX" type="button">15</button></span>
+      <span>y from <button class="num" id="minY" type="button">-10</button> to <button class="num" id="maxY" type="button">10</button></span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <span class="degree-control">degree <button class="num" id="degree" type="button">3</button></span>
+    <button id="resetView" type="button">Reset view</button>
+    <button id="newBtn" type="button" class="primary">New polynomial</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The curve is the graph of <code>P(x) = c₀ + c₁x + c₂x² + … + c<sub>d</sub>x<sup>d</sup></code>. Every number in the picture can be changed: the coefficients, the degree <code>d</code>, and the four bounds of the window. The page's own rule is that a click to the right of a number's middle line raises it and a click to the left lowers it, and the test checks that rule at the middle line and on both sides, for every pixel of a number's box.</p>
+
+      <h2>The degree decides the ends</h2>
+      <p>Far from zero the leading term wins: <code>P(x) ≈ c<sub>d</sub>x<sup>d</sup></code>. When <code>d</code> is odd the two ends of the curve go opposite ways, so it must cross the horizontal axis somewhere: that is the <a class="wiki-term" data-wiki="Intermediate_value_theorem" href="https://en.wikipedia.org/wiki/Intermediate_value_theorem" target="_blank" rel="noopener">intermediate value theorem</a>. When <code>d</code> is even both ends go the same way, up when <code>c<sub>d</sub> &gt; 0</code>, and the curve may never cross at all: <code>x² + 1</code> stays above the axis. Change the degree and the sign of the leading coefficient and watch which of these happens.</p>
+
+      <h2>Each coefficient has a job</h2>
+      <p><code>c₀</code> is the height where the curve meets the vertical axis, since <code>P(0) = c₀</code>. The leading coefficient <code>c<sub>d</sub></code> stretches the graph vertically and its sign flips it over. The middle coefficients bend it near zero. The applet evaluates <code>P</code> with <a class="wiki-term" data-wiki="Horner%27s_method" href="https://en.wikipedia.org/wiki/Horner%27s_method" target="_blank" rel="noopener">Horner's method</a>: start with <code>v = c<sub>d</sub></code>, then repeat <code>v = v·x + c<sub>d−1</sub></code> down to <code>c₀</code>. That is <code>d</code> multiplications instead of all the powers. The test compared it with the plain power sum for every coefficient list from −5 to 5 up to degree 4, and from degree 5 to 10 for every list whose coefficients are −5, 0 or 5 (all <code>3¹¹</code> of them at degree 10).</p>
+
+      <h2>Crossings are roots</h2>
+      <p>A place where the curve crosses the axis is a root, <code>P(x) = 0</code>. A <a class="wiki-term" data-wiki="Polynomial" href="https://en.wikipedia.org/wiki/Polynomial" target="_blank" rel="noopener">polynomial</a> of degree <code>d</code> has at most <code>d</code> roots counted with multiplicity, and at a root of even multiplicity the curve touches the axis and turns back instead of crossing. The picture is sampled every 4 pixels and the points are joined; a segment whose end is more than 30000 pixels from the axis is dropped, which is why a steep curve can break into pieces. Making a lower bound larger than an upper one flips the picture, and making them equal leaves nothing to draw: the test checks both.</p>
+
+      <p class="tip">Set the degree to 2, make the leading coefficient positive, and raise <code>c₀</code>: at some height the curve stops crossing the axis. Can you predict that height before you get there?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Calculus/PolynomialGraph.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="polynomial-test-core.js"></script>
+<script src="polynomial-test.js"></script>
+</body>
+</html>
