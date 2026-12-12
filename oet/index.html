@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Even, Odd, Total &mdash; coolmaths</title>
+<meta name="description" content="Count a number's even digits, its odd digits and all of them, write the three counts side by side, and do it again. In base ten every start lands on 123 — why?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/oet/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Even, Odd, Total">
+<meta property="og:description" content="Count a number's even digits, its odd digits and all of them, write the three counts side by side, and do it again. In base ten every start lands on 123 — why?">
+<meta property="og:url" content="https://coolmaths.ai/oet/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+    width: 100%;
+    max-width: 36rem;
+    padding: 1rem;
+  }
+
+  #digits {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.3rem;
+    width: 100%;
+  }
+
+  .digit {
+    min-width: 2.5rem;
+    min-height: 2.75rem;
+    padding: 0.2rem 0.35rem;
+    font: inherit;
+    font-size: 1.15rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: var(--text);
+    background: var(--stage);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    cursor: ns-resize;
+    touch-action: none;
+    user-select: none;
+  }
+  .digit:hover { border-color: var(--accent); }
+  .digit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  #sequence {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-height: 15rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .step {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.3rem 0.55rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+  }
+  .step .num {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    overflow-wrap: anywhere;
+  }
+  .step .why { color: var(--muted); font-size: 0.85rem; }
+  .step.cycle { border-color: var(--accent); }
+  .step.cycle .num { color: var(--accent); }
+  .step.repeat { background: var(--highlight); }
+
+  .controls label { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .controls input[type="number"] { width: 4.5em; }
+</style>
+</head>
+<body data-game="oet" data-kind="demo">
+<main id="main">
+  <h1>Even, Odd, Total</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#parity">Parity</a><a class="tag" href="../index.html#sequences">Sequences</a><a class="tag" href="../index.html#place-value">Place Value</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>What it shows:</strong> a number turns into three numbers: how many of its digits are even, how many are odd, and how many there are in all.<br>
+    <strong>How to play:</strong> press a digit to raise or lower it, or change the base or the number of digits, and watch where the numbers end up.
+  </div>
+
+  <div id="stage" class="stage">
+    <div id="digits" role="group" aria-label="The starting number: one button per digit"></div>
+    <ol id="sequence" aria-label="The numbers, step by step"></ol>
+  </div>
+
+  <div class="controls">
+    <label>Base
+      <input type="number" id="baseInput" min="2" max="36" step="1" value="10">
+    </label>
+    <label>Digits
+      <input type="number" id="lengthInput" min="1" max="40" step="1" value="10">
+    </label>
+    <label>
+      <input type="checkbox" id="autoInput"> Autonomous digits
+    </label>
+    <button id="newBtn" type="button" class="primary">New number</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>
+        OET takes a number and writes down three counts side by side:
+        <code>E</code>, how many of its digits are even; <code>O</code>, how many are odd;
+        and <code>E+O</code>, how many digits there are. Then it does the same to what it wrote,
+        and again, until a number comes back. The applet is Alexander Bogomolny's
+        <a href="https://www.cut-the-knot.org/ctk/March2001.shtml" target="_blank" rel="noopener">OET</a>,
+        from his column "The Drills To Play".
+      </p>
+
+      <h2>One step, and a number that stands still</h2>
+      <p>
+        In base ten, 123 has one even digit (2), two odd digits (1 and 3) and three digits in all,
+        so one step writes 1, 2, 3: it gives 123 back. A number that maps to itself is a
+        <a class="wiki-term" data-wiki="Fixed_point_(mathematics)" href="https://en.wikipedia.org/wiki/Fixed_point_(mathematics)" target="_blank" rel="noopener">fixed point</a>.
+        The same works in any base that has the digits 1, 2 and 3, that is base 4 or more.
+      </p>
+
+      <h2>Why every base-ten start reaches 123</h2>
+      <p>
+        The next number depends only on <code>E</code> and <code>O</code>, never on the order of
+        the digits &mdash; only on how many digits there are and how many of them are odd. So a
+        4-digit number can only become one of five strings: 044, 134, 224, 314 or 404, exactly
+        the five the page lists. With 5 digits the result still has 3 digits; the first length
+        that can give a 4-digit result is 10, and 6-digit results first appear at 20. All of
+        this is checked by trying every split into even and odd digits, up to 40 digits.
+      </p>
+      <p>
+        For an ordinary number with more than 3 digits, the result is smaller than the number,
+        so the run cannot go on without repeating; and the only 3-digit strings it can reach
+        are 033, 123, 213 and 303, each of which becomes 123. One correction: the applet works
+        on strings of digits, where a leading zero counts as an even digit. The page's
+        "f(n) &lt; n" is about ordinary numbers; for strings it fails, for example
+        <code>0000 → 404</code>.
+      </p>
+
+      <h2>Other bases: what the page says, and what is true</h2>
+      <p>
+        In every <a class="wiki-term" data-wiki="Radix" href="https://en.wikipedia.org/wiki/Radix" target="_blank" rel="noopener">base</a>
+        from 5 to 36, every starting number settles on 123, as the page says (it excepts
+        bases 2, 3 and 4). The test tried every starting length the applet allows, 1 to 40,
+        and every split into even and odd digits.
+      </p>
+      <p>
+        The page's claims about the small bases are incomplete, though:
+      </p>
+      <ul>
+        <li>In base 4 the page found two terminating points, 1310 and 11011. There is a third: 123 (one even digit, two odd, three in all).</li>
+        <li>In base 3 the page says there is only 10212. There are three: 10212, 2211 (two even, two odd, 11 in base 3 is four) and 11112 (one even, four odd, 12 is five).</li>
+        <li>In base 2 the page lists the two fixed points, 1110111 and 111101001, and a 2-cycle: 1001101010 goes to 1011011010 and back. That is exactly what the test finds.</li>
+      </ul>
+
+      <h2>Why it always ends in a loop</h2>
+      <p>
+        There are only finitely many strings of a given length, and after one step the string
+        is short: its length is at most about three times the digits of the longest count.
+        So the run must eventually meet a string it has seen before, and from there it repeats
+        &mdash; a <a class="wiki-term" data-wiki="Periodic_point" href="https://en.wikipedia.org/wiki/Periodic_point" target="_blank" rel="noopener">cycle</a>
+        (a fixed point is a cycle of length one). Which cycle it is depends on the base: in base
+        ten there is only 123, while base 2 has two fixed points and one 2-cycle. The applet's
+        page notes that this is the same phenomenon Michael Ecker called a
+        <a class="wiki-term" data-wiki="Black_hole_(mathematics)" href="https://en.wikipedia.org/wiki/Black_hole_(mathematics)" target="_blank" rel="noopener">mathemagical black hole</a>.
+      </p>
+
+      <p class="tip">Try base 3 with five digits: can you start somewhere that ends at 2211 instead of 10212?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/ctk/March2001.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="oet-core.js"></script>
+<script src="oet.js"></script>
+</body>
+</html>
