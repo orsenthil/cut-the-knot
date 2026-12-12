@@ -2059,6 +2059,23 @@ const GAMES = {
   "lucky-sieve": async (page) => {
     await page.click("#stepBtn");
   },
+  "mandel-orbit": async (page) => {
+    await page.locator("#pic").focus();
+    await page.keyboard.press("Enter");
+  },
+  "medial-orthocenter": (page) => dragFirstHandle(page),
+  "medial-parallel": (page) => dragFirstHandle(page),
+  "memory-wheel": async (page) => {
+    await page.click("#nextBtn");
+  },
+  "morley-hypo": (page) => dragFirstHandle(page),
+  muller: async (page) => {
+    await page.locator("#sliders input").first().focus();
+    await page.keyboard.press("ArrowRight");
+  },
+  "nap-from-prop": (page) => dragFirstHandle(page),
+  "nap-from-prop-1": (page) => dragFirstHandle(page),
+  "nap-gen": (page) => dragFirstHandle(page),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */

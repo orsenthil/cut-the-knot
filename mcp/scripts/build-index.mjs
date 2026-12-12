@@ -1357,6 +1357,15 @@ const CORE_GLOBALS = {
   "limacon/limacon-core.js": ["LimaconCore"],
   "linear-func/linear-func-core.js": ["LinearFuncCore"],
   "lucky-sieve/lucky-sieve-core.js": ["LuckySieveCore"],
+  "mandel-orbit/mandel-orbit-core.js": ["MandelOrbitCore"],
+  "medial-orthocenter/medial-orthocenter-core.js": ["MedialOrthocenterCore"],
+  "medial-parallel/medial-parallel-core.js": ["MedialParallelCore"],
+  "memory-wheel/memory-wheel-core.js": ["MemoryWheelCore"],
+  "morley-hypo/morley-hypo-core.js": ["MorleyHypoCore"],
+  "muller/muller-core.js": ["MullerCore"],
+  "nap-from-prop/nap-from-prop-core.js": ["NapFromPropCore"],
+  "nap-from-prop-1/nap-from-prop-1-core.js": ["NapFromProp1Core"],
+  "nap-gen/nap-gen-core.js": ["NapGenCore"],
 };
 
 const games = [];
