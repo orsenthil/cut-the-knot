@@ -2099,6 +2099,19 @@ const GAMES = {
   poncelet: (page) => dragFirstHandle(page),
   propeller: (page) => dragFirstHandle(page),
   "propeller-2": (page) => dragFirstHandle(page),
+  "punch-line": (page) => page.click("#revealBtn"),
+  "pyth-361": (page) => dragFirstHandle(page),
+  "pyth-72-pww": (page) => dragFirstHandle(page),
+  "pyth-trip": (page) => dragFirstHandle(page),
+  "quadri-h": (page) => page.click("#resetBtn"),
+  represent: (page) => page.click("#nUp"),
+  "reversed-walk": (page) => dragFirstHandle(page),
+  "r-polynomial-test": async (page) => {
+    const box = await page.locator("#nBtn").boundingBox();
+    await page.mouse.click(box.x + box.width * 0.8, box.y + box.height / 2);
+  },
+  "scrub-tile": (page) => page.locator("#tray button").first().click(),
+  "sealed-bids-applet": (page) => page.click("#playersUp"),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */

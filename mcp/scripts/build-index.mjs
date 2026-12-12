@@ -1386,6 +1386,16 @@ const CORE_GLOBALS = {
   "poncelet/poncelet-core.js": ["PonceletCore"],
   "propeller/propeller-core.js": ["PropellerCore"],
   "propeller-2/propeller-2-core.js": ["Propeller2Core"],
+  "punch-line/punch-line-core.js": ["PunchLineCore"],
+  "pyth-361/pyth-361-core.js": ["Pyth361Core"],
+  "pyth-72-pww/pyth-72-pww-core.js": ["Pyth72PwwCore"],
+  "pyth-trip/pyth-trip-core.js": ["PythTripCore"],
+  "quadri-h/quadri-h-core.js": ["QuadriHCore"],
+  "represent/represent-core.js": ["RepresentCore"],
+  "reversed-walk/reversed-walk-core.js": ["ReversedWalkCore"],
+  "r-polynomial-test/r-polynomial-test-core.js": ["RPolynomialTestCore"],
+  "scrub-tile/scrub-tile-core.js": ["ScrubTileCore"],
+  "sealed-bids-applet/sealed-bids-applet-core.js": ["SealedBidsAppletCore"],
 };
 
 const games = [];
