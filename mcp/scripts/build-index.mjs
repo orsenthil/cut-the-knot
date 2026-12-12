@@ -1366,6 +1366,16 @@ const CORE_GLOBALS = {
   "nap-from-prop/nap-from-prop-core.js": ["NapFromPropCore"],
   "nap-from-prop-1/nap-from-prop-1-core.js": ["NapFromProp1Core"],
   "nap-gen/nap-gen-core.js": ["NapGenCore"],
+  "morley-conc/morley-conc-core.js": ["MorleyConcCore"],
+  "simpson-parrondo/simpson-parrondo-core.js": ["SimpsonParrondoCore"],
+  "make-up-identity/make-up-identity-core.js": ["MakeUpIdentityCore"],
+  "n-bottle-coloring/n-bottle-coloring-core.js": ["NBottleColoringCore"],
+  "n-gon-iterations/n-gon-iterations-core.js": ["NGonIterationsCore"],
+  "odd-sum/odd-sum-core.js": ["OddSumCore"],
+  "oet/oet-core.js": ["OetCore"],
+  "orthic-hex/orthic-hex-core.js": ["OrthicHexCore"],
+  "ortho-slant/ortho-slant-core.js": ["OrthoSlantCore"],
+  "ot/ot-core.js": ["OtCore"],
 };
 
 const games = [];

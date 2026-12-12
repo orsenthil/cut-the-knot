@@ -2076,6 +2076,16 @@ const GAMES = {
   "nap-from-prop": (page) => dragFirstHandle(page),
   "nap-from-prop-1": (page) => dragFirstHandle(page),
   "nap-gen": (page) => dragFirstHandle(page),
+  "morley-conc": (page) => dragFirstHandle(page),
+  "simpson-parrondo": (page) => dragFirstHandle(page),
+  "make-up-identity": (page) => page.locator('.gap[data-row="0"][data-index="0"]').click(),
+  "n-bottle-coloring": (page) => dragFirstHandle(page),
+  "n-gon-iterations": (page) => dragFirstHandle(page),
+  "odd-sum": (page) => page.click("#newBtn"),
+  oet: (page) => page.locator("#digits .digit").first().click({ position: { x: 8, y: 6 } }),
+  "orthic-hex": (page) => dragFirstHandle(page),
+  "ortho-slant": (page) => dragFirstHandle(page),
+  ot: (page) => page.locator(".shape:not(.gone)").first().click(),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */
