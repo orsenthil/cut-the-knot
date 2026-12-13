@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two Line Pencils &mdash; coolmaths</title>
+<meta name="description" content="Two pencils of lines turn around two points, and a matching pair lights up where it crosses. Do the bright crossings trace a circle or a hyperbola?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/two-line-pencils/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Two Line Pencils">
+<meta property="og:description" content="Two pencils of lines turn around two points, and a matching pair lights up where it crosses. Do the bright crossings trace a circle or a hyperbola?">
+<meta property="og:url" content="https://coolmaths.ai/two-line-pencils/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 38rem;
+    padding: 1rem;
+  }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .pencil { stroke-linecap: round; }
+  #board .pencil-left { stroke: var(--accent); stroke-width: 1.2; opacity: 0.5; }
+  #board .pencil-right { stroke: var(--muted); stroke-width: 1.2; opacity: 0.8; }
+  #board .cross-dot { fill: var(--good); }
+  #board .focus-dot { fill: var(--accent); }
+  #board .focus-label {
+    fill: var(--text); font-family: var(--font); font-size: 17px;
+    font-weight: 600; pointer-events: none;
+  }
+  #board .geom-handle {
+    fill: var(--accent); fill-opacity: 0.08;
+    stroke: var(--accent); stroke-width: 2; cursor: grab;
+  }
+  #board .geom-handle:active { cursor: grabbing; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 4; fill-opacity: 0.2; }
+
+  .controls { flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+  .controls .choice {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;
+    margin: 0; padding: 0; border: 0;
+  }
+  .controls .choice legend { padding: 0; margin-right: 0.25rem; color: var(--muted); }
+  .controls .choice label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .controls .slider {
+    display: flex; flex: 1 1 12rem; align-items: center; gap: 0.5rem;
+    min-width: 0; max-width: 20rem;
+  }
+  .controls .slider input[type="range"] { flex: 1 1 6rem; min-width: 0; min-height: 1.6rem; accent-color: var(--accent); }
+  .controls .slider output { min-width: 3ch; font-variant-numeric: tabular-nums; text-align: right; }
+  .controls input[type="radio"] { width: 1.2rem; height: 1.2rem; accent-color: var(--accent); }
+</style>
+</head>
+<body data-game="two-line-pencils" data-kind="demo">
+<main id="main">
+  <h1>Two Line Pencils</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#curves">Curves</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>What it shows:</strong> Two pencils of lines turn around two points, and the crossing of each matching pair lights up. Do the crossings trace a circle or a hyperbola?<br>
+    <strong>How to play:</strong> Pick Circle or Hyperbola, slide the number of lines or the shift, or drag the two points. Every control also works from the keyboard.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 600 550" role="group"
+         aria-label="Two pencils of lines through two points, with the crossing of every matching pair highlighted"></svg>
+  </div>
+
+  <div class="controls">
+    <fieldset class="choice">
+      <legend>Matching curve</legend>
+      <label><input type="radio" name="mode" value="circle" checked> Circle</label>
+      <label><input type="radio" name="mode" value="hyperbola"> Hyperbola</label>
+    </fieldset>
+    <label class="slider" for="nInput"># of lines: <output id="nValue" for="nInput">41</output>
+      <input id="nInput" type="range" min="5" max="200" step="1" value="41">
+    </label>
+    <label class="slider" for="shiftInput">Shift: <output id="shiftValue" for="shiftInput">5</output>
+      <input id="shiftInput" type="range" min="-40" max="60" step="1" value="5">
+    </label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Two points and two families of straight lines, one family through each point: that is a pair of <a class="wiki-term" data-wiki="Pencil_(mathematics)" href="https://en.wikipedia.org/wiki/Pencil_(mathematics)" target="_blank" rel="noopener">pencils</a>. Line <code>i</code> of the first pencil is matched with line <code>i</code> of the second, and the point where a matched pair crosses is highlighted. The highlighted points are never scattered: they all lie on one curve, and the two modes show the two cases.</p>
+
+      <h2>Two pencils, evenly spaced</h2>
+      <p>Each pencil holds <code>N</code> lines, a full turn spread evenly: neighbours differ by <code>360&deg;/N</code>. In Circle mode the second pencil is turned <code>Shift</code> extra steps, so a matched pair always keeps the angle <code>&delta; = Shift &middot; 360&deg;/N</code> between its two lines. In Hyperbola mode the second pencil turns the other way: line <code>i</code> sits at <code>(N + Shift &minus; i) &middot; 360&deg;/N</code>. Matching line by line is a 1-1 correspondence that preserves the <a class="wiki-term" data-wiki="Cross-ratio" href="https://en.wikipedia.org/wiki/Cross-ratio" target="_blank" rel="noopener">cross-ratio</a> of four lines, and the crossings of two such pencils always lie on a <a class="wiki-term" data-wiki="Conic_section" href="https://en.wikipedia.org/wiki/Conic_section" target="_blank" rel="noopener">conic</a> through the two vertices. The applet fixed the two vertices 200 units apart; here they can be dragged, and everything below holds for any distance.</p>
+
+      <h2>&ldquo;Circle&rdquo;: why the crossings are concyclic</h2>
+      <p>In Circle mode the angle between the lines of a matched pair is always <code>&delta;</code>. So in the triangle <code>F&#8321;PF&#8322;</code> the angle at <code>P</code> is <code>&delta;</code> or its supplement <code>&pi; &minus; &delta;</code>, depending on which arc of the curve <code>P</code> is on. A point that sees a fixed segment under a fixed angle lies on a circle through the ends of the segment: this is the <a class="wiki-term" data-wiki="Inscribed_angle" href="https://en.wikipedia.org/wiki/Inscribed_angle" target="_blank" rel="noopener">inscribed angle</a> theorem. The circle has radius <code>c / sin &delta;</code>, where <code>c = F&#8321;F&#8322;/2</code>; when <code>&delta; = 90&deg;</code> it is the circle with <code>F&#8321;F&#8322;</code> as diameter.</p>
+      <p>The original page argues that the base angles of the triangle have a fixed sum, hence the third angle is constant. Measured as ordinary angles the sum takes two values, <code>&delta;</code> and <code>&pi; &minus; &delta;</code>; the fixed quantity is the directed angle. The logic test checks the stronger, honest statement over every setting: all crossings lie on one circle through <code>F&#8321;</code> and <code>F&#8322;</code>, and the angle at each is <code>&delta;</code> or its supplement.</p>
+
+      <h2>&ldquo;Hyperbola&rdquo;: the conic behind the dots</h2>
+      <p>Put <code>F&#8321;</code> at the origin and <code>F&#8322;</code> at <code>(d, 0)</code>, and a crossing at <code>P = (X, Y)</code>. The two line angles satisfy <code>&theta; + &phi; &equiv; C = (N + Shift) &middot; 360&deg;/N</code> (mod 180&deg;). With <code>k = tan C</code>, <code>tan &theta; = Y/X</code> and <code>tan &phi; = Y/(X &minus; d)</code>, so</p>
+      <blockquote><code>tan(&theta;+&phi;) = Y(2X&minus;d) / (X(X&minus;d) &minus; Y&sup2;) = k</code></blockquote>
+      <p>which rearranges to <code>kX&sup2; &minus; 2XY &minus; kY&sup2; &minus; kdX + dY = 0</code>. Multiplying by <code>cos C</code> gives the finite form <code>sin C (X&sup2; &minus; Y&sup2; &minus; dX) &minus; cos C (2XY &minus; dY) = 0</code>. Its quadratic part has <code>B&sup2; &minus; 4AC = 4(cos&sup2;C + sin&sup2;C) = 4 &gt; 0</code>, and a positive discriminant is exactly what makes the curve a <a class="wiki-term" data-wiki="Hyperbola" href="https://en.wikipedia.org/wiki/Hyperbola" target="_blank" rel="noopener">hyperbola</a>. Both vertices satisfy the equation. When <code>2&middot;Shift/N</code> is a whole number, <code>sin C = 0</code> and the hyperbola collapses into the two lines <code>Y = 0</code> and <code>2X = d</code>; the test checks that this happens in exactly those cases and no others.</p>
+      <p>The page embeds the applet with parameters (<code>NumToDraw</code>, <code>Rate1</code>, <code>Rate2</code>) that its code never reads: leftovers from the animated lighthouse applet on the companion page. They change nothing here.</p>
+
+      <p class="tip">Set 40 lines and shift 10: matched lines are perpendicular, so the circle is the one with <code>F&#8321;F&#8322;</code> as its diameter. Then switch to Hyperbola and set the shift to half the number of lines to watch it flatten into two straight lines.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/CircleAndHyperbola.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="two-line-pencils-core.js"></script>
+<script src="two-line-pencils.js"></script>
+</body>
+</html>
