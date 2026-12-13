@@ -1396,6 +1396,15 @@ const CORE_GLOBALS = {
   "r-polynomial-test/r-polynomial-test-core.js": ["RPolynomialTestCore"],
   "scrub-tile/scrub-tile-core.js": ["ScrubTileCore"],
   "sealed-bids-applet/sealed-bids-applet-core.js": ["SealedBidsAppletCore"],
+  "shutrick/shutrick-core.js": ["ShutrickCore"],
+  "simmer/simmer-core.js": ["SimmerCore"],
+  "spline-test/spline-test-core.js": ["SplineTestCore"],
+  "square-applet/square-applet-core.js": ["SquareAppletCore"],
+  "staircase-illusion/staircase-illusion-core.js": ["StaircaseIllusionCore"],
+  "three-circles-and-ceva/three-circles-and-ceva-core.js": ["ThreeCirclesAndCevaCore"],
+  "three-in-one/three-in-one-core.js": ["ThreeInOneCore"],
+  "tri-explorer/tri-explorer-core.js": ["TriExplorerCore"],
+  "tri-iteration/tri-iteration-core.js": ["TriIterationCore"],
 };
 
 const games = [];

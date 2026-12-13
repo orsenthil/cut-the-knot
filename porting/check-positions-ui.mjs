@@ -2112,6 +2112,15 @@ const GAMES = {
   },
   "scrub-tile": (page) => page.locator("#tray button").first().click(),
   "sealed-bids-applet": (page) => page.click("#playersUp"),
+  shutrick: (page) => page.click("#namesBox"),
+  simmer: (page) => page.locator("#nLines").focus().then(() => page.keyboard.press("ArrowRight")),
+  "spline-test": (page) => dragFirstHandle(page),
+  "square-applet": (page) => page.click("#nextBtn"),
+  "staircase-illusion": (page) => page.locator("#cInput").focus().then(() => page.keyboard.press("ArrowRight")),
+  "three-circles-and-ceva": (page) => dragFirstHandle(page),
+  "three-in-one": (page) => dragFirstHandle(page),
+  "tri-explorer": (page) => page.selectOption("#familySelect", "medial"),
+  "tri-iteration": (page) => page.click("#hintBox"),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */
