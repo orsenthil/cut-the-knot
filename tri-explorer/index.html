@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Triangle's Treasures &mdash; coolmaths</title>
+<meta name="description" content="Drag the corners of a triangle and switch on its centres, circles and derived triangles. How many names does one point have?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/tri-explorer/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Triangle's Treasures">
+<meta property="og:description" content="Drag the corners of a triangle and switch on its centres, circles and derived triangles. How many names does one point have?">
+<meta property="og:url" content="https://coolmaths.ai/tri-explorer/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 40rem;
+    padding: 0.5rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  .ref-tri { fill: var(--accent-soft); stroke: var(--ink); stroke-width: 2; }
+  .aux-poly { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 6 4; }
+  .feature-circle { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+  .feature-circle.circum { stroke: var(--accent); }
+  .feature-circle.incircle { stroke: var(--good); stroke-width: 1.8; }
+  .feature-circle.excircle { stroke: var(--bad); }
+  .feature-circle.ninepoint { stroke: var(--highlight); stroke-width: 1.8; }
+  .feature-circle.spieker { stroke: var(--accent); stroke-dasharray: 5 4; }
+  .feature-line { stroke: var(--muted); stroke-width: 1.1; stroke-dasharray: 7 5; }
+  .feature-seg { stroke: var(--accent); stroke-width: 1.4; }
+  .feature-seg.faint { stroke: var(--muted); stroke-dasharray: 4 4; }
+  .feature-seg.dash { stroke: var(--muted); stroke-dasharray: 3 3; }
+  .feature-dot { stroke: var(--stage); stroke-width: 1.5; }
+  .feature-dot.centre { fill: var(--accent); }
+  .feature-dot.foot { fill: var(--muted); }
+  .feature-dot.special { fill: var(--highlight); }
+  .pt-label {
+    fill: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    pointer-events: none;
+  }
+  .pt-label.vertex-label { font-weight: 700; }
+  .geom-handle {
+    fill: var(--accent);
+    stroke: var(--stage);
+    stroke-width: 2.5;
+    cursor: grab;
+  }
+  .geom-handle.pedal-handle { fill: var(--highlight); }
+  .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+  }
+  .controls label { display: inline-flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+  .controls select { max-width: 100%; }
+  .menus {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+    gap: 0.6rem;
+    margin: 0.8rem 0;
+  }
+  .menus fieldset {
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    padding: 0.5rem 0.7rem;
+    min-width: 0;
+  }
+  .menus legend { padding: 0 0.3rem; font-weight: 600; }
+  .menus label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.92rem;
+    padding: 0.1rem 0;
+  }
+  .menus input { flex: none; }
+</style>
+</head>
+<body data-game="tri-explorer" data-kind="demo">
+<main id="main">
+  <h1>Triangle's Treasures</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#triangles">Triangles</a><a class="tag" href="../index.html#circles">Circles</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Move the corners of a triangle and switch on its special points, lines, circles and triangles to see how they fit together.<br>
+    <strong>How to play:</strong> Drag A, B, C or P, or focus a dot and press the arrow keys. Pick a family and tick the elements you want to see.
+  </div>
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 480 400" role="group"
+         aria-label="A triangle ABC with a pedal point P and the triangle-geometry elements switched on"></svg>
+  </div>
+
+  <div class="controls">
+    <label for="familySelect">Measured in
+      <select id="familySelect"></select>
+    </label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div class="menus">
+    <fieldset class="menu" data-menu="Points"><legend>Points</legend></fieldset>
+    <fieldset class="menu" data-menu="Lines"><legend>Lines</legend></fieldset>
+    <fieldset class="menu" data-menu="Circles"><legend>Circles</legend></fieldset>
+    <fieldset class="menu" data-menu="Triangles"><legend>Triangles</legend></fieldset>
+    <fieldset class="menu">
+      <legend>Names</legend>
+      <label><input id="verticesCheck" type="checkbox" checked> Vertices</label>
+      <label><input id="otherPointsCheck" type="checkbox" checked> Other Points</label>
+    </fieldset>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A triangle has far more than three interesting points. Draw its medians and they meet at the centroid; draw the perpendicular bisectors and they meet at the circumcenter; the altitudes meet at the orthocenter, and the angle bisectors at the incenter. Tick them all and you can see these lines concur, however you drag the corners. The explorer goes further: it can measure each element not in <code>ABC</code> but in a triangle made out of <code>ABC</code>, and the same name then means a different point. That is why the page says some elements play a double role.</p>
+
+      <h2>One point, several names</h2>
+      <p>The <a class="wiki-term" data-wiki="Medial_triangle" href="https://en.wikipedia.org/wiki/Medial_triangle" target="_blank" rel="noopener">medial triangle</a> joins the midpoints of the sides. Choose it in the family menu and look at the centres:</p>
+      <ul>
+        <li>its <a class="wiki-term" data-wiki="Orthocenter" href="https://en.wikipedia.org/wiki/Orthocenter" target="_blank" rel="noopener">orthocenter</a> is the <a class="wiki-term" data-wiki="Circumcenter" href="https://en.wikipedia.org/wiki/Circumcenter" target="_blank" rel="noopener">circumcenter</a> of <code>ABC</code>;</li>
+        <li>its circumcenter is the <a class="wiki-term" data-wiki="Nine-point_circle" href="https://en.wikipedia.org/wiki/Nine-point_circle" target="_blank" rel="noopener">nine-point center</a> of <code>ABC</code>;</li>
+        <li>its incenter is the <a class="wiki-term" data-wiki="Spieker_center" href="https://en.wikipedia.org/wiki/Spieker_center" target="_blank" rel="noopener">Spieker center</a>;</li>
+        <li>its centroid is the same centroid. (A homothety from the centroid does all of this at once.)</li>
+      </ul>
+      <p>The logic test drags hundreds of triangles through the same identities and finds them exact to a millionth of a drawing unit, so these are not coincidences of the starting picture.</p>
+
+      <h2>Triangles made from triangles</h2>
+      <p>Three more families are built from <code>ABC</code>:</p>
+      <ul>
+        <li>The <a class="wiki-term" data-wiki="Anticomplementary_triangle" href="https://en.wikipedia.org/wiki/Anticomplementary_triangle" target="_blank" rel="noopener">anticomplementary triangle</a> is the one whose medial triangle is <code>ABC</code>. Its incenter is the <a class="wiki-term" data-wiki="Nagel_point" href="https://en.wikipedia.org/wiki/Nagel_point" target="_blank" rel="noopener">Nagel point</a> of <code>ABC</code>, and its orthocenter is the De Longchamps point.</li>
+        <li>The <a class="wiki-term" data-wiki="Tangential_triangle" href="https://en.wikipedia.org/wiki/Tangential_triangle" target="_blank" rel="noopener">tangential triangle</a> is cut by the tangents to the circumcircle at <code>A</code>, <code>B</code> and <code>C</code>. The circumcircle of <code>ABC</code> is its incircle, so its incenter is again the circumcenter.</li>
+        <li>The <a class="wiki-term" data-wiki="Excentral_triangle" href="https://en.wikipedia.org/wiki/Excentral_triangle" target="_blank" rel="noopener">excentral triangle</a> joins the three excenters. The incenter of <code>ABC</code> is its orthocenter, and <code>ABC</code> is its orthic triangle.</li>
+      </ul>
+      <p>The Gergonne point is the meeting point of the lines from each corner to the touch point of the incircle, and the Nagel point the same with the excircles; tick the Gergonne or Nagel lines to watch them concur.</p>
+
+      <h2>The pedal family</h2>
+      <p>Drag <code>P</code> and drop perpendiculars to the three sides: their feet form the <a class="wiki-term" data-wiki="Pedal_triangle" href="https://en.wikipedia.org/wiki/Pedal_triangle" target="_blank" rel="noopener">pedal triangle</a> of <code>P</code>. Choose Pedal in the family menu and every element is measured in that triangle instead. Three positions are special, and the test checks all three:</p>
+      <ul>
+        <li><code>P</code> at the circumcenter gives the medial triangle;</li>
+        <li><code>P</code> at the orthocenter gives the orthic triangle (the altitude feet);</li>
+        <li><code>P</code> at the incenter gives the touch points of the incircle &mdash; the Gergonne triangle.</li>
+      </ul>
+
+      <h2>Circles that kiss</h2>
+      <p>The nine-point circle passes through the three midpoints, the three altitude feet and the three midpoints of <code>AH</code>, <code>BH</code>, <code>CH</code>; its radius is half the circumradius. It is tangent to the incircle and to all three excircles &mdash; <a class="wiki-term" data-wiki="Feuerbach_point" href="https://en.wikipedia.org/wiki/Feuerbach_point" target="_blank" rel="noopener">Feuerbach's theorem</a>. Tick the Feuerbach point and the 9-point circle, then the incircle: the marked point stays on both circles as you drag. <code>O</code>, <code>G</code>, <code>H</code> and the nine-point center <code>N</code> always lie on one line, the <a class="wiki-term" data-wiki="Euler_line" href="https://en.wikipedia.org/wiki/Euler_line" target="_blank" rel="noopener">Euler line</a>, with <code>HG = 2·GO</code>.</p>
+
+      <h2>About this port</h2>
+      <p>This is the menu-driven explorer from cut-the-knot's Triangle Geometry page, the applet called Tri (its window says "Triangle's Treasures"). It is not any of the other triangle applets that share the Tri name in the archive &mdash; Triangle, Triangles, Triangle Chain, Tricky Quickie and the rest already have their own pages here. The original has 67 switches in four menus; this port keeps 36 of them, the ones whose constructions are fully checked, and the seven family entries of its WRT menu. The applet's Excentral family is filled in but never drawn (a leftover in its code); this port draws it. Everything runs on the same shared SVG geometry helper, with no Java and no plugins.</p>
+
+      <p class="tip">Switch on the circumcircle and the incircle, then choose Tangential: the two circles swap roles. What happens to them when you choose Medial instead?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/TriangleGeometry.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="../assets/geom.js"></script>
+<script src="tri-explorer-core.js"></script>
+<script src="tri-explorer.js"></script>
+</body>
+</html>
