@@ -1405,6 +1405,16 @@ const CORE_GLOBALS = {
   "three-in-one/three-in-one-core.js": ["ThreeInOneCore"],
   "tri-explorer/tri-explorer-core.js": ["TriExplorerCore"],
   "tri-iteration/tri-iteration-core.js": ["TriIterationCore"],
+  "tri-prelim/tri-prelim-core.js": ["TriPrelimCore"],
+  "tri-prelim-2/tri-prelim-2-core.js": ["TriPrelim2Core"],
+  "tucker-circles/tucker-circles-core.js": ["TuckerCirclesCore"],
+  "two-circles/two-circles-core.js": ["TwoCirclesCore"],
+  "two-line-pencils/two-line-pencils-core.js": ["TwoLinePencilsCore"],
+  "two-triangles/two-triangles-core.js": ["TwoTrianglesCore"],
+  "view-p/view-p-core.js": ["ViewPCore"],
+  "view-polyhedra/view-polyhedra-core.js": ["ViewPolyhedraCore"],
+  "wallis-complex/wallis-complex-core.js": ["WallisComplexCore"],
+  "yiu/yiu-core.js": ["YiuCore"],
 };
 
 const games = [];

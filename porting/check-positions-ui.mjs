@@ -2121,6 +2121,16 @@ const GAMES = {
   "three-in-one": (page) => dragFirstHandle(page),
   "tri-explorer": (page) => page.selectOption("#familySelect", "medial"),
   "tri-iteration": (page) => page.click("#hintBox"),
+  "tri-prelim": (page) => dragFirstHandle(page),
+  "tri-prelim-2": (page) => dragFirstHandle(page),
+  "tucker-circles": (page) => dragFirstHandle(page),
+  "two-circles": (page) => dragFirstHandle(page),
+  "two-line-pencils": (page) => page.locator("#nInput").focus().then(() => page.keyboard.press("ArrowRight")),
+  "two-triangles": (page) => dragFirstHandle(page),
+  "view-p": (page) => page.locator("#patchesN").focus().then(() => page.keyboard.press("ArrowRight")),
+  "view-polyhedra": (page) => page.click("#zoomIn"),
+  "wallis-complex": (page) => page.click("#hint"),
+  yiu: (page) => dragFirstHandle(page),
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */
