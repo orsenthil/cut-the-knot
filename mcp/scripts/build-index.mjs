@@ -1415,6 +1415,14 @@ const CORE_GLOBALS = {
   "view-polyhedra/view-polyhedra-core.js": ["ViewPolyhedraCore"],
   "wallis-complex/wallis-complex-core.js": ["WallisComplexCore"],
   "yiu/yiu-core.js": ["YiuCore"],
+  "prime-padlock/prime-padlock-core.js": ["PrimePadlockCore"],
+  "square-and-multiply/square-and-multiply-core.js": ["SquareMultiplyCore"],
+  "totient-clock/totient-clock-core.js": ["TotientClockCore"],
+  "key-forger/key-forger-core.js": ["KeyForgerCore"],
+  "all-greek-rsa/all-greek-rsa-core.js": ["AllGreekRsaCore"],
+  "unforgeable-seal/unforgeable-seal-core.js": ["UnforgeableSealCore"],
+  "prime-witness/prime-witness-core.js": ["PrimeWitnessCore"],
+  "rsa-129-crack/rsa-129-crack-core.js": ["Rsa129CrackCore"],
 };
 
 const games = [];

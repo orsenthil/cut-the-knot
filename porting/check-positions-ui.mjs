@@ -2131,6 +2131,14 @@ const GAMES = {
   "view-polyhedra": (page) => page.click("#zoomIn"),
   "wallis-complex": (page) => page.click("#hint"),
   yiu: (page) => dragFirstHandle(page),
+  "prime-padlock": null,
+  "square-and-multiply": null,
+  "totient-clock": null,
+  "key-forger": null,
+  "all-greek-rsa": null,
+  "unforgeable-seal": null,
+  "prime-witness": null,
+  "rsa-129-crack": null,
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */
