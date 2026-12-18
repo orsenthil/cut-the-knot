@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prime or Impostor? &mdash; coolmaths</title>
+<meta name="description" content="Fermat's quick test catches almost every composite number, except rare Carmichael impostors like 561 that pass for every coprime base. Can you unmask every impostor in the batch using square roots of 1?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/prime-witness/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Prime or Impostor?">
+<meta property="og:description" content="Fermat's quick test catches almost every composite number, except rare Carmichael impostors like 561 that pass for every coprime base. Can you unmask every impostor in the batch using square roots of 1?">
+<meta property="og:url" content="https://coolmaths.ai/prime-witness/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 38rem;
+    padding: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .batch-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .batch-header strong { color: var(--text); }
+
+  .candidates {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(5.2rem, 1fr));
+    gap: 0.45rem;
+  }
+  .cand-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    padding: 0.5rem 0.4rem;
+    min-height: 3.1rem;
+    font-family: var(--mono);
+    font-weight: 650;
+    font-size: 1rem;
+    border-radius: 10px;
+    border: 2px solid var(--border-strong);
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .cand-btn:hover { border-color: var(--accent); }
+  .cand-btn[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .cand-btn.ok { border-color: var(--good); }
+  .cand-btn.err { border-color: var(--bad); }
+  .cand-badge {
+    font-family: var(--font);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .cand-btn.ok .cand-badge { color: var(--good); }
+  .cand-btn.err .cand-badge { color: var(--bad); }
+
+  .inspector {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .inspector-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem 0.8rem;
+  }
+  .cand-num {
+    font-family: var(--mono);
+    font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2rem);
+    font-weight: 750;
+    letter-spacing: -0.02em;
+  }
+  .cand-decomp {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .reveal-box {
+    padding: 0.5rem 0.7rem;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    background: var(--surface);
+    border-left: 4px solid var(--accent);
+  }
+  .reveal-box.ok { border-left-color: var(--good); color: var(--good); }
+  .reveal-box.err { border-left-color: var(--bad); color: var(--bad); }
+
+  .tool-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .tool-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .base-row, .test-row, .verdict-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: center;
+  }
+  .base-btn {
+    min-width: 2.75rem;
+    font-family: var(--mono);
+    font-weight: 600;
+  }
+  .base-btn[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+  }
+  .verdict-row {
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .verdict-row button { flex: 1 1 8.5rem; }
+  .btn-prime { border-color: var(--good); }
+  .btn-composite { border-color: var(--bad); }
+
+  .log-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .log-empty {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+  .log-entry {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 0.55rem 0.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.88rem;
+  }
+  .log-entry.witness { border-color: var(--bad); }
+  .log-entry.pass { border-color: var(--border-strong); }
+  .log-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 0.6rem;
+  }
+  .log-meta {
+    font-family: var(--mono);
+    font-weight: 600;
+  }
+  .log-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.12rem 0.48rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+  .log-entry.pass .log-tag { color: var(--good); }
+  .log-entry.witness .log-tag { color: var(--bad); }
+
+  .chain {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+  }
+  .chain-node {
+    padding: 0.12rem 0.4rem;
+    border-radius: 6px;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  .chain-node.root {
+    background: var(--highlight);
+    border-color: var(--bad);
+    color: var(--text);
+    font-weight: 750;
+  }
+  .chain-node.one {
+    border-color: var(--good);
+  }
+  .chain-arrow { color: var(--muted); }
+  .log-note {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin: 0;
+  }
+  .log-entry.witness .log-note { color: var(--bad); font-weight: 600; }
+
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.5rem;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body data-game="prime-witness" data-kind="game">
+<main id="main">
+  <h1>Prime or Impostor?</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#rsa">RSA Cryptography</a><a class="tag" href="../index.html#number-theory">Number Theory</a><a class="tag" href="../index.html#probability">Probability</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Six odd numbers are up for inspection &mdash; some are genuine primes, some are ordinary composites, and some are sneaky Carmichael impostors. Classify all six with at most one mistake to win.<br>
+    <strong>How to play:</strong> Pick a candidate, run Fermat or Strong witness tests with different bases, then mark it Prime or Composite.
+  </div>
+
+  <div id="stage" class="stage">
+    <div class="batch-header">
+      <span id="batchLabel">Standard batch 1</span>
+      <span id="scoreSummary">Classified: <strong>0 / 6</strong> &middot; Mistakes: <strong>0 / 1</strong></span>
+    </div>
+
+    <div id="candidates" class="candidates" role="group" aria-label="Candidate numbers"></div>
+
+    <div class="inspector" aria-label="Candidate inspector">
+      <div class="inspector-head">
+        <span id="candNum" class="cand-num">n = 97</span>
+        <span id="candDecomp" class="cand-decomp">n &minus; 1 = 2<sup>5</sup> &middot; 3</span>
+      </div>
+
+      <div id="revealBox" class="reveal-box" hidden></div>
+
+      <div class="tool-group">
+        <span class="tool-label">Choose a witness base <code>a</code>:</span>
+        <div id="baseRow" class="base-row" role="group" aria-label="Witness base">
+          <button type="button" class="base-btn" data-base="2" aria-pressed="true">2</button>
+          <button type="button" class="base-btn" data-base="3" aria-pressed="false">3</button>
+          <button type="button" class="base-btn" data-base="5" aria-pressed="false">5</button>
+          <button type="button" class="base-btn" data-base="7" aria-pressed="false">7</button>
+          <button type="button" id="randBaseBtn" class="base-btn" data-base="random" aria-pressed="false">Random coprime</button>
+        </div>
+
+        <div class="test-row">
+          <button type="button" id="fermatBtn">Fermat test (a<sup>n&minus;1</sup> mod n)</button>
+          <button type="button" id="strongBtn" class="primary">Strong test (square-root chain)</button>
+        </div>
+      </div>
+
+      <div class="verdict-row">
+        <button type="button" id="markPrimeBtn" class="btn-prime">Mark Prime</button>
+        <button type="button" id="markCompBtn" class="btn-composite">Mark Composite (Impostor)</button>
+        <button type="button" id="nextBtn" hidden>Next candidate</button>
+      </div>
+
+      <div class="log-wrap">
+        <span class="tool-label">Witness log for this candidate:</span>
+        <div id="log" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <label><input type="radio" name="mode" value="standard" checked> Standard batch</label>
+    <label><input type="radio" name="mode" value="carmichael"> Carmichael challenge</label>
+    <button type="button" id="newBatchBtn">New batch</button>
+    <button type="button" id="resetBtn">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>To build an RSA key, Rivest, Shamir, and Adleman needed two huge primes &mdash; 100 digits or more &mdash; without ever trying to divide by every smaller number. As Martin Gardner explained in his August 1977 column, you do not need to factor a number to prove it is composite: you only need one witness that catches it breaking a law every prime obeys.</p>
+
+      <h2>Fermat's quick sieve</h2>
+      <p>By Fermat's Little Theorem, every prime <code>p</code> satisfies <code>a<sup>p&minus;1</sup> &equiv; 1 (mod p)</code> for every base <code>a</code> not divisible by <code>p</code>. The <a class="wiki-term" data-wiki="Fermat_primality_test" href="https://en.wikipedia.org/wiki/Fermat_primality_test" target="_blank" rel="noopener">Fermat primality test</a> computes <code>a<sup>n&minus;1</sup> mod n</code> by repeated squaring in just a handful of multiplications. If the remainder is anything other than <code>1</code>, then <code>a</code> is a Fermat witness proving <code>n</code> is composite &mdash; even though we never found a factor! One base is not enough, though: <code>341 = 11 &times; 31</code> fools base <code>2</code> because <code>2<sup>340</sup> &equiv; 1 (mod 341)</code>, yet base <code>3</code> gives <code>3<sup>340</sup> &equiv; 56 (mod 341)</code> and catches it at once.</p>
+
+      <h2>Carmichael numbers: the perfect Fermat impostors</h2>
+      <p>Worse than <code>341</code> are the <a class="wiki-term" data-wiki="Carmichael_number" href="https://en.wikipedia.org/wiki/Carmichael_number" target="_blank" rel="noopener">Carmichael numbers</a> &mdash; composite numbers that pass Fermat's test for <em>every</em> base <code>a</code> coprime to <code>n</code>. The smallest is <code>561 = 3 &times; 11 &times; 17</code>, followed by <code>1105 = 5 &times; 13 &times; 17</code> and <code>1729 = 7 &times; 13 &times; 19</code>. By Korselt's criterion, each is square-free and every prime factor <code>p</code> has <code>(p &minus; 1)</code> dividing <code>(n &minus; 1)</code>: for <code>561</code>, <code>2</code>, <code>10</code>, and <code>16</code> all divide <code>560</code>. No matter how many coprime Fermat bases you pick, a Carmichael number will always return <code>1</code>.</p>
+
+      <h2>Unmasking impostors with square roots of 1</h2>
+      <p>The <a class="wiki-term" data-wiki="Miller–Rabin_primality_test" href="https://en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test" target="_blank" rel="noopener">Miller&ndash;Rabin primality test</a> strengthens Fermat using a second law of primes: modulo a prime <code>p</code>, the only square roots of <code>1</code> are <code>+1</code> and <code>&minus;1</code> (that is, <code>p &minus; 1</code>). Write <code>n &minus; 1 = 2<sup>s</sup> &middot; d</code> with <code>d</code> odd, and watch the squaring chain <code>a<sup>d</sup>, a<sup>2d</sup>, &hellip;, a<sup>n&minus;1</sup> (mod n)</code>. For <code>561</code> with <code>a = 2</code>, <code>560 = 2<sup>4</sup> &middot; 35</code> gives <code>263 &rarr; 166 &rarr; 67 &rarr; 1 &rarr; 1</code>: <code>67<sup>2</sup> &equiv; 1 (mod 561)</code> even though <code>67 &not;&equiv; &plusmn;1</code>! That nontrivial square root of <code>1</code> immediately unmasks <code>561</code> (and <code>gcd(67 &minus; 1, 561) = 33</code> even splits it). There are no "strong Carmichael numbers": for <em>every</em> odd composite <code>n</code>, at least three-quarters of all bases are strong witnesses, so 40 random tests leave less than a <code>4<sup>&minus;40</sup> &lt; 10<sup>&minus;24</sup></code> chance of being fooled.</p>
+
+      <p class="tip">Try <code>1729</code> in batch 1: Fermat passes for bases <code>2</code>, <code>3</code>, and <code>5</code> (all coprime to <code>1729</code>), yet the Strong test with <code>a = 2</code> unmasks it on the very first try.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Inspired by Martin Gardner's August 1977 column,
+    <a href="https://fermatslibrary.com/s/a-new-kind-of-cipher-that-would-take-millions-of-years-to-break" target="_blank" rel="noopener">A New Kind of Cipher That Would Take Millions of Years to Break</a>.
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="prime-witness-core.js"></script>
+<script src="prime-witness.js"></script>
+</body>
+</html>
