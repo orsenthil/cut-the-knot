@@ -2139,6 +2139,13 @@ const GAMES = {
   "unforgeable-seal": null,
   "prime-witness": null,
   "rsa-129-crack": null,
+  "romb3d-puzzle": null,
+  "shuttle-puzzle": null,
+  "silver-dollar": null,
+  skyscrapers: null,
+  sliders: null,
+  tactix: null,
+  seesaw: null,
 };
 
 /** Move the first draggable point of an illustration with the keyboard. */

@@ -19692,6 +19692,13 @@ check("all-greek-rsa: Gardner 1977 mission starts with 10 blocks under n=2773, e
 check("unforgeable-seal: dispatch 1 of 5 starts playing with 0 mistakes", read["unforgeable-seal"]?.index === 0 && read["unforgeable-seal"].totalCases === 5 && read["unforgeable-seal"].mistakes === 0 && read["unforgeable-seal"].finished === false);
 check("prime-witness: standard batch starts on prime candidate 97", read["prime-witness"]?.candidate === 97 && read["prime-witness"].candidateIsPrime === true && read["prime-witness"].candidateIsCarmichael === false && read["prime-witness"].finished === false);
 check("rsa-129-crack: shared-prime level starts on shared-1 with 0 strikes", read["rsa-129-crack"]?.level === "shared" && read["rsa-129-crack"].puzzleId === "shared-1" && read["rsa-129-crack"].strikes === 0 && read["rsa-129-crack"].finished === false);
+check("romb3d-puzzle: opening N=3 hexagon needs 27 rhombi with 0 placed", read["romb3d-puzzle"]?.n === 3 && read["romb3d-puzzle"].totalRhombi === 27 && read["romb3d-puzzle"].placed === 0 && read["romb3d-puzzle"].hasAnyMove === true && read["romb3d-puzzle"].finished === false);
+check("shuttle-puzzle: opening 3-pole problem has 1 shuttle remaining and 6 bars", read["shuttle-puzzle"]?.n === 3 && read["shuttle-puzzle"].remaining === 1 && read["shuttle-puzzle"].barCount === 6 && read["shuttle-puzzle"].finished === false);
+check("silver-dollar: opening 3-coin game on length 25 has silver index 2 and legal moves", read["silver-dollar"]?.length === 25 && read["silver-dollar"].silver === 2 && read["silver-dollar"].legalMoveCount > 0 && read["silver-dollar"].finished === false);
+check("skyscrapers: opening 4x4 grid has 0 of 16 cells filled", read.skyscrapers?.n === 4 && read.skyscrapers.filled === 0 && read.skyscrapers.totalCells === 16 && read.skyscrapers.finished === false);
+check("sliders: opening 4x4 torus starts solved with even parity", read.sliders?.n === 4 && read.sliders.surface === "torus" && read.sliders.solved === true && read.sliders.parity === 0 && read.sliders.finished === false);
+check("tactix: opening 4x4 misere board has 16 counters and is a second-player win", read.tactix?.mask === 65535 && read.tactix.mode === "misere" && read.tactix.countersLeft === 16 && read.tactix.toMoveWins === false && read.tactix.finished === false);
+check("seesaw: opening See-Saw Lemma figure is valid with harmonic and geometric means matching", read.seesaw?.valid === true && read.seesaw.harmonicMatches === true && read.seesaw.geometricMatches === true && read.seesaw.finished === null);
 
 if (failures) {
   console.error(`FAIL positions: ${failures} of ${checks} checks failed`);

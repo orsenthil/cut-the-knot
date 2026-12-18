@@ -1423,6 +1423,13 @@ const CORE_GLOBALS = {
   "unforgeable-seal/unforgeable-seal-core.js": ["UnforgeableSealCore"],
   "prime-witness/prime-witness-core.js": ["PrimeWitnessCore"],
   "rsa-129-crack/rsa-129-crack-core.js": ["Rsa129CrackCore"],
+  "romb3d-puzzle/romb3d-puzzle-core.js": ["Romb3dPuzzleCore"],
+  "shuttle-puzzle/shuttle-puzzle-core.js": ["ShuttlePuzzleCore"],
+  "silver-dollar/silver-dollar-core.js": ["SilverDollarCore"],
+  "skyscrapers/skyscrapers-core.js": ["SkyscrapersCore"],
+  "sliders/sliders-core.js": ["SlidersCore"],
+  "tactix/tactix-core.js": ["TactixCore"],
+  "seesaw/seesaw-core.js": ["SeesawCore"],
 };
 
 const games = [];
