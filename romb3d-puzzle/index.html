@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tiling a Triangulated Hexagon &mdash; coolmaths</title>
+<meta name="description" content="Pair adjacent triangles in a regular hexagon to tile it with rhombi. However you tile it, do all three directions always appear equally often?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/romb3d-puzzle/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Tiling a Triangulated Hexagon">
+<meta property="og:description" content="Pair adjacent triangles in a regular hexagon to tile it with rhombi. However you tile it, do all three directions always appear equally often?">
+<meta property="og:url" content="https://coolmaths.ai/romb3d-puzzle/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .board-wrap {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+  }
+
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 30rem;
+    height: auto;
+    aspect-ratio: 460 / 410;
+    cursor: pointer;
+    touch-action: manipulation;
+    border-radius: 10px;
+  }
+
+  #board:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .tally {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .tally-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .tally-item strong {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .swatch {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 3px;
+    border: 1px solid var(--ink);
+    background: var(--surface-2);
+    flex-shrink: 0;
+  }
+
+  .swatch[data-type="0"].colored { background: #5b9bd5; }
+  .swatch[data-type="1"].colored { background: #e89f3c; }
+  .swatch[data-type="2"].colored { background: #47b881; }
+
+  .control-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .mode-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.25rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+  }
+
+  .check-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    cursor: pointer;
+    font-size: 0.95rem;
+    color: var(--text);
+    user-select: none;
+  }
+
+  .check-label input {
+    accent-color: var(--accent);
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+  }
+
+  .size-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .size-label select {
+    font: inherit;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 0.25rem 0.5rem;
+  }
+</style>
+</head>
+<body data-game="romb3d-puzzle" data-kind="game">
+<main id="main">
+  <h1>Tiling a Triangulated Hexagon</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#counting">Counting</a><a class="tag" href="../index.html#invariants">Invariants</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Cover the whole hexagon by pairing up neighboring triangles into diamond-shaped tiles with no single triangle left over.<br>
+    <strong>How to play:</strong> Click or tap one triangle, then click a neighbor next to it to join them (or use the arrow keys and Enter).
+  </div>
+
+  <div id="stage" class="stage">
+    <div class="board-wrap">
+      <canvas id="board" width="460" height="410" tabindex="0" aria-label="Triangulated hexagon board. Use arrow keys to move between triangles and Enter to select or pair."></canvas>
+    </div>
+    <div class="tally" aria-live="polite">
+      <span class="tally-item">Pairs: <strong id="countTotal">0 / 27</strong></span>
+      <span class="tally-item"><span class="swatch" data-type="0" id="swatch0"></span>Vertical: <strong id="count0">0</strong></span>
+      <span class="tally-item"><span class="swatch" data-type="1" id="swatch1"></span>Left-tilt: <strong id="count1">0</strong></span>
+      <span class="tally-item"><span class="swatch" data-type="2" id="swatch2"></span>Right-tilt: <strong id="count2">0</strong></span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <label class="size-label" for="nSelect">
+      N
+      <select id="nSelect" aria-label="Hexagon side length N">
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3" selected>3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+        <option value="7">7</option>
+        <option value="8">8</option>
+        <option value="9">9</option>
+        <option value="10">10</option>
+      </select>
+    </label>
+
+    <div class="mode-group" role="radiogroup" aria-label="Display style">
+      <label class="check-label">
+        <input type="radio" name="viewMode" id="modeSticks" value="sticks" checked>
+        Sticks
+      </label>
+      <label class="check-label">
+        <input type="radio" name="viewMode" id="modeRhombi" value="rhombi">
+        Rhombi
+      </label>
+    </div>
+
+    <label class="check-label">
+      <input type="checkbox" id="colorToggle">
+      Use color
+    </label>
+
+    <button id="undoBtn" type="button" disabled>Remove last</button>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A regular hexagon of side <code>N</code> is divided into <code>6N²</code> unit triangles, so a complete tiling uses <code>3N²</code> rhombi (called <em>calissons</em> after the diamond-shaped French sweet). Each rhombus can lie in one of three directions—and remarkably, no matter how you tile the hexagon, all three directions always appear in the exact same number: <code>N²</code> each.</p>
+
+      <h2>Seeing the tiling in 3D</h2>
+      <p>Switch to <strong>Rhombi</strong> and turn on <strong>Use color</strong> after finishing a board. The flat <a class="wiki-term" data-wiki="Rhombus_tiling" href="https://en.wikipedia.org/wiki/Rhombus_tiling" target="_blank" rel="noopener">lozenge tiling</a> suddenly looks like a stack of unit cubes packed inside an <code>N × N × N</code> corner of a room. Guy David and Carlos Tomei published this in 1989 as a "Proof Without Words": if you view the 3D stack from the three coordinate directions—top, left, and right—each view projects cleanly onto an <code>N × N</code> square made exclusively of faces of one orientation. Therefore each orientation must appear exactly <code>N²</code> times.</p>
+
+      <h2>General hexagons and illusions</h2>
+      <p>The same 3D projection works for any semi-regular hexagon with opposite sides equal (lengths <code>a, b, c, a, b, c</code>): the three faces of an <code>a × b × c</code> box have areas <code>ab</code>, <code>bc</code>, and <code>ca</code>, so every complete tiling uses <code>ab</code>, <code>bc</code>, and <code>ca</code> rhombi of the three types. Because the drawing is an <a class="wiki-term" data-wiki="Orthographic_projection" href="https://en.wikipedia.org/wiki/Orthographic_projection" target="_blank" rel="noopener">orthographic projection</a>, your eyes can flip between seeing cubes sticking out or carved in—the same depth ambiguity as the <a class="wiki-term" data-wiki="Necker_cube" href="https://en.wikipedia.org/wiki/Necker_cube" target="_blank" rel="noopener">Necker cube</a>. Even when a corner momentarily looks like an impossible figure, a consistent 3D stack of unit cubes always exists.</p>
+
+      <h2>How many tilings are there?</h2>
+      <p>Because each tiling corresponds one-to-one with a stack of unit cubes inside an <code>N × N × N</code> box (a <a class="wiki-term" data-wiki="Plane_partition" href="https://en.wikipedia.org/wiki/Plane_partition" target="_blank" rel="noopener">plane partition</a>), the total number of tilings is given by Percy MacMahon's product formula:</p>
+      <blockquote><code>M(a, b, c) = ∏ (i + j + k − 1) / (i + j + k − 2)</code> over <code>1 ≤ i ≤ a, 1 ≤ j ≤ b, 1 ≤ k ≤ c</code>.</blockquote>
+      <p>Exhaustive search in our logic test confirms all <code>2</code> tilings for <code>N = 1</code>, all <code>20</code> for <code>N = 2</code>, and all <code>980</code> for <code>N = 3</code>—and every single one has exact orientation counts <code>(N², N², N²)</code>.</p>
+
+      <p class="tip">Try finishing an <code>N = 3</code> board in Sticks mode, then switch to Rhombi with Use color checked. Can you spot how flipping any 3 rhombi that meet in a small hexagon adds or removes one 3D cube?</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Games/Romb3dPuzzle.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="romb3d-puzzle-core.js"></script>
+<script src="romb3d-puzzle.js"></script>
+</body>
+</html>
