@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crack the Cipher &mdash; coolmaths</title>
+<meta name="description" content="Break weak RSA moduli with three real cryptanalysis attacks: shared primes, Fermat's difference of squares, and the congruence of squares that factored RSA-129. Can you shatter all three ciphers?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/rsa-129-crack/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Crack the Cipher">
+<meta property="og:description" content="Break weak RSA moduli with three real cryptanalysis attacks: shared primes, Fermat's difference of squares, and the congruence of squares that factored RSA-129. Can you shatter all three ciphers?">
+<meta property="og:url" content="https://coolmaths.ai/rsa-129-crack/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  .level-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    justify-content: center;
+    margin: 0 0 0.85rem;
+    max-width: 100%;
+  }
+  .level-bar button[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+
+  #stage {
+    width: 100%;
+    max-width: 38rem;
+    padding: 1rem;
+    min-width: 0;
+  }
+
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.35rem 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .panel-title {
+    font-weight: 700;
+    font-size: 1rem;
+    margin: 0;
+  }
+  .meter {
+    font-size: 0.88rem;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+  .panel-desc {
+    margin: 0 0 0.85rem;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+
+  /* Level 1: Shared-Prime keys */
+  .key-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+    gap: 0.55rem;
+  }
+  .key-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+    padding: 0.7rem 0.85rem;
+    text-align: left;
+    border-radius: 10px;
+    border: 2px solid var(--border-strong);
+    background: var(--card);
+    color: var(--text);
+    width: 100%;
+    min-width: 0;
+  }
+  .key-card[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .key-card.cracked {
+    border-color: var(--good);
+  }
+  .key-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .key-val {
+    font-family: var(--mono);
+    font-size: 1.05rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .key-factors {
+    font-family: var(--mono);
+    font-size: 0.84rem;
+    color: var(--good);
+  }
+
+  /* Level 2: Fermat's difference of squares */
+  .fermat-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.85rem;
+    margin-bottom: 0.75rem;
+  }
+  .fermat-eq {
+    font-family: var(--mono);
+    font-size: 1.02rem;
+    font-weight: 650;
+    margin: 0 0 0.4rem;
+    overflow-wrap: anywhere;
+  }
+  .fermat-verdict {
+    font-size: 0.9rem;
+    margin: 0;
+    color: var(--muted);
+  }
+  .fermat-verdict.square {
+    color: var(--good);
+    font-weight: 650;
+  }
+  .fermat-verdict.warn {
+    color: var(--bad);
+    font-weight: 600;
+  }
+  .fermat-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .fermat-actions label {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+  }
+  .fermat-actions input[type="number"] {
+    width: 6.5rem;
+    max-width: 100%;
+    font-family: var(--mono);
+  }
+
+  /* Level 3: Congruence of squares (Sieve) */
+  .parity-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+    align-items: center;
+  }
+  .parity-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 0.84rem;
+    font-weight: 650;
+    border: 1px solid var(--border-strong);
+    background: var(--card);
+    color: var(--muted);
+  }
+  .parity-badge.even {
+    border-color: var(--good);
+    color: var(--good);
+  }
+  .parity-badge.odd {
+    border-color: var(--bad);
+    color: var(--bad);
+  }
+
+  .rel-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .rel-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.3rem 0.75rem;
+    width: 100%;
+    text-align: left;
+    padding: 0.6rem 0.8rem;
+    border-radius: 10px;
+    border: 2px solid var(--border-strong);
+    background: var(--card);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    min-width: 0;
+  }
+  .rel-row[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .rel-fact {
+    color: var(--muted);
+    font-size: 0.86rem;
+    overflow-wrap: anywhere;
+  }
+  .rel-row[aria-pressed="true"] .rel-fact {
+    color: var(--text);
+  }
+
+  .log-list {
+    margin: 0.7rem 0 0;
+    padding-left: 1.2rem;
+    font-family: var(--mono);
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  .log-list li {
+    margin: 0.15rem 0;
+    overflow-wrap: anywhere;
+  }
+  .cipher-reveal {
+    margin: 0.75rem 0 0;
+    padding: 0.65rem 0.85rem;
+    border-radius: 10px;
+    background: var(--highlight);
+    font-family: var(--mono);
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+</style>
+</head>
+<body data-game="rsa-129-crack" data-kind="game">
+<main id="main">
+  <h1>Crack the Cipher</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#rsa">RSA Cryptography</a><a class="tag" href="../index.html#algorithms">Algorithms</a><a class="tag" href="../index.html#number-theory">Number Theory</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Break weak RSA keys across three cryptanalysis levels: shared primes, Fermat's close-primes trap, and the congruence of squares that factored RSA-129.<br>
+    <strong>How to play:</strong> Pick a level, uncover the hidden prime factor before your strikes or steps run out, and split the modulus <code>n</code>.
+  </div>
+
+  <div id="levelBar" class="level-bar" role="group" aria-label="Cryptanalysis level">
+    <button type="button" data-level="shared" aria-pressed="true">1. Shared Primes</button>
+    <button type="button" data-level="fermat" aria-pressed="false">2. Fermat Split</button>
+    <button type="button" data-level="sieve" aria-pressed="false">3. RSA-129 Sieve</button>
+  </div>
+
+  <div id="stage" class="stage"></div>
+
+  <div class="controls">
+    <button id="actionBtn" type="button" class="primary">Run gcd</button>
+    <button id="nextBtn" type="button">Next puzzle</button>
+    <button id="resetBtn" type="button">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>RSA security rests on a simple asymmetry: multiplying two large primes <code>p · q = n</code> takes microseconds, while recovering <code>p</code> and <code>q</code> from <code>n</code> is hard. Yet careless key generation or clever algebra can collapse that wall.</p>
+
+      <h2>Two real-world key blunders</h2>
+      <p>In 2012, researchers scanned millions of public TLS and SSH keys across the internet and found thousands that shared a prime factor because embedded devices booted with weak randomness. Factoring a single modulus alone is hard, but comparing two moduli <code>n₁ = p·q₁</code> and <code>n₂ = p·q₂</code> with Euclid's algorithm computes <code>gcd(n₁, n₂) = p</code> in a flash, shattering both keys at once.</p>
+
+      <h2>Fermat's difference of squares</h2>
+      <p>Every odd composite <code>n = p·q</code> can be written as a difference of two squares:</p>
+      <blockquote><code>n = a² − b² = (a − b)(a + b)</code>, where <code>a = (p + q) / 2</code> and <code>b = (q − p) / 2</code>.</blockquote>
+      <p><a class="wiki-term" data-wiki="Fermat's_factorization_method" href="https://en.wikipedia.org/wiki/Fermat%27s_factorization_method" target="_blank" rel="noopener">Fermat's factorization method</a> starts at <code>a = ⌈√n⌉</code> and steps upward until <code>a² − n</code> is a perfect square <code>b²</code>. When <code>p</code> and <code>q</code> are chosen too close together, <code>a</code> sits right next to <code>√n</code> and the key falls in a handful of steps.</p>
+
+      <h2>Congruence of squares and RSA-129 in 1994</h2>
+      <p>When primes are far apart, Fermat's search is too slow. Instead, modern factoring algorithms like the <a class="wiki-term" data-wiki="Quadratic_sieve" href="https://en.wikipedia.org/wiki/Quadratic_sieve" target="_blank" rel="noopener">quadratic sieve</a> search for many numbers <code>xᵢ</code> whose squares leave small, smooth remainders <code>xᵢ² ≡ yᵢ (mod n)</code> that factor completely over a small prime base. Multiplying a subset of rows whose prime exponents all sum to <strong>even</strong> numbers creates a congruence of squares <code>X² ≡ Y² (mod n)</code>, so <code>n</code> divides <code>(X − Y)(X + Y)</code>. Whenever <code>X ≢ ±Y (mod n)</code>, <code>gcd(|X − Y|, n)</code> reveals a non-trivial factor! In April 1994, 600 volunteers pooled eight months of spare computer time using this exact method to factor the 129-digit <a class="wiki-term" data-wiki="RSA-129" href="https://en.wikipedia.org/wiki/RSA-129" target="_blank" rel="noopener">RSA-129</a> challenge from Martin Gardner's 1977 column, decrypting its secret message: <code>THE MAGIC WORDS ARE SQUEAMISH OSSIFRAGE</code>.</p>
+
+      <p class="tip">In Level 3, notice that some even-exponent subsets give a trivial congruence <code>X ≡ ±Y (mod n)</code>. That happens about half the time for random combinations, which is why sieves collect extra relations.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Inspired by Martin Gardner's 1977 column,
+    <a href="https://fermatslibrary.com/s/a-new-kind-of-cipher-that-would-take-millions-of-years-to-break" target="_blank" rel="noopener">A New Kind of Cipher That Would Take Millions of Years to Break</a>
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="rsa-129-crack-core.js"></script>
+<script src="rsa-129-crack.js"></script>
+</body>
+</html>
