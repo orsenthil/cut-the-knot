@@ -30,6 +30,38 @@ const REPO = join(HERE, "..");
  * Keep this list tiny and justified; it is not a place to park a sloppy port.
  */
 const EXEMPT = {
+  "prime-padlock": {
+    checks: ["byline"],
+    why: "an original game for the RSA Cryptography path (Gardner 1977), not a port, so there is no cut-the-knot page to cite",
+  },
+  "square-and-multiply": {
+    checks: ["byline"],
+    why: "an original game for the RSA Cryptography path (Gardner 1977), not a port, so there is no cut-the-knot page to cite",
+  },
+  "totient-clock": {
+    checks: ["byline"],
+    why: "an original game for the RSA Cryptography path (Gardner 1977), not a port, so there is no cut-the-knot page to cite",
+  },
+  "key-forger": {
+    checks: ["byline"],
+    why: "an original game for the RSA Cryptography path (Gardner 1977), not a port, so there is no cut-the-knot page to cite",
+  },
+  "all-greek-rsa": {
+    checks: ["byline"],
+    why: "an original game for the RSA Cryptography path (Gardner 1977), not a port, so there is no cut-the-knot page to cite",
+  },
+  "unforgeable-seal": {
+    checks: ["byline"],
+    why: "an original game for the RSA Cryptography path (Gardner 1977), not a port, so there is no cut-the-knot page to cite",
+  },
+  "prime-witness": {
+    checks: ["byline"],
+    why: "an original game for the RSA Cryptography path (Gardner 1977), not a port, so there is no cut-the-knot page to cite",
+  },
+  "rsa-129-crack": {
+    checks: ["byline"],
+    why: "an original game for the RSA Cryptography path (Gardner 1977), not a port, so there is no cut-the-knot page to cite",
+  },
   "riskless-hedge": {
     checks: ["byline"],
     why: "an original demo for the Black-Scholes path, not a port, so there is no cut-the-knot page to cite",

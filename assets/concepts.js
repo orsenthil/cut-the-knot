@@ -63,4 +63,5 @@ window.COOLMATHS_CONCEPTS = {
   "differential-equations": { label: "Differential Equations", prereqs: ["algebra", "series"] },
   "fluid-dynamics": { label: "Fluid Dynamics", prereqs: ["differential-equations", "physics"] },
   "lattice-crypto": { label: "Lattice Cryptography", prereqs: ["coordinates", "number-theory", "algorithms"] },
+  "rsa": { label: "RSA Cryptography", prereqs: ["number-theory", "algorithms"] },
 };
