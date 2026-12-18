@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Prime Padlock &mdash; coolmaths</title>
+<meta name="description" content="Multiplying two primes snaps a padlock shut in one step, while factoring the product back apart blows up fast. Can you crack Martin Gardner's 1977 key before your probes run out?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/prime-padlock/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="The Prime Padlock">
+<meta property="og:description" content="Multiplying two primes snaps a padlock shut in one step, while factoring the product back apart blows up fast. Can you crack Martin Gardner's 1977 key before your probes run out?">
+<meta property="og:url" content="https://coolmaths.ai/prime-padlock/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 36rem;
+    padding: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .mode-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    justify-content: center;
+  }
+  .mode-tabs button[aria-pressed="true"],
+  .tier-group button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+  }
+  .padlock-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  #padlockSvg {
+    width: min(11.5rem, 100%);
+    height: auto;
+    display: block;
+  }
+  #padlockSvg .shackle {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 10;
+    stroke-linecap: round;
+    transition: transform 0.25s ease, stroke 0.2s ease;
+    transform-origin: 120px 58px;
+  }
+  #padlockSvg.unlocked .shackle {
+    stroke: var(--good);
+    transform: translateY(-10px) rotate(-14deg);
+  }
+  #padlockSvg.failed .shackle {
+    stroke: var(--bad);
+  }
+  #padlockSvg .body {
+    fill: var(--surface-2);
+    stroke: var(--border-strong);
+    stroke-width: 3;
+    transition: stroke 0.2s ease;
+  }
+  #padlockSvg.unlocked .body {
+    stroke: var(--good);
+  }
+  #padlockSvg.failed .body {
+    stroke: var(--bad);
+  }
+  #padlockSvg .plate {
+    fill: var(--card);
+    stroke: var(--border);
+    stroke-width: 2;
+  }
+  #padlockSvg .lock-n {
+    fill: var(--text);
+    font-family: var(--mono);
+    font-size: 24px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+  #padlockSvg .lock-sub {
+    fill: var(--muted);
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    text-anchor: middle;
+  }
+  #padlockSvg.unlocked .lock-sub {
+    fill: var(--good);
+  }
+  #padlockSvg.failed .lock-sub {
+    fill: var(--bad);
+  }
+  .lock-note {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .work-meter {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+    gap: 0.55rem;
+  }
+  .meter-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.55rem 0.7rem;
+    min-width: 0;
+  }
+  .meter-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin: 0 0 0.2rem;
+  }
+  .meter-val {
+    font-family: var(--mono);
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .meter-bar {
+    height: 0.45rem;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 0.35rem;
+  }
+  .meter-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+  .meter-fill.good { background: var(--good); }
+  .meter-fill.warn { background: var(--bad); }
+  .range-hint {
+    margin: 0;
+    font-size: 0.9rem;
+    text-align: center;
+    color: var(--muted);
+  }
+  .range-hint strong {
+    color: var(--text);
+    font-family: var(--mono);
+  }
+  .probe-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .probe-form label {
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+  .probe-form input[type="number"],
+  .forge-inputs input[type="number"] {
+    width: min(7rem, 100%);
+    min-height: 2.4rem;
+    padding: 0.35rem 0.55rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    background: var(--card);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 1rem;
+  }
+  .probe-error {
+    margin: 0;
+    min-height: 1.2em;
+    font-size: 0.88rem;
+    color: var(--bad);
+    text-align: center;
+  }
+  .prime-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    justify-content: center;
+  }
+  .prime-chips button {
+    min-width: 2.8rem;
+    padding: 0.35rem 0.55rem;
+    font-family: var(--mono);
+    font-size: 0.9rem;
+  }
+  .prime-chips button.eliminated {
+    opacity: 0.45;
+  }
+  .prime-chips button.tested {
+    background: var(--surface-2);
+    color: var(--muted);
+    text-decoration: line-through;
+    opacity: 0.7;
+  }
+  .prime-chips button.hit {
+    background: var(--good);
+    color: var(--accent-text);
+    border-color: var(--good);
+    opacity: 1;
+    text-decoration: none;
+  }
+  .probe-log {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .probe-log li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.3rem 0.6rem;
+    padding: 0.4rem 0.65rem;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 0.86rem;
+  }
+  .probe-log li.hit {
+    border-color: var(--good);
+    background: var(--accent-soft);
+  }
+  .probe-dir {
+    font-family: var(--font);
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .probe-log li.hit .probe-dir {
+    color: var(--good);
+  }
+  .result-card,
+  .forge-result {
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 0.75rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .result-card[hidden],
+  #crackPanel[hidden],
+  #forgePanel[hidden] {
+    display: none;
+  }
+  .result-title {
+    margin: 0;
+    font-weight: 700;
+    font-size: 0.98rem;
+  }
+  .scale-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .scale-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+  }
+  .scale-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.2rem 0.5rem;
+    font-size: 0.82rem;
+  }
+  .scale-name {
+    font-weight: 600;
+  }
+  .scale-stat {
+    font-family: var(--mono);
+    color: var(--muted);
+  }
+  .scale-track {
+    height: 0.45rem;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .scale-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+  }
+  .scale-row.current .scale-fill {
+    background: var(--good);
+  }
+  .forge-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+  }
+  .forge-inputs label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .forge-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    justify-content: center;
+  }
+  .forge-presets button {
+    font-family: var(--mono);
+    font-size: 0.84rem;
+    padding: 0.3rem 0.55rem;
+  }
+  .tier-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    justify-content: center;
+  }
+</style>
+</head>
+<body data-game="prime-padlock" data-kind="game">
+<main id="main">
+  <h1>The Prime Padlock</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#rsa">RSA Cryptography</a><a class="tag" href="../index.html#number-theory">Number Theory</a><a class="tag" href="../index.html#divisibility">Divisibility</a></div><!-- /stamp:tags -->
+  <div id="rules">
+    <strong>Game:</strong> Two secret prime numbers were multiplied to lock a padlock; find a prime factor before your probes run out.<br>
+    <strong>How to play:</strong> Pick or type a prime to divide into the lock number, follow the higher/lower hints, or switch to Forge a Lock to make your own.
+  </div>
+
+  <div id="stage" class="stage">
+    <div class="mode-tabs" role="group" aria-label="Mode">
+      <button id="modeCrack" type="button" aria-pressed="true">Crack the Lock</button>
+      <button id="modeForge" type="button" aria-pressed="false">Forge a Lock</button>
+    </div>
+
+    <div id="crackPanel">
+      <div class="padlock-wrap">
+        <svg id="padlockSvg" viewBox="0 0 180 150" role="img" aria-label="Prime padlock showing the public lock number">
+          <path class="shackle" d="M58 64 V42 A32 32 0 0 1 122 42 V64" />
+          <rect class="body" x="30" y="60" width="120" height="82" rx="14" />
+          <rect class="plate" x="42" y="72" width="96" height="34" rx="7" />
+          <text id="lockNumberText" class="lock-n" x="90" y="97">77</text>
+          <text id="lockFactorText" class="lock-sub" x="90" y="128">? × ?</text>
+        </svg>
+        <p id="lockNote" class="lock-note"></p>
+      </div>
+
+      <div class="work-meter" aria-label="Work comparison">
+        <div class="meter-card">
+          <p class="meter-label">Multiply p × q (lock)</p>
+          <p class="meter-val">1 step</p>
+          <div class="meter-bar"><div class="meter-fill good" style="width: 6%"></div></div>
+        </div>
+        <div class="meter-card">
+          <p class="meter-label">Your probes / worst-case √n</p>
+          <p id="probeMeterVal" class="meter-val">0 / 3 (√n: 4 primes)</p>
+          <div class="meter-bar"><div id="probeMeterFill" class="meter-fill" style="width: 0%"></div></div>
+        </div>
+      </div>
+
+      <p id="rangeHint" class="range-hint"></p>
+
+      <form id="probeForm" class="probe-form" novalidate>
+        <label for="probeInput">Test prime d:</label>
+        <input id="probeInput" type="number" inputmode="numeric" min="2" step="1" placeholder="e.g. 7">
+        <button id="probeBtn" type="submit" class="primary">Test</button>
+      </form>
+      <p id="probeError" class="probe-error" role="alert"></p>
+
+      <div id="primeChips" class="prime-chips" role="group" aria-label="Candidate primes up to square root of n"></div>
+
+      <ul id="probeLog" class="probe-log" aria-label="Tested primes"></ul>
+
+      <div id="resultCard" class="result-card" hidden>
+        <p id="resultTitle" class="result-title"></p>
+        <div id="crackScale" class="scale-list"></div>
+      </div>
+    </div>
+
+    <div id="forgePanel" hidden>
+      <div class="forge-inputs">
+        <label>Prime p <input id="forgeP" type="number" inputmode="numeric" min="2" max="9973" step="1" value="47"></label>
+        <span aria-hidden="true">×</span>
+        <label>Prime q <input id="forgeQ" type="number" inputmode="numeric" min="2" max="9973" step="1" value="59"></label>
+        <button id="forgeBtn" type="button">Snap lock shut</button>
+      </div>
+      <div id="forgePresets" class="forge-presets" role="group" aria-label="Sample prime pairs"></div>
+      <p id="forgeError" class="probe-error" role="alert"></p>
+      <div id="forgeResult" class="forge-result">
+        <p id="forgeHeadline" class="result-title"></p>
+        <div class="work-meter">
+          <div class="meter-card">
+            <p class="meter-label">Locking (p × q)</p>
+            <p class="meter-val">1 multiplication</p>
+          </div>
+          <div class="meter-card">
+            <p class="meter-label">Eve's worst-case trials (≤ √n)</p>
+            <p id="forgeTrialsVal" class="meter-val"></p>
+          </div>
+        </div>
+        <div id="forgeScale" class="scale-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div id="tierGroup" class="tier-group" role="group" aria-label="Difficulty"></div>
+    <button id="nextBtn" type="button">Next lock</button>
+    <button id="resetBtn" type="button">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>The padlock in this game is a <a class="wiki-term" data-wiki="Trapdoor_function" href="https://en.wikipedia.org/wiki/Trapdoor_function" target="_blank" rel="noopener">trapdoor function</a>—an operation that is effortless one way and painfully slow to reverse without the secret key. It is the foundation of <a class="wiki-term" data-wiki="RSA_(cryptosystem)" href="https://en.wikipedia.org/wiki/RSA_(cryptosystem)" target="_blank" rel="noopener">RSA encryption</a>, which still protects websites and messages today.</p>
+
+      <h2>The one-way trapdoor</h2>
+      <p>Anyone can multiply two primes <code>p × q = n</code> in one quick step. For example, <code>47 × 59 = 2773</code>—the exact 4-digit example Martin Gardner used in 1977. Publishing <code>n</code> hands the world a locked padlock: anyone can snap a message shut using <code>n</code>, while only the person who knows the secret factors <code>p</code> and <code>q</code> can unlock it. Reversing the product is <a class="wiki-term" data-wiki="Integer_factorization" href="https://en.wikipedia.org/wiki/Integer_factorization" target="_blank" rel="noopener">integer factorization</a>, and no fast classical shortcut is known.</p>
+
+      <h2>Why factoring blows up</h2>
+      <p>If <code>n = p × q</code> with <code>p ≤ q</code>, then <code>p ≤ √n</code>, so <a class="wiki-term" data-wiki="Trial_division" href="https://en.wikipedia.org/wiki/Trial_division" target="_blank" rel="noopener">trial division</a> only ever needs to test primes up to <code>⌊√n⌋</code>. By the <a class="wiki-term" data-wiki="Prime_number_theorem" href="https://en.wikipedia.org/wiki/Prime_number_theorem" target="_blank" rel="noopener">prime number theorem</a>, there are roughly <code>√n / ln(√n)</code> such primes. Each extra pair of digits in <code>n</code> multiplies <code>√n</code> by 10, so every 20 extra digits multiplies brute-force work by ten billion—while multiplying <code>p × q</code> barely slows down at all.</p>
+
+      <h2>Gardner's 1977 estimate vs. 1994</h2>
+      <p>In August 1977, <a class="wiki-term" data-wiki="Martin_Gardner" href="https://en.wikipedia.org/wiki/Martin_Gardner" target="_blank" rel="noopener">Martin Gardner</a> published a 129-digit padlock called <a class="wiki-term" data-wiki="RSA-129" href="https://en.wikipedia.org/wiki/RSA-129" target="_blank" rel="noopener">RSA-129</a> with a $100 prize, estimating it would take 40 quadrillion years to factor. In 1994, a better algorithm—the <a class="wiki-term" data-wiki="Quadratic_sieve" href="https://en.wikipedia.org/wiki/Quadratic_sieve" target="_blank" rel="noopener">quadratic sieve</a>—and about 600 volunteers over the early Internet cracked it in 8 months, decoding the secret phrase <code>THE MAGIC WORDS ARE SQUEAMISH OSSIFRAGE</code>. Modern RSA keys use 617 digits (2048 bits), far beyond classical factoring.</p>
+
+      <p class="tip">Jump to the 4-digit tier and crack Gardner's <code>2773</code> by starting near the middle of the prime list. Then open Forge a Lock and compare <code>47 × 59</code> with <code>991 × 997</code>.</p>
+    </div>
+  </details>
+
+  <p class="byline">
+    Inspired by Martin Gardner's August 1977 <em>Scientific American</em> column,
+    <a href="https://fermatslibrary.com/s/a-new-kind-of-cipher-that-would-take-millions-of-years-to-break" target="_blank" rel="noopener">A New Kind of Cipher That Would Take Millions of Years to Break</a>
+  </p>
+</main>
+
+<script src="../assets/wiki-hovercard.js"></script>
+<script src="../assets/progress.js"></script>
+<script src="prime-padlock-core.js"></script>
+<script src="prime-padlock.js"></script>
+</body>
+</html>
