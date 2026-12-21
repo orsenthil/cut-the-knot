@@ -127,7 +127,44 @@ const api = {
   },
 
   async signIn(providerName) {
-    const provider = providerName === "github" ? new authSdk.GithubAuthProvider() : new authSdk.GoogleAuthProvider();
+    const cap = window.Capacitor;
+    const nativeAuth = cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform() && cap.Plugins && cap.Plugins.FirebaseAuthentication;
+
+    if (nativeAuth) {
+      try {
+        if (providerName === "apple") {
+          const res = await nativeAuth.signInWithApple();
+          const idToken = res && res.credential && res.credential.idToken;
+          if (!idToken) return;
+          const provider = new authSdk.OAuthProvider("apple.com");
+          const cred = provider.credential({ idToken, rawNonce: res.credential.nonce });
+          await authSdk.signInWithCredential(auth, cred);
+          return;
+        }
+        if (providerName === "github") {
+          const res = await nativeAuth.signInWithGithub();
+          const token = res && res.credential && res.credential.accessToken;
+          if (!token) return;
+          await authSdk.signInWithCredential(auth, authSdk.GithubAuthProvider.credential(token));
+          return;
+        }
+        const res = await nativeAuth.signInWithGoogle();
+        const idToken = res && res.credential && res.credential.idToken;
+        if (!idToken) return;
+        await authSdk.signInWithCredential(auth, authSdk.GoogleAuthProvider.credential(idToken));
+        return;
+      } catch (err) {
+        if (err && /cancel/i.test(String(err.message || err.code || ""))) return;
+        throw new Error("Signing in did not work. Please try again.");
+      }
+    }
+
+    const provider =
+      providerName === "github"
+        ? new authSdk.GithubAuthProvider()
+        : providerName === "apple"
+          ? new authSdk.OAuthProvider("apple.com")
+          : new authSdk.GoogleAuthProvider();
     try {
       await authSdk.signInWithPopup(auth, provider);
     } catch (err) {
@@ -140,7 +177,12 @@ const api = {
     }
   },
 
-  signOut() {
+  async signOut() {
+    const cap = window.Capacitor;
+    const nativeAuth = cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform() && cap.Plugins && cap.Plugins.FirebaseAuthentication;
+    if (nativeAuth && typeof nativeAuth.signOut === "function") {
+      await nativeAuth.signOut().catch(() => {});
+    }
     return authSdk.signOut(auth);
   },
 

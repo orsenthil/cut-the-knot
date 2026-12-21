@@ -72,6 +72,18 @@
   const EXPAND =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+  const BACK_ICON =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M15 18l-6-6 6-6"/></svg>';
+  const TAB_PLAY =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<polygon points="6 4 20 12 6 20 6 4"/></svg>';
+  const TAB_TOPICS =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M4 6h16M4 12h16M4 18h10"/></svg>';
+  const TAB_PROFILE =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>';
 
   function tagLabel(slug) {
     const tags = (window.COOLMATHS && window.COOLMATHS.tags) || {};
@@ -87,11 +99,21 @@
   function buildHeader() {
     const header = el("header", { class: "site-header" });
     header.innerHTML =
+      `<a class="header-back" href="${ROOT}topics/index.html" aria-label="Back to topics">${BACK_ICON}<span>Back</span></a>` +
       `<a class="brand" href="${ROOT}index.html" aria-label="coolmaths home">` +
       `<img class="logo-light" src="${ROOT}assets/logo-light-sm.webp" alt="coolmaths">` +
       `<img class="logo-dark" src="${ROOT}assets/logo-dark-sm.webp" alt="coolmaths">` +
       `</a>` +
       `<nav><a href="${ROOT}topics/index.html">Topics</a><a href="${ROOT}index.html?all=1">All games</a><a href="${ROOT}latest/index.html">Latest</a><a href="${ROOT}ai-tutor/index.html">AI Tutor</a><a href="${ROOT}profile/index.html">Profile</a><a href="${ROOT}about/index.html">About</a></nav>`;
+    const backLink = header.querySelector(".header-back");
+    if (backLink) {
+      backLink.addEventListener("click", (e) => {
+        if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) {
+          e.preventDefault();
+          history.back();
+        }
+      });
+    }
     const nav = header.querySelector("nav");
     if (document.body.dataset.game) {
       const focusBtn = el(
@@ -275,6 +297,28 @@
     });
   }
 
+  function buildMobileTabBar() {
+    if (document.body.dataset.game) return;
+    const page = document.body.dataset.page || "";
+    const bar = el("nav", { class: "app-tabbar", "aria-label": "Main navigation" });
+    const tabs = [
+      { id: "home", href: `${ROOT}index.html`, label: "Play", icon: TAB_PLAY },
+      { id: "topics", href: `${ROOT}topics/index.html`, label: "Topics", icon: TAB_TOPICS },
+      { id: "profile", href: `${ROOT}profile/index.html`, label: "Profile", icon: TAB_PROFILE },
+    ];
+    for (const t of tabs) {
+      const a = el("a", { href: t.href }, `${t.icon}<span>${t.label}</span>`);
+      if (page === t.id) a.setAttribute("aria-current", "page");
+      bar.appendChild(a);
+    }
+    document.body.appendChild(bar);
+  }
+
+  function loadNativeBridge() {
+    if (!window.Capacitor) return;
+    document.head.appendChild(el("script", { src: ROOT + "assets/native.js" }));
+  }
+
   // A keyboard or screen-reader user's first Tab lands here: straight past
   // the header to the page's content. Every page has one <main id="main">.
   function addSkipLink() {
@@ -322,8 +366,10 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     buildHeader();
+    buildMobileTabBar();
     addSkipLink();
     initGameStage();
+    loadNativeBridge();
     loadProgress();
     loadAccount();
   });

@@ -4,25 +4,45 @@
  * The service worker: lets the site open when there is no connection, and
  * makes it installable as an app.
  *
- * It is deliberately cautious. For every page and file on this site it asks
- * the network first and keeps a copy of what comes back; only when the
- * network fails does it answer from the copies. So a player who is online
- * always gets the newest version, with no cache to go stale and no version
- * numbers to keep, and a player who is offline can still open whatever they
- * have opened before.
+ * On install it pre-caches the core app shell (home, topics index, profile,
+ * shared CSS/JS, and catalogue data) so navigation works immediately offline.
+ * For every page and puzzle on this site it asks the network first and keeps
+ * a copy of what comes back; only when the network fails does it answer from
+ * the copies. So a player who is online always gets the newest version.
  *
  * It never touches requests to other sites (sign-in, the database,
  * Wikipedia), and never anything but GET.
- *
- * To retire it, change CACHE; old copies are deleted when the new worker
- * takes over.
  */
 
-const CACHE = "coolmaths-v1";
-/** Roughly: the home page, the shared files, and a few hundred games. */
-const MAX_ENTRIES = 600;
+const CACHE = "coolmaths-v2";
+/** Roughly: the app shell, shared files, and several hundred visited games. */
+const MAX_ENTRIES = 650;
 
-self.addEventListener("install", () => self.skipWaiting());
+const APP_SHELL = [
+  "./",
+  "index.html",
+  "topics/index.html",
+  "profile/index.html",
+  "manifest.webmanifest",
+  "assets/site.css",
+  "assets/site.js",
+  "assets/games.js",
+  "assets/concepts.js",
+  "assets/taxonomy.js",
+  "assets/topics.js",
+  "assets/recommend.js",
+  "assets/progress.js",
+  "assets/home.js",
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then((cache) => Promise.allSettled(APP_SHELL.map((url) => cache.add(url))))
+      .then(() => self.skipWaiting()),
+  );
+});
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
