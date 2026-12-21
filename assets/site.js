@@ -167,6 +167,28 @@
       menu.appendChild(a);
     }
 
+    const themeRow = el("div", { class: "menu-theme" });
+    themeRow.appendChild(el("span", {}, "Theme"));
+    const themeSeg = el("div", { class: "menu-theme-seg", role: "group", "aria-label": "Theme" });
+    const themeBtns = [
+      ["system", "Auto"],
+      ["light", "Light"],
+      ["dark", "Dark"],
+    ].map(([pref, label]) => {
+      const b = el("button", { type: "button", "data-theme-pref": pref, "aria-pressed": "false" }, label);
+      b.addEventListener("click", () => setTheme(pref));
+      themeSeg.appendChild(b);
+      return b;
+    });
+    const syncMenuTheme = () => {
+      const pref = themePreference();
+      for (const b of themeBtns) b.setAttribute("aria-pressed", String(b.dataset.themePref === pref));
+    };
+    window.addEventListener("themechange", syncMenuTheme);
+    syncMenuTheme();
+    themeRow.appendChild(themeSeg);
+    menu.appendChild(themeRow);
+
     const setMenuOpen = (open) => {
       menu.hidden = !open;
       menuBtn.setAttribute("aria-expanded", String(open));
@@ -187,10 +209,6 @@
 
     nav.appendChild(menuBtn);
     nav.appendChild(menu);
-
-    const toggle = el("button", { class: "theme-toggle", type: "button", "aria-label": "Switch light or dark theme" }, SUN + MOON);
-    toggle.addEventListener("click", toggleTheme);
-    nav.appendChild(toggle);
     document.body.prepend(header);
   }
 
