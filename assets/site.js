@@ -209,6 +209,38 @@
 
     nav.appendChild(menuBtn);
     nav.appendChild(menu);
+
+    // Rightmost profile avatar chip, shown only when signed in (like Google's top bar).
+    const profileChip = el("button", { class: "profile-chip", type: "button", hidden: "", "aria-label": "Your profile", title: "Your profile" });
+    profileChip.addEventListener("click", () => {
+      location.href = `${ROOT}profile/index.html`;
+    });
+    const syncProfileChip = () => {
+      let cached = false;
+      try {
+        cached = localStorage.getItem("coolmaths-account") === "1";
+      } catch (e) {
+        // ignore
+      }
+      const user = window.COOLMATHS_AUTH && window.COOLMATHS_AUTH.user;
+      const signedIn = Boolean(user) || (cached && !window.COOLMATHS_AUTH);
+      profileChip.hidden = !signedIn;
+      if (!signedIn) return;
+      const name = (user && user.displayName && user.displayName.trim()) || "";
+      if (name) {
+        profileChip.textContent = name[0].toUpperCase();
+        profileChip.title = `${name} — Profile`;
+        profileChip.setAttribute("aria-label", `Profile (${name})`);
+      } else {
+        profileChip.innerHTML = TAB_PROFILE;
+        profileChip.title = "Your profile";
+        profileChip.setAttribute("aria-label", "Your profile");
+      }
+    };
+    window.addEventListener("authchange", syncProfileChip);
+    syncProfileChip();
+    nav.appendChild(profileChip);
+
     document.body.prepend(header);
   }
 
