@@ -48,6 +48,11 @@ try {
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
 
   await page.goto(`${base}/`);
+  await page.waitForSelector("#spotlight");
+  check("home spotlight: shows one featured puzzle with Play now and Another puzzle", (await page.locator("#spotTitle").textContent()).trim().length > 0 && (await page.locator("#spotPlay").isVisible()) && (await page.locator("#shuffleBtn").isVisible()));
+  check("home spotlight: no sideways scrolling at 375px", await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+
+  await page.click("#browseAllBtn");
   await page.waitForSelector(".card");
   const total = Number((await heading(page)).match(/\d+/)[0]);
   check("home: one <main>, a <search>, and a skip link", (await page.locator("main").count()) === 1 && (await page.locator("search").count()) === 1 && (await page.locator(".skip-link").count()) === 1);
@@ -111,7 +116,7 @@ try {
   await bigPage.route("**/thumb.svg", (route) => route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"/>' }));
 
   const started = Date.now();
-  await bigPage.goto(`${base}/`);
+  await bigPage.goto(`${base}/?all=1`);
   await bigPage.waitForSelector(".card");
   const loadMs = Date.now() - started;
   check("1,200 games: the count is right", /1200 games/.test(await heading(bigPage)));

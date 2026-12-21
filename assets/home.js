@@ -1,20 +1,17 @@
 "use strict";
 
 /*
- * The home page: the catalogue as cards, and the ways to narrow it down.
+ * The home page:
  *
- * It is written for a catalogue of a thousand or more:
- *
- *   - Three ways to find a game, which combine: a search box (words in the
- *     title, the blurb or an idea's name), how hard ("Start here" is where a
- *     new player should begin), and one idea from the tag bar.
- *   - Only the first PAGE cards are put on the page; "Show more games" adds
- *     the next PAGE. A long list is never built in one go.
- *   - The tag bar shows the most used ideas, and the rest on request.
- *
- * What is chosen lives in the address, so a view can be linked to and the
- * back button works: the idea is the #hash (as game pages link to it), the
- * search and the level are ?q= and ?level=.
+ *   - By default, showcases ONE dynamic featured puzzle ("Play now" +
+ *     "Another puzzle") so a visitor is invited straight into doing maths
+ *     rather than confronting a wall of 1,276 cards.
+ *   - Returning players with history see their next recommended unplayed
+ *     puzzle first; new visitors (or clicks on "Another puzzle") cycle
+ *     dynamically through curated, immediately playable games.
+ *   - Arriving with a #tag, ?q=, ?level=, or clicking "Search all games"
+ *     switches seamlessly into the full filterable catalogue (still built
+ *     for 1,200+ games with PAGE = 48 pagination).
  *
  * Loaded with defer, after games.js, concepts.js, recommend.js and
  * progress.js.
@@ -23,11 +20,47 @@
 (function () {
   const PAGE = 48;
   const TAGS_SHOWN = 14;
-  /** Cards after this many are laid out only when near the screen. */
   const DEFER_AFTER = 12;
+
+  const CURATED_SLUGS = [
+    "hex7",
+    "coins",
+    "hanoi",
+    "hourglass",
+    "dawsons-kayles",
+    "full-house",
+    "four-knights",
+    "rfwh",
+    "kayles",
+    "tactix",
+    "sliders",
+    "seesaw",
+    "shuttle-puzzle",
+    "vanishing-digit",
+    "silver-dollar",
+    "skyscrapers",
+    "prime-padlock",
+    "maths-quiz",
+    "ducci",
+  ];
 
   const { games, tags } = window.COOLMATHS;
   const { tagLabel } = window.COOLMATHS_SITE;
+
+  const spotlightWrap = document.getElementById("spotlightWrap");
+  const spotlightEl = document.getElementById("spotlight");
+  const spotArtLink = document.getElementById("spotArtLink");
+  const spotImg = document.getElementById("spotImg");
+  const spotEyebrow = document.getElementById("spotEyebrow");
+  const spotTitle = document.getElementById("spotTitle");
+  const spotBlurb = document.getElementById("spotBlurb");
+  const spotTags = document.getElementById("spotTags");
+  const spotPlay = document.getElementById("spotPlay");
+  const shuffleBtn = document.getElementById("shuffleBtn");
+  const browseAllBtn = document.getElementById("browseAllBtn");
+  const spotTopicsLink = document.getElementById("spotTopicsLink");
+
+  const catalogueEl = document.getElementById("catalogue");
   const filtersEl = document.getElementById("filters");
   const headingEl = document.getElementById("heading");
   const gridEl = document.getElementById("grid");
@@ -35,9 +68,8 @@
   const searchEl = document.getElementById("q");
   const levelButtons = [...document.querySelectorAll("#levels button")];
 
-  /** Every concept a game belongs to: its shown tags and its hidden ones. */
+  const bySlug = new Map(games.map((g) => [g.slug, g]));
   const conceptsOf = (g) => (g.hiddenTags ? g.tags.concat(g.hiddenTags) : g.tags);
-  /** What each game can be found by, lower-cased once. */
   const haystack = new Map(
     games.map((g) => [g, `${g.title} ${g.blurb} ${conceptsOf(g).map(tagLabel).join(" ")} ${conceptsOf(g).join(" ")}`.toLowerCase()]),
   );
@@ -46,11 +78,46 @@
     .filter((t) => countFor(t) > 0)
     .sort((a, b) => countFor(b) - countFor(a) || tagLabel(a).localeCompare(tagLabel(b)));
 
+  // Pool for the dynamic spotlight: curated classics + introductory puzzles.
+  const spotlightPool = (() => {
+    const seen = new Set();
+    const out = [];
+    for (const s of CURATED_SLUGS) {
+      const g = bySlug.get(s);
+      if (g && !seen.has(g.slug)) {
+        seen.add(g.slug);
+        out.push(g);
+      }
+    }
+    for (const g of games) {
+      if (g.level === 1 && g.kind !== "demo" && !seen.has(g.slug)) {
+        seen.add(g.slug);
+        out.push(g);
+      }
+    }
+    return out.length ? out : games.slice(0, 24);
+  })();
+
   let shown = PAGE;
   let allTags = false;
+  let forceCatalogue = false;
   let completedSlugs = new Set();
+  let currentSpotlight = null;
+  let userShuffled = false;
+  const recentSlugs = [];
 
-  /* ------------------------------------------------------------ the choice */
+  if (spotTopicsLink) {
+    spotTopicsLink.textContent = `Browse all ${games.length.toLocaleString()} games by topic \u2192`;
+  }
+
+  /* ------------------------------------------------------------- helpers */
+
+  function node(tag, className, text) {
+    const n = document.createElement(tag);
+    if (className) n.className = className;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
 
   function choice() {
     const params = new URLSearchParams(location.search);
@@ -58,10 +125,64 @@
       tag: decodeURIComponent(location.hash.replace(/^#\/?/, "")).trim().toLowerCase(),
       query: (params.get("q") || "").trim(),
       level: ["1", "2", "3"].includes(params.get("level")) ? Number(params.get("level")) : null,
+      all: params.get("all") === "1",
     };
   }
 
-  /** Changes ?q= or ?level= without adding a step to the back button. */
+  function isCatalogueMode(picked) {
+    return forceCatalogue || Boolean(picked.tag || picked.query || picked.level || picked.all);
+  }
+
+  /* ----------------------------------------------------------- spotlight */
+
+  function pickRandomGame() {
+    const unplayed = spotlightPool.filter((g) => !completedSlugs.has(g.slug) && !recentSlugs.includes(g.slug));
+    const candidates = unplayed.length
+      ? unplayed
+      : spotlightPool.filter((g) => !recentSlugs.includes(g.slug));
+    const pool = candidates.length ? candidates : spotlightPool;
+    const picked = pool[Math.floor(Math.random() * pool.length)];
+    recentSlugs.push(picked.slug);
+    if (recentSlugs.length > Math.min(8, Math.floor(spotlightPool.length / 2))) recentSlugs.shift();
+    return picked;
+  }
+
+  function renderSpotlight(game, eyebrowText, animate) {
+    if (!game) return;
+    currentSpotlight = game;
+    const href = `${game.slug}/index.html`;
+
+    const apply = () => {
+      spotArtLink.href = href;
+      spotImg.src = `${game.slug}/thumb.svg`;
+      spotEyebrow.textContent = eyebrowText || (game.tags && game.tags[0] ? tagLabel(game.tags[0]) : "Featured puzzle");
+      spotTitle.textContent = game.title;
+      spotTitle.href = href;
+      spotBlurb.textContent = game.blurb;
+      spotPlay.href = href;
+      spotPlay.textContent = game.kind === "demo" ? "Explore now \u2192" : "Play now \u2192";
+
+      spotTags.textContent = "";
+      for (const t of game.tags || []) {
+        const a = node("a", "tag", tagLabel(t));
+        a.href = "#" + t;
+        spotTags.appendChild(a);
+      }
+    };
+
+    if (animate) {
+      spotlightEl.classList.add("swapping");
+      setTimeout(() => {
+        apply();
+        spotlightEl.classList.remove("swapping");
+      }, 120);
+    } else {
+      apply();
+    }
+  }
+
+  /* ----------------------------------------------------------- catalogue */
+
   function setParam(name, value) {
     const params = new URLSearchParams(location.search);
     if (value) params.set(name, value);
@@ -82,24 +203,14 @@
     );
   }
 
-  /* ------------------------------------------------------------- rendering */
-
-  function node(tag, className, text) {
-    const n = document.createElement(tag);
-    if (className) n.className = className;
-    if (text !== undefined) n.textContent = text;
-    return n;
-  }
-
   function renderFilters(active) {
     filtersEl.textContent = "";
     const all = node("a", "", "All ideas");
-    all.href = "#";
+    all.href = "?all=1";
     all.setAttribute("aria-current", String(!active));
     filtersEl.appendChild(all);
 
     const visible = allTags ? tagsByUse : tagsByUse.slice(0, TAGS_SHOWN);
-    // The chosen idea is always shown, even when it is not among the most used.
     if (active && tagsByUse.includes(active) && !visible.includes(active)) visible.push(active);
     for (const t of visible) {
       const a = node("a");
@@ -132,7 +243,6 @@
     img.width = 320;
     img.height = 200;
     img.decoding = "async";
-    // The first cards may be on screen at once; the rest wait until they are near.
     if (index >= 4) img.loading = "lazy";
 
     const h2 = node("h2");
@@ -160,20 +270,29 @@
     const parts = [];
     if (tag) parts.push(tagLabel(tag));
     if (level) parts.push(levelButtons.find((b) => Number(b.dataset.level) === level).textContent);
-    if (query) parts.push(`“${query}”`);
-    const games = `${count} ${count === 1 ? "game" : "games"}`;
+    if (query) parts.push(`\u201C${query}\u201D`);
+    const label = `${count} ${count === 1 ? "game" : "games"}`;
     headingEl.textContent = "";
     if (parts.length === 0) {
-      headingEl.textContent = games;
+      headingEl.textContent = label;
     } else {
-      headingEl.append(node("strong", "", parts.join(" · ")), ` · ${games}`);
+      headingEl.append(node("strong", "", parts.join(" \u00B7 ")), ` \u00B7 ${label}`);
     }
   }
 
   function render() {
     const picked = choice();
-    const list = matching(picked);
+    const showCat = isCatalogueMode(picked);
 
+    spotlightWrap.hidden = showCat;
+    catalogueEl.hidden = !showCat;
+
+    if (!showCat) {
+      if (!currentSpotlight) renderSpotlight(pickRandomGame(), null, false);
+      return;
+    }
+
+    const list = matching(picked);
     renderFilters(picked.tag);
     if (searchEl.value !== picked.query && document.activeElement !== searchEl) searchEl.value = picked.query;
     for (const b of levelButtons) b.setAttribute("aria-pressed", String((Number(b.dataset.level) || null) === picked.level));
@@ -183,7 +302,7 @@
     if (list.length === 0) {
       const empty = node("li", "empty", "No games match that yet. ");
       const reset = node("a", "", "See all games");
-      reset.href = location.pathname;
+      reset.href = `${location.pathname}?all=1`;
       empty.appendChild(reset);
       gridEl.appendChild(empty);
     } else {
@@ -199,6 +318,17 @@
 
   /* --------------------------------------------------------------- events */
 
+  shuffleBtn.addEventListener("click", () => {
+    userShuffled = true;
+    renderSpotlight(pickRandomGame(), null, true);
+  });
+
+  browseAllBtn.addEventListener("click", () => {
+    forceCatalogue = true;
+    render();
+    searchEl.focus();
+  });
+
   let typing = null;
   searchEl.addEventListener("input", () => {
     clearTimeout(typing);
@@ -207,7 +337,7 @@
   for (const b of levelButtons) b.addEventListener("click", () => setParam("level", b.dataset.level));
 
   moreEl.addEventListener("click", () => {
-    const first = shown; // the first of the new cards gets the focus
+    const first = shown;
     shown += PAGE;
     render();
     const next = gridEl.children[first];
@@ -224,7 +354,7 @@
   searchEl.value = choice().query;
   render();
 
-  /* --------------------------------------- what to play next, once there is a record */
+  /* --------------------------------------- personalize with player's record */
 
   async function suggestNext() {
     const line = document.getElementById("forYou");
@@ -232,21 +362,26 @@
     const nextDone = new Set(Object.entries(progress).filter(([, d]) => d && d.completed > 0).map(([s]) => s));
     const changed = nextDone.size !== completedSlugs.size || [...nextDone].some((s) => !completedSlugs.has(s));
     completedSlugs = nextDone;
-    if (changed) render();
 
     const [pick] = Object.keys(progress).length ? Recommend.next(progress, games, window.COOLMATHS_CONCEPTS, 1) : [];
     line.textContent = "";
     line.hidden = !pick;
-    if (!pick) return;
+    if (pick) {
+      const link = node("a", "", pick.game.title);
+      link.href = `${pick.game.slug}/index.html`;
+      const profile = node("a", "", "Your profile");
+      profile.href = "profile/index.html";
+      line.append("Next for you: ", link, `. ${Recommend.explain(pick, tagLabel)} `, profile);
 
-    const link = node("a", "", pick.game.title);
-    link.href = `${pick.game.slug}/index.html`;
-    const profile = node("a", "", "Your profile");
-    profile.href = "profile/index.html";
-    line.append("Next for you: ", link, `. ${Recommend.explain(pick, tagLabel)} `, profile);
+      // If the learner hasn't manually shuffled, feature their recommended next puzzle.
+      if (!userShuffled && !isCatalogueMode(choice())) {
+        renderSpotlight(pick.game, "Next for you", false);
+      }
+    }
+
+    if (changed && isCatalogueMode(choice())) render();
   }
 
-  // The record can arrive late: a signed-in player's comes from their account.
   window.addEventListener("progresschange", suggestNext);
   suggestNext();
 })();

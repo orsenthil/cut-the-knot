@@ -91,7 +91,7 @@
       `<img class="logo-light" src="${ROOT}assets/logo-light-sm.webp" alt="coolmaths">` +
       `<img class="logo-dark" src="${ROOT}assets/logo-dark-sm.webp" alt="coolmaths">` +
       `</a>` +
-      `<nav><a href="${ROOT}topics/index.html">Topics</a><a href="${ROOT}index.html">All games</a><a href="${ROOT}latest/index.html">Latest</a><a href="${ROOT}ai-tutor/index.html">AI Tutor</a><a href="${ROOT}profile/index.html">Profile</a><a href="${ROOT}about/index.html">About</a></nav>`;
+      `<nav><a href="${ROOT}topics/index.html">Topics</a><a href="${ROOT}index.html?all=1">All games</a><a href="${ROOT}latest/index.html">Latest</a><a href="${ROOT}ai-tutor/index.html">AI Tutor</a><a href="${ROOT}profile/index.html">Profile</a><a href="${ROOT}about/index.html">About</a></nav>`;
     const nav = header.querySelector("nav");
     if (document.body.dataset.game) {
       const focusBtn = el(

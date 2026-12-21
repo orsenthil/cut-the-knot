@@ -7,7 +7,7 @@
 <meta name="description" content="Maths is best learned by playing first and understanding after.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0d1015" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://coolmaths.ai/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="coolmaths">
@@ -26,14 +26,168 @@
 <script defer src="assets/progress.js"></script>
 <script defer src="assets/home.js"></script>
 <style>
-  .hero { text-align: center; max-width: 640px; margin: 2px 0 18px; }
-  .hero img { width: min(240px, 58vw); height: auto; }
-  .hero p { margin: 10px auto 0; color: var(--muted); font-size: 1rem; }
+  .hero { text-align: center; max-width: 640px; margin: 4px 0 22px; }
+  .hero img { width: min(230px, 56vw); height: auto; }
+  .hero p { margin: 10px auto 0; color: var(--muted); font-size: 1.05rem; letter-spacing: -0.01em; }
 
-  .for-you { margin: -6px 0 16px; text-align: center; font-size: 0.94rem; color: var(--muted); }
+  /* ---- single-game dynamic spotlight ---- */
+  .spotlight-wrap {
+    width: 100%;
+    max-width: 920px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  .spotlight-wrap[hidden] { display: none; }
+
+  .spotlight {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: var(--shadow-hover);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+  }
+  .spotlight.swapping { opacity: 0.35; transform: translateY(2px); }
+
+  .spotlight-art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    text-decoration: none;
+  }
+  .spotlight-art img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: contain;
+    display: block;
+    transition: transform 0.2s ease;
+  }
+  .spotlight-art:hover img { transform: scale(1.03); }
+
+  .spotlight-body {
+    padding: 28px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .spotlight-eyebrow {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+  .spotlight-body h2 {
+    margin: 0;
+    font-size: clamp(1.45rem, 1.15rem + 1.2vw, 1.9rem);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+  }
+  .spotlight-body h2 a { color: var(--text); text-decoration: none; }
+  .spotlight-body h2 a:hover { color: var(--accent); }
+  .spotlight-blurb {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .spotlight-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .spotlight-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .play-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 22px;
+    border-radius: 12px;
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    border-bottom: 3px solid color-mix(in srgb, var(--accent) 72%, #000);
+    color: var(--accent-text);
+    font-size: 0.98rem;
+    font-weight: 650;
+    text-decoration: none;
+    touch-action: manipulation;
+    transition: background 0.14s, transform 0.08s;
+  }
+  .play-cta:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--accent-text); }
+  .play-cta:active { transform: translateY(1px); }
+
+  .spotlight-actions button {
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 0.92rem;
+  }
+
+  .spotlight-more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 18px;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  .spotlight-more a { font-weight: 600; text-decoration: none; }
+  .spotlight-more a:hover { text-decoration: underline; }
+  .spotlight-more button {
+    background: none;
+    border: none;
+    padding: 4px 6px;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .spotlight-more button:hover { color: var(--text); background: none; }
+
+  @media (max-width: 760px) {
+    .hero { margin: 0 0 14px; }
+    .hero img { width: min(165px, 44vw); }
+    .hero p { font-size: 0.94rem; margin-top: 6px; }
+    .spotlight { grid-template-columns: 1fr; border-radius: 18px; }
+    .spotlight-art { border-right: none; border-bottom: 1px solid var(--border); padding: 10px 14px; }
+    .spotlight-art img { max-height: 170px; }
+    .spotlight-body { padding: 16px 18px 18px; gap: 8px; }
+    .play-cta { flex: 1 1 auto; }
+  }
+
+  /* ---- full catalogue explorer (shown on search, #tag, or "Search all games") ---- */
+  .catalogue {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .catalogue[hidden] { display: none; }
+
+  .for-you { margin: -4px 0 16px; text-align: center; font-size: 0.94rem; color: var(--muted); }
   .for-you a { font-weight: 600; }
 
-  /* ---- finding a game: a search box and how hard ---- */
   .finder {
     width: 100%;
     max-width: 1120px;
@@ -112,7 +266,6 @@
     width: 100%;
     max-width: 1120px;
     display: grid;
-    /* min(100%, ...): one column, never an overflow, when text is enlarged */
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.25rem), 1fr));
     gap: 20px;
     list-style: none;
@@ -132,7 +285,6 @@
     transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
   }
   .card:has(a.card-link:hover) { transform: translateY(-3px); box-shadow: var(--shadow-hover); border-color: var(--border-strong); }
-  /* the focus ring is drawn on the card, since its link covers the whole card */
   .card a.card-link:focus-visible { outline: none; }
   .card:has(a.card-link:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
   .card > img {
@@ -145,11 +297,9 @@
   }
   .card h2 { margin: 16px 18px 0; font-size: 1.08rem; letter-spacing: -0.01em; line-height: 1.3; }
   .card h2 a { color: var(--text); text-decoration: none; }
-  /* the title link covers the whole card */
   .card a.card-link::after { content: ""; position: absolute; inset: 0; }
   .card p { margin: 8px 18px 0; font-size: 0.9rem; color: var(--muted); line-height: 1.5; flex: 1; }
   .card footer { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 12px 18px 18px; }
-  /* tag links sit above the card-wide link, so they stay clickable */
   .card footer a { position: relative; z-index: 1; }
   .card .badge {
     font-size: 0.72rem;
@@ -164,10 +314,7 @@
   .card .badge.start { color: var(--good); border-color: currentColor; }
   .card .badge.done { color: var(--good); background: var(--good-soft); border-color: transparent; }
 
-  /* Cards far down a long list are not laid out until they are near the
-     screen. The size is a card's usual height, so the scrollbar stays honest. */
   .grid > li.later { content-visibility: auto; contain-intrinsic-size: auto none auto 21rem; }
-
   .more { margin-top: 24px; }
 
   .empty {
@@ -189,24 +336,50 @@
     <p>Maths is best learned by playing first and understanding after.</p>
   </section>
 
-  <p class="for-you" id="forYou" hidden></p>
+  <section class="spotlight-wrap" id="spotlightWrap" aria-label="Featured puzzle">
+    <article class="spotlight" id="spotlight">
+      <a class="spotlight-art" id="spotArtLink" href="#">
+        <img id="spotImg" src="" alt="" width="320" height="200">
+      </a>
+      <div class="spotlight-body">
+        <p class="spotlight-eyebrow" id="spotEyebrow">Featured puzzle</p>
+        <h2><a id="spotTitle" href="#"></a></h2>
+        <p class="spotlight-blurb" id="spotBlurb"></p>
+        <div class="spotlight-tags" id="spotTags"></div>
+        <div class="spotlight-actions">
+          <a class="play-cta" id="spotPlay" href="#">Play now &rarr;</a>
+          <button type="button" id="shuffleBtn">Another puzzle</button>
+        </div>
+      </div>
+    </article>
 
-  <search class="finder">
-    <label class="sr-only" for="q">Find a game by name or idea</label>
-    <input type="search" id="q" name="q" placeholder="Find a game" autocomplete="off" enterkeyhint="search">
-    <div class="levels" id="levels" role="group" aria-label="How hard">
-      <button type="button" data-level="" aria-pressed="true">Any</button>
-      <button type="button" data-level="1" aria-pressed="false">Start here</button>
-      <button type="button" data-level="2" aria-pressed="false">Next step</button>
-      <button type="button" data-level="3" aria-pressed="false">Tricky</button>
+    <div class="spotlight-more">
+      <a href="topics/index.html" id="spotTopicsLink">Browse all games by topic &rarr;</a>
+      <span aria-hidden="true">&middot;</span>
+      <button type="button" id="browseAllBtn">Search all games</button>
     </div>
-    <a class="index-link" href="topics/index.html">Topic index</a>
-  </search>
+  </section>
 
-  <nav class="filters" id="filters" aria-label="Filter games by idea"></nav>
-  <p id="heading" role="status" aria-live="polite"></p>
-  <ul class="grid" id="grid"></ul>
-  <button type="button" class="more" id="more" hidden>Show more games</button>
+  <section class="catalogue" id="catalogue" hidden aria-label="All games">
+    <p class="for-you" id="forYou" hidden></p>
+
+    <search class="finder">
+      <label class="sr-only" for="q">Find a game by name or idea</label>
+      <input type="search" id="q" name="q" placeholder="Find a game" autocomplete="off" enterkeyhint="search">
+      <div class="levels" id="levels" role="group" aria-label="How hard">
+        <button type="button" data-level="" aria-pressed="true">Any</button>
+        <button type="button" data-level="1" aria-pressed="false">Start here</button>
+        <button type="button" data-level="2" aria-pressed="false">Next step</button>
+        <button type="button" data-level="3" aria-pressed="false">Tricky</button>
+      </div>
+      <a class="index-link" href="topics/index.html">Topic index</a>
+    </search>
+
+    <nav class="filters" id="filters" aria-label="Filter games by idea"></nav>
+    <p id="heading" role="status" aria-live="polite"></p>
+    <ul class="grid" id="grid"></ul>
+    <button type="button" class="more" id="more" hidden>Show more games</button>
+  </section>
 </main>
 </body>
 </html>
