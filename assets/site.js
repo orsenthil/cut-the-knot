@@ -167,21 +167,29 @@
       rules.parentNode.insertBefore(rulesBtn, rules);
     }
 
-    // Dynamic viewport-filling stage for single-graphic SVG / Canvas boards
+    // Dynamic viewport-filling stage for any stage with one primary SVG / Canvas board
     const stage = document.querySelector(".stage");
     let graphic = null;
     if (stage) {
       const stageTag = stage.tagName.toLowerCase();
       if (stageTag === "svg" || stageTag === "canvas") {
         graphic = stage;
-      } else if (stage.children.length === 1) {
-        const child = stage.firstElementChild;
-        const childTag = child && child.tagName.toLowerCase();
-        if (childTag === "svg" || childTag === "canvas") graphic = child;
+      } else {
+        const candidates = [...stage.querySelectorAll("svg, canvas")].filter(
+          (node) => !node.closest("button") && getComputedStyle(node).position !== "absolute",
+        );
+        if (candidates.length === 1) {
+          const only = candidates[0];
+          const rect = only.getBoundingClientRect();
+          if (Math.max(rect.width, rect.height) >= 120 || only.hasAttribute("viewBox") || only.tagName.toLowerCase() === "canvas") {
+            graphic = only;
+          }
+        }
       }
     }
 
     if (stage && graphic) {
+      const hasInnerExtras = stage !== graphic && stage.children.length > 1;
       refitStage = () => {
         const ratio = aspectOf(graphic);
         if (!ratio) return;
@@ -190,7 +198,10 @@
         const inFocus = document.documentElement.classList.contains("stage-focus");
         const controls = document.querySelector(".controls");
         const status = document.getElementById("status");
-        const belowH = (controls ? controls.offsetHeight + 18 : 54) + (status ? Math.max(status.offsetHeight, 28) + 14 : 36);
+        const belowH =
+          (controls ? controls.offsetHeight + 18 : 54) +
+          (status ? Math.max(status.offsetHeight, 28) + 14 : 36) +
+          (hasInnerExtras ? 44 : 0);
         const topOffset = inFocus ? 16 : Math.min(stage.getBoundingClientRect().top + window.scrollY, vh * 0.42);
         const minH = Math.min(340, Math.round(vh * 0.52));
         const maxH = Math.round(inFocus ? vh - belowH - 24 : vh * 0.74);
