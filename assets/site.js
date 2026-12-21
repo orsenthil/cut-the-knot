@@ -91,6 +91,23 @@
   const TAB_PROFILE =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>';
+  const GRID_MENU =
+    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+    '<circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/>' +
+    '<circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>' +
+    '<circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>';
+  const ICO_ALL =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
+  const ICO_LATEST =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  const ICO_TUTOR =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+  const ICO_ABOUT =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>';
 
   function tagLabel(slug) {
     const tags = (window.COOLMATHS && window.COOLMATHS.tags) || {};
@@ -110,8 +127,9 @@
       `<img class="logo-light" src="${ROOT}assets/logo-light-sm.webp" alt="coolmaths">` +
       `<img class="logo-dark" src="${ROOT}assets/logo-dark-sm.webp" alt="coolmaths">` +
       `</a>` +
-      `<nav><a href="${ROOT}topics/index.html">Topics</a><a href="${ROOT}index.html?all=1">All games</a><a href="${ROOT}latest/index.html">Latest</a><a href="${ROOT}ai-tutor/index.html">AI Tutor</a><a href="${ROOT}profile/index.html">Profile</a><a href="${ROOT}about/index.html">About</a></nav>`;
+      `<nav aria-label="Site navigation"></nav>`;
     const nav = header.querySelector("nav");
+
     if (document.body.dataset.game) {
       const focusBtn = el(
         "button",
@@ -121,6 +139,55 @@
       focusBtn.addEventListener("click", () => toggleStageFocus());
       nav.appendChild(focusBtn);
     }
+
+    const menuBtn = el(
+      "button",
+      {
+        class: "menu-toggle",
+        type: "button",
+        "aria-label": "Open menu",
+        "aria-expanded": "false",
+        "aria-haspopup": "true",
+        title: "Menu",
+      },
+      GRID_MENU,
+    );
+
+    const menu = el("div", { class: "app-menu", hidden: "" });
+    const items = [
+      { href: `${ROOT}topics/index.html`, label: "Topics", icon: TAB_TOPICS },
+      { href: `${ROOT}index.html?all=1`, label: "All games", icon: ICO_ALL },
+      { href: `${ROOT}latest/index.html`, label: "Latest", icon: ICO_LATEST },
+      { href: `${ROOT}ai-tutor/index.html`, label: "AI Tutor", icon: ICO_TUTOR },
+      { href: `${ROOT}profile/index.html`, label: "Profile", icon: TAB_PROFILE },
+      { href: `${ROOT}about/index.html`, label: "About", icon: ICO_ABOUT },
+    ];
+    for (const item of items) {
+      const a = el("a", { href: item.href }, `<span class="menu-ico">${item.icon}</span><span>${item.label}</span>`);
+      menu.appendChild(a);
+    }
+
+    const setMenuOpen = (open) => {
+      menu.hidden = !open;
+      menuBtn.setAttribute("aria-expanded", String(open));
+    };
+    menuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setMenuOpen(menu.hidden);
+    });
+    document.addEventListener("click", (e) => {
+      if (!menu.hidden && !nav.contains(e.target)) setMenuOpen(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !menu.hidden) {
+        setMenuOpen(false);
+        menuBtn.focus();
+      }
+    });
+
+    nav.appendChild(menuBtn);
+    nav.appendChild(menu);
+
     const toggle = el("button", { class: "theme-toggle", type: "button", "aria-label": "Switch light or dark theme" }, SUN + MOON);
     toggle.addEventListener("click", toggleTheme);
     nav.appendChild(toggle);
