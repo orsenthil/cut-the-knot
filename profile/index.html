@@ -45,6 +45,19 @@
   .pick p { margin: 0; color: var(--muted); font-size: 0.86rem; line-height: 1.45; }
 
   .concepts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr)); gap: 8px 20px; }
+  .concepts li.branch-label {
+    grid-column: 1 / -1;
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    display: block;
+  }
+  .concepts li.branch-label:first-child { margin-top: 0; padding-top: 0; border-top: none; }
   .concepts li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; }
   .concepts a { color: var(--text); text-decoration: none; font-size: 0.92rem; font-weight: 600; }
   .concepts a:hover { color: var(--accent); }
@@ -143,6 +156,7 @@
 </main>
 
 <script src="../assets/concepts.js"></script>
+<script src="../assets/taxonomy.js"></script>
 <script src="../assets/recommend.js"></script>
 <script src="../assets/progress.js"></script>
 <script>
@@ -216,12 +230,14 @@
     const list = $("concepts");
     list.textContent = "";
     const mastery = Recommend.mastery(progress, games, concepts);
-    for (const name of Recommend.topoOrder(concepts)) {
+    const branches = window.COOLMATHS_TAXONOMY ? window.COOLMATHS_TAXONOMY.BRANCHES : null;
+
+    const addConcept = (name) => {
       const m = mastery[name];
-      if (m.total === 0) continue;
+      if (!m || m.total === 0) return;
       const li = node("li", m.practised ? "practised" : m.tried ? "" : "waiting");
       const a = node("a", "", tagLabel(name));
-      a.href = `${root}index.html#${name}`;
+      a.href = `${root}topics/index.html#${name}`;
       const count = node("span", "count", `${m.tried} of ${m.total}`);
       const bar = node("div", "bar");
       const fill = node("i");
@@ -231,6 +247,24 @@
       bar.setAttribute("aria-label", `${m.tried} of ${m.total} games played${m.practised ? ", practised" : ""}`);
       li.append(a, count, bar);
       list.appendChild(li);
+    };
+
+    if (branches) {
+      const shown = new Set();
+      for (const b of branches) {
+        const activeTopics = b.topics.filter((t) => mastery[t] && mastery[t].total > 0);
+        if (activeTopics.length === 0) continue;
+        list.appendChild(node("li", "branch-label", b.title));
+        for (const t of activeTopics) {
+          shown.add(t);
+          addConcept(t);
+        }
+      }
+      for (const name of Recommend.topoOrder(concepts)) {
+        if (!shown.has(name)) addConcept(name);
+      }
+    } else {
+      for (const name of Recommend.topoOrder(concepts)) addConcept(name);
     }
   }
 

@@ -69,6 +69,9 @@
   const MOON =
     '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>';
+  const EXPAND =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
 
   function tagLabel(slug) {
     const tags = (window.COOLMATHS && window.COOLMATHS.tags) || {};
@@ -88,11 +91,177 @@
       `<img class="logo-light" src="${ROOT}assets/logo-light-sm.webp" alt="coolmaths">` +
       `<img class="logo-dark" src="${ROOT}assets/logo-dark-sm.webp" alt="coolmaths">` +
       `</a>` +
-      `<nav><a href="${ROOT}ai-tutor/index.html">AI Tutor</a><a href="${ROOT}index.html">All games</a><a href="${ROOT}latest/index.html">Latest</a><a href="${ROOT}profile/index.html">Profile</a><a href="${ROOT}about/index.html">About</a></nav>`;
+      `<nav><a href="${ROOT}topics/index.html">Topics</a><a href="${ROOT}index.html">All games</a><a href="${ROOT}latest/index.html">Latest</a><a href="${ROOT}ai-tutor/index.html">AI Tutor</a><a href="${ROOT}profile/index.html">Profile</a><a href="${ROOT}about/index.html">About</a></nav>`;
+    const nav = header.querySelector("nav");
+    if (document.body.dataset.game) {
+      const focusBtn = el(
+        "button",
+        { class: "focus-toggle", type: "button", "aria-label": "Expand puzzle to fill screen (F)", title: "Focus mode (F)" },
+        EXPAND,
+      );
+      focusBtn.addEventListener("click", () => toggleStageFocus());
+      nav.appendChild(focusBtn);
+    }
     const toggle = el("button", { class: "theme-toggle", type: "button", "aria-label": "Switch light or dark theme" }, SUN + MOON);
     toggle.addEventListener("click", toggleTheme);
-    header.querySelector("nav").appendChild(toggle);
+    nav.appendChild(toggle);
     document.body.prepend(header);
+  }
+
+  let refitStage = () => {};
+
+  function toggleStageFocus(force) {
+    const rootEl = document.documentElement;
+    const next = typeof force === "boolean" ? force : !rootEl.classList.contains("stage-focus");
+    rootEl.classList.toggle("stage-focus", next);
+    requestAnimationFrame(() => refitStage());
+  }
+
+  function findReplayButton() {
+    return (
+      document.getElementById("newBtn") ||
+      document.getElementById("resetBtn") ||
+      document.querySelector(".controls button.primary") ||
+      [...document.querySelectorAll(".controls button, button.primary")].find((b) =>
+        /^(new game|reset|play again|try again|restart)$/i.test((b.textContent || "").trim()),
+      ) ||
+      null
+    );
+  }
+
+  function aspectOf(graphic) {
+    const tag = graphic.tagName.toLowerCase();
+    if (tag === "svg") {
+      const vb = (graphic.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
+      if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) return vb[2] / vb[3];
+      const w = parseFloat(graphic.getAttribute("width"));
+      const h = parseFloat(graphic.getAttribute("height"));
+      if (w > 0 && h > 0) return w / h;
+    } else if (tag === "canvas") {
+      if (graphic.width > 0 && graphic.height > 0) return graphic.width / graphic.height;
+    }
+    const rect = graphic.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 ? rect.width / rect.height : null;
+  }
+
+  function initGameStage() {
+    if (!document.body.dataset.game) return;
+
+    // Floating exit button when in Focus Mode
+    const exitBtn = el("button", { class: "focus-exit", type: "button", "aria-label": "Exit focus mode (Esc)" });
+    exitBtn.textContent = "Exit focus";
+    exitBtn.addEventListener("click", () => toggleStageFocus(false));
+    document.body.appendChild(exitBtn);
+
+    // Collapsible rules toggle on narrow phones so repeat players reclaim vertical space
+    const rules = document.getElementById("rules");
+    if (rules) {
+      const rulesBtn = el("button", { class: "rules-toggle", type: "button", "aria-expanded": "true" });
+      rulesBtn.textContent = "Hide rules";
+      rulesBtn.addEventListener("click", () => {
+        const collapsed = rules.classList.toggle("is-collapsed");
+        rulesBtn.setAttribute("aria-expanded", String(!collapsed));
+        rulesBtn.textContent = collapsed ? "Show rules" : "Hide rules";
+        requestAnimationFrame(() => refitStage());
+      });
+      rules.parentNode.insertBefore(rulesBtn, rules);
+    }
+
+    // Dynamic viewport-filling stage for single-graphic SVG / Canvas boards
+    const stage = document.querySelector(".stage");
+    let graphic = null;
+    if (stage) {
+      const stageTag = stage.tagName.toLowerCase();
+      if (stageTag === "svg" || stageTag === "canvas") {
+        graphic = stage;
+      } else if (stage.children.length === 1) {
+        const child = stage.firstElementChild;
+        const childTag = child && child.tagName.toLowerCase();
+        if (childTag === "svg" || childTag === "canvas") graphic = child;
+      }
+    }
+
+    if (stage && graphic) {
+      refitStage = () => {
+        const ratio = aspectOf(graphic);
+        if (!ratio) return;
+        const vw = window.innerWidth;
+        const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        const inFocus = document.documentElement.classList.contains("stage-focus");
+        const controls = document.querySelector(".controls");
+        const status = document.getElementById("status");
+        const belowH = (controls ? controls.offsetHeight + 18 : 54) + (status ? Math.max(status.offsetHeight, 28) + 14 : 36);
+        const topOffset = inFocus ? 16 : Math.min(stage.getBoundingClientRect().top + window.scrollY, vh * 0.42);
+        const minH = Math.min(340, Math.round(vh * 0.52));
+        const maxH = Math.round(inFocus ? vh - belowH - 24 : vh * 0.74);
+        const availH = Math.max(minH, Math.min(maxH, Math.round(vh - topOffset - belowH - 16)));
+        const padX = vw <= 640 ? 20 : 48;
+        const maxW = Math.min(vw - padX, inFocus ? 1160 : 1040);
+        const fitW = Math.max(240, Math.min(maxW, Math.round(availH * ratio)));
+
+        stage.dataset.stageFit = "1";
+        graphic.dataset.stageGraphic = "1";
+        stage.style.setProperty("--stage-fit-w", `${fitW}px`);
+        stage.style.setProperty("--stage-box-w", `${Math.min(maxW, fitW + 24)}px`);
+        stage.style.setProperty("--stage-max-h", `${availH}px`);
+      };
+
+      refitStage();
+      window.addEventListener("load", refitStage);
+      window.addEventListener("resize", refitStage);
+      window.addEventListener("orientationchange", refitStage);
+      new MutationObserver(() => refitStage()).observe(graphic, { attributes: true, attributeFilter: ["viewBox", "width", "height"] });
+    }
+
+    // Effortless replay: calm post-round state + "Look for the math" jump
+    const status = document.getElementById("status");
+    const math = document.getElementById("math");
+    if (status) {
+      const postLinks = el("div", { class: "post-round-links", hidden: "" });
+      if (math) {
+        const mathLink = el("a", { href: "#math" });
+        mathLink.textContent = "Look for the math \u2193";
+        mathLink.addEventListener("click", (e) => {
+          e.preventDefault();
+          toggleStageFocus(false);
+          math.open = true;
+          math.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        postLinks.appendChild(mathLink);
+      }
+      if (postLinks.childElementCount > 0) status.insertAdjacentElement("afterend", postLinks);
+
+      const syncStatus = () => {
+        const ended = status.classList.contains("win") || status.classList.contains("lose") || status.classList.contains("done");
+        const replay = findReplayButton();
+        if (replay) replay.classList.toggle("replay-ready", ended);
+        if (postLinks.childElementCount > 0) postLinks.hidden = !ended;
+      };
+      new MutationObserver(syncStatus).observe(status, { attributes: true, attributeFilter: ["class"] });
+      syncStatus();
+    }
+
+    // Keyboard shortcuts: R replays, F toggles focus mode, Escape exits focus mode
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const active = document.activeElement;
+      const tag = active && active.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (active && active.isContentEditable)) return;
+
+      if (e.key === "Escape" && document.documentElement.classList.contains("stage-focus")) {
+        e.preventDefault();
+        toggleStageFocus(false);
+      } else if ((e.key === "f" || e.key === "F") && !e.repeat) {
+        e.preventDefault();
+        toggleStageFocus();
+      } else if ((e.key === "r" || e.key === "R") && !e.repeat) {
+        const replay = findReplayButton();
+        if (replay && !replay.disabled) {
+          e.preventDefault();
+          replay.click();
+        }
+      }
+    });
   }
 
   // A keyboard or screen-reader user's first Tab lands here: straight past
@@ -143,6 +312,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     buildHeader();
     addSkipLink();
+    initGameStage();
     loadProgress();
     loadAccount();
   });

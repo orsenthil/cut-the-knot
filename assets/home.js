@@ -48,6 +48,7 @@
 
   let shown = PAGE;
   let allTags = false;
+  let completedSlugs = new Set();
 
   /* ------------------------------------------------------------ the choice */
 
@@ -140,6 +141,7 @@
     h2.appendChild(link);
 
     const footer = node("footer");
+    if (completedSlugs.has(game.slug)) footer.appendChild(node("span", "badge done", "\u2713 Done"));
     if (game.level === 1) footer.appendChild(node("span", "badge start", "Start here"));
     if (game.level === 3) footer.appendChild(node("span", "badge", "Tricky"));
     if (game.kind === "demo") footer.appendChild(node("span", "badge", "Explore"));
@@ -227,6 +229,11 @@
   async function suggestNext() {
     const line = document.getElementById("forYou");
     const progress = await Track.progress();
+    const nextDone = new Set(Object.entries(progress).filter(([, d]) => d && d.completed > 0).map(([s]) => s));
+    const changed = nextDone.size !== completedSlugs.size || [...nextDone].some((s) => !completedSlugs.has(s));
+    completedSlugs = nextDone;
+    if (changed) render();
+
     const [pick] = Object.keys(progress).length ? Recommend.next(progress, games, window.COOLMATHS_CONCEPTS, 1) : [];
     line.textContent = "";
     line.hidden = !pick;
