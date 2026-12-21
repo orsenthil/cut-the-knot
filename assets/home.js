@@ -166,6 +166,7 @@
         a.href = "#" + t;
         spotTags.appendChild(a);
       }
+      spotlightEl.classList.remove("pending");
     };
 
     if (animate) {
