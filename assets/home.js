@@ -57,7 +57,6 @@
   const spotTags = document.getElementById("spotTags");
   const spotPlay = document.getElementById("spotPlay");
   const shuffleBtn = document.getElementById("shuffleBtn");
-  const browseAllBtn = document.getElementById("browseAllBtn");
   const spotTopicsLink = document.getElementById("spotTopicsLink");
 
   const catalogueEl = document.getElementById("catalogue");
@@ -107,7 +106,7 @@
   const recentSlugs = [];
 
   if (spotTopicsLink) {
-    spotTopicsLink.textContent = `Browse all ${games.length.toLocaleString()} games by topic \u2192`;
+    spotTopicsLink.textContent = `Browse all ${games.length.toLocaleString()} games \u2192`;
   }
 
   /* ------------------------------------------------------------- helpers */
@@ -321,12 +320,6 @@
   shuffleBtn.addEventListener("click", () => {
     userShuffled = true;
     renderSpotlight(pickRandomGame(), null, true);
-  });
-
-  browseAllBtn.addEventListener("click", () => {
-    forceCatalogue = true;
-    render();
-    searchEl.focus();
   });
 
   let typing = null;

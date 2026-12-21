@@ -52,7 +52,7 @@ try {
   check("home spotlight: shows one featured puzzle with Play now and Another puzzle", (await page.locator("#spotTitle").textContent()).trim().length > 0 && (await page.locator("#spotPlay").isVisible()) && (await page.locator("#shuffleBtn").isVisible()));
   check("home spotlight: no sideways scrolling at 375px", await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
 
-  await page.click("#browseAllBtn");
+  await page.goto(`${base}/?all=1`);
   await page.waitForSelector(".card");
   const total = Number((await heading(page)).match(/\d+/)[0]);
   check("home: one <main>, a <search>, and a skip link", (await page.locator("main").count()) === 1 && (await page.locator("search").count()) === 1 && (await page.locator(".skip-link").count()) === 1);
