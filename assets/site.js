@@ -41,15 +41,25 @@
 
   applyTheme(storedTheme());
 
-  function toggleTheme() {
-    const next = currentTheme() === "dark" ? "light" : "dark";
+  function setTheme(pref) {
+    const next = pref === "light" || pref === "dark" ? pref : null;
     applyTheme(next);
     try {
-      localStorage.setItem(KEY, next);
+      if (next) localStorage.setItem(KEY, next);
+      else localStorage.removeItem(KEY);
     } catch (e) {
-      // private windows may block storage; the toggle still works for this page
+      // private windows may block storage; the choice still applies for this page
     }
     window.dispatchEvent(new Event("themechange"));
+  }
+
+  function themePreference() {
+    const t = document.documentElement.dataset.theme;
+    return t === "light" || t === "dark" ? t : "system";
+  }
+
+  function toggleTheme() {
+    setTheme(currentTheme() === "dark" ? "light" : "dark");
   }
 
   media.addEventListener("change", () => {
@@ -72,9 +82,6 @@
   const EXPAND =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
-  const BACK_ICON =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<path d="M15 18l-6-6 6-6"/></svg>';
   const TAB_PLAY =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<polygon points="6 4 20 12 6 20 6 4"/></svg>';
@@ -99,21 +106,11 @@
   function buildHeader() {
     const header = el("header", { class: "site-header" });
     header.innerHTML =
-      `<a class="header-back" href="${ROOT}topics/index.html" aria-label="Back to topics">${BACK_ICON}<span>Back</span></a>` +
       `<a class="brand" href="${ROOT}index.html" aria-label="coolmaths home">` +
       `<img class="logo-light" src="${ROOT}assets/logo-light-sm.webp" alt="coolmaths">` +
       `<img class="logo-dark" src="${ROOT}assets/logo-dark-sm.webp" alt="coolmaths">` +
       `</a>` +
       `<nav><a href="${ROOT}topics/index.html">Topics</a><a href="${ROOT}index.html?all=1">All games</a><a href="${ROOT}latest/index.html">Latest</a><a href="${ROOT}ai-tutor/index.html">AI Tutor</a><a href="${ROOT}profile/index.html">Profile</a><a href="${ROOT}about/index.html">About</a></nav>`;
-    const backLink = header.querySelector(".header-back");
-    if (backLink) {
-      backLink.addEventListener("click", (e) => {
-        if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) {
-          e.preventDefault();
-          history.back();
-        }
-      });
-    }
     const nav = header.querySelector("nav");
     if (document.body.dataset.game) {
       const focusBtn = el(
@@ -362,7 +359,7 @@
     document.head.appendChild(el("script", { type: "module", src: ROOT + "assets/auth.js" }));
   }
 
-  window.COOLMATHS_SITE = { root: ROOT, tagLabel, tagLink, currentTheme };
+  window.COOLMATHS_SITE = { root: ROOT, tagLabel, tagLink, currentTheme, setTheme, themePreference };
 
   document.addEventListener("DOMContentLoaded", () => {
     buildHeader();
