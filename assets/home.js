@@ -99,10 +99,9 @@
 
   let shown = PAGE;
   let allTags = false;
-  let forceCatalogue = false;
   let completedSlugs = new Set();
   let currentSpotlight = null;
-  let userShuffled = false;
+  let progressLoaded = false;
   const recentSlugs = [];
 
   if (spotTopicsLink) {
@@ -129,7 +128,7 @@
   }
 
   function isCatalogueMode(picked) {
-    return forceCatalogue || Boolean(picked.tag || picked.query || picked.level || picked.all);
+    return Boolean(picked.tag || picked.query || picked.level || picked.all);
   }
 
   /* ----------------------------------------------------------- spotlight */
@@ -287,7 +286,7 @@
     catalogueEl.hidden = !showCat;
 
     if (!showCat) {
-      if (!currentSpotlight) renderSpotlight(pickRandomGame(), null, false);
+      if (!currentSpotlight && progressLoaded) renderSpotlight(pickRandomGame(), null, false);
       return;
     }
 
@@ -318,7 +317,6 @@
   /* --------------------------------------------------------------- events */
 
   shuffleBtn.addEventListener("click", () => {
-    userShuffled = true;
     renderSpotlight(pickRandomGame(), null, true);
   });
 
@@ -351,7 +349,12 @@
 
   async function suggestNext() {
     const line = document.getElementById("forYou");
-    const progress = await Track.progress();
+    let progress = {};
+    try {
+      progress = (await Track.progress()) || {};
+    } catch (e) {
+      // fall back to guest pick
+    }
     const nextDone = new Set(Object.entries(progress).filter(([, d]) => d && d.completed > 0).map(([s]) => s));
     const changed = nextDone.size !== completedSlugs.size || [...nextDone].some((s) => !completedSlugs.has(s));
     completedSlugs = nextDone;
@@ -365,10 +368,17 @@
       const profile = node("a", "", "Your profile");
       profile.href = "profile/index.html";
       line.append("Next for you: ", link, `. ${Recommend.explain(pick, tagLabel)} `, profile);
+    }
 
-      // If the learner hasn't manually shuffled, feature their recommended next puzzle.
-      if (!userShuffled && !isCatalogueMode(choice())) {
+    progressLoaded = true;
+    // Render the spotlight exactly once on initial load; never auto-swap it
+    // later when background progress/account sync finishes.
+    if (!currentSpotlight && !isCatalogueMode(choice())) {
+      if (pick) {
+        recentSlugs.push(pick.game.slug);
         renderSpotlight(pick.game, "Next for you", false);
+      } else {
+        renderSpotlight(pickRandomGame(), null, false);
       }
     }
 
