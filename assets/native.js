@@ -88,7 +88,7 @@
   }
 
   /* ---- Native share sheet ---- */
-  async function share({ title, text, url }) {
+  async function share({ title, text, url, dialogTitle }) {
     const Share = plugins.Share;
     if (!Share || typeof Share.share !== "function") return false;
     try {
@@ -96,11 +96,33 @@
         title: title || document.title,
         text: text || "",
         url: url || location.href,
+        dialogTitle: dialogTitle || "Share",
       });
       return true;
     } catch (e) {
       return false;
     }
+  }
+
+  /* ---- Universal Links / App Links deep-link routing ---- */
+  if (plugins.App && typeof plugins.App.addListener === "function") {
+    plugins.App.addListener("appUrlOpen", ({ url }) => {
+      if (!url) return;
+      try {
+        const parsed = new URL(url);
+        if (!/^(www\.)?coolmaths\.ai$/i.test(parsed.hostname)) return;
+        const cleanPath = parsed.pathname.replace(/^\/+|\/+$/g, "");
+        const root = window.COOLMATHS_SITE ? window.COOLMATHS_SITE.root : "/";
+        const target = !cleanPath
+          ? `${root}index.html${parsed.search}${parsed.hash}`
+          : cleanPath.endsWith(".html")
+            ? `${root}${cleanPath}${parsed.search}${parsed.hash}`
+            : `${root}${cleanPath}/index.html${parsed.search}${parsed.hash}`;
+        location.href = target;
+      } catch (e) {
+        // ignore malformed deep links
+      }
+    });
   }
 
   /* ---- Android hardware Back button ---- */

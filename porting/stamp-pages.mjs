@@ -52,6 +52,7 @@ const escapeHtml = (text) =>
 
 export function headBlock(slug, meta) {
   const url = `${site.url}${slug}/`;
+  const image = `${site.url}assets/icons/icon-512.png`;
   const title = escapeHtml(meta.title);
   const blurb = escapeHtml(meta.blurb);
   return [
@@ -69,6 +70,11 @@ export function headBlock(slug, meta) {
     `<meta property="og:title" content="${title}">`,
     `<meta property="og:description" content="${blurb}">`,
     `<meta property="og:url" content="${url}">`,
+    `<meta property="og:image" content="${image}">`,
+    '<meta name="twitter:card" content="summary">',
+    `<meta name="twitter:title" content="${title} — ${site.name}">`,
+    `<meta name="twitter:description" content="${blurb}">`,
+    `<meta name="twitter:image" content="${image}">`,
     '<link rel="manifest" href="../manifest.webmanifest">',
     '<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">',
     '<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">',

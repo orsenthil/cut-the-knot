@@ -43,6 +43,26 @@
   .pick h3 a { color: var(--text); text-decoration: none; }
   .pick h3 a::after { content: ""; position: absolute; inset: 0; }
   .pick p { margin: 0; color: var(--muted); font-size: 0.86rem; line-height: 1.45; }
+  .pick .unfav {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    border-bottom-width: 1px;
+    background: var(--card);
+    color: var(--bad);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pick .unfav:hover { background: var(--bad-soft); border-color: transparent; }
+  .pick .unfav svg { width: 16px; height: 16px; fill: currentColor; }
+  section[hidden] { display: none; }
 
   .concepts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr)); gap: 8px 20px; }
   .concepts li.branch-label {
@@ -156,6 +176,11 @@
       <div class="stat"><b id="statTried">0</b><span>played</span></div>
       <div class="stat"><b id="statDone">0</b><span>finished</span></div>
       <div class="stat"><b id="statTime">0 min</b><span>playing</span></div>
+    </section>
+
+    <section id="favoritesSection" aria-labelledby="favoritesHeading" hidden>
+      <h2 id="favoritesHeading">Favorite games</h2>
+      <div class="next" id="favorites"></div>
     </section>
 
     <section aria-labelledby="nextHeading">
@@ -324,16 +349,52 @@
     box.appendChild(table);
   }
 
+  function renderFavorites(favs) {
+    const section = $("favoritesSection");
+    const box = $("favorites");
+    box.textContent = "";
+    section.hidden = favs.length === 0;
+    if (favs.length === 0) return;
+    for (const [slug] of favs) {
+      const game = bySlug.get(slug);
+      const card = node("article", "pick");
+      const img = node("img");
+      img.src = `${root}${game.slug}/thumb.svg`;
+      img.alt = "";
+      img.loading = "lazy";
+      const unfav = node("button", "unfav");
+      unfav.type = "button";
+      unfav.setAttribute("aria-label", `Remove ${game.title} from favorites`);
+      unfav.title = "Remove from favorites";
+      unfav.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+      unfav.addEventListener("click", (e) => {
+        e.stopPropagation();
+        Track.setFavorite(game.slug, false);
+      });
+      const body = node("div");
+      const h3 = node("h3");
+      h3.appendChild(gameLink(game));
+      body.append(h3, node("p", "", game.blurb));
+      card.append(img, unfav, body);
+      box.appendChild(card);
+    }
+  }
+
   async function render() {
     const progress = await Track.progress();
     const played = Object.entries(progress)
-      .filter(([slug]) => bySlug.has(slug))
+      .filter(([slug, doc]) => bySlug.has(slug) && ((doc.opens || 0) > 0 || (doc.plays || 0) > 0))
       .sort((a, b) => b[1].lastAt - a[1].lastAt);
+    const favs = Object.entries(progress)
+      .filter(([slug, doc]) => bySlug.has(slug) && doc.favorite === true)
+      .sort((a, b) => (b[1].lastAt || 0) - (a[1].lastAt || 0));
     renderStats(played);
+    renderFavorites(favs);
     renderNext(progress);
     renderConcepts(progress);
     renderTried(played);
-    $("forget").hidden = $("download").hidden = played.length === 0;
+    $("forget").hidden = $("download").hidden = played.length === 0 && favs.length === 0;
   }
 
   $("forget").addEventListener("click", () => {

@@ -133,7 +133,7 @@ export async function moveRecord(from, to) {
   ]);
 
   for (const [slug, record] of Object.entries(progress)) {
-    await to.bump(slug, {
+    const delta = {
       opens: record.opens,
       activeSeconds: record.activeSeconds,
       plays: record.plays,
@@ -144,7 +144,9 @@ export async function moveRecord(from, to) {
       lastOptions: record.lastOptions,
       firstAt: record.firstAt,
       at: record.lastAt,
-    });
+    };
+    if (record.favorite === true) delta.favorite = true;
+    await to.bump(slug, delta);
   }
   for (const session of sessions) await to.addSession(session);
   if (live && (!liveThere || live.updatedAt > liveThere.updatedAt)) await to.setLive(live);

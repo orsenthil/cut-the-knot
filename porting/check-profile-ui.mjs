@@ -84,6 +84,26 @@ try {
   const hanoi = record.progress.hanoi;
   check("hanoi: a win and a loss were seen from #status", hanoi.plays === 2 && hanoi.completed === 1, JSON.stringify(hanoi));
 
+  /* ---- favorite & share on game page ---- */
+
+  await page.click(".fav-btn");
+  await page.waitForFunction(() => document.querySelector(".fav-btn")?.getAttribute("aria-pressed") === "true");
+  record = await readRecord(page);
+  check("hanoi: favoriting saves to Track", record.progress.hanoi.favorite === true);
+
+  await page.click(".share-btn");
+  await page.waitForSelector(".share-backdrop:not([hidden])");
+  const shareUrl = await page.inputValue("#shareUrlInput");
+  check("share: uses canonical direct-play URL", shareUrl === "https://coolmaths.ai/hanoi/", shareUrl);
+  const socialHrefs = await page.locator(".share-social").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  check(
+    "share: links to social platforms with encoded game URL",
+    socialHrefs.length >= 5 && socialHrefs.every((h) => h.includes(encodeURIComponent("https://coolmaths.ai/hanoi/"))),
+    socialHrefs.join(" "),
+  );
+  await page.click(".share-close");
+  await page.waitForSelector(".share-backdrop[hidden]", { state: "attached" });
+
   /* ---- pages with no win or loss ---- */
 
   const progressOf = (slug) => page.evaluate((s) => (JSON.parse(localStorage.getItem("coolmaths-profile-v1")).progress || {})[s], slug);
@@ -132,9 +152,10 @@ try {
   check("profile: all are listed", (await page.locator(".tried tbody tr").count()) === 5);
   // Hanoi, the demo and the quiz for certain; coins only if the player won it.
   check("profile: the finished ones are counted", Number(await page.textContent("#statDone")) >= 3, await page.textContent("#statDone"));
-  check("profile: three suggestions", (await page.locator(".pick").count()) === 3);
-  const suggested = await page.locator(".pick h3 a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  check("profile: three suggestions", (await page.locator("#next .pick").count()) === 3);
+  const suggested = await page.locator("#next .pick h3 a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   check("profile: nothing played is suggested", !suggested.some((h) => /\/(coins|hanoi)\//.test(h)), suggested.join(" "));
+  check("profile: favorited game appears in Favorite games", (await page.locator('#favorites .pick h3 a[href$="hanoi/index.html"]').count()) === 1);
   check("profile: the header links here", (await page.locator('.site-header nav a[href$="profile/index.html"]').count()) === 1);
   check(
     "profile: no sideways scrolling at 375px",

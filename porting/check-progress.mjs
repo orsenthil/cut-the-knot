@@ -120,6 +120,24 @@ check("a page may ask only for time", C.exploredEnough(45, 0, C.exploredRule("45
   equal("the log keeps the newest", [log.length, log[0].startedAt], [C.MAX_SESSIONS, 7]);
 }
 
+/* ------------------------------------------------------------- favorites */
+
+{
+  const track = fresh();
+  let clock = 50_000;
+  track._setClock(() => clock);
+  track.useBackend(track.memoryBackend());
+
+  equal("setFavorite marks a game", await track.setFavorite("hanoi", true), true);
+  clock = 60_000;
+  equal("toggleFavorite turns on", await track.toggleFavorite("coins"), true);
+  equal("favorites listed newest first", await track.favorites(), ["coins", "hanoi"]);
+  equal("toggleFavorite turns off", await track.toggleFavorite("coins"), false);
+  equal("only remaining favorite listed", await track.favorites(), ["hanoi"]);
+  await track.visit("hanoi");
+  equal("visit preserves favorite flag", (await track.progress()).hanoi.favorite, true);
+}
+
 /* --------------------------------------------------------- local storage */
 
 {

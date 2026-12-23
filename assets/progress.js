@@ -86,6 +86,7 @@ const Track = (() => {
     }
     if (delta.best) out.best = mergeBest(out.best, delta.best);
     if (delta.lastOptions) out.lastOptions = delta.lastOptions;
+    if (typeof delta.favorite === "boolean") out.favorite = delta.favorite;
     out.lastAt = Math.max(out.lastAt || 0, at);
     return out;
   }
@@ -246,6 +247,33 @@ const Track = (() => {
   /** Counts one visit to a game page. */
   function visit(slug) {
     return backend.bump(slug, { opens: 1, at: now() }).then(announce);
+  }
+
+  /** Marks or unmarks a game as a favorite. */
+  function setFavorite(slug, value) {
+    const flag = Boolean(value);
+    return backend.bump(slug, { favorite: flag, at: now() }).then((doc) => {
+      announce();
+      return Boolean(doc && doc.favorite);
+    });
+  }
+
+  /** Flips a game's favorite state and resolves to the new boolean. */
+  function toggleFavorite(slug) {
+    return backend.readProgress().then((all) => {
+      const current = Boolean(all && all[slug] && all[slug].favorite);
+      return setFavorite(slug, !current);
+    });
+  }
+
+  /** Resolves to favorited game slugs, newest first. */
+  function favorites() {
+    return backend.readProgress().then((all) =>
+      Object.entries(all || {})
+        .filter(([, doc]) => doc && doc.favorite === true)
+        .sort((a, b) => (b[1].lastAt || 0) - (a[1].lastAt || 0))
+        .map(([slug]) => slug),
+    );
   }
 
   /** A new play begins. A play still open, and moved in, is recorded as quit. */
@@ -445,6 +473,9 @@ const Track = (() => {
 
   const api = {
     visit,
+    setFavorite,
+    toggleFavorite,
+    favorites,
     start,
     state,
     end,

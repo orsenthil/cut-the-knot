@@ -108,6 +108,13 @@
   const ICO_ABOUT =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>';
+  const ICO_HEART =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+  const ICO_SHARE =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>' +
+    '<path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>';
 
   function tagLabel(slug) {
     const tags = (window.COOLMATHS && window.COOLMATHS.tags) || {};
@@ -280,6 +287,215 @@
     return rect.width > 0 && rect.height > 0 ? rect.width / rect.height : null;
   }
 
+  function gameSharePayload() {
+    const slug = document.body.dataset.game;
+    const canonical = document.querySelector('link[rel="canonical"]');
+    const canonicalHref = canonical && canonical.getAttribute("href");
+    const url =
+      canonicalHref && /^https?:\/\//i.test(canonicalHref)
+        ? canonicalHref
+        : `https://coolmaths.ai/${slug}/`;
+    const h1 = document.querySelector("main h1, h1");
+    const title = (h1 && h1.textContent.trim()) || document.title.replace(/\s*[\u2014-]\s*coolmaths\s*$/i, "").trim() || slug;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    const blurb = (metaDesc && metaDesc.getAttribute("content") || "").trim();
+    const status = document.getElementById("status");
+    const won = Boolean(status && status.classList.contains("win"));
+    const text = won
+      ? `I just solved "${title}" on coolmaths! Can you beat it?`
+      : blurb
+        ? `Try "${title}" on coolmaths \u2014 ${blurb}`
+        : `Try "${title}" \u2014 an interactive math puzzle on coolmaths!`;
+    return { slug, title, text, url };
+  }
+
+  let shareModal = null;
+  let shareReturnFocus = null;
+
+  function closeShareDialog() {
+    if (!shareModal || shareModal.hidden) return;
+    shareModal.hidden = true;
+    if (shareReturnFocus && typeof shareReturnFocus.focus === "function") shareReturnFocus.focus();
+    shareReturnFocus = null;
+  }
+
+  function copyToClipboard(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      return navigator.clipboard.writeText(text).then(
+        () => true,
+        () => false,
+      );
+    }
+    try {
+      const ta = el("textarea", { "aria-hidden": "true", tabindex: "-1" });
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return Promise.resolve(ok);
+    } catch (e) {
+      return Promise.resolve(false);
+    }
+  }
+
+  async function openShareDialog(trigger) {
+    const payload = gameSharePayload();
+    if (window.COOLMATHS_NATIVE && window.COOLMATHS_NATIVE.isNative) {
+      const ok = await window.COOLMATHS_NATIVE.share({
+        title: `${payload.title} \u2014 coolmaths`,
+        text: payload.text,
+        url: payload.url,
+        dialogTitle: "Share puzzle",
+      });
+      if (ok) return;
+    }
+
+    shareReturnFocus = trigger || document.activeElement;
+    if (!shareModal) {
+      shareModal = el("div", { class: "share-backdrop", hidden: "" });
+      const dialog = el("div", {
+        class: "share-dialog",
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-labelledby": "shareDialogTitle",
+      });
+      dialog.innerHTML =
+        '<div class="share-head">' +
+        '<h2 id="shareDialogTitle">Share this puzzle</h2>' +
+        '<button type="button" class="share-close" aria-label="Close share dialog">\u00d7</button>' +
+        "</div>" +
+        '<p class="share-preview" id="sharePreview"></p>' +
+        '<div class="share-url-row">' +
+        '<input type="text" id="shareUrlInput" readonly aria-label="Direct play link">' +
+        '<button type="button" class="primary" id="shareCopyBtn">Copy link</button>' +
+        "</div>" +
+        '<div class="share-socials" id="shareSocials"></div>' +
+        '<button type="button" class="share-native-btn" id="shareNativeBtn" hidden>More apps\u2026</button>';
+      shareModal.appendChild(dialog);
+      shareModal.addEventListener("click", (e) => {
+        if (e.target === shareModal) closeShareDialog();
+      });
+      dialog.querySelector(".share-close").addEventListener("click", closeShareDialog);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && shareModal && !shareModal.hidden) {
+          e.preventDefault();
+          closeShareDialog();
+        }
+      });
+      document.body.appendChild(shareModal);
+    }
+
+    const preview = shareModal.querySelector("#sharePreview");
+    const urlInput = shareModal.querySelector("#shareUrlInput");
+    const copyBtn = shareModal.querySelector("#shareCopyBtn");
+    const socials = shareModal.querySelector("#shareSocials");
+    const nativeBtn = shareModal.querySelector("#shareNativeBtn");
+
+    preview.textContent = payload.text;
+    urlInput.value = payload.url;
+    copyBtn.textContent = "Copy link";
+    copyBtn.onclick = async () => {
+      const copied = await copyToClipboard(payload.url);
+      copyBtn.textContent = copied ? "Copied!" : "Select & copy";
+      if (!copied) urlInput.select();
+      setTimeout(() => {
+        if (copyBtn.textContent === "Copied!") copyBtn.textContent = "Copy link";
+      }, 2000);
+    };
+
+    const encodedUrl = encodeURIComponent(payload.url);
+    const encodedText = encodeURIComponent(payload.text);
+    const encodedBoth = encodeURIComponent(`${payload.text} ${payload.url}`);
+    const targets = [
+      { name: "X", href: `https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}` },
+      { name: "WhatsApp", href: `https://wa.me/?text=${encodedBoth}` },
+      { name: "Reddit", href: `https://www.reddit.com/submit?url=${encodedUrl}&title=${encodedText}` },
+      { name: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${encodedText}` },
+      { name: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}` },
+    ];
+    socials.textContent = "";
+    for (const t of targets) {
+      const a = el("a", {
+        class: "share-social",
+        href: t.href,
+        target: "_blank",
+        rel: "noopener noreferrer",
+      });
+      a.textContent = t.name;
+      socials.appendChild(a);
+    }
+
+    const canWebShare = typeof navigator.share === "function";
+    nativeBtn.hidden = !canWebShare;
+    nativeBtn.onclick = canWebShare
+      ? () => {
+          navigator
+            .share({ title: `${payload.title} \u2014 coolmaths`, text: payload.text, url: payload.url })
+            .then(closeShareDialog)
+            .catch(() => {});
+        }
+      : null;
+
+    shareModal.hidden = false;
+    copyBtn.focus();
+  }
+
+  function initGameActions() {
+    const slug = document.body.dataset.game;
+    if (!slug) return;
+
+    const anchor = document.querySelector(".game-tags") || document.querySelector("main h1, h1");
+    if (!anchor) return;
+
+    const bar = el("div", { class: "game-actions", role: "group", "aria-label": "Game actions" });
+
+    const favBtn = el(
+      "button",
+      { class: "action-pill fav-btn", type: "button", "aria-pressed": "false" },
+      `${ICO_HEART}<span class="action-label">Favorite</span>`,
+    );
+    const favLabel = favBtn.querySelector(".action-label");
+
+    const applyFav = (isFav) => {
+      favBtn.setAttribute("aria-pressed", String(Boolean(isFav)));
+      favLabel.textContent = isFav ? "Favorited" : "Favorite";
+      favBtn.setAttribute("aria-label", isFav ? "Remove from favorites" : "Add to favorites");
+    };
+
+    const syncFav = () => {
+      if (!window.Track || typeof window.Track.progress !== "function") return;
+      window.Track.progress()
+        .then((all) => applyFav(Boolean(all && all[slug] && all[slug].favorite)))
+        .catch(() => {});
+    };
+
+    favBtn.addEventListener("click", () => {
+      if (!window.Track || typeof window.Track.toggleFavorite !== "function") return;
+      window.Track.toggleFavorite(slug)
+        .then((isFav) => {
+          applyFav(isFav);
+          if (window.COOLMATHS_NATIVE && window.COOLMATHS_NATIVE.haptic) window.COOLMATHS_NATIVE.haptic("light");
+        })
+        .catch(() => {});
+    });
+
+    const shareBtn = el(
+      "button",
+      { class: "action-pill share-btn", type: "button", "aria-label": "Share this puzzle" },
+      `${ICO_SHARE}<span class="action-label">Share</span>`,
+    );
+    shareBtn.addEventListener("click", () => openShareDialog(shareBtn));
+
+    bar.append(favBtn, shareBtn);
+    anchor.insertAdjacentElement("afterend", bar);
+
+    window.addEventListener("progresschange", syncFav);
+    syncFav();
+  }
+
   function initGameStage() {
     if (!document.body.dataset.game) return;
 
@@ -376,6 +592,10 @@
         });
         postLinks.appendChild(mathLink);
       }
+      const postShare = el("button", { type: "button", class: "post-share-link" });
+      postShare.textContent = "Share this puzzle";
+      postShare.addEventListener("click", () => openShareDialog(postShare));
+      postLinks.appendChild(postShare);
       if (postLinks.childElementCount > 0) status.insertAdjacentElement("afterend", postLinks);
 
       const syncStatus = () => {
@@ -458,7 +678,9 @@
   // script; for every other page it is added here.
   function loadProgress() {
     if (!document.body.dataset.game || window.Track) return;
-    document.head.appendChild(el("script", { src: ROOT + "assets/progress.js" }));
+    const script = el("script", { src: ROOT + "assets/progress.js" });
+    script.addEventListener("load", () => window.dispatchEvent(new Event("progresschange")));
+    document.head.appendChild(script);
   }
 
   // Sign-in (assets/auth.js) brings the Firebase SDK with it, so it is only
@@ -476,12 +698,13 @@
     document.head.appendChild(el("script", { type: "module", src: ROOT + "assets/auth.js" }));
   }
 
-  window.COOLMATHS_SITE = { root: ROOT, tagLabel, tagLink, currentTheme, setTheme, themePreference };
+  window.COOLMATHS_SITE = { root: ROOT, tagLabel, tagLink, currentTheme, setTheme, themePreference, openShareDialog, gameSharePayload };
 
   document.addEventListener("DOMContentLoaded", () => {
     buildHeader();
     buildMobileTabBar();
     addSkipLink();
+    initGameActions();
     initGameStage();
     loadNativeBridge();
     loadProgress();
