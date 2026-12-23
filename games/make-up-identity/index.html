@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Make An Identity &mdash; coolmaths</title>
+<meta name="description" content="A target and a row of digits: put signs between the digits so the row works out to the target. There is always at least one way - how many can you find?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/games/make-up-identity/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Make An Identity">
+<meta property="og:description" content="A target and a row of digits: put signs between the digits so the row works out to the target. There is always at least one way - how many can you find?">
+<meta property="og:url" content="https://coolmaths.ai/games/make-up-identity/">
+<meta property="og:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Make An Identity — coolmaths">
+<meta name="twitter:description" content="A target and a row of digits: put signs between the digits so the row works out to the target. There is always at least one way - how many can you find?">
+<meta name="twitter:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 1rem;
+  }
+  #problems { display: flex; flex-direction: column; gap: 0.45rem; }
+  .problem {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.1rem 0.3rem;
+    padding: 0.3rem 0.45rem;
+    border: 1px solid transparent;
+    border-radius: 0.55rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .problem.solved { border-color: var(--good); background: var(--surface-2); }
+  .target { font-weight: 700; min-width: 3.4rem; color: var(--ink); }
+  .problem.solved .target { color: var(--good); }
+  .expr { display: inline-flex; flex-wrap: wrap; align-items: center; }
+  .digit { font-weight: 700; font-size: 1.05rem; line-height: 1.7; padding: 0 0.08rem; }
+  .help { font-size: 1rem; line-height: 1.7; color: var(--accent); letter-spacing: 0.02em; }
+  #problems .gap {
+    min-width: 1.15rem;
+    min-height: 1.7rem;
+    padding: 0 0.2rem;
+    border: 1px solid transparent;
+    border-radius: 0.3rem;
+    background: transparent;
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1;
+  }
+  #problems .gap.empty { border-bottom: 2px dotted var(--muted); }
+  #problems.show-gaps .gap { border: 1px dashed var(--border-strong); }
+  #problems .gap:hover { background: var(--highlight); }
+  #problems .gap:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  .mark { margin-left: auto; color: var(--good); font-weight: 700; }
+  .chooser {
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.35rem 0.15rem 0.15rem;
+    border-top: 1px dashed var(--border);
+  }
+  .chooser .symbol {
+    min-width: 2.2rem;
+    min-height: 2.2rem;
+    padding: 0 0.5rem;
+    font-size: 1rem;
+  }
+  .chooser .symbol[data-symbol=" "] { font-size: 0.8rem; color: var(--muted); }
+  .chooser .symbol.current { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+  .chooser .close { min-width: 2.2rem; min-height: 2.2rem; padding: 0; color: var(--muted); }
+  #digitsInput { max-width: 100%; }
+  #selectionInput { max-width: 100%; }
+  #minInput, #maxInput { width: 4.5rem; max-width: 100%; }
+  .controls { row-gap: 0.5rem; max-width: 100%; }
+  .controls label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; max-width: 100%; }
+  .expr, .help { min-width: 0; max-width: 100%; }
+  .help { overflow-wrap: anywhere; }
+</style>
+</head>
+<body data-game="make-up-identity" data-kind="demo">
+<main id="main">
+  <h1>Make An Identity</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../../index.html#arithmetic">Arithmetic</a><a class="tag" href="../../index.html#mental-math">Mental Math</a><a class="tag" href="../../index.html#place-value">Place Value</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
+  <div id="rules">
+    <strong>Game:</strong> every row has a target in brackets and a row of digits. Put signs between the digits so the row works out to the target.<br>
+    <strong>How to play:</strong> press a gap to pick a sign, use Expand and Shrink to add or remove gaps, and Help if you are stuck.
+  </div>
+  <!-- /stamp:rules -->
+
+  <div id="stage" class="stage">
+    <div id="problems" aria-label="Ten identity problems"></div>
+  </div>
+
+  <div class="controls">
+    <label>Digits
+      <select id="digitsInput">
+        <option>3</option><option>4</option><option>5</option><option>6</option>
+        <option>7</option><option>8</option><option>9</option>
+      </select>
+    </label>
+    <label>Target
+      <input id="minInput" type="number" min="0" max="999" inputmode="numeric" aria-label="smallest target">
+      to
+      <input id="maxInput" type="number" min="0" max="999" inputmode="numeric" aria-label="largest target">
+    </label>
+    <label><input type="checkbox" id="opsInput"> times and divide</label>
+    <label>Symbols <select id="selectionInput"></select></label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+    <button id="expandBtn" type="button">Expand</button>
+    <button id="shrinkBtn" type="button">Shrink</button>
+    <label><input type="checkbox" id="underlineInput"> Where to click</label>
+    <label><input type="checkbox" id="helpInput"> Help</label>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <!-- stamp:math -->
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Each row gives you a target and a sequence of digits, and asks for the signs that turn the digits into an expression equal to the target. This is the Make An Identity applet from cut-the-knot.org, a family of arithmetic practice pages - one of them is <a class="wiki-term" data-wiki="Four_fours" href="https://en.wikipedia.org/wiki/Four_fours" target="_blank" rel="noopener">four 4's</a>. The applet is embedded in its many variant pages (four 4's, seven digits to 1-30, and so on); the page linked below is the series index.</p>
+
+      <h2>Where the target comes from</h2>
+
+      <p>The target is not chosen first. The applet builds a random expression from the digits, evaluates it, and shows the value as the target - so every row has at least one solution by construction. The evaluator follows the usual <a class="wiki-term" data-wiki="Order_of_operations" href="https://en.wikipedia.org/wiki/Order_of_operations" target="_blank" rel="noopener">order of operations</a>: <code>+ -</code> weakest, then <code>* /</code>, then <code>^</code> (right to left), with brackets first and a minus sign allowed in front of a number or a bracket. Division is ordinary real division and the final value is cut down to a whole number, so <code>10/4</code> counts as <code>2</code>. The logic test checks the evaluator against a second parser on every <code>a op b op c</code> with digits 1-9.</p>
+
+      <h2>The page's claim about spaces</h2>
+
+      <p>The series page says the evaluator ignores spaces, "in particular this means that multidigit numbers can be used freely". That is only half true. Spaces are skipped, but each run of digits is one number token, so <code>1 2 3</code> is three numbers in a row and does not parse, while <code>123</code> is the number 123. That is why Shrink matters: it removes all spaces and joins the digits. The test pins both halves: <code>12 34</code> fails, <code>1234</code> works. The applet's own rows start spaced out, so a row only starts making sense once you have pressed Shrink (or put a sign between every pair of digits).</p>
+
+      <h2>How the rows are made</h2>
+
+      <p>ExpressionCreator is a random-expression machine. It adds chunks of one, two or three digits - <code>a+b</code>, <code>a-b</code>, <code>a*b</code>, a small division, a two-digit number - until the requested number of digits is used, then drops <code>+ -</code> (and sometimes <code>*</code>) between the chunks. If the target was fixed (the two target boxes hold the same number), it patches the expression with the Augment helpers until the value is exactly the target; otherwise it retries until the value lands in the target range. Ten rows are made and sorted by target. The port keeps the original's odd orderings, and the test compares it with a second transcription of the bytecode over 168 seeded runs.</p>
+
+      <h2>The five symbol sets</h2>
+
+      <p>The applet's <code>WhichSelection</code> parameter picks which characters you may insert: only <code>+ -</code>, a set with brackets, one without, a long set with <code>^</code>, or the decimal set. Expand doubles the gaps (it puts a space on both sides of every character), and Shrink deletes every space, so the two together give you a fresh, roomier row. The solution is seldom unique - many sign choices reach the same target - and Help just shows the one the generator used.</p>
+
+      <p class="tip">Try the page's example: target 10 with the digits 8 5 6 1 4, as <code>8*5 - 6*(1 + 4)</code>. Then press Shrink and watch the same expression become readable when the spaces between digits are gone.</p>
+    </div>
+  </details>
+  <!-- /stamp:math -->
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Arithmetic/MakeIdentity/index.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../../assets/wiki-hovercard.js"></script>
+<script src="../../assets/progress.js"></script>
+<script src="make-up-identity-core.js"></script>
+<script src="make-up-identity.js"></script>
+</body>
+</html>

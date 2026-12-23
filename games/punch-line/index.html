@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Punch Line &mdash; coolmaths</title>
+<meta name="description" content="A droodle caption: a banner repeats the question &quot;What Is It?&quot; until the punch line appears. How does it decide how many copies fit?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/games/punch-line/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Punch Line">
+<meta property="og:description" content="A droodle caption: a banner repeats the question &quot;What Is It?&quot; until the punch line appears. How does it decide how many copies fit?">
+<meta property="og:url" content="https://coolmaths.ai/games/punch-line/">
+<meta property="og:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Punch Line — coolmaths">
+<meta name="twitter:description" content="A droodle caption: a banner repeats the question &quot;What Is It?&quot; until the punch line appears. How does it decide how many copies fit?">
+<meta name="twitter:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 40rem;
+    padding: 1rem;
+  }
+  #banner {
+    display: block;
+    border-radius: 10px;
+    line-height: 0;
+    text-decoration: none;
+  }
+  #banner:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  #board .banner-bg { fill: var(--stage); }
+  #board .banner-text { fill: var(--ink); font-family: var(--font); }
+  #board.swapped .banner-bg { fill: var(--ink); }
+  #board.swapped .banner-text { fill: var(--stage); }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 40rem;
+  }
+  .controls label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+  #punchInput {
+    flex: 1 1 8rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+  #sizeInput {
+    flex: 1 1 6rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+</style>
+</head>
+<body data-game="punch-line" data-kind="demo">
+<main id="main">
+  <h1>Punch Line</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../../index.html#algorithms">Algorithms</a><a class="tag" href="../../index.html#counting">Counting</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
+  <div id="rules">
+    <strong>Game:</strong> nothing to win here: a banner repeats <em>What Is It?</em> across the line and hides the punch line.<br>
+    <strong>How to play:</strong> hover over the banner, or press Reveal, to swap in the punch line. Type your own punch line or change the font size and watch how many copies fit.
+  </div>
+  <!-- /stamp:rules -->
+
+  <div id="stage" class="stage">
+    <a id="banner" href="https://www.cut-the-knot.org/ctk/Droodle.shtml" target="_blank" rel="noopener" aria-label="Punch line banner">
+      <svg id="board" viewBox="0 0 640 64" aria-hidden="true">
+        <rect id="bannerBg" class="banner-bg" x="0" y="0" width="640" height="64"></rect>
+        <text id="bannerText" class="banner-text" x="0" y="32" xml:space="preserve"></text>
+      </svg>
+    </a>
+  </div>
+
+  <div class="controls">
+    <label>Punch line <input id="punchInput" type="text" value="Here we go!" maxlength="60"></label>
+    <label>Font size <input id="sizeInput" type="range" min="10" max="48" value="30"></label>
+    <button id="revealBtn" type="button" aria-pressed="false">Reveal</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <!-- stamp:math -->
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This applet is a droodle caption: it repeats the question <em>What Is It?</em> across a banner and shows the answer only while the mouse is over it. The interesting part is not the joke but how the line is built: a <a class="wiki-term" data-wiki="Greedy_algorithm" href="https://en.wikipedia.org/wiki/Greedy_algorithm" target="_blank" rel="noopener">greedy</a> loop measures the text and stops at the last copy that fits.</p>
+
+      <h2>How many copies fit</h2>
+
+      <p>Write <code>m</code> for the width of the message and <code>s</code> for the width of one space. The applet starts with an empty line and adds <code>message + " "</code> while the line plus one more message is still narrower than the banner <code>W</code>. So the number of copies <code>n</code> is the largest one with <code>(n - 1)(m + s) + m &lt; W</code>, that is <code>n = ceil((W - m) / (m + s))</code> when <code>W &gt; m</code>, and <code>n = 0</code> otherwise. The logic test tries every short message and every width up to its limit, with a plain font and a kerned one, and checks the loop against that formula.</p>
+
+      <h2>One space too many</h2>
+
+      <p>Each copy is followed by a space, and the space is added <em>after</em> the fit test: the loop checks the line plus the next message, never the space that comes with it. So the finished line can be up to one space wider than the banner, and the centred position <code>x = (W - line) / 2</code> can be negative. That is an <a class="wiki-term" data-wiki="Off-by-one_error" href="https://en.wikipedia.org/wiki/Off-by-one_error" target="_blank" rel="noopener">off-by-one</a> quirk of the original, kept here: the test checks both the bound <code>line &lt; W + s</code> and that a negative x uses Java's integer division, which truncates toward zero (<code>-1 / 2</code> is <code>0</code>, not <code>-1</code>).</p>
+
+      <h2>The punch line</h2>
+
+      <p>Hovering swaps both the message and the colours: the background becomes the old text colour and the text the old background. Swapping twice is an <a class="wiki-term" data-wiki="Involution_(mathematics)" href="https://en.wikipedia.org/wiki/Involution_(mathematics)" target="_blank" rel="noopener">involution</a>: it returns exactly where it started. That is the whole applet - no score, no ending, just a caption that answers the question it asks.</p>
+
+      <p class="tip">Try a long punch line at a big font size: the line grows past the banner on both sides, just as it did in the applet.</p>
+    </div>
+  </details>
+  <!-- /stamp:math -->
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/ctk/Droodle.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../../assets/wiki-hovercard.js"></script>
+<script src="../../assets/progress.js"></script>
+<script src="punch-line-core.js"></script>
+<script src="punch-line.js"></script>
+</body>
+</html>

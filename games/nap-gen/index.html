@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Napoleon Generalized &mdash; coolmaths</title>
+<meta name="description" content="Build a triangle on each side of a triangle ABC and drag the tips around: for which tips do the three lines from the corners meet in one point?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/games/nap-gen/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Napoleon Generalized">
+<meta property="og:description" content="Build a triangle on each side of a triangle ABC and drag the tips around: for which tips do the three lines from the corners meet in one point?">
+<meta property="og:url" content="https://coolmaths.ai/games/nap-gen/">
+<meta property="og:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Napoleon Generalized — coolmaths">
+<meta name="twitter:description" content="Build a triangle on each side of a triangle ABC and drag the tips around: for which tips do the three lines from the corners meet in one point?">
+<meta name="twitter:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; padding: 0.75rem; }
+  #board { display: block; width: 100%; height: auto; touch-action: none; }
+  #board .abc { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+  #board .flank { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+  #board .cevian { stroke: var(--ink); stroke-width: 1.5; }
+  #board .long-line { stroke: var(--muted); stroke-width: 1; opacity: 0.6; }
+  #board .mark { fill: none; stroke: var(--good); stroke-width: 1.8; }
+  #board .meet-dot { fill: var(--good); stroke: var(--stage); stroke-width: 2; }
+  #board .eye { fill: var(--stage); stroke: var(--ink); stroke-width: 1.2; }
+  #board .iris { fill: var(--ink); }
+  #board .point-label { fill: var(--text); font: 600 0.8rem var(--font); pointer-events: none; }
+  #board .geom-handle { fill: var(--accent); stroke: var(--stage); stroke-width: 2; cursor: grab; }
+  #board .geom-handle:focus-visible { outline: none; stroke: var(--good); stroke-width: 5; }
+  .controls { gap: 0.6rem 1rem; align-items: center; }
+  .controls fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
+  .controls legend { padding: 0; margin-bottom: 0.2rem; font-weight: 600; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; }
+  .note { color: var(--muted); }
+</style>
+</head>
+<body data-game="nap-gen" data-kind="demo">
+<main id="main">
+  <h1>Napoleon Generalized</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../../index.html#geometry">Geometry</a><a class="tag" href="../../index.html#triangles">Triangles</a><a class="tag" href="../../index.html#constructions">Constructions</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture, not a game: a triangle ABC has three more triangles standing on its sides, and the three lines from the corners to their tips sometimes meet at one spot.<br>
+    <strong>How to play:</strong> Drag any of the six dots, or focus one and use the arrow keys. When the lines meet, the green dot and the matching angles appear and the eyes open wide.
+  </div>
+  <!-- /stamp:rules -->
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Triangle ABC with a triangle standing on each side, the three lines from the corners to the tips, and six draggable points"></svg>
+  </div>
+
+  <div class="controls">
+    <fieldset>
+      <legend>What the tips follow</legend>
+      <label><input type="radio" name="mode" value="0" checked> Kiepert&rsquo;s isosceles</label>
+      <label><input type="radio" name="mode" value="1"> Isogonal conjugates</label>
+      <label><input type="radio" name="mode" value="2"> 3rd kind</label>
+    </fieldset>
+    <label for="long"><input id="long" type="checkbox"> Extend lines</label>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+  <p class="note">A new setting moves nothing by itself: drag a dot to put it to work, as in the original applet.</p>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <!-- stamp:math -->
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Three triangles stand on the sides of ABC; call their tips A&#8322;, B&#8322; and C&#8322;. Drag one tip and the other two follow, and the three lines AA&#8322;, BB&#8322;, CC&#8322; swing about. Most of the time they miss each other. The interesting part is when they do not. One note first: the original cut-the-knot page for this applet could not be found, so everything below comes from the applet&rsquo;s own code and from what the logic test checked; nothing here is quoted from that page.</p>
+
+      <h2>Kiepert&rsquo;s isosceles</h2>
+
+      <p>In the first setting the applet builds the other two tips so that the three small triangles A&#8322;BC, B&#8322;CA and C&#8322;AB are <a class="wiki-term" data-wiki="Similarity_(geometry)" href="https://en.wikipedia.org/wiki/Similarity_(geometry)" target="_blank" rel="noopener">similar</a> and turned the same way: each has the same angle at its first corner and the same ratio of the two sides next to it. The test confirms this after every drag. Now make the tip you drag <a class="wiki-term" data-wiki="Isosceles_triangle" href="https://en.wikipedia.org/wiki/Isosceles_triangle" target="_blank" rel="noopener">isosceles</a>, so it sits on the line that cuts BC in half at a right angle. The other two small triangles turn out isosceles too, and the three lines meet. That is Kiepert&rsquo;s theorem. The test confirmed it on 2000 random triangles with random base angles, on both sides of BC. It also tried many tips that were clearly not isosceles and found none where the lines meet, so in practice you can find the meeting only along that one line.</p>
+
+      <p>Choose a base angle of exactly 30 degrees, on the outside of every side or on the inside of every side, and the three tips themselves form an equilateral triangle. That is <a class="wiki-term" data-wiki="Napoleon%27s_theorem" href="https://en.wikipedia.org/wiki/Napoleon%27s_theorem" target="_blank" rel="noopener">Napoleon&rsquo;s theorem</a>, which gives the applet its name; the test confirmed it numerically for both sides.</p>
+
+      <h2>Isogonal conjugates</h2>
+
+      <p>The second setting works with angles. A tip is slid along a line until an angle at a corner of ABC matches another. The picture marks the three pairs: at each corner the angle between a side and one tip&rsquo;s line equals the angle between the other side and the other tip&rsquo;s line. Whenever all three pairs are equal, the lines AA&#8322;, BB&#8322; and CC&#8322; are <a class="wiki-term" data-wiki="Concurrent_lines" href="https://en.wikipedia.org/wiki/Concurrent_lines" target="_blank" rel="noopener">concurrent</a>. This is Jacobi&rsquo;s theorem, a generalization of Kiepert&rsquo;s, and the test confirmed it over thousands of random drags. A quirk of the applet: each drag restores only two of the three pairs and leaves the third as it was, so whether the lines meet depends on what you did before. The test found all three pairs equal after about two sequences of drags in three, and the start position is not one of them.</p>
+
+      <h2>The third setting</h2>
+
+      <p>The applet&rsquo;s own code calls the third setting &ldquo;Morley&rdquo;; its button says &ldquo;3rd kind&rdquo;. It slides tips so that three other pairs of angles match, with the two angles of each pair at different corners. The test found that after every drag at least two of the three marked pairs are equal, and that the three lines meet only at special positions, along curves rather than everywhere. It also tried every combination of tips on the 18 trisector lines of a triangle (the trisectors and their turns by 60 and 120 degrees) and none fits these angle pairs. So this setting does not draw Morley&rsquo;s triangle, and this page does not claim it does.</p>
+
+      <p>The real <a class="wiki-term" data-wiki="Morley%27s_trisector_theorem" href="https://en.wikipedia.org/wiki/Morley%27s_trisector_theorem" target="_blank" rel="noopener">Morley&rsquo;s theorem</a> says that the six trisectors of the angles of any triangle meet, next to each side, in three points that form an equilateral triangle. The test checked it on hundreds of random triangles, using its own construction.</p>
+
+      <h2>What the picture will not do</h2>
+
+      <p>If you drag until two lines are almost parallel, the applet&rsquo;s rule for crossing lines gives up (it needs the lines to differ by more than one unit) and the points become undefined for good; this page says so and offers Reset. The &ldquo;lines meet&rdquo; test is the applet&rsquo;s: the three crossings must add up to a triangle of perimeter under 6 pixels.</p>
+
+      <p class="tip">Pick Kiepert&rsquo;s isosceles, drag A&#8322; across the stage and watch the eyes: they open wide only along one line. Then try Isogonal conjugates: after a few drags the eyes often stay open wherever you drag a tip, but a drag of A, B or C can close them again.</p>
+    </div>
+  </details>
+  <!-- /stamp:math -->
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../../assets/wiki-hovercard.js"></script>
+<script src="../../assets/progress.js"></script>
+<script src="../../assets/geom.js"></script>
+<script src="nap-gen-core.js"></script>
+<script src="nap-gen.js"></script>
+</body>
+</html>

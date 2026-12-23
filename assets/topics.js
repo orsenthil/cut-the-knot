@@ -94,7 +94,7 @@
   function buildItemRow(game) {
     const li = document.createElement("li");
     const a = el("a", "item");
-    a.href = `${root}${game.slug}/index.html`;
+    a.href = `${root}games/${game.slug}/index.html`;
     a.title = game.blurb || game.title;
 
     const lvl = game.level || 2;

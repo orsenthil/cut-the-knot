@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Vanishing Digit &mdash; coolmaths</title>
+<meta name="description" content="Reverse a 3-digit number, subtract, and tell me two digits of the answer. I'll name the third.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/games/vanishing-digit/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="The Vanishing Digit">
+<meta property="og:description" content="Reverse a 3-digit number, subtract, and tell me two digits of the answer. I'll name the third.">
+<meta property="og:url" content="https://coolmaths.ai/games/vanishing-digit/">
+<meta property="og:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The Vanishing Digit — coolmaths">
+<meta name="twitter:description" content="Reverse a 3-digit number, subtract, and tell me two digits of the answer. I'll name the third.">
+<meta name="twitter:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 480px;
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    min-height: 260px;
+    justify-content: center;
+  }
+  .digits { display: flex; gap: 10px; }
+  .tile {
+    width: 58px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 750;
+    background: var(--card);
+    border: 2px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 0;
+    color: var(--text);
+  }
+  button.tile { cursor: pointer; }
+  .tile.empty { border-style: dashed; color: var(--muted); }
+  .tile.guess { border-color: var(--accent); color: var(--accent); }
+  .tile.right { border-color: var(--good); color: var(--good); }
+  .tile.wrong { border-color: var(--bad); color: var(--bad); }
+
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .keypad button {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    font-size: 1.1rem;
+  }
+  .msg { text-align: center; font-size: 1.05rem; max-width: 380px; }
+  .msg.small { font-size: 0.88rem; color: var(--muted); }
+  .row { display: flex; gap: 12px; }
+
+  #stats { margin-top: 14px; font-size: 0.9rem; color: var(--muted); white-space: pre; }
+  #history {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    min-height: 22px;
+    max-width: 480px;
+  }
+  #history .chip {
+    font-size: 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px 10px;
+    background: var(--surface);
+  }
+</style>
+</head>
+<body data-game="vanishing-digit" data-kind="game">
+<main id="main">
+  <h1>The Vanishing Digit</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../../index.html#place-value">Place Value</a><a class="tag" href="../../index.html#divisibility">Divisibility</a><a class="tag" href="../../index.html#number-theory">Number Theory</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
+  <div id="rules">
+    <strong>Game:</strong> see if I can guess your secret digit.<br>
+    <strong>How to play:</strong> think of a 3-digit number and write it backwards. Subtract the smaller number from the bigger one. Tell me the first two digits of the answer, and I'll name the last one.
+  </div>
+  <!-- /stamp:rules -->
+
+  <div id="stage" class="stage"></div>
+
+  <div id="stats"></div>
+  <div id="history"></div>
+
+  <!-- stamp:math -->
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>There's no magic and no peeking &mdash; the answer's shape is forced before you pick a single digit. Write your number as digits <em>a</em>, <em>b</em>, <em>c</em>. By <a class="wiki-term" data-wiki="Positional_notation" href="https://en.wikipedia.org/wiki/Positional_notation" target="_blank" rel="noopener">place value</a> it's <code>100a + 10b + c</code>, and reversed it's <code>100c + 10b + a</code>.</p>
+
+      <h2>The middle digit cancels</h2>
+
+      <p>Subtract one from the other:</p>
+
+      <blockquote><code>(100a + 10b + c) &minus; (100c + 10b + a) = 99a &minus; 99c = 99(a &minus; c)</code></blockquote>
+
+      <p>The <code>10b</code> terms are identical, so they vanish &mdash; your middle digit never matters. Whatever number you chose, the answer is 99 times the gap <em>k</em>&nbsp;=&nbsp;|a&nbsp;&minus;&nbsp;c|, and <em>k</em> can only be 0 to 9.</p>
+
+      <h2>Only ten possible answers</h2>
+
+      <p><code>000, 099, 198, 297, 396, 495, 594, 693, 792, 891</code></p>
+
+      <p>Look at the pattern: the middle digit is always 9, and the first and last digits always add up to 9. You can see why by writing 99<em>k</em> as 100<em>k</em>&nbsp;&minus;&nbsp;<em>k</em> = 100(<em>k</em>&minus;1) + 90 + (10&minus;<em>k</em>), which has digits <em>k</em>&minus;1, 9 and 10&minus;<em>k</em>.</p>
+
+      <h2>Why the digits add up to 18</h2>
+
+      <p>Add them: (<em>k</em>&minus;1) + 9 + (10&minus;<em>k</em>) = 18 for every <em>k</em> from 1 to 9. Every answer is a multiple of 9, and by the <a class="wiki-term" data-wiki="Divisibility_rule" href="https://en.wikipedia.org/wiki/Divisibility_rule" target="_blank" rel="noopener">divisibility rule for 9</a> the digit sum of a multiple of 9 is itself a multiple of 9 &mdash; here the <a class="wiki-term" data-wiki="Digital_root" href="https://en.wikipedia.org/wiki/Digital_root" target="_blank" rel="noopener">digital root</a> is 9 and the sum is 18. That's the same idea behind <a class="wiki-term" data-wiki="Casting_out_nines" href="https://en.wikipedia.org/wiki/Casting_out_nines" target="_blank" rel="noopener">casting out nines</a>. So the hidden digit is simply 18 minus the two digits you told me. The one exception is 000 (when the first and last digits of your number matched): then the hidden digit is 0.</p>
+
+      <p class="tip">Try it: pick 3 different starting numbers and check that the middle digit of the answer is always 9.</p>
+    </div>
+  </details>
+  <!-- /stamp:math -->
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/arithmetic/rapid/index.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../../assets/wiki-hovercard.js"></script>
+<script src="../../assets/progress.js"></script>
+<script src="vanishing-digit.js"></script>
+</body>
+</html>

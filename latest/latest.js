@@ -37,7 +37,7 @@
   function card(game) {
     const li = document.createElement("li");
     const img = document.createElement("img");
-    img.src = `../${game.slug}/thumb.svg`;
+    img.src = `../games/${game.slug}/thumb.svg`;
     img.alt = "";
     img.width = 320;
     img.height = 200;
@@ -45,7 +45,7 @@
     const body = document.createElement("div");
     const h3 = document.createElement("h3");
     const a = document.createElement("a");
-    a.href = `../${game.slug}/index.html`;
+    a.href = `../games/${game.slug}/index.html`;
     a.textContent = game.title;
     h3.appendChild(a);
     const p = document.createElement("p");

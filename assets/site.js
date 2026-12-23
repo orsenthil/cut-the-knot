@@ -257,7 +257,7 @@
       if (slugs.length === 0) return;
       favList.textContent = "";
       for (const slug of slugs.slice(0, 8)) {
-        const a = el("a", { class: "menu-fav-link", href: `${ROOT}${slug}/index.html` });
+        const a = el("a", { class: "menu-fav-link", href: `${ROOT}games/${slug}/index.html` });
         a.textContent = titleForSlug(slug);
         favList.appendChild(a);
       }
@@ -391,7 +391,7 @@
     const url =
       canonicalHref && /^https?:\/\//i.test(canonicalHref)
         ? canonicalHref
-        : `https://coolmaths.ai/${slug}/`;
+        : `https://coolmaths.ai/games/${slug}/`;
     const h1 = document.querySelector("main h1, h1");
     const title = (h1 && h1.textContent.trim()) || document.title.replace(/\s*[\u2014-]\s*coolmaths\s*$/i, "").trim() || slug;
     const metaDesc = document.querySelector('meta[name="description"]');

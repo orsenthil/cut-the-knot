@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skyscrapers &mdash; coolmaths</title>
+<meta name="description" content="Fill an N × N city grid with buildings of heights 1 to N so every row and column has no repeats and the border numbers match how many buildings are visible from each side. Can you deduce the skyline?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/games/skyscrapers/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Skyscrapers">
+<meta property="og:description" content="Fill an N × N city grid with buildings of heights 1 to N so every row and column has no repeats and the border numbers match how many buildings are visible from each side. Can you deduce the skyline?">
+<meta property="og:url" content="https://coolmaths.ai/games/skyscrapers/">
+<meta property="og:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Skyscrapers — coolmaths">
+<meta name="twitter:description" content="Fill an N × N city grid with buildings of heights 1 to N so every row and column has no repeats and the border numbers match how many buildings are visible from each side. Can you deduce the skyline?">
+<meta name="twitter:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 31rem;
+    padding: 0.75rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 29rem;
+    aspect-ratio: 1 / 1;
+    cursor: pointer;
+    touch-action: manipulation;
+    border-radius: 8px;
+  }
+
+  #board:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  .options-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem 1.1rem;
+    margin-top: 0.75rem;
+  }
+
+  .option-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+
+  .option-group select {
+    font: inherit;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 0.25rem 0.55rem;
+    cursor: pointer;
+  }
+
+  .option-group input[type="checkbox"] {
+    width: 1.05rem;
+    height: 1.05rem;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  #status.err {
+    color: var(--bad);
+    font-weight: 600;
+  }
+</style>
+</head>
+<body data-game="skyscrapers" data-kind="game">
+<main id="main">
+  <h1>Skyscrapers</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../../index.html#logic">Logic</a><a class="tag" href="../../index.html#permutations">Permutations</a><a class="tag" href="../../index.html#counting">Counting</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
+  <div id="rules">
+    <strong>Game:</strong> Fill the grid with buildings of heights 1 to N so no number repeats in any row or column, and each border number matches how many buildings you can see from that side.<br>
+    <strong>How to play:</strong> Click or tap a square to raise its building (or use arrow keys and 0–8). Taller buildings hide shorter ones behind them.
+  </div>
+  <!-- /stamp:rules -->
+
+  <div id="stage" class="stage">
+    <canvas id="board" width="520" height="520" tabindex="0" aria-label="Skyscrapers puzzle grid. Click a square to cycle its height, or use arrow keys with Space, Enter, or digits 0 to 8."></canvas>
+  </div>
+
+  <div class="options-row" aria-label="Puzzle options">
+    <label class="option-group" for="sizeSelect">
+      <span>Size N</span>
+      <select id="sizeSelect" aria-label="Grid size N">
+        <option value="2">2 × 2</option>
+        <option value="3">3 × 3</option>
+        <option value="4" selected>4 × 4</option>
+        <option value="5">5 × 5</option>
+        <option value="6">6 × 6</option>
+        <option value="7">7 × 7</option>
+        <option value="8">8 × 8</option>
+      </select>
+    </label>
+    <label class="option-group">
+      <input type="checkbox" id="showNumbers" checked>
+      <span>Numbers</span>
+    </label>
+    <label class="option-group">
+      <input type="checkbox" id="showSkyscrapers">
+      <span>Skyscrapers</span>
+    </label>
+  </div>
+
+  <div class="controls">
+    <button id="undoBtn" type="button" disabled>Undo last</button>
+    <button id="restartBtn" type="button">Restart</button>
+    <button id="storeBtn" type="button">Store</button>
+    <button id="restoreBtn" type="button" disabled>Restore</button>
+    <button id="newBtn" type="button" class="primary">New</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <!-- stamp:math -->
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Skyscrapers combines two classic combinatorial ideas: arranging symbols without repetition in a grid, and counting how many new maxima appear as you scan a sequence from one end.</p>
+
+      <h2>Latin squares and visibility</h2>
+
+      <p>Every row and every column of a solved board is a <a class="wiki-term" data-wiki="Permutation" href="https://en.wikipedia.org/wiki/Permutation" target="_blank" rel="noopener">permutation</a> of <code>1, 2, …, N</code>, so the whole grid is a <a class="wiki-term" data-wiki="Latin_square" href="https://en.wikipedia.org/wiki/Latin_square" target="_blank" rel="noopener">Latin square</a>. Looking into a row or column from an edge, you see a building whenever it is strictly taller than every building in front of it—that is, each visible building is a <em>left-to-right maximum</em> (or record) of the sequence.</p>
+
+      <p>Two extreme clues give immediate deductions: a clue of <code>1</code> forces the tallest building <code>N</code> into the very first square on that side, while a clue of <code>N</code> forces the entire line to be <code>1, 2, …, N</code> in ascending order.</p>
+
+      <h2>Clue bounds and counting</h2>
+
+      <p>Look at any row or column from both opposite ends. The tallest building <code>N</code> is always visible from both sides, and every other building can be visible from at most one side (whichever side lies before <code>N</code>). That immediately bounds the sum of opposite clues:</p>
+
+      <blockquote><code>2 &le; left + right &le; N + 1</code> &nbsp;and&nbsp; <code>2 &le; top + bottom &le; N + 1</code></blockquote>
+
+      <p>In combinatorics, the number of permutations of <code>1, …, N</code> with exactly <code>k</code> visible buildings from the left is the unsigned <a class="wiki-term" data-wiki="Stirling_numbers_of_the_first_kind" href="https://en.wikipedia.org/wiki/Stirling_numbers_of_the_first_kind" target="_blank" rel="noopener">Stirling number of the first kind</a> <code>c(N, k)</code>. For <code>N = 4</code>, there are <code>6</code> permutations with clue <code>1</code>, <code>11</code> with clue <code>2</code>, <code>6</code> with clue <code>3</code>, and only <code>1</code> with clue <code>4</code>.</p>
+
+      <h2>Uniqueness and a note on the original applet</h2>
+
+      <p>Exhaustive search confirms that for <code>N = 2</code> (2 Latin squares) and <code>N = 3</code> (12 Latin squares), all <code>4N</code> border clues uniquely determine the grid. Starting at <code>N = 4</code>, however, two distinct Latin squares can share all 16 clues when taller buildings shield an interior <code>2 &times; 2</code> swap of <code>1</code>s and <code>2</code>s. Any valid Latin square matching every clue is accepted as a solution.</p>
+
+      <p>In the original Java applet, <code>CheckClues</code> verified that each row and column summed to <code>N(N + 1)/2</code> rather than checking for duplicates, which could let a repeated-number line like <code>[2, 2, 3, 3]</code> slip past the row check. This port follows the puzzle statement on the page and enforces the true Latin-square rule.</p>
+
+      <p class="tip">Try turning on <strong>Skyscrapers</strong> view at <code>N = 4</code> and starting with any clue of <code>1</code> or <code>4</code>—seeing the towers rise in 3D makes the sightlines easy to spot.</p>
+    </div>
+  </details>
+  <!-- /stamp:math -->
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Games/Skyscrapers.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../../assets/wiki-hovercard.js"></script>
+<script src="../../assets/progress.js"></script>
+<script src="skyscrapers-core.js"></script>
+<script src="skyscrapers.js"></script>
+</body>
+</html>

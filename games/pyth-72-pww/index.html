@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Same Pieces &mdash; coolmaths</title>
+<meta name="description" content="Cut the two smaller squares of a right triangle into coloured pieces and they also fill the biggest square. Can you see why the pieces must fit both?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/games/pyth-72-pww/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="The Same Pieces">
+<meta property="og:description" content="Cut the two smaller squares of a right triangle into coloured pieces and they also fill the biggest square. Can you see why the pieces must fit both?">
+<meta property="og:url" content="https://coolmaths.ai/games/pyth-72-pww/">
+<meta property="og:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The Same Pieces — coolmaths">
+<meta name="twitter:description" content="Cut the two smaller squares of a right triangle into coloured pieces and they also fill the biggest square. Can you see why the pieces must fit both?">
+<meta name="twitter:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.6rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .piece {
+    stroke: var(--ink);
+    stroke-width: 0.7;
+    stroke-opacity: 0.45;
+    fill-opacity: 0.72;
+  }
+  #board .p0 { fill: #e0a13a; }
+  #board .p1 { fill: #d1584f; }
+  #board .p2 { fill: #d674a8; }
+  #board .p3 { fill: #b06a1f; }
+  #board .p4 { fill: #3d8b5f; }
+  #board .p5 { fill: #a34d78; }
+  #board .p6 { fill: #4f78c4; }
+  #board .p7 { fill: #3f9aa3; }
+  #board .edge { stroke: var(--ink); stroke-width: 2; }
+  #board .square-edge { stroke: var(--muted); stroke-width: 1.2; }
+  #board .cut { stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 5 4; }
+  #board .tri {
+    fill: var(--accent);
+    fill-opacity: 0.08;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  #board .vertex-handle {
+    fill: var(--accent);
+    stroke: var(--stage);
+    stroke-width: 2.5;
+    cursor: grab;
+  }
+  #board .geom-handle:focus { outline: none; }
+  #board .geom-handle:focus-visible { stroke: var(--good); stroke-width: 5; }
+  #board .point-label {
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--stage);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .hint-line { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+  .controls label {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    min-height: 2.75rem; padding: 0 0.35rem; font-size: 1rem;
+  }
+  .controls input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="pyth-72-pww" data-kind="demo">
+<main id="main">
+  <h1>The Same Pieces</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../../index.html#geometry">Geometry</a><a class="tag" href="../../index.html#area">Area</a><a class="tag" href="../../index.html#triangles">Triangles</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
+  <div id="rules">
+    <strong>Game:</strong> Drag the corners of a right triangle and watch the two smaller squares be cut into coloured pieces that also fill the biggest square; there is nothing to win or lose.<br>
+    <strong>How to play:</strong> Drag A, B or C, or focus one and press the arrow keys (Shift for bigger steps). Drag inside the triangle to move all three corners, and use Show names and Reset below.
+  </div>
+  <!-- /stamp:rules -->
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="A right triangle with a square on each side. The two smaller squares are cut into coloured pieces, and the same pieces are also drawn inside the square on the longest side. Points A, B and C can be dragged."></svg>
+    <p class="hint-line">Each coloured piece appears twice: where it was cut from, and moved into the square on the longest side. Matching colours are the same piece.</p>
+  </div>
+
+  <div class="controls">
+    <label for="namesBox"><input id="namesBox" type="checkbox"> Show names</label>
+    <button id="resetBtn" type="button">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <!-- stamp:math -->
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This is proof 72 from Alexander Bogomolny's collection of proofs of the <a class="wiki-term" data-wiki="Pythagorean_theorem" href="https://en.wikipedia.org/wiki/Pythagorean_theorem" target="_blank" rel="noopener">Pythagorean theorem</a>: the one E. S. Loomis lists as geometric proof 25 and credits to J. Versluys (1914). The applet's own page is gone: <code>cut-the-knot.org/pythagoras/Pyth72PWW</code> answers 404 today (the Wayback Machine has no working copy of it), so this port was checked against the applet's bytecode and against the original Java applet run headless. The proof is still written up on the <a href="https://www.cut-the-knot.org/pythagoras/index.shtml#72" target="_blank" rel="noopener">Pythagoras index</a> under Proof #72, and the same picture survives as <a href="https://www.cut-the-knot.org/pythagoras/PythLoomis25G.shtml" target="_blank" rel="noopener">Versluys' Proof by Dissection</a>.</p>
+
+      <h2>The picture is the proof</h2>
+
+      <p>Write <code>a = |BC|</code>, <code>b = |CA|</code> and <code>c = |AB|</code>, with the right angle at <code>C</code>. A square stands on each side. The pieces cut from the two leg squares are drawn twice: once where they were cut, and once moved into the square on <code>c</code>. Every copy is a pure <a class="wiki-term" data-wiki="Translation_(geometry)" href="https://en.wikipedia.org/wiki/Translation_(geometry)" target="_blank" rel="noopener">translation</a> - same shape, same <a class="wiki-term" data-wiki="Area" href="https://en.wikipedia.org/wiki/Area" target="_blank" rel="noopener">area</a> - so the two leg squares together hold exactly as much as the square on the <a class="wiki-term" data-wiki="Hypotenuse" href="https://en.wikipedia.org/wiki/Hypotenuse" target="_blank" rel="noopener">hypotenuse</a>:</p>
+
+      <blockquote><code>a² + b² = c²</code>.</blockquote>
+
+      <h2>How the cuts are made</h2>
+
+      <p>The line through <code>C</code> parallel to <code>AB</code> meets the side lines of the square on <code>c</code> at <code>Ma</code> and <code>Mb</code>; the segments <code>A-Mb</code> and <code>Ma-B</code> close the rectangle <code>A-B-Ma-Mb</code>, whose area is <code>c·h = ab</code> (twice the triangle's area). Each leg square is then cut along the sides of the big square and into strips. In the code the strips step along the vector <code>S2 − C</code>, where <code>S2</code> is where <code>C-Aq</code> meets <code>B-Ap</code>, and their number is <code>(int)(|Cq − B| / |S2 − C|)</code> when <code>a &gt; b</code> (with <code>A</code> and <code>B</code> exchanged otherwise). Java's cast to <code>int</code> throws the fraction away, so the last two pieces close the end. When the cutting lines are nearly parallel the count explodes and the applet hangs; this port caps it at 200 strips so the page always stays alive.</p>
+
+      <h2>What the test checked</h2>
+
+      <p>The logic test (<code>porting/check-pyth-72-pww.mjs</code>) compares the port with a second transcription of the bytecode over 724 triangles covering both cut branches and both orientations. It also checks the proof's claims on right triangles built by the applet's own construction: the angle at <code>C</code> has zero dot product, <code>a² + b² = c²</code> holds to <code>1e-12</code> relative, every translated piece is its original plus one fixed vector, the pieces' areas add up to <code>a² + b²</code> and to <code>c²</code>, and a rasterised count shows the pieces cover the two leg squares and the big square once each, with no overlap. Eight positions are pinned to golden values produced by running the original Java applet, matching every coordinate to <code>1e-9</code>.</p>
+
+      <h2>The page's claims</h2>
+
+      <p>The text that survives for this proof, on the Versluys page, says the dissection "can be carried out for all right triangles". That is true of the dissection, but the applet has one blind spot: its <code>CollectEqual</code> method is empty, so when the two legs differ by less than half a pixel it draws nothing new and the previous pieces stay on screen - stale, and wrong for the new triangle. This port draws no pieces in that band instead, and the test asserts that gap rather than hiding it. Everything else on the page is exact.</p>
+
+      <h2>Dragging and its quirks</h2>
+
+      <p>Dragging <code>C</code> keeps it on the <a class="wiki-term" data-wiki="Circumcircle" href="https://en.wikipedia.org/wiki/Circumcircle" target="_blank" rel="noopener">circumcircle</a> of the triangle, so the angle at <code>C</code> stays right by <a class="wiki-term" data-wiki="Thales%27_theorem" href="https://en.wikipedia.org/wiki/Thales%27_theorem" target="_blank" rel="noopener">Thales' theorem</a>. Dragging <code>A</code> or <code>B</code> rebuilds <code>C</code> from the remembered angle at <code>A</code>, and if the triangle has turned over, <code>A</code> and <code>B</code> swap names - the status line says so. Dragging the whole triangle moves all three corners and does no such repair, so the triangle can stop being right-angled; the picture still draws, but the proof no longer applies.</p>
+
+      <p class="tip">Drag <code>C</code> until the triangle is tall and thin: the number of pieces grows as the strip count does. Then make the legs equal and watch all the pieces disappear.</p>
+    </div>
+  </details>
+  <!-- /stamp:math -->
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/pythagoras/index.shtml#72" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../../assets/wiki-hovercard.js"></script>
+<script src="../../assets/progress.js"></script>
+<script src="../../assets/geom.js"></script>
+<script src="pyth-72-pww-core.js"></script>
+<script src="pyth-72-pww.js"></script>
+</body>
+</html>

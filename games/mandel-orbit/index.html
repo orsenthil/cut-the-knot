@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mandelbrot Orbit Explorer &mdash; coolmaths</title>
+<meta name="description" content="Click a point c in the Mandelbrot set and follow z, z squared plus c, one jump at a time. Why do some orbits settle down and others fly off?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/games/mandel-orbit/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Mandelbrot Orbit Explorer">
+<meta property="og:description" content="Click a point c in the Mandelbrot set and follow z, z squared plus c, one jump at a time. Why do some orbits settle down and others fly off?">
+<meta property="og:url" content="https://coolmaths.ai/games/mandel-orbit/">
+<meta property="og:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Mandelbrot Orbit Explorer — coolmaths">
+<meta name="twitter:description" content="Click a point c in the Mandelbrot set and follow z, z squared plus c, one jump at a time. Why do some orbits settle down and others fly off?">
+<meta name="twitter:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 34rem; padding: 1rem; overflow-x: auto; }
+  #wrap { position: relative; width: 100%; max-width: 32rem; aspect-ratio: 1; margin: 0 auto; touch-action: manipulation; cursor: crosshair; }
+  #wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; border-radius: 0.5rem; }
+  #pic:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #coord { min-height: 1.5rem; margin: 0.5rem 0 0; text-align: center; font-variant-numeric: tabular-nums; }
+  .controls button { min-width: 6rem; min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="mandel-orbit" data-kind="demo">
+<main id="main">
+  <h1>Mandelbrot Orbit Explorer</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../../index.html#complex-analysis">Complex Analysis</a><a class="tag" href="../../index.html#sequences">Sequences</a><a class="tag" href="../../index.html#limits">Limits</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
+  <div id="rules">
+    <strong>Game:</strong> Pick a spot on a colourful map and watch a point hop around it, one jump at a time.<br>
+    <strong>How to play:</strong> Click the picture (or move with the arrow keys and press Enter), then press Iterate. Press Clear to wipe the lines.
+  </div>
+  <!-- /stamp:rules -->
+
+  <div id="stage" class="stage">
+    <div id="wrap">
+      <canvas id="pic" width="256" height="256" tabindex="0" aria-label="The Mandelbrot set. Click, or use the arrow keys and Enter, to choose a point c."></canvas>
+      <canvas id="orb" width="256" height="256" aria-label="The path of the chosen point's orbit" style="pointer-events:none"></canvas>
+    </div>
+    <p id="coord" aria-hidden="true"></p>
+  </div>
+
+  <div class="controls">
+    <button id="goBtn" type="button" class="primary" disabled aria-pressed="false">Iterate</button>
+    <button id="clearBtn" type="button">Clear</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <!-- stamp:math -->
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Every point of the picture is a complex number <code>c</code>. Square a number, add <code>c</code>, square the result, add <code>c</code> again, and so on: the colour says how quickly the numbers fly off to infinity, and the dark region is made of the values of <code>c</code> for which they never do. There is no cut-the-knot page for this applet, so what follows rests on standard facts and on the applet's own constants. A Node test checks each of them.</p>
+
+      <h2>The orbit</h2>
+
+      <p>Choosing <code>c</code> starts the sequence at <code>z<sub>0</sub> = c</code> and then <code>z<sub>n+1</sub> = z<sub>n</sub><sup>2</sup> + c</code>. Iterate draws a segment from each point to the next, one step every tenth of a second. For <code>c = &minus;1</code> it bounces between <code>&minus;1</code> and <code>0</code> for ever; for <code>c = 1</code> it goes 1, 2, 5, 26, 677 and leaves the picture. Points in the dark region keep a bounded orbit, which may settle down, cycle or wander; points outside run away.</p>
+
+      <h2>When does a point count as escaped?</h2>
+
+      <p>If <code>|z|</code> ever exceeds 2 while <code>|c| &le; 2</code>, the numbers can only grow, so the Mandelbrot set lies inside the disc <code>|c| &le; 2</code>. (Test: no pixel outside that disc is in the set.) The applet stops when <code>|z|<sup>2</sup> &gt; 4.1</code>, a little beyond 4, and gives up after 960 steps. The count of steps, modulo 20, picks one of 20 colours blended from dark blue to gold; points that need 959 or 960 steps are painted as part of the set itself. That is a guess, not a proof: a point can escape on step 5,000 and still look dark here.</p>
+
+      <h2>Easy parts of the set</h2>
+
+      <p>The big heart is the main <a class="wiki-term" data-wiki="Cardioid" href="https://en.wikipedia.org/wiki/Cardioid" target="_blank" rel="noopener">cardioid</a>, where the orbit settles to one point. The round bulb to its left, a disc of radius 1/4 around &minus;1, is where it settles into a cycle of length 2, like the orbit of &minus;1. The test confirms that no pixel inside either shape ever escapes. Because replacing <code>c</code> by its conjugate gives the conjugate orbit, the picture is mirror-symmetric about the real axis, so the applet computes only the upper half of the rows and copies each row <code>r</code> to row <code>256 &minus; r</code>. (Test: the copied rows are identical to ones computed directly.)</p>
+
+      <p class="tip">Click just outside the dark region near a thin tendril and watch how long the point lingers before it flies away. Then click in the small bulb on the left and see the two-point cycle.</p>
+    </div>
+  </details>
+  <!-- /stamp:math -->
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/" target="_blank" rel="noopener">cut-the-knot.org</a>; the applet has no page of its own)
+  </p>
+</main>
+
+<script src="../../assets/wiki-hovercard.js"></script>
+<script src="../../assets/progress.js"></script>
+<script src="mandel-orbit-core.js"></script>
+<script src="mandel-orbit.js"></script>
+</body>
+</html>

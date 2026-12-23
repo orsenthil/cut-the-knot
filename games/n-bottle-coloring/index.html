@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NBottle Coloring &mdash; coolmaths</title>
+<meta name="description" content="Equal bottles stack in a rack in 2N-1 alternating rows. Drag the bottom row unevenly: why does the top row still come out level, and when does it split?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/games/n-bottle-coloring/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="NBottle Coloring">
+<meta property="og:description" content="Equal bottles stack in a rack in 2N-1 alternating rows. Drag the bottom row unevenly: why does the top row still come out level, and when does it split?">
+<meta property="og:url" content="https://coolmaths.ai/games/n-bottle-coloring/">
+<meta property="og:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="NBottle Coloring — coolmaths">
+<meta name="twitter:description" content="Equal bottles stack in a rack in 2N-1 alternating rows. Drag the bottom row unevenly: why does the top row still come out level, and when does it split?">
+<meta name="twitter:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 42rem;
+    padding: 0.5rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    touch-action: none;
+  }
+  #board:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  #board .rail {
+    stroke: var(--ink);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  #board .bottle {
+    fill: var(--accent);
+    fill-opacity: 0.12;
+    stroke: var(--ink);
+    stroke-width: 1.4;
+  }
+  #board .chain-bold {
+    stroke: var(--accent);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+  }
+  #board .chain-thin {
+    stroke: var(--muted);
+    stroke-width: 1.2;
+    stroke-dasharray: 3 3;
+  }
+  #board .dot.yellow {
+    fill: #d99a00;
+  }
+  #board .dot.red {
+    fill: var(--bad);
+  }
+  #board .statement-line {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+  #board .pick {
+    fill: transparent;
+    cursor: pointer;
+  }
+  #board .pick:hover {
+    fill: var(--accent-soft);
+  }
+  #board .pick:focus-visible {
+    outline: none;
+    fill: var(--accent-soft);
+    stroke: var(--good);
+    stroke-width: 3;
+  }
+  #board .geom-handle {
+    fill: var(--accent);
+    stroke: var(--stage);
+    stroke-width: 2;
+    cursor: grab;
+  }
+  #board .geom-handle:focus-visible {
+    outline: none;
+    stroke: var(--good);
+    stroke-width: 5;
+  }
+  .hint {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 0.5rem 0 0;
+  }
+  .controls label.check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  #percentInput {
+    flex: 1 1 9rem;
+    min-width: 7rem;
+    max-width: 16rem;
+  }
+  #nInput {
+    width: 4.5rem;
+  }
+  .readout {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body data-game="n-bottle-coloring" data-kind="demo">
+<main id="main">
+  <h1>NBottle Coloring</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../../index.html#circles">Circles</a><a class="tag" href="../../index.html#geometry">Geometry</a><a class="tag" href="../../index.html#induction">Induction</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
+  <div id="rules">
+    <strong>Game:</strong> This is a picture of equal bottles packed in a rack, not a game with a winner; the surprise is how the top row lines up.<br>
+    <strong>How to play:</strong> Drag a bottle in the bottom row, or focus it and use the arrow keys. Change the bottle count or the size slider, and click a bottle in the second row to colour the chain of the proof.
+  </div>
+  <!-- /stamp:rules -->
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 400 300" role="group"
+         aria-label="Equal bottles stacked in rows between two walls of a rack, with draggable bottles on the floor and clickable bottles in the second row"></svg>
+    <p class="hint">Drag a bright dot along the floor, or focus it and press the left and right arrow keys (Shift for bigger steps). Click a bottle in the second row to follow Bowler's proof chain; click empty space to clear it.</p>
+  </div>
+
+  <div class="controls">
+    <label for="nInput">Bottles at the bottom</label>
+    <input id="nInput" type="number" min="3" max="10" step="1" value="4" aria-label="Number of bottles in the bottom row, from 3 to 10">
+    <label for="percentInput">Bottle size</label>
+    <input id="percentInput" type="range" min="0" max="100" step="1" value="50" aria-label="Bottle size slider, from 0 to 100 percent">
+    <output id="percentOut" for="percentInput" class="readout">50%</output>
+    <label class="check"><input id="statementBox" type="checkbox"> Show statement</label>
+    <button id="resetBtn" type="button" class="primary">Reset rack</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <!-- stamp:math -->
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>A rack of equal bottles hides a surprise: however unevenly the bottom row is spaced, the top row of a tall enough stack comes out level, until the bottles are too far apart. This is the applet from Nathan Bowler's <em>Bottles in a Wine Rack: Proofs and Generalizations</em> page at cut-the-knot.org; the live page still carries the old Java applet, which browsers can no longer run.</p>
+
+      <h2>Rows that alternate</h2>
+
+      <p>With N bottles on the floor the applet draws <code>2N-1</code> rows: N, N-1, N, N-1, ..., ending with N again. Each bottle rests in the hollow above two bottles, so its centre is <code>2r</code> from both: three equal <a class="wiki-term" data-wiki="Equilateral_triangle" href="https://en.wikipedia.org/wiki/Equilateral_triangle" target="_blank" rel="noopener">equilateral triangle</a> sides when the two below just touch, and every row then rises by <code>r√3</code>. When the bottles below are further apart the new one sits lower, which is exactly what tilts the stack. N runs from 3 to 10, the range of the applet's spinner, and the floor row starts with its end bottles against the walls.</p>
+
+      <h2>The slider changes the bottle size</h2>
+
+      <p>Let the walls be <code>d</code> apart. At 0 the radius is <code>d/(2(N+1))</code>: exactly the size at which an <code>(N+1)</code>st bottle would just fit on the floor; at 100 it is <code>d/(2N)</code> and N bottles exactly fill the floor. In between the applet interpolates linearly: <code>r = d/(2(N+1)) + (d/(2N) - d/(2(N+1))) · p/100</code>. The Java scrollbar is built with maximum 105 and visible width 5, so its thumb only ever reaches 100; this port uses 0 to 100. Moving the slider first pushes the bottom bottles apart using the old radius and only then sets the new one, an order the port keeps exactly.</p>
+
+      <h2>Why the top row lines up</h2>
+
+      <p>Bowler's condition, with unit diameter (<code>2r = 1</code>), is that any two adjacent bottom bottles be at most <code>√3</code> apart, that is <code>d ≤ 2√3·r</code> in general. The page proves this necessary and sufficient for the stack to behave. The logic test tried every N from 3 to 10, every slider value, and every interior bottle dragged across the floor, plus random floor arrangements: whenever the bottom bottles did not overlap, the top row was level exactly when the condition held. When it fails, the page conjectures that the two top bottles are still level with one another, with everything left of them level and everything right of them level. The test found exactly two adjacent highest bottles in every tilted case and at most three shelves, so those claims hold for the applet's construction.</p>
+
+      <h2>The chain you get by clicking</h2>
+
+      <p>Clicking a second-row bottle draws the chain of Bowler's proof. Each bold side is a side of a <a class="wiki-term" data-wiki="Rhombus" href="https://en.wikipedia.org/wiki/Rhombus" target="_blank" rel="noopener">rhombus</a> made of four touching bottles; the faint sides are the other sides of those rhombi and the bases of <a class="wiki-term" data-wiki="Isosceles_triangle" href="https://en.wikipedia.org/wiki/Isosceles_triangle" target="_blank" rel="noopener">isosceles triangles</a> against the walls. The chain runs from the pair of bottom bottles you clicked up to a pair in the top row. For every N and every second-row bottle the logic test checked that the port draws exactly the chain a second, literal transcription of the applet's bytecode draws, that it is one connected chain, and that every bold side joins two touching bottles. The page says the clickable bottles have a red centre; the applet paints only the first of them red while all are clickable, so the port marks them all. One quirk is kept: the whole stack is computed inside a silent catch, so if a tangent cannot be found the drawing simply stops instead of reporting anything.</p>
+
+      <p class="tip">Try N = 6, drag a middle bottle far to one side and watch the top row split into shelves; then click the second-row bottle nearest the gap and follow its chain to the top.</p>
+    </div>
+  </details>
+  <!-- /stamp:math -->
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Geometry/BottleProofs.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../../assets/wiki-hovercard.js"></script>
+<script src="../../assets/progress.js"></script>
+<script src="../../assets/geom.js"></script>
+<script src="n-bottle-coloring-core.js"></script>
+<script src="n-bottle-coloring.js"></script>
+</body>
+</html>

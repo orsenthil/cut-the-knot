@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Square and Multiply &mdash; coolmaths</title>
+<meta name="description" content="Compute 920¹⁷ mod 2773 and 948¹⁵⁷ mod 2773 in a handful of steps without ever touching an astronomical number. Can you reach the target exponent within the binary par?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/games/square-and-multiply/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Square and Multiply">
+<meta property="og:description" content="Compute 920¹⁷ mod 2773 and 948¹⁵⁷ mod 2773 in a handful of steps without ever touching an astronomical number. Can you reach the target exponent within the binary par?">
+<meta property="og:url" content="https://coolmaths.ai/games/square-and-multiply/">
+<meta property="og:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Square and Multiply — coolmaths">
+<meta name="twitter:description" content="Compute 920¹⁷ mod 2773 and 948¹⁵⁷ mod 2773 in a handful of steps without ever touching an astronomical number. Can you reach the target exponent within the binary par?">
+<meta name="twitter:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  .picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 36rem;
+    margin-bottom: 0.9rem;
+  }
+  .picker label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+    max-width: 100%;
+  }
+  .picker select { max-width: 100%; }
+
+  .custom-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.85rem;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 36rem;
+    margin-bottom: 0.9rem;
+    padding: 0.65rem 0.9rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 0.9rem;
+  }
+  .custom-bar[hidden] { display: none; }
+  .custom-bar label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .custom-bar input[type="number"] { width: 5.2em; font-family: var(--mono); }
+
+  #stage {
+    width: 100%;
+    max-width: 36rem;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .goal-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .goal-expr {
+    font-family: var(--mono);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  .goal-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.8rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .goal-meta strong { color: var(--text); font-family: var(--mono); }
+  .goal-note {
+    margin: -0.35rem 0 0;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+
+  .readout-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+    gap: 0.65rem;
+  }
+  .metric {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.7rem 0.85rem;
+    min-width: 0;
+  }
+  .metric-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  .metric-val {
+    font-family: var(--mono);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 0.15rem;
+    overflow-wrap: anywhere;
+  }
+  .metric-val.win { color: var(--good); }
+  .metric-val.lose { color: var(--bad); }
+  .metric-sub {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 0.2rem;
+    overflow-wrap: anywhere;
+  }
+
+  .bits {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.16rem;
+    vertical-align: middle;
+  }
+  .bit {
+    display: inline-block;
+    padding: 0.05rem 0.3rem;
+    border-radius: 5px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--mono);
+    font-weight: 650;
+  }
+  .bit.matched {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .bit.mismatch {
+    background: var(--highlight);
+    color: var(--bad);
+  }
+  .bit.pending {
+    opacity: 0.45;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .actions button {
+    flex: 1 1 11rem;
+    min-height: 2.9rem;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1rem;
+    padding: 0.55rem 0.9rem;
+    text-align: center;
+  }
+  .actions .btn-sub {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    opacity: 0.85;
+  }
+
+  .trail-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  .trail {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.38rem;
+    max-height: 17rem;
+    overflow-y: auto;
+  }
+  .trail li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.3rem 0.75rem;
+    padding: 0.48rem 0.7rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: var(--mono);
+    font-size: 0.86rem;
+    min-width: 0;
+  }
+  .trail li.latest {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .trail li.win {
+    border-color: var(--good);
+  }
+  .trail li.lose {
+    border-color: var(--bad);
+  }
+  .step-left {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+  .step-num {
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  .op-badge {
+    display: inline-block;
+    padding: 0.08rem 0.45rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 650;
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .op-badge.op-square {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .op-badge.op-mul {
+    background: var(--highlight);
+    color: var(--text);
+  }
+  .step-exp {
+    color: var(--text);
+    font-weight: 650;
+  }
+  .step-bin {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .step-val {
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  .step-val strong { color: var(--accent); }
+  .trail li.win .step-val strong { color: var(--good); }
+  .trail li.lose .step-val strong { color: var(--bad); }
+
+  button:focus-visible, select:focus-visible, input:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body data-game="square-and-multiply" data-kind="game">
+<main id="main">
+  <h1>Square and Multiply</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../../index.html#rsa">RSA Cryptography</a><a class="tag" href="../../index.html#algorithms">Algorithms</a><a class="tag" href="../../index.html#number-theory">Number Theory</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
+  <div id="rules">
+    <strong>Game:</strong> Reach the target exponent <em>e</em> to compute <em>M<sup>e</sup></em> mod <em>n</em> within the move budget without overshooting.<br>
+    <strong>How to play:</strong> Start at exponent 1 and click <strong>Square</strong> (doubles the exponent) or <strong>Multiply by M</strong> (adds 1 to the exponent). You can also press <kbd>S</kbd>, <kbd>M</kbd>, or <kbd>U</kbd> to square, multiply, or undo.
+  </div>
+  <!-- /stamp:rules -->
+
+  <div class="picker">
+    <label>Puzzle
+      <select id="puzzleSelect" aria-label="Choose a puzzle"></select>
+    </label>
+    <button id="randomBtn" type="button">Random</button>
+    <button id="customToggleBtn" type="button" aria-expanded="false" aria-controls="customBar">Custom</button>
+  </div>
+
+  <form id="customBar" class="custom-bar" hidden>
+    <label>Base M <input id="customM" type="number" min="2" max="99999" value="7" required></label>
+    <label>Exponent e <input id="customE" type="number" min="2" max="1023" value="23" required></label>
+    <label>Modulus n <input id="customN" type="number" min="2" max="99999" value="143" required></label>
+    <button type="submit">Apply</button>
+  </form>
+
+  <div id="stage" class="stage">
+    <div class="goal-head">
+      <div id="goalExpr" class="goal-expr"></div>
+      <div class="goal-meta">
+        <span>Steps <strong id="stepCount">0 / 5</strong></span>
+        <span>Par <strong id="parCount">3</strong></span>
+      </div>
+    </div>
+    <p id="goalNote" class="goal-note"></p>
+
+    <div class="readout-grid">
+      <div class="metric">
+        <div class="metric-label">Current exponent k</div>
+        <div id="curExp" class="metric-val">1</div>
+        <div id="curBits" class="metric-sub"></div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Current value mod n</div>
+        <div id="curVal" class="metric-val">3</div>
+        <div id="curValNote" class="metric-sub"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="squareBtn" type="button" class="primary">
+        <span>Square</span>
+        <span id="squareSub" class="btn-sub">k → 2k</span>
+      </button>
+      <button id="mulBtn" type="button">
+        <span>Multiply by M</span>
+        <span id="mulSub" class="btn-sub">k → k + 1</span>
+      </button>
+    </div>
+
+    <div class="trail-head">
+      <span>Step trail</span>
+      <span id="targetBitsLabel"></span>
+    </div>
+    <ol id="trail" class="trail" aria-label="Exponentiation step trail"></ol>
+  </div>
+
+  <div class="controls">
+    <button id="undoBtn" type="button">Undo</button>
+    <button id="resetBtn" type="button">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <!-- stamp:math -->
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Multiplying <code>920</code> by itself <code>17</code> times is already tedious, and multiplying <code>948</code> by itself <code>157</code> times directly would produce a 468-digit monster. <a class="wiki-term" data-wiki="Exponentiation_by_squaring" href="https://en.wikipedia.org/wiki/Exponentiation_by_squaring" target="_blank" rel="noopener">Exponentiation by squaring</a> turns both into short ladders that take 5 and 11 steps.</p>
+
+      <h2>Reading the exponent in binary</h2>
+
+      <p>Write the current exponent <code>k</code> in <a class="wiki-term" data-wiki="Binary_number" href="https://en.wikipedia.org/wiki/Binary_number" target="_blank" rel="noopener">binary</a>. Squaring replaces <code>k</code> with <code>2k</code>, which appends a <code>0</code> bit on the right. Multiplying by <code>M</code> right after a square replaces <code>2k</code> with <code>2k + 1</code>, flipping that new bit to <code>1</code>. Starting from <code>k = 1</code>, every bit of the target exponent <code>e</code> after its leading <code>1</code> tells you what to do next: a <code>0</code> bit needs one Square, and a <code>1</code> bit needs a Square followed by a Multiply.</p>
+
+      <blockquote>par(e) = ⌊log₂ e⌋ + popcount(e) − 1</blockquote>
+
+      <p>For <code>e = 17 = 10001₂</code>, there are four bits after the leading <code>1</code> and only one of them is <code>1</code>, so par is <code>4 + 1 = 5</code>. For <code>e = 157 = 10011101₂</code>, seven bits follow the leading <code>1</code> and four of them are <code>1</code>, so par is <code>7 + 4 = 11</code>. Because the only moves are <code>2k</code> and <code>k + 1</code>, this binary count is the exact minimum for every <code>e ≥ 1</code>.</p>
+
+      <h2>Why numbers never blow up mod n</h2>
+
+      <p>In <a class="wiki-term" data-wiki="Modular_exponentiation" href="https://en.wikipedia.org/wiki/Modular_exponentiation" target="_blank" rel="noopener">modular exponentiation</a>, remainders commute with multiplication: <code>(a · b) mod n = ((a mod n)(b mod n)) mod n</code>. Reducing modulo <code>n</code> after every single Square or Multiply keeps every intermediate value strictly below <code>n</code>, so the largest product you ever form is at most <code>(n − 1)²</code>. Even though <code>920¹⁷</code> has 51 digits and <code>948¹⁵⁷</code> has 468 digits, every number in Gardner's puzzles stays under <code>2773</code>.</p>
+
+      <h2>From Egyptian doubling to 100-digit RSA keys</h2>
+
+      <p>Doubling-and-adding appears in the Rhind Papyrus from ancient Egypt and in Pingala's <em>Chandahshastra</em> for counting poetic meters. The very same trick makes <a class="wiki-term" data-wiki="RSA_(cryptosystem)" href="https://en.wikipedia.org/wiki/RSA_(cryptosystem)" target="_blank" rel="noopener">RSA cryptography</a> practical. In Martin Gardner's August 1977 <em>Scientific American</em> column introducing RSA, the toy key has modulus <code>n = 47 × 59 = 2773</code>, public exponent <code>e = 17</code>, and private exponent <code>d = 157</code>: encrypting <code>920</code> gives <code>920¹⁷ mod 2773 = 948</code>, and decrypting gives <code>948¹⁵⁷ mod 2773 = 920</code>. Modern 2048-bit RSA keys have exponents larger than <code>10⁶⁰⁰</code>, yet square-and-multiply evaluates them in around 3,000 steps — a few milliseconds on a phone.</p>
+
+      <p class="tip">Try Gardner's encrypt (<code>920¹⁷ mod 2773</code>) and note the final answer <code>948</code>. Then switch to Gardner's decrypt (<code>948¹⁵⁷ mod 2773</code>) and watch <code>920</code> reappear after 11 steps.</p>
+    </div>
+  </details>
+  <!-- /stamp:math -->
+
+  <p class="byline">
+    An original puzzle for coolmaths, inspired by Martin Gardner's 1977 column on RSA
+    (<a href="https://fermatslibrary.com/s/a-new-kind-of-cipher-that-would-take-millions-of-years-to-break" target="_blank" rel="noopener">A New Kind of Cipher That Would Take Millions of Years to Break</a>)
+  </p>
+</main>
+
+<script src="../../assets/wiki-hovercard.js"></script>
+<script src="../../assets/progress.js"></script>
+<script src="square-and-multiply-core.js"></script>
+<script src="square-and-multiply.js"></script>
+</body>
+</html>

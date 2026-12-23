@@ -41,7 +41,7 @@ try {
 
   /* ---- coins: reports its own plays and positions ---- */
 
-  await page.goto(`${base}/coins/`);
+  await page.goto(`${base}/games/coins/`);
   await page.waitForSelector(".coin.end");
   for (let guard = 0; guard < 30; guard++) {
     if (await page.evaluate(() => over)) break;
@@ -69,7 +69,7 @@ try {
 
   /* ---- hanoi: reports nothing itself ---- */
 
-  await page.goto(`${base}/hanoi/`);
+  await page.goto(`${base}/games/hanoi/`);
   await page.waitForFunction(() => window.Track);
   // Whatever the page does, a win shows as #status.win; that is all Track sees.
   await page.evaluate(() => document.getElementById("status").classList.add("win"));
@@ -94,11 +94,11 @@ try {
   await page.click(".share-btn");
   await page.waitForSelector(".share-backdrop:not([hidden])");
   const shareUrl = await page.inputValue("#shareUrlInput");
-  check("share: uses canonical direct-play URL", shareUrl === "https://coolmaths.ai/hanoi/", shareUrl);
+  check("share: uses canonical direct-play URL", shareUrl === "https://coolmaths.ai/games/hanoi/", shareUrl);
   const socialHrefs = await page.locator(".share-social").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   check(
     "share: links to social platforms with encoded game URL",
-    socialHrefs.length >= 5 && socialHrefs.every((h) => h.includes(encodeURIComponent("https://coolmaths.ai/hanoi/"))),
+    socialHrefs.length >= 5 && socialHrefs.every((h) => h.includes(encodeURIComponent("https://coolmaths.ai/games/hanoi/"))),
     socialHrefs.join(" "),
   );
   await page.click(".share-close");
@@ -111,7 +111,7 @@ try {
   // A demo counts as finished once it has been explored: 30 seconds and
   // three touches of the play area. The clock is the browser's, moved by hand.
   await page.clock.install();
-  await page.goto(`${base}/ducci/`);
+  await page.goto(`${base}/games/ducci/`);
   await page.waitForFunction(() => window.Track);
   await page.clock.fastForward(40_000);
   check("demo: time alone does not finish it", ((await progressOf("ducci")) || {}).completed === 0);
@@ -123,14 +123,14 @@ try {
   check("demo: explored counts once per visit", (await progressOf("ducci")).completed === 1 && (await progressOf("ducci")).plays === 1);
 
   // A game is never finished just by being looked at.
-  await page.goto(`${base}/kayles/`);
+  await page.goto(`${base}/games/kayles/`);
   await page.waitForFunction(() => window.Track);
   for (let i = 0; i < 5; i++) await page.locator(".stage").first().dispatchEvent("pointerdown");
   await page.clock.fastForward(120_000);
   check("game: poking at it for two minutes is not finishing it", (await progressOf("kayles")).completed === 0 && (await progressOf("kayles")).plays === 0);
 
   // The quiz has no end: ten answers make a play, and the best streak is kept.
-  await page.goto(`${base}/maths-quiz/`);
+  await page.goto(`${base}/games/maths-quiz/`);
   await page.waitForFunction(() => window.Track);
   for (let i = 0; i < 10; i++) {
     await page.fill("#answer", String(await page.evaluate(() => problem.answer)));

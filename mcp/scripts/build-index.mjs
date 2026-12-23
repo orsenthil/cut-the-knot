@@ -1432,21 +1432,22 @@ const CORE_GLOBALS = {
   "seesaw/seesaw-core.js": ["SeesawCore"],
 };
 
+const GAMES = join(REPO, "games");
 const games = [];
 for (const entry of catalogue.games) {
   const slug = entry.slug;
-  const pagePath = join(REPO, slug, "index.html");
-  if (!existsSync(pagePath)) throw new Error(`games.js lists ${slug} but ${slug}/index.html is missing`);
+  const pagePath = join(GAMES, slug, "index.html");
+  if (!existsSync(pagePath)) throw new Error(`games.js lists ${slug} but games/${slug}/index.html is missing`);
   const html = readFileSync(pagePath, "utf8");
 
-  const scripts = readdirSync(join(REPO, slug))
+  const scripts = readdirSync(join(GAMES, slug))
     .filter((f) => f.endsWith(".js"))
     .sort()
     .map((f) => ({
       name: f,
-      path: `${slug}/${f}`,
+      path: `games/${slug}/${f}`,
       isCore: /-core\.js$|-game\.js$/.test(f),
-      source: readFileSync(join(REPO, slug, f), "utf8"),
+      source: readFileSync(join(GAMES, slug, f), "utf8"),
     }));
 
   const manifestEntry = manifest.applets.find((a) => a.slug === slug) ?? null;
@@ -1459,7 +1460,7 @@ for (const entry of catalogue.games) {
     hiddenTags: entry.hiddenTags ?? [],
     level: entry.level ?? 2,
     kind: entry.kind ?? "game",
-    url: `https://coolmaths.ai/${slug}/`,
+    url: `https://coolmaths.ai/games/${slug}/`,
     ctkUrl: parseCtkUrl(html) ?? manifestEntry?.ctkUrl ?? null,
     applet: manifestEntry?.archive ?? null,
     rules: parseRules(html),
@@ -1474,7 +1475,7 @@ for (const entry of catalogue.games) {
 const coreModules = [];
 for (const [rel, globals] of Object.entries(CORE_GLOBALS)) {
   const slug = rel.split("/")[0];
-  const raw = readFileSync(join(REPO, rel), "utf8");
+  const raw = readFileSync(join(GAMES, rel), "utf8");
   // Some cores end with a CommonJS tail so they can be required in Node:
   //   if (typeof module !== "undefined" && module.exports) module.exports = X;
   // Adding `export` makes the file an ES module, where `module` does not exist.

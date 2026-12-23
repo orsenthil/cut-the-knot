@@ -37,6 +37,7 @@ import { dirname, join } from "node:path";
 import { parseExplanation } from "./lib/markdown.mjs";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
+const GAMES = join(REPO, "games");
 const EXPLANATIONS = join(REPO, "explanations");
 const site = JSON.parse(readFileSync(join(REPO, "porting", "site.json"), "utf8"));
 
@@ -53,7 +54,7 @@ const escapeHtml = (text) =>
 /* ------------------------------------------------------------ the pieces */
 
 export function headBlock(slug, meta) {
-  const url = `${site.url}${slug}/`;
+  const url = `${site.url}games/${slug}/`;
   const image = `${site.url}assets/icons/icon-512.png`;
   const title = escapeHtml(meta.title);
   const blurb = escapeHtml(meta.blurb);
@@ -77,18 +78,18 @@ export function headBlock(slug, meta) {
     `<meta name="twitter:title" content="${title} — ${site.name}">`,
     `<meta name="twitter:description" content="${blurb}">`,
     `<meta name="twitter:image" content="${image}">`,
-    '<link rel="manifest" href="../manifest.webmanifest">',
-    '<link rel="icon" href="../assets/icons/icon-48.png" type="image/png">',
-    '<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">',
-    '<link rel="stylesheet" href="../assets/site.css">',
-    '<script src="../assets/site.js"></script>',
+    '<link rel="manifest" href="../../manifest.webmanifest">',
+    '<link rel="icon" href="../../assets/icons/icon-48.png" type="image/png">',
+    '<link rel="apple-touch-icon" href="../../assets/icons/icon-180.png">',
+    '<link rel="stylesheet" href="../../assets/site.css">',
+    '<script src="../../assets/site.js"></script>',
     "<!-- /stamp:head -->",
   ].join("\n");
 }
 
 export function tagsBlock(meta) {
   const links = meta.tags
-    .map((tag) => `<a class="tag" href="../index.html#${tag}">${escapeHtml(concepts[tag]?.label ?? tag)}</a>`)
+    .map((tag) => `<a class="tag" href="../../index.html#${tag}">${escapeHtml(concepts[tag]?.label ?? tag)}</a>`)
     .join("");
   return `<!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts">${links}</div><!-- /stamp:tags -->`;
 }
@@ -185,21 +186,21 @@ function main() {
   const named = args.filter((a) => !a.startsWith("--"));
   const slugs = named.length
     ? named
-    : readdirSync(REPO, { withFileTypes: true })
-        .filter((d) => d.isDirectory() && existsSync(join(REPO, d.name, "meta.json")))
+    : readdirSync(GAMES, { withFileTypes: true })
+        .filter((d) => d.isDirectory() && existsSync(join(GAMES, d.name, "meta.json")))
         .map((d) => d.name);
 
   let stale = 0;
   let written = 0;
   let failed = 0;
   for (const slug of slugs) {
-    const file = join(REPO, slug, "index.html");
-    if (!existsSync(file) || !existsSync(join(REPO, slug, "meta.json"))) {
-      console.error(`${slug}: needs both index.html and meta.json`);
+    const file = join(GAMES, slug, "index.html");
+    if (!existsSync(file) || !existsSync(join(GAMES, slug, "meta.json"))) {
+      console.error(`games/${slug}: needs both index.html and meta.json`);
       failed++;
       continue;
     }
-    const meta = JSON.parse(readFileSync(join(REPO, slug, "meta.json"), "utf8"));
+    const meta = JSON.parse(readFileSync(join(GAMES, slug, "meta.json"), "utf8"));
     const mdFile = join(EXPLANATIONS, `${slug}.md`);
     const explanationMd = existsSync(mdFile) ? readFileSync(mdFile, "utf8") : null;
     const before = readFileSync(file, "utf8");

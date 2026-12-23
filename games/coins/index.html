@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coins in a Row &mdash; coolmaths</title>
+<meta name="description" content="Take turns grabbing a coin from either end of a row. Can you beat the computer, and does going first help?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/games/coins/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Coins in a Row">
+<meta property="og:description" content="Take turns grabbing a coin from either end of a row. Can you beat the computer, and does going first help?">
+<meta property="og:url" content="https://coolmaths.ai/games/coins/">
+<meta property="og:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Coins in a Row — coolmaths">
+<meta name="twitter:description" content="Take turns grabbing a coin from either end of a row. Can you beat the computer, and does going first help?">
+<meta name="twitter:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    position: relative;
+    width: 100%;
+    max-width: 500px;
+    aspect-ratio: 500 / 350;
+    container-type: inline-size;
+    border-bottom: none;
+    border-radius: var(--radius) var(--radius) 0 0;
+    box-shadow: none;
+  }
+  .coin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    aspect-ratio: 1 / 1;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  .coin:hover:not(:disabled) { background: none; }
+  .coin img {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .coin.number {
+    border: 1.5px solid var(--ink);
+    background: var(--card);
+    font-weight: 700;
+    font-size: 5cqw;
+    color: var(--text);
+  }
+  .coin.number:hover:not(:disabled) { background: var(--card); }
+  .coin.end { box-shadow: 0 0 0 3px var(--stage), 0 0 0 6px var(--accent); }
+  .coin:hover:not(.gone) { filter: brightness(1.08); }
+  .coin.gone { opacity: 0; transform: translate(-50%, -50%) scale(0.6); pointer-events: none; }
+  #stage.busy .coin { cursor: default; }
+
+  .score {
+    position: absolute;
+    top: 8px;
+    font-weight: 700;
+    font-size: 4.5cqw;
+    line-height: 1.15;
+    text-align: center;
+    z-index: 100;
+    pointer-events: none;
+  }
+  #scoreYou { left: 12px; }
+  #scoreMe { right: 12px; }
+
+  #ticker {
+    position: relative;
+    width: 100%;
+    max-width: 500px;
+    height: 34px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  #tickerCells { position: absolute; inset: 0; display: flex; }
+  #tickerCells .cell { flex: 1; }
+  #tickerCells .cell.on { background: var(--accent-soft); }
+  #tickerCaption {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 650;
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+
+  .controls { flex-direction: column; gap: 12px; }
+  .controls .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #hint { margin-top: 12px; min-height: 1.4em; font-size: 0.95rem; text-align: center; }
+</style>
+</head>
+<body data-game="coins" data-kind="game">
+<main id="main">
+  <h1>Coins in a Row</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../../index.html#game-strategy">Game Strategy</a><a class="tag" href="../../index.html#parity">Parity</a><a class="tag" href="../../index.html#algorithms">Algorithms</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
+  <div id="rules">
+    <strong>Game:</strong> end up with more money than the computer.<br>
+    <strong>How to play:</strong> take turns picking a coin from one end of the row (the glowing coins). Whoever collects more wins. Press "Make Move" if you want the computer to go first.
+  </div>
+  <!-- /stamp:rules -->
+
+  <div id="stage" class="stage">
+    <div class="score" id="scoreYou" hidden></div>
+    <div class="score" id="scoreMe" hidden></div>
+  </div>
+  <div id="ticker" role="status" aria-live="polite">
+    <div id="tickerCells"></div>
+    <span id="tickerCaption"></span>
+  </div>
+
+  <div class="controls">
+    <div class="row">
+      <span>Use</span>
+      <label><input type="radio" name="use" value="coins" checked> US coins</label>
+      <label><input type="radio" name="use" value="numbers"> random numbers</label>
+      <label><input type="checkbox" id="scoresBox"> Show scores</label>
+      <label><input type="checkbox" id="loopBox"> Arrange in a loop</label>
+    </div>
+    <div class="row">
+      <button id="moveBtn" type="button">Make Move</button>
+      <button id="resetBtn" type="button">Reset</button>
+      <button id="repeatBtn" type="button">Repeat</button>
+      <label>Coins <input type="number" id="nInput" min="2" max="20" value="6"></label>
+    </div>
+  </div>
+
+  <div id="hint"></div>
+
+  <!-- stamp:math -->
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This is a browser version of Alexander Bogomolny's applet <a href="https://www.cut-the-knot.org/Curriculum/Games/Coins.shtml" target="_blank" rel="noopener">"A Game With Coins"</a>, after a puzzle in <a class="wiki-term" data-wiki="Peter_Winkler" href="https://en.wikipedia.org/wiki/Peter_Winkler" target="_blank" rel="noopener">Peter Winkler</a>'s <em>Mathematical Puzzles: A Connoisseur's Collection</em> (A K Peters, 2004). The rules:</p>
+
+      <blockquote>"The coins of various denominations are arranged in a chain with two end points. A move consists in removing an end coin, whereby the coin's immediate neighbor becomes an end coin available for removal on successive moves. When all coins have been removed, the player with the larger amount wins."</blockquote>
+
+      <h2>An even number of coins: the first player can't lose</h2>
+
+      <blockquote>"Number the coins 1, 2, ..., 2n. Sum the odd numbered denominations and separately the even numbered ones. If one sum is greater, the first player wins by sticking with those numbered coins. This is always possible."</blockquote>
+
+      <p>The trick is a matter of <a class="wiki-term" data-wiki="Parity_(mathematics)" href="https://en.wikipedia.org/wiki/Parity_(mathematics)" target="_blank" rel="noopener">parity</a>. In a row of 2n coins the two ends always have different numbers: one odd, one even. Say the even-numbered coins are worth more, so you take coin 2n. Now both ends of the remaining row (coins 1 and 2n&minus;1) are odd, so your opponent is forced to take an odd coin. Whichever one he takes, an even coin is showing at one end again &mdash; take it. This repeats all game long, so you collect <em>every</em> even coin and he collects every odd one. Since the bigger of the two sums can always be chosen, you get at least half the total. It's an <a class="wiki-term" data-wiki="Invariant_(mathematics)" href="https://en.wikipedia.org/wiki/Invariant_(mathematics)" target="_blank" rel="noopener">invariant</a>: each time it's your turn, one end has the parity you want.</p>
+
+      <p>That's exactly how the computer plays here. It adds up the two groups, picks the larger, and keeps taking end coins of that parity. If the parity rule doesn't decide (both ends or neither end fit), it just takes the bigger end coin, a <a class="wiki-term" data-wiki="Greedy_algorithm" href="https://en.wikipedia.org/wiki/Greedy_algorithm" target="_blank" rel="noopener">greedy</a> choice. Try it: with an even number of coins, press "Make Move" so the computer goes first &mdash; you can't beat it. Now play first yourself and use the same trick, and it can't beat you.</p>
+
+      <h2>An odd number of coins: it depends</h2>
+
+      <blockquote>With coins "1, 5, 1" the first player loses. With "5, 1, 5" the first player wins easily.</blockquote>
+
+      <p>With an odd row, the trick moves to the other side of the table. As soon as the first player takes a coin, an even number is left &mdash; and now the <em>second</em> player is the one who can claim the bigger parity group. The first player can only hope that the coin he just took is worth more than the advantage he handed over. In 1&nbsp;&ndash;&nbsp;5&nbsp;&ndash;&nbsp;1 it isn't (he takes a 1 and the 5 is lost); in 5&nbsp;&ndash;&nbsp;1&nbsp;&ndash;&nbsp;5 it is. For odd rows the best play depends on the actual numbers, and can be worked out by <a class="wiki-term" data-wiki="Dynamic_programming" href="https://en.wikipedia.org/wiki/Dynamic_programming" target="_blank" rel="noopener">dynamic programming</a>.</p>
+
+      <h2>Arranged in a loop</h2>
+
+      <blockquote>"In a loop, the first player has more freedom to choose a coin: any coin will do whose number is of required parity."</blockquote>
+
+      <p>Tick "Arrange in a loop" and there are no ends yet, so the first player may open the loop anywhere. Choosing a coin from the better parity group puts him in the same winning position as before. When the computer opens, it looks for a starting coin worth more than the edge its opponent would then get, and falls back to the biggest coin if none exists.</p>
+    </div>
+  </details>
+  <!-- /stamp:math -->
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Games/Coins.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../../assets/wiki-hovercard.js"></script>
+<script src="../../assets/progress.js"></script>
+<script src="coin-game.js"></script>
+<script src="coins.js"></script>
+</body>
+</html>

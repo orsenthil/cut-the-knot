@@ -11,14 +11,16 @@
  *   const H = loadCore("hourglass/hourglass-core.js", "HourglassCore");
  */
 
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 export function loadCore(relPath, globalName) {
-  const src = readFileSync(join(REPO, relPath), "utf8");
+  const direct = join(REPO, relPath);
+  const full = existsSync(direct) ? direct : join(REPO, "games", relPath);
+  const src = readFileSync(full, "utf8");
   return new Function(`${src}\n; return ${globalName};`)();
 }
 

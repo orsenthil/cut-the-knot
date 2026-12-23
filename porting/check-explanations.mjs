@@ -90,8 +90,9 @@ equal(
 
 /* ------------------------------------------- 2. validate all game files */
 
-const gameSlugs = readdirSync(REPO, { withFileTypes: true })
-  .filter((d) => d.isDirectory() && existsSync(join(REPO, d.name, "meta.json")))
+const gamesDir = join(REPO, "games");
+const gameSlugs = readdirSync(gamesDir, { withFileTypes: true })
+  .filter((d) => d.isDirectory() && existsSync(join(gamesDir, d.name, "meta.json")))
   .map((d) => d.name)
   .sort();
 
@@ -128,7 +129,7 @@ for (const slug of gameSlugs) {
   }
 
   // Semantic fidelity check against current index.html
-  const html = readFileSync(join(REPO, slug, "index.html"), "utf8");
+  const html = readFileSync(join(gamesDir, slug, "index.html"), "utf8");
   const origRules = /<div\b[^>]*\bid="rules"[^>]*>[\s\S]*?<\/div>/i.exec(html)?.[0] ?? "";
   const origMath = /<details\b[^>]*\bid="math"[^>]*>[\s\S]*?<\/details>/i.exec(html)?.[0] ?? "";
 

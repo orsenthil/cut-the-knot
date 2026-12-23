@@ -34,7 +34,7 @@ To check a page by hand without Playwright, use headless Chrome (`chromium`/`goo
 
 ## Architecture
 
-Each game is a folder `<slug>/` containing `index.html`, its script(s), a `thumb.svg` card image, and sometimes `images/`. Shared code lives in `assets/`:
+Each game is a folder `games/<slug>/` containing `index.html`, its script(s), a `thumb.svg` card image, and sometimes `images/`. Shared code lives in `assets/`:
 
 - `assets/games.js` is the catalogue (`window.COOLMATHS`): the tag vocabulary (`slug → label`) and one entry per game. **It is generated**: each game describes itself in `<slug>/meta.json` (`title`, `blurb`, `tags`, `level`, `order`, `kind: "demo"` for something with no win or loss, and optionally `hiddenTags`), and `node porting/build-catalogue.mjs` writes the file. Never edit it by hand; after a merge conflict in it, run the script again.
 - `assets/concepts.js` is the concept graph (`window.COOLMATHS_CONCEPTS`) and the one place a tag is defined: its label and its prerequisite tags. `assets/recommend.js` (global `Recommend`, DOM-free) turns the graph and a player's progress into "what to play next"; the profile page, the home page and the MCP server all run this one file.

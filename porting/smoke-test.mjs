@@ -88,7 +88,7 @@ async function checkPage(browser, slug, base, keep) {
 
       const label = `${vp.name}-${theme}`;
       try {
-        const resp = await page.goto(`${base}/${slug}/`, { waitUntil: "load", timeout: 30000 });
+        const resp = await page.goto(`${base}/games/${slug}/`, { waitUntil: "load", timeout: 30000 });
         if (!resp || !resp.ok()) problems.push(`${label}: HTTP ${resp ? resp.status() : "no response"}`);
         // Let a requestAnimationFrame loop or an entry animation settle.
         await page.waitForTimeout(900);
@@ -170,7 +170,7 @@ async function checkHome(browser, base, expected) {
     const firstSegment = (href) => href.replace(/^\.\//, "").replace(/^\//, "").split(/[/?#]/)[0];
     for (const slug of expected) {
       if (!links.some((h) => h && firstSegment(h) === slug)) {
-        problems.push(`home grid has no link to ${slug}/`);
+        problems.push(`home grid has no link to games/${slug}/`);
       }
     }
     if (!cards) problems.push("home grid rendered no cards");

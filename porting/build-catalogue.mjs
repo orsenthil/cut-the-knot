@@ -35,6 +35,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
+const GAMES = join(REPO, "games");
 const OUT = join(REPO, "assets", "games.js");
 const KEYS = ["title", "blurb", "tags", "hiddenTags", "level", "kind", "applet", "order", "added"];
 
@@ -48,11 +49,11 @@ const concepts = readConcepts();
 const problems = [];
 const games = [];
 
-for (const entry of readdirSync(REPO, { withFileTypes: true })) {
-  const file = join(REPO, entry.name, "meta.json");
+for (const entry of readdirSync(GAMES, { withFileTypes: true })) {
+  const file = join(GAMES, entry.name, "meta.json");
   if (!entry.isDirectory() || !existsSync(file)) continue;
   const slug = entry.name;
-  const bad = (message) => problems.push(`${slug}/meta.json: ${message}`);
+  const bad = (message) => problems.push(`games/${slug}/meta.json: ${message}`);
 
   let meta;
   try {
@@ -88,7 +89,7 @@ for (const entry of readdirSync(REPO, { withFileTypes: true })) {
   if (!("applet" in meta) || !(meta.applet === null || typeof meta.applet === "string")) {
     bad('needs "applet": the name of the applet in classes.zip, or null');
   }
-  if (!existsSync(join(REPO, slug, "index.html"))) bad("the folder has no index.html");
+  if (!existsSync(join(GAMES, slug, "index.html"))) bad("the folder has no index.html");
 
   games.push({ slug, ...meta });
 }

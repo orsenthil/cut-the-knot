@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TacTix &mdash; coolmaths</title>
+<meta name="description" content="Take any contiguous line of chips from a single row or column, and try not to take the last one. On a 4 by 4 board, does going first help or hurt?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/games/tactix/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="TacTix">
+<meta property="og:description" content="Take any contiguous line of chips from a single row or column, and try not to take the last one. On a 4 by 4 board, does going first help or hurt?">
+<meta property="og:url" content="https://coolmaths.ai/games/tactix/">
+<meta property="og:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="TacTix — coolmaths">
+<meta name="twitter:description" content="Take any contiguous line of chips from a single row or column, and try not to take the last one. On a 4 by 4 board, does going first help or hurt?">
+<meta name="twitter:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    padding: 18px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    width: 100%;
+    max-width: 320px;
+    padding: 14px;
+    border-radius: 16px;
+    background: var(--board-a);
+    border: 1.5px solid var(--border-strong);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #board.busy {
+    cursor: wait;
+  }
+
+  .cell {
+    aspect-ratio: 1;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+    border: 2px solid var(--border-strong);
+    background: var(--board-b);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default;
+    position: relative;
+    transition: transform 80ms ease;
+  }
+
+  .cell:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  button.cell.has-chip,
+  button.cell.has-chip:hover:not(:disabled) {
+    background: #d97736;
+    border-color: #9a4a18;
+    box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.22), 0 2px 5px rgba(0, 0, 0, 0.14);
+    cursor: pointer;
+  }
+
+  button.cell.has-chip:hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+  }
+
+  button.cell.selected,
+  button.cell.selected:hover:not(:disabled) {
+    background: var(--accent);
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px var(--accent-soft), inset 0 -4px 0 rgba(0, 0, 0, 0.25);
+    transform: scale(0.95);
+    filter: none;
+  }
+
+  .cell.last-removed {
+    border-style: dashed;
+    border-color: var(--accent);
+    background: var(--highlight);
+  }
+
+  .cell.empty {
+    opacity: 0.45;
+  }
+
+  .cell.empty.last-removed {
+    opacity: 0.85;
+  }
+
+  #metaRow {
+    font-size: 0.88rem;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .controls {
+    gap: 8px 12px;
+  }
+
+  .controls label {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
+  @media (max-width: 400px) {
+    #board {
+      gap: 8px;
+      padding: 10px;
+    }
+  }
+</style>
+</head>
+<body data-game="tactix" data-kind="game">
+<main id="main">
+  <h1>TacTix</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../../index.html#game-strategy">Game Strategy</a><a class="tag" href="../../index.html#invariants">Invariants</a><a class="tag" href="../../index.html#algorithms">Algorithms</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
+  <div id="rules">
+    <strong>Game:</strong> you and the computer take turns removing chips from a 4 by 4 board. In standard (misère) TacTix, whoever takes the last chip loses; in normal play, whoever takes the last chip wins.<br>
+    <strong>How to play:</strong> click or drag across one or more neighbouring chips in a single row or column, then press Remove.
+  </div>
+  <!-- /stamp:rules -->
+
+  <div id="stage" class="stage">
+    <div id="board" role="grid" aria-label="TacTix board, 4 by 4"></div>
+    <div id="metaRow" aria-live="polite"></div>
+  </div>
+
+  <div class="controls">
+    <button type="button" id="moveBtn" class="primary" disabled>Remove</button>
+    <button type="button" id="newBtn">New game</button>
+    <label>Rules
+      <select id="modeInput">
+        <option value="misere" selected>Misère (last loses)</option>
+        <option value="normal">Normal (last wins)</option>
+      </select>
+    </label>
+    <label>You go
+      <select id="turnInput">
+        <option value="first" selected>First</option>
+        <option value="second">Second</option>
+      </select>
+    </label>
+    <label>Level
+      <select id="levelInput">
+        <option value="beginner">Beginner</option>
+        <option value="intermediate">Intermediate</option>
+        <option value="expert" selected>Expert</option>
+      </select>
+    </label>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <!-- stamp:math -->
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>TacTix was invented by <a class="wiki-term" data-wiki="Piet_Hein_(scientist)" href="https://en.wikipedia.org/wiki/Piet_Hein_(scientist)" target="_blank" rel="noopener">Piet Hein</a> in the late 1940s as a two-dimensional cousin of <a class="wiki-term" data-wiki="Nim" href="https://en.wikipedia.org/wiki/Nim" target="_blank" rel="noopener">Nim</a>, and was popularized by <a class="wiki-term" data-wiki="Martin_Gardner" href="https://en.wikipedia.org/wiki/Martin_Gardner" target="_blank" rel="noopener">Martin Gardner</a>. Unlike plain Nim, chips removed from a row also break up columns, so the rows and columns are tangled together.</p>
+
+      <h2>Normal play is solved by symmetry</h2>
+
+      <p>If the player who takes the last chip wins (normal play), the game has a remarkably simple winning strategy using <a class="wiki-term" data-wiki="Point_reflection" href="https://en.wikipedia.org/wiki/Point_reflection" target="_blank" rel="noopener">central symmetry</a> (a 180° turn around the centre of the board).</p>
+
+      <p>On an even board like 4 by 4, no row or column passes through the centre, so any line of chips is completely separate from its 180° mirror image. The second player simply mirrors every move the first player makes, and is guaranteed to take the very last chip. On an odd board like 3 by 3, the first player takes the single centre chip first — after that, no contiguous move can cross the empty centre, so the first player mirrors every reply and wins.</p>
+
+      <h2>Misère play breaks symmetry, yet second still wins</h2>
+
+      <p>That is why Piet Hein made TacTix a <a class="wiki-term" data-wiki="Mis%C3%A8re" href="https://en.wikipedia.org/wiki/Mis%C3%A8re" target="_blank" rel="noopener">misère</a> game, where taking the last chip loses. Mirroring no longer works: if you copy your opponent until only two opposite chips are left, your opponent takes one and forces you to take the last.</p>
+
+      <p>Surprisingly, on a 4 by 4 board the second player <em>still</em> has a winning strategy in misère play, though it takes careful play instead of blind mirroring. Checking every square board up to 4 by 4 shows the full pattern:</p>
+
+      <blockquote>Normal play: 1×1 first, 2×2 second, 3×3 first, 4×4 second.<br>
+      Misère play: 1×1 second, 2×2 second, 3×3 first, 4×4 second.</blockquote>
+
+      <h2>How the computer plays</h2>
+
+      <p>This computer player is an original implementation written for this page. Because a 4 by 4 board has only <code>2<sup>16</sup> = 65,536</code> possible subsets of chips, and every move leaves strictly fewer chips, the solver uses <a class="wiki-term" data-wiki="Backward_induction" href="https://en.wikipedia.org/wiki/Backward_induction" target="_blank" rel="noopener">backward induction</a> in a single pass from 0 chips up to 16 to classify every board as a winning (N) or losing (P) position in a few milliseconds. On Expert, the computer always moves to a losing position for you whenever one exists.</p>
+
+      <p class="tip">Try switching "You go" to Second against Expert in Misère play: you start in a winning position, so with careful play you can beat a perfect opponent.</p>
+    </div>
+  </details>
+  <!-- /stamp:math -->
+
+  <p class="byline">
+    Game by <a class="wiki-term" data-wiki="Piet_Hein_(scientist)" href="https://en.wikipedia.org/wiki/Piet_Hein_(scientist)" target="_blank" rel="noopener">Piet Hein</a>;
+    puzzle page by <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Games/TacTix.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>).
+    Original computer player written for coolmaths.
+  </p>
+</main>
+
+<script src="../../assets/wiki-hovercard.js"></script>
+<script src="../../assets/progress.js"></script>
+<script src="tactix-core.js"></script>
+<script src="tactix.js"></script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cubic Spline &mdash; coolmaths</title>
+<meta name="description" content="Drag the points of a smooth curve and watch its slope and its running area move with it. Where does the curve's highest point meet the slope graph?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/games/spline-test/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Cubic Spline">
+<meta property="og:description" content="Drag the points of a smooth curve and watch its slope and its running area move with it. Where does the curve's highest point meet the slope graph?">
+<meta property="og:url" content="https://coolmaths.ai/games/spline-test/">
+<meta property="og:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Cubic Spline — coolmaths">
+<meta name="twitter:description" content="Drag the points of a smooth curve and watch its slope and its running area move with it. Where does the curve's highest point meet the slope graph?">
+<meta name="twitter:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 44rem;
+    padding: 1rem;
+  }
+  #board {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #board .axis { stroke: var(--border-strong); stroke-width: 1.5; }
+  #board .shade { fill: var(--accent); opacity: 0.12; }
+  #board .spline {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  #board .derivative { fill: none; stroke: var(--good); stroke-width: 2; }
+  #board .integral { fill: none; stroke: var(--bad); stroke-width: 2; }
+  #board .tangent { stroke-width: 2; stroke-dasharray: 6 4; }
+  #board .tangent-fn { stroke: var(--accent); }
+  #board .tangent-in { stroke: var(--bad); }
+  #board .tangent-dot { fill: var(--ink); }
+  #board .tangent-dot.tangent-fn { fill: var(--accent); }
+  #board .tangent-dot.tangent-in { fill: var(--bad); }
+  #board .geom-handle {
+    fill: var(--ink);
+    stroke: transparent;
+    stroke-width: 30;
+    pointer-events: all;
+    cursor: grab;
+  }
+  #board .geom-handle:focus-visible {
+    outline: none;
+    stroke: var(--good);
+    stroke-width: 4;
+  }
+  .controls { flex-wrap: wrap; align-items: center; }
+  .controls label { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .controls input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+  .key { color: var(--muted); }
+</style>
+</head>
+<body data-game="spline-test" data-kind="demo">
+<main id="main">
+  <h1>Cubic Spline</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../../index.html#curves">Curves</a><a class="tag" href="../../index.html#area">Area</a><a class="tag" href="../../index.html#algebra">Algebra</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
+  <div id="rules">
+    <strong>What it shows:</strong> A smooth curve through every dot, with its slope and its running area drawn from the same points.<br>
+    <strong>How to play:</strong> Drag a dot up or down (or focus it and use the arrow keys), and click the curve to add a point. Tick the boxes to show the slope, the area, a tangent, or the shading.
+  </div>
+  <!-- /stamp:rules -->
+
+  <div id="stage" class="stage">
+    <svg id="board" viewBox="0 0 640 400" role="group"
+         aria-label="A cubic spline through draggable points, with its derivative, its integral and a tangent line"></svg>
+  </div>
+
+  <div class="controls">
+    <label><input id="derivativeBox" type="checkbox"> Show derivative</label>
+    <label><input id="integralBox" type="checkbox"> Show integral</label>
+    <label><input id="tangentBox" type="checkbox"> Show tangent</label>
+    <label><input id="shadeBox" type="checkbox"> Shade graph</label>
+    <button id="newBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <!-- stamp:math -->
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Eleven points fix one special curve, and from that one curve you can read a slope and an area. Move a point and watch which graphs change, and where.</p>
+
+      <h2>A curve that passes through every point</h2>
+
+      <p>A <a class="wiki-term" data-wiki="Spline_(mathematics)" href="https://en.wikipedia.org/wiki/Spline_(mathematics)" target="_blank" rel="noopener">spline</a> is a curve made of simple pieces joined smoothly. This one is a <em>natural cubic spline</em>: between each pair of neighbouring points the piece is a cubic, a polynomial of degree at most three, and at every point the pieces agree on the value, the slope and the curvature. &ldquo;Natural&rdquo; fixes the two open ends: the curvature there is zero. The logic test checks all of this numerically: the curve passes through every point, both ends have zero curvature, and the joins are smooth.</p>
+
+      <h2>The second derivatives solve a small system</h2>
+
+      <p>Write <code>h<sub>i</sub></code> for the gap between point i and point i+1, and <code>M<sub>i</sub></code> for the curvature (the second derivative) at point i. Matching the slopes at each inner point gives one equation per point:</p>
+
+      <blockquote><code>h<sub>i-1</sub>M<sub>i-1</sub>/6 + (h<sub>i-1</sub>+h<sub>i</sub>)M<sub>i</sub>/3 + h<sub>i</sub>M<sub>i+1</sub>/6 = (y<sub>i+1</sub>-y<sub>i</sub>)/h<sub>i</sub> - (y<sub>i</sub>-y<sub>i-1</sub>)/h<sub>i-1</sub></code></blockquote>
+
+      <p>With <code>M = 0</code> at the two ends that is a tridiagonal system: as many equations as unknown curvatures. It always has exactly one solution, so once the points are fixed the curve is unique. The applet solves it by elimination, and the port's test compares its answer with the applet's own method on every point set it tries.</p>
+
+      <h2>Slope and area from the same curve</h2>
+
+      <p>The derivative graph is the slope of the spline at every x. The integral graph is the area under the spline from the first point to x, and by the <a class="wiki-term" data-wiki="Fundamental_theorem_of_calculus" href="https://en.wikipedia.org/wiki/Fundamental_theorem_of_calculus" target="_blank" rel="noopener">fundamental theorem of calculus</a> its slope at x is the spline's height there. That is why the tangent line follows the derivative graph, or the integral graph, depending on which one you show.</p>
+
+      <h2>Where the eleven points start</h2>
+
+      <p>The applet's first picture puts eleven points on the <a class="wiki-term" data-wiki="Parabola" href="https://en.wikipedia.org/wiki/Parabola" target="_blank" rel="noopener">parabola</a> <code>y = 25/3 - x<sup>2</sup></code>, with x from -5 to 5, and draws the natural cubic spline through them. The page says the graph passes &ldquo;at the outset through 11 points&rdquo; and that points are added when you try to drag the graph between existing points: both are what the code does. One quirk: the applet's y axis points down the screen, so a bigger value is drawn lower; the derivative and the integral use the same axis, so how they relate to the curve is unchanged.</p>
+
+      <p class="tip">Drag the middle point far up and turn on Show derivative: the slope graph crosses zero at the same x as the curve's highest point. Then turn on Show integral and watch its slope agree with the curve's height.</p>
+    </div>
+  </details>
+  <!-- /stamp:math -->
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Calculus/CubicSpline.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../../assets/wiki-hovercard.js"></script>
+<script src="../../assets/progress.js"></script>
+<script src="../../assets/geom.js"></script>
+<script src="spline-test-core.js"></script>
+<script src="spline-test.js"></script>
+</body>
+</html>

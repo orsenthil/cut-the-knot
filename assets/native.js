@@ -113,11 +113,13 @@
         if (!/^(www\.)?coolmaths\.ai$/i.test(parsed.hostname)) return;
         const cleanPath = parsed.pathname.replace(/^\/+|\/+$/g, "");
         const root = window.COOLMATHS_SITE ? window.COOLMATHS_SITE.root : "/";
+        const topDirs = new Set(["games", "topics", "latest", "profile", "privacy", "signin", "about", "ai-tutor"]);
+        const first = cleanPath.split("/")[0];
         const target = !cleanPath
           ? `${root}index.html${parsed.search}${parsed.hash}`
           : cleanPath.endsWith(".html")
-            ? `${root}${cleanPath}${parsed.search}${parsed.hash}`
-            : `${root}${cleanPath}/index.html${parsed.search}${parsed.hash}`;
+            ? `${root}${topDirs.has(first) ? cleanPath : `games/${cleanPath}`}${parsed.search}${parsed.hash}`
+            : `${root}${topDirs.has(first) ? cleanPath : `games/${cleanPath}`}/index.html${parsed.search}${parsed.hash}`;
         location.href = target;
       } catch (e) {
         // ignore malformed deep links

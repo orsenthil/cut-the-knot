@@ -53,12 +53,12 @@ fail() { printf "   \033[31mFAILED: %s\033[0m\n" "$1"; FAILED=1; }
 
 step "node --check"
 for slug in "${SLUGS[@]}"; do
-  if [ ! -d "$slug" ]; then
-    fail "$slug/ does not exist"
+  if [ ! -d "games/$slug" ]; then
+    fail "games/$slug/ does not exist"
     continue
   fi
   shopt -s nullglob
-  scripts=("$slug"/*.js)
+  scripts=("games/$slug"/*.js)
   shopt -u nullglob
   if [ ${#scripts[@]} -eq 0 ]; then
     echo "   $slug: no scripts"
@@ -79,7 +79,7 @@ step "core logic tests"
 for slug in "${SLUGS[@]}"; do
   check_script="porting/check-$slug.mjs"
   shopt -s nullglob
-  cores=("$slug"/*-core.js "$slug"/*-game.js)
+  cores=("games/$slug"/*-core.js "games/$slug"/*-game.js)
   shopt -u nullglob
 
   if [ -f "$check_script" ]; then

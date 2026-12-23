@@ -204,10 +204,10 @@ const at = (html, re) => {
 function lintSlug(slug, catalogue) {
   const problems = [];
   const fail = (msg) => problems.push(msg);
-  const dir = join(REPO, slug);
+  const dir = join(REPO, "games", slug);
   const pagePath = join(dir, "index.html");
 
-  if (!existsSync(pagePath)) return [`${slug}/index.html does not exist`];
+  if (!existsSync(pagePath)) return [`games/${slug}/index.html does not exist`];
   const html = readFileSync(pagePath, "utf8");
   const skip = new Set(EXEMPT[slug]?.checks ?? []);
 
@@ -221,12 +221,12 @@ function lintSlug(slug, catalogue) {
   // The standard head is written by porting/stamp-pages.mjs; verify.sh checks
   // it is current. Here: it is present, and the page does not load the whole
   // catalogue, which no game page needs and which grows with every game.
-  const cssAt = at(html, /<link[^>]+href="\.\.\/assets\/site\.css"/);
-  const siteAt = at(html, /<script[^>]+src="\.\.\/assets\/site\.js"/);
+  const cssAt = at(html, /<link[^>]+href="\.\.\/\.\.\/assets\/site\.css"/);
+  const siteAt = at(html, /<script[^>]+src="\.\.\/\.\.\/assets\/site\.js"/);
   if (!/<!-- stamp:head/.test(html)) fail("the head is not stamped; run: node porting/stamp-pages.mjs " + slug);
-  if (cssAt < 0) fail("missing <link> to ../assets/site.css");
-  if (siteAt < 0) fail("missing <script src=../assets/site.js>");
-  if (/src="\.\.\/assets\/games\.js"/.test(html)) fail("a game page must not load ../assets/games.js");
+  if (cssAt < 0) fail("missing <link> to ../../assets/site.css");
+  if (siteAt < 0) fail("missing <script src=../../assets/site.js>");
+  if (/src="(?:\.\.\/)+assets\/games\.js"/.test(html)) fail("a game page must not load assets/games.js");
   if (!/<main\b[^>]*\bid="main"/.test(html)) fail('no <main id="main"> around the page content');
   if (/<h3[\s>]/.test(html) && !/<h2[\s>]/.test(html)) fail("an <h3> with no <h2> above it skips a heading level");
   // Comments may mention a tag by name; only real markup is checked below.
@@ -349,8 +349,8 @@ function lintSlug(slug, catalogue) {
 
   /* ----------------------------------------------------------- 8. hovercard */
 
-  if (!skip.has("hovercard") && !/src="\.\.\/assets\/wiki-hovercard\.js"/.test(html)) {
-    fail("missing <script src=../assets/wiki-hovercard.js>");
+  if (!skip.has("hovercard") && !/src="\.\.\/\.\.\/assets\/wiki-hovercard\.js"/.test(html)) {
+    fail("missing <script src=../../assets/wiki-hovercard.js>");
   }
 
   /* ------------------------------------------------------ 9. games.js entry */
@@ -437,23 +437,20 @@ for (const slug of slugs) {
 
 // The site-wide rule: a slug in the catalogue with no folder would 404 from the
 // home grid.
+const gamesDir = join(REPO, "games");
 for (const g of catalogue.games) {
-  if (!existsSync(join(REPO, g.slug, "index.html"))) {
-    console.error(`FAIL site: games.js lists "${g.slug}" but ${g.slug}/index.html does not exist`);
+  if (!existsSync(join(gamesDir, g.slug, "index.html"))) {
+    console.error(`FAIL site: games.js lists "${g.slug}" but games/${g.slug}/index.html does not exist`);
     failed++;
   }
 }
 // And a game folder missing from the catalogue is unreachable from the grid.
-const folders = readdirSync(REPO, { withFileTypes: true })
-  .filter((d) => d.isDirectory() && existsSync(join(REPO, d.name, "index.html")))
-  .map((d) => d.name)
-  // Site pages that are not games are not in the catalogue: profile/ is the
-  // player's record, signin/ is where they let the tutor see it, privacy/
-  // says what is kept, and ai-tutor/ says how to get help.
-  .filter((n) => !["assets", "porting", "mcp", "xscreensaver", "node_modules", "profile", "signin", "privacy", "ai-tutor", "about", "latest", "topics"].includes(n));
+const folders = readdirSync(gamesDir, { withFileTypes: true })
+  .filter((d) => d.isDirectory() && existsSync(join(gamesDir, d.name, "index.html")))
+  .map((d) => d.name);
 for (const f of folders) {
   if (!catalogue.games.some((g) => g.slug === f)) {
-    console.error(`FAIL site: ${f}/index.html exists but "${f}" is not in assets/games.js`);
+    console.error(`FAIL site: games/${f}/index.html exists but "${f}" is not in assets/games.js`);
     failed++;
   }
 }

@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forge the Secret Key &mdash; coolmaths</title>
+<meta name="description" content="You know the public exponent e and the secret totient φ(n). Subtract rows in Euclid's algorithm until the remainder hits 1 — can you forge the exact private key d that unlocks every message?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/games/key-forger/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Forge the Secret Key">
+<meta property="og:description" content="You know the public exponent e and the secret totient φ(n). Subtract rows in Euclid's algorithm until the remainder hits 1 — can you forge the exact private key d that unlocks every message?">
+<meta property="og:url" content="https://coolmaths.ai/games/key-forger/">
+<meta property="og:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Forge the Secret Key — coolmaths">
+<meta name="twitter:description" content="You know the public exponent e and the secret totient φ(n). Subtract rows in Euclid's algorithm until the remainder hits 1 — can you forge the exact private key d that unlocks every message?">
+<meta name="twitter:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 38rem;
+    min-width: 0;
+    padding: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    overflow-wrap: break-word;
+  }
+
+  .meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.92rem;
+  }
+  .meta-params {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.6rem;
+    font-family: var(--mono);
+  }
+  .meta-chip {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.18rem 0.5rem;
+    white-space: nowrap;
+  }
+  .meta-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.8rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .meta-stats .warn {
+    color: var(--bad);
+  }
+
+  .rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .eq-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 0.75rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+  .eq-card.larger {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .eq-card.forged {
+    border-color: var(--good);
+    background: var(--surface);
+  }
+  .eq-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+  }
+  .eq-name {
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  .eq-role {
+    font-size: 0.8rem;
+    font-weight: 650;
+    padding: 0.14rem 0.5rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+  .eq-card.larger .eq-role {
+    background: var(--accent);
+    color: var(--accent-text);
+  }
+  .eq-card.forged .eq-role {
+    background: var(--good);
+    color: var(--accent-text);
+  }
+
+  .eq-formula {
+    font-family: var(--mono);
+    font-size: 1.05rem;
+    line-height: 1.45;
+    word-break: break-word;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.28rem 0.35rem;
+  }
+  .eq-rem {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .eq-card.forged .eq-rem {
+    color: var(--good);
+  }
+  .eq-ce {
+    font-weight: 750;
+    color: var(--accent);
+  }
+  .eq-cphi {
+    font-weight: 650;
+    color: var(--muted);
+  }
+
+  .bar-track {
+    width: 100%;
+    height: 0.42rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width 160ms ease;
+  }
+  .eq-card.forged .bar-fill {
+    background: var(--good);
+  }
+
+  .eq-foot {
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-family: var(--mono);
+    overflow-wrap: anywhere;
+  }
+
+  .action-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    min-width: 0;
+  }
+  .action-prompt {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 600;
+    overflow-wrap: break-word;
+  }
+  .quick-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .quick-btns button {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+  }
+  .input-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .input-row label {
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+  .input-row input[type="number"] {
+    width: min(7.5rem, 100%);
+    min-width: 0;
+    flex: 1 1 4rem;
+    max-width: 7.5rem;
+    min-height: 2.5rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 1rem;
+  }
+  .input-row input[type="number"]:focus-visible,
+  .controls select:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .divider {
+    border: 0;
+    border-top: 1px dashed var(--border-strong);
+    margin: 0.1rem 0;
+  }
+
+  .verify-box {
+    background: var(--card);
+    border: 2px solid var(--good);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .verify-box[hidden] {
+    display: none;
+  }
+  .verify-title {
+    margin: 0;
+    font-weight: 750;
+    color: var(--good);
+    font-size: 1rem;
+  }
+  .verify-line {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 0.92rem;
+    word-break: break-word;
+  }
+
+  .step-log {
+    margin: 0;
+    padding: 0.55rem 0.75rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: var(--mono);
+    font-size: 0.84rem;
+    color: var(--muted);
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .step-log[hidden] {
+    display: none;
+  }
+  .step-log li {
+    word-break: break-word;
+  }
+
+  .controls select {
+    min-height: 2.6rem;
+    width: min(100%, 16rem);
+    max-width: 100%;
+    min-width: 0;
+    padding: 0.35rem 0.7rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--card);
+    color: var(--text);
+    font-size: 0.95rem;
+  }
+</style>
+</head>
+<body data-game="key-forger" data-kind="game">
+<main id="main">
+  <h1>Forge the Secret Key</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../../index.html#rsa">RSA Cryptography</a><a class="tag" href="../../index.html#algorithms">Algorithms</a><a class="tag" href="../../index.html#number-theory">Number Theory</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
+  <div id="rules">
+    <strong>Game:</strong> Shrink the two live equations until a remainder reaches 1 to forge the secret unlocking key.<br>
+    <strong>How to play:</strong> Subtract copies of the smaller row from the larger row without going below zero, or enter the key directly if you spot it.
+  </div>
+  <!-- /stamp:rules -->
+
+  <div id="stage" class="stage">
+    <div class="meta-bar" aria-label="Puzzle parameters">
+      <div class="meta-params" id="metaParams"></div>
+      <div class="meta-stats">
+        <span id="stepsStat">Steps: 0</span>
+        <span id="mistakesStat">Strikes: 0/5</span>
+      </div>
+    </div>
+
+    <div class="rows" aria-label="Live Bézout equations">
+      <div class="eq-card" id="cardA">
+        <div class="eq-head">
+          <span class="eq-name">Row A</span>
+          <span class="eq-role" id="roleA">Larger</span>
+        </div>
+        <div class="eq-formula" id="formulaA"></div>
+        <div class="bar-track" aria-hidden="true"><div class="bar-fill" id="barA"></div></div>
+        <div class="eq-foot" id="footA"></div>
+      </div>
+
+      <div class="eq-card" id="cardB">
+        <div class="eq-head">
+          <span class="eq-name">Row B</span>
+          <span class="eq-role" id="roleB">Smaller</span>
+        </div>
+        <div class="eq-formula" id="formulaB"></div>
+        <div class="bar-track" aria-hidden="true"><div class="bar-fill" id="barB"></div></div>
+        <div class="eq-foot" id="footB"></div>
+      </div>
+    </div>
+
+    <div class="action-box" id="actionBox">
+      <p class="action-prompt" id="actionPrompt"></p>
+      <div class="quick-btns">
+        <button id="btnSub1" type="button">Subtract ×1</button>
+        <button id="btnSub10" type="button">Subtract ×10</button>
+        <button id="btnSubMax" type="button" class="primary">Subtract ×Max</button>
+      </div>
+      <div class="input-row">
+        <label for="qInput">Custom multiple q:</label>
+        <input id="qInput" type="number" min="1" step="1" inputmode="numeric" placeholder="q">
+        <button id="qApplyBtn" type="button">Subtract ×q</button>
+      </div>
+      <hr class="divider">
+      <div class="input-row">
+        <label for="dInput">Submit key d directly:</label>
+        <input id="dInput" type="number" min="1" step="1" inputmode="numeric" placeholder="d">
+        <button id="dSubmitBtn" type="button">Test d</button>
+      </div>
+    </div>
+
+    <div class="verify-box" id="verifyBox" hidden>
+      <p class="verify-title" id="verifyTitle"></p>
+      <p class="verify-line" id="verifyInv"></p>
+      <p class="verify-line" id="verifyRsa"></p>
+    </div>
+
+    <ol class="step-log" id="stepLog" aria-label="Step history" hidden></ol>
+  </div>
+
+  <div class="controls">
+    <select id="puzzleSelect" aria-label="Choose puzzle"></select>
+    <button id="undoBtn" type="button">Undo</button>
+    <button id="giveUpBtn" type="button">Give up</button>
+    <button id="resetBtn" type="button">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <!-- stamp:math -->
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>In Martin Gardner's August 1977 <em>Scientific American</em> column introducing RSA, Rivest, Shamir, and Adleman publish a public lock <code>(n, e)</code> while keeping the private unlocking exponent <code>d</code> secret. Turning <code>e</code> into <code>d</code> is the exact step you just played: finding a <a class="wiki-term" data-wiki="Modular_multiplicative_inverse" href="https://en.wikipedia.org/wiki/Modular_multiplicative_inverse" target="_blank" rel="noopener">modular multiplicative inverse</a> with the <a class="wiki-term" data-wiki="Extended_Euclidean_algorithm" href="https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm" target="_blank" rel="noopener">Extended Euclidean Algorithm</a>.</p>
+
+      <h2>The equation e·d ≡ 1 (mod φ)</h2>
+
+      <p>When the modulus is a product of two distinct primes <code>n = p·q</code>, Euler's totient is <code>φ(n) = (p − 1)(q − 1)</code>. By Euler's theorem (and the Chinese Remainder Theorem for multiples of <code>p</code> or <code>q</code>), raising any message <code>M</code> to the power <code>e</code> and then to the power <code>d</code> gives <code>M</code> back whenever:</p>
+
+      <blockquote><code>e · d ≡ 1 (mod φ(n))</code> &nbsp;&hArr;&nbsp; <code>e · d + φ(n) · k = 1</code> for some integer <code>k</code>.</blockquote>
+
+      <p>Such a <code>d</code> exists precisely when <code>gcd(e, φ(n)) = 1</code>. In Gardner's worked example, <code>p = 47</code>, <code>q = 59</code>, <code>n = 2773</code>, <code>φ = 2668</code>, and <code>e = 17</code>; the unique inverse in <code>1..2667</code> is <code>d = 157</code> because <code>17 · 157 = 2669 = 1 · 2668 + 1</code>.</p>
+
+      <h2>Carrying Bézout coefficients through Euclid's steps</h2>
+
+      <p>Every row in the game is a triple <code>(r, c<sub>e</sub>, c<sub>φ</sub>)</code> that obeys the invariant <code>r = c<sub>e</sub>·e + c<sub>φ</sub>·φ</code>. We start with two trivial truths: <code>φ = 0·e + 1·φ</code> and <code>e = 1·e + 0·φ</code>. Subtracting <code>q</code> copies of one row from the other subtracts <code>q</code> copies of each coefficient too, so the equation stays true automatically at every step. Using the exact quotient <code>q = ⌊r<sub>large</sub> / r<sub>small</sub>⌋</code> finishes in at most <code>O(log φ)</code> steps — just 2 steps for Gardner's 1977 key and 3 steps for the <code>n = 3233</code> challenge. When a row hits <code>r = 1</code>, its coefficient <code>c<sub>e</sub></code> satisfies <code>c<sub>e</sub>·e ≡ 1 (mod φ)</code>; if <code>c<sub>e</sub></code> is negative (like <code>−367</code> in the challenge), adding <code>φ</code> lands on the positive key <code>d = 2753</code>.</p>
+
+      <h2>Why only the keymaker can run this</h2>
+
+      <p>The Extended Euclidean Algorithm is blazingly fast — even for 2048-bit RSA numbers it takes a tiny fraction of a millisecond. So why can't an eavesdropper run the same two rows and forge <code>d</code>? Because Row A starts with <code>φ(n) = (p − 1)(q − 1)</code>, and anyone who knows both <code>n</code> and <code>φ(n)</code> can immediately recover <code>p</code> and <code>q</code> from the quadratic <code>x² − (n − φ + 1)x + n = 0</code>. The public only sees <code>(n, e)</code>; without factoring <code>n</code> to find <code>φ(n)</code>, they cannot even write down Row A.</p>
+
+      <p class="tip">Try the <strong>Challenge (n = 3233)</strong> puzzle using only <strong>Subtract ×Max</strong>: watch how the final row produces a negative coefficient <code>−367</code> that wraps around modulo <code>3120</code> to become <code>d = 2753</code>.</p>
+    </div>
+  </details>
+  <!-- /stamp:math -->
+
+  <p class="byline">
+    Inspired by Martin Gardner's August 1977 column,
+    <a href="https://fermatslibrary.com/s/a-new-kind-of-cipher-that-would-take-millions-of-years-to-break" target="_blank" rel="noopener">A New Kind of Cipher That Would Take Millions of Years to Break</a>.
+  </p>
+</main>
+
+<script src="../../assets/wiki-hovercard.js"></script>
+<script src="../../assets/progress.js"></script>
+<script src="key-forger-core.js"></script>
+<script src="key-forger.js"></script>
+</body>
+</html>

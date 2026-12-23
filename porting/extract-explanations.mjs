@@ -163,16 +163,17 @@ function yamlValue(val) {
 function main() {
   mkdirSync(OUT, { recursive: true });
   const named = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+  const gamesDir = join(REPO, "games");
   const slugs = named.length
     ? named
-    : readdirSync(REPO, { withFileTypes: true })
-        .filter((d) => d.isDirectory() && existsSync(join(REPO, d.name, "meta.json")))
+    : readdirSync(gamesDir, { withFileTypes: true })
+        .filter((d) => d.isDirectory() && existsSync(join(gamesDir, d.name, "meta.json")))
         .map((d) => d.name)
         .sort();
 
   let count = 0;
   for (const slug of slugs) {
-    const htmlPath = join(REPO, slug, "index.html");
+    const htmlPath = join(gamesDir, slug, "index.html");
     if (!existsSync(htmlPath)) continue;
     const html = readFileSync(htmlPath, "utf8");
     const rules = extractRules(html);

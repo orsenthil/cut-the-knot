@@ -84,12 +84,13 @@ function readGamesJs() {
  */
 function readSlugToApplet() {
   const out = {};
-  for (const entry of readdirSync(REPO, { withFileTypes: true })) {
-    const file = join(REPO, entry.name, "meta.json");
+  const gamesDir = join(REPO, "games");
+  for (const entry of readdirSync(gamesDir, { withFileTypes: true })) {
+    const file = join(gamesDir, entry.name, "meta.json");
     if (!entry.isDirectory() || !existsSync(file)) continue;
     const meta = JSON.parse(readFileSync(file, "utf8"));
     if (!("applet" in meta)) {
-      throw new Error(`${entry.name}/meta.json needs an "applet" field: the applet's name in classes.zip, or null`);
+      throw new Error(`games/${entry.name}/meta.json needs an "applet" field: the applet's name in classes.zip, or null`);
     }
     out[entry.name] = meta.applet;
   }

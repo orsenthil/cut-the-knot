@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rooster, Hen, Farmer and Wife &mdash; coolmaths</title>
+<meta name="description" content="A Sam Loyd chase on a checkerboard, with a surprising parity argument hiding behind it.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/games/rfwh/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Rooster, Hen, Farmer and Wife">
+<meta property="og:description" content="A Sam Loyd chase on a checkerboard, with a surprising parity argument hiding behind it.">
+<meta property="og:url" content="https://coolmaths.ai/games/rfwh/">
+<meta property="og:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Rooster, Hen, Farmer and Wife — coolmaths">
+<meta name="twitter:description" content="A Sam Loyd chase on a checkerboard, with a surprising parity argument hiding behind it.">
+<meta name="twitter:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #board {
+    max-width: 100%;
+    height: auto;
+    touch-action: none;
+    cursor: grab;
+  }
+  #board.dragging { cursor: grabbing; }
+  .controls { max-width: 620px; }
+  fieldset label { display: inline-flex; margin-right: 10px; }
+  #selected-info {
+    font-size: 0.85rem;
+    color: var(--muted);
+    min-height: 1.2em;
+    margin-top: 10px;
+    text-align: center;
+  }
+  button#reset { margin-top: 10px; }
+</style>
+</head>
+<body data-game="rfwh" data-kind="game">
+<main id="main">
+  <h1>Rooster, Hen, Farmer and Wife</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../../index.html#parity">Parity</a><a class="tag" href="../../index.html#invariants">Invariants</a><a class="tag" href="../../index.html#game-strategy">Game Strategy</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
+  <div id="rules">
+    <strong>Game:</strong> trap the rooster and hen so they have nowhere left to hop.<br>
+    <strong>How to play:</strong> move the farmer and wife one square at a time (drag them, or click one and press the arrow keys). Then the rooster and hen each hop one square to try to escape.
+  </div>
+  <!-- /stamp:rules -->
+
+  <canvas id="board" class="stage" width="480" height="540" tabindex="0" aria-label="The farmyard board. Use the arrow keys to move."></canvas>
+  <div id="selected-info"></div>
+
+  <div class="controls">
+    <fieldset>
+      <legend>Who's playing</legend>
+      <label><input type="radio" name="mode" value="rf"> Farmer &amp; Rooster</label>
+      <label><input type="radio" name="mode" value="wh"> Wife &amp; Hen</label>
+      <label><input type="radio" name="mode" value="rw"> Rooster &amp; Wife</label>
+      <label><input type="radio" name="mode" value="fh"> Farmer &amp; Hen</label>
+      <label><input type="radio" name="mode" value="all" checked> All of them</label>
+    </fieldset>
+    <fieldset>
+      <legend>Board size</legend>
+      <label><input type="radio" name="size" value="6"> 6&times;6</label>
+      <label><input type="radio" name="size" value="7"> 7&times;7</label>
+      <label><input type="radio" name="size" value="8" checked> 8&times;8</label>
+    </fieldset>
+  </div>
+
+  <div id="status"></div>
+  <button id="reset">New Game</button>
+
+  <!-- stamp:math -->
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>This is a browser version of one of <a class="wiki-term" data-wiki="Sam_Loyd" href="https://en.wikipedia.org/wiki/Sam_Loyd" target="_blank" rel="noopener">Sam Loyd</a>'s puzzles, as retold by Alexander Bogomolny on <a href="https://www.cut-the-knot.org/SimpleGames/RFWH.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>. The surprising part isn't the puzzle's rules &mdash; it's that on an 8&times;8 board, no amount of skill lets the farmer catch the rooster, or the wife catch the hen. The only winning pairings are the crossed ones: farmer&nbsp;vs.&nbsp;hen, and wife&nbsp;vs.&nbsp;rooster. That's exactly why this page's "Farmer &amp; Rooster" and "Wife &amp; Hen" modes are the two you can never finish, while "Rooster &amp; Wife" and "Farmer &amp; Hen" always can.</p>
+
+      <h2>Measuring distance on a grid</h2>
+
+      <p>Everyone here moves one step at a time, orthogonally &mdash; never diagonally. The natural way to measure "how far apart" two squares are under that rule is <a class="wiki-term" data-wiki="Taxicab_geometry" href="https://en.wikipedia.org/wiki/Taxicab_geometry" target="_blank" rel="noopener">taxicab (city-block) distance</a>: the number of grid steps between them, not a straight line through the middle. For squares <code>(r1, c1)</code> and <code>(r2, c2)</code>:</p>
+
+      <blockquote><code>dist(P, Q) = |r1 &minus; r2| + |c1 &minus; c2|</code></blockquote>
+
+      <p>On the original 8&times;8 board, the farmer starts 2 steps from the rooster and 5 steps from the hen (the wife's numbers mirror this the other way around):</p>
+
+      <blockquote>"At the outset, dist(rooster, farmer) = 2, dist(farmer, hen) = 5."</blockquote>
+
+      <h2>The parity argument</h2>
+
+      <p>A capture can only happen at the instant a human steps onto a bird's square &mdash; which means the distance between them was exactly 1 right before that move. Every single step, by anyone, changes the taxicab distance between two pieces by exactly 1 (never by 0 or 2), so it flips the <a class="wiki-term" data-wiki="Parity_(mathematics)" href="https://en.wikipedia.org/wiki/Parity_(mathematics)" target="_blank" rel="noopener">parity</a> of that distance &mdash; odd becomes even, even becomes odd. In one full round the human moves once and, if it wasn't caught, the bird moves once too, so the distance gets flipped twice and lands back on the parity it started with:</p>
+
+      <blockquote>"Unless it's captured, a move by a chicken restores the parity of the distance between it and the pursuing human."</blockquote>
+
+      <p>That makes the starting parity an <a class="wiki-term" data-wiki="Invariant_(mathematics)" href="https://en.wikipedia.org/wiki/Invariant_(mathematics)" target="_blank" rel="noopener">invariant</a> of the chase: it can never change, round after round. Since capture requires the distance to be the odd number 1, a pairing that starts at an <em>even</em> distance (farmer&ndash;rooster: 2, wife&ndash;hen: 2) can never be captured &mdash; the parity simply won't allow it, no matter how many moves are played. A pairing that starts at an <em>odd</em> distance (farmer&ndash;hen: 5, wife&ndash;rooster: 5) is exactly the reverse: with the right play it's only a matter of time before the bird runs out of safe squares and is forced onto the human's square. On the classic board, Loyd's solution catches the first bird on move 8 and the second on move 9.</p>
+
+      <p>This whole setup &mdash; two sides taking turns, one chasing, one fleeing, on a board &mdash; is a small, fully-solved example of a <a class="wiki-term" data-wiki="Pursuit%E2%80%93evasion" href="https://en.wikipedia.org/wiki/Pursuit%E2%80%93evasion" target="_blank" rel="noopener">pursuit&ndash;evasion game</a>. What makes this one worth remembering isn't a clever chase pattern; it's that the outcome is decided before the first move is even made, purely by the parity of the starting distance.</p>
+
+      <p class="tip">Try it yourself: switch to "Farmer &amp; Rooster" or "Wife &amp; Hen" above and play for a while &mdash; then switch to "Farmer &amp; Hen" or "Rooster &amp; Wife" and watch how quickly it ends instead.</p>
+    </div>
+  </details>
+  <!-- /stamp:math -->
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/SimpleGames/RFWH.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../../assets/wiki-hovercard.js"></script>
+<script src="rfwh.js"></script>
+</body>
+</html>

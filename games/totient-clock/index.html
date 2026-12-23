@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Hidden Clock &mdash; coolmaths</title>
+<meta name="description" content="On a composite clock n = p × q, powers of coprime numbers wrap back to 1 on a hidden cycle of length φ(n). Can you pick a scrambling lock exponent that maps every live spoke with zero collisions?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/games/totient-clock/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="The Hidden Clock">
+<meta property="og:description" content="On a composite clock n = p × q, powers of coprime numbers wrap back to 1 on a hidden cycle of length φ(n). Can you pick a scrambling lock exponent that maps every live spoke with zero collisions?">
+<meta property="og:url" content="https://coolmaths.ai/games/totient-clock/">
+<meta property="og:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The Hidden Clock — coolmaths">
+<meta name="twitter:description" content="On a composite clock n = p × q, powers of coprime numbers wrap back to 1 on a hidden cycle of length φ(n). Can you pick a scrambling lock exponent that maps every live spoke with zero collisions?">
+<meta name="twitter:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.9rem;
+  }
+  .mode-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
+    margin-bottom: 0.7rem;
+  }
+  .mode-bar button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+  }
+  #clock {
+    width: 100%;
+    max-width: 24rem;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    touch-action: manipulation;
+  }
+  #clock .clock-rim {
+    fill: var(--surface);
+    stroke: var(--border-strong);
+    stroke-width: 1.8;
+  }
+  #clock .center-ring {
+    fill: var(--stage);
+    stroke: var(--border);
+    stroke-width: 1.2;
+  }
+  #clock .center-title {
+    fill: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+  #clock .center-sub {
+    fill: var(--muted);
+    font-family: var(--mono);
+    font-size: 10px;
+    text-anchor: middle;
+  }
+  #clock .spoke-dead-line {
+    stroke: var(--border-strong);
+    stroke-width: 1;
+    stroke-dasharray: 2.5 3;
+    opacity: 0.65;
+  }
+  #clock .spoke-dead {
+    fill: var(--stage);
+    stroke: var(--muted);
+    stroke-width: 1.2;
+    opacity: 0.55;
+  }
+  #clock .label-dead {
+    fill: var(--muted);
+    font-family: var(--mono);
+    text-anchor: middle;
+    dominant-baseline: central;
+    opacity: 0.55;
+  }
+  #clock .spoke-live {
+    fill: var(--surface-2);
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  #clock .spoke-live.good {
+    fill: var(--good);
+    stroke: var(--good);
+  }
+  #clock .spoke-live.collision {
+    fill: var(--bad);
+    stroke: var(--bad);
+  }
+  #clock .spoke-live.orbit-node {
+    fill: var(--accent);
+    stroke: var(--accent);
+  }
+  #clock .spoke-live.orbit-one {
+    fill: var(--good);
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  #clock .spoke-hit {
+    cursor: pointer;
+  }
+  #clock .spoke-hit:focus-visible .spoke-live {
+    stroke: var(--accent);
+    stroke-width: 3;
+  }
+  #clock .label-live {
+    fill: var(--text);
+    font-family: var(--mono);
+    font-weight: 600;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+  #clock .arc-good {
+    fill: none;
+    stroke: var(--good);
+    stroke-width: 2;
+    stroke-linecap: round;
+    opacity: 0.82;
+  }
+  #clock .arc-bad {
+    fill: none;
+    stroke: var(--bad);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    opacity: 0.9;
+  }
+  #clock .arc-muted {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.2;
+    stroke-dasharray: 3 3;
+    opacity: 0.45;
+  }
+  #clock .arc-orbit {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    opacity: 0.9;
+  }
+  #clock .fixed-halo-good {
+    fill: none;
+    stroke: var(--good);
+    stroke-width: 1.8;
+  }
+  #clock .fixed-halo-bad {
+    fill: none;
+    stroke: var(--bad);
+    stroke-width: 2.2;
+  }
+  #clock .orbit-arrow {
+    fill: var(--accent);
+  }
+  .panel {
+    margin-top: 0.85rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+  .phi-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.92rem;
+  }
+  .phi-row input[type="number"] {
+    width: 4.5rem;
+    max-width: 100%;
+    padding: 0.35rem 0.45rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.95rem;
+  }
+  .phi-row input[type="number"]:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .phi-feedback {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .phi-feedback.good { color: var(--good); font-weight: 600; }
+  .phi-feedback.bad { color: var(--bad); font-weight: 600; }
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.92rem;
+  }
+  .strikes {
+    font-family: var(--mono);
+    color: var(--muted);
+  }
+  .strikes.danger { color: var(--bad); font-weight: 600; }
+  .exp-grid, .spoke-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem;
+  }
+  .exp-grid button, .spoke-grid button {
+    min-width: 2.5rem;
+    padding: 0.38rem 0.55rem;
+    font-family: var(--mono);
+    font-size: 0.92rem;
+  }
+  .exp-grid button.tried-bad {
+    border-color: var(--bad);
+    color: var(--bad);
+    background: var(--surface);
+  }
+  .exp-grid button.tried-good {
+    border-color: var(--good);
+    background: var(--good);
+    color: var(--accent-text);
+  }
+  .spoke-grid button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+  }
+  .readout {
+    margin: 0.65rem 0 0;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.8rem;
+    margin-top: 0.55rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    vertical-align: middle;
+    margin-right: 0.25rem;
+  }
+  .legend-dot.live { background: var(--surface-2); border: 1.5px solid var(--ink); }
+  .legend-dot.dead { background: var(--stage); border: 1.5px dashed var(--muted); opacity: 0.7; }
+  .controls label {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .controls select {
+    max-width: 100%;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.92rem;
+  }
+  .controls select:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body data-game="totient-clock" data-kind="game">
+<main id="main">
+  <h1>The Hidden Clock</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../../index.html#rsa">RSA Cryptography</a><a class="tag" href="../../index.html#number-theory">Number Theory</a><a class="tag" href="../../index.html#divisibility">Divisibility</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
+  <div id="rules">
+    <strong>Game:</strong> On a composite clock <em>n</em> = <em>p</em> &times; <em>q</em>, find a safe lock exponent <em>e</em> that scrambles every live spoke with zero collisions before three strikes.<br>
+    <strong>How to play:</strong> Pick a clock, optionally count its live spokes &phi;(<em>n</em>), and test exponents <em>e</em> &mdash; or switch to Trace Power Orbits and click any live spoke to watch its powers loop back to 1.
+  </div>
+  <!-- /stamp:rules -->
+
+  <div id="stage" class="stage">
+    <div class="mode-bar" role="group" aria-label="Activity mode">
+      <button id="modeLock" type="button" aria-pressed="true">Pick a Safe Lock</button>
+      <button id="modeOrbit" type="button" aria-pressed="false">Trace Power Orbits</button>
+    </div>
+
+    <svg id="clock" viewBox="0 0 320 320" role="img" aria-label="Modular clock showing live spokes, dead spokes, and power mappings"></svg>
+
+    <div class="legend" aria-hidden="true">
+      <span><span class="legend-dot live"></span>Live spoke (coprime to n)</span>
+      <span><span class="legend-dot dead"></span>Dead spoke (shares factor with n)</span>
+    </div>
+
+    <div id="lockPanel" class="panel">
+      <div class="phi-row">
+        <label for="phiInput">Step 1 (optional): live spokes &phi;(<em>n</em>) =</label>
+        <input id="phiInput" type="number" min="1" max="100" inputmode="numeric">
+        <button id="phiCheckBtn" type="button">Check</button>
+        <span id="phiFeedback" class="phi-feedback" aria-live="polite"></span>
+      </div>
+      <div class="panel-head">
+        <span>Test lock exponent <em>e</em> (maps <em>x</em> &rarr; <em>x<sup>e</sup></em> mod <em>n</em>):</span>
+        <span id="strikes" class="strikes">Strikes: 0 / 3</span>
+      </div>
+      <div id="expButtons" class="exp-grid" role="group" aria-label="Candidate lock exponents"></div>
+    </div>
+
+    <div id="orbitPanel" class="panel" hidden>
+      <div class="panel-head">
+        <span>Click any live spoke on the clock or below to trace <em>a</em><sup>1</sup>, <em>a</em><sup>2</sup>, &hellip; mod <em>n</em>:</span>
+      </div>
+      <div id="spokeButtons" class="spoke-grid" role="group" aria-label="Live spokes"></div>
+      <p id="orbitReadout" class="readout" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <label>Clock <em>n</em>
+      <select id="presetSelect" aria-label="Choose composite clock">
+        <option value="0">15 = 3 &times; 5</option>
+        <option value="1">21 = 3 &times; 7</option>
+        <option value="2">33 = 3 &times; 11</option>
+        <option value="3">35 = 5 &times; 7</option>
+        <option value="4">55 = 5 &times; 11</option>
+      </select>
+    </label>
+    <button id="resetBtn" type="button" class="primary">New Round</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <!-- stamp:math -->
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>In August 1977, Martin Gardner introduced the world to RSA public-key encryption in his <em>Scientific American</em> column. Behind RSA's padlock sits a quiet modular clock: everyone sees the rim of <code>n = p &middot; q</code> hours, but powers of numbers actually run on a smaller hidden clock of length <code>&phi;(n) = (p &minus; 1)(q &minus; 1)</code>.</p>
+
+      <h2>Live spokes and Euler's totient</h2>
+
+      <p>Not every number on a composite clock <code>n = p &middot; q</code> can play the power game. Multiples of <code>p</code> or <code>q</code> (including <code>0</code>) are <em>dead spokes</em>: they share a factor with <code>n</code>, so their powers can never reach <code>1</code>. Removing the <code>q</code> multiples of <code>p</code> and the <code>p</code> multiples of <code>q</code> (adding back <code>0</code>, which was removed twice) leaves exactly <code>n &minus; p &minus; q + 1 = (p &minus; 1)(q &minus; 1)</code> coprime numbers &mdash; the live spokes. This count is <a class="wiki-term" data-wiki="Euler's_totient_function" href="https://en.wikipedia.org/wiki/Euler's_totient_function" target="_blank" rel="noopener">Euler's totient function</a> <code>&phi;(n)</code>. On the 15-hour clock (<code>3 &times; 5</code>), 7 spokes are dead and <code>&phi;(15) = 2 &times; 4 = 8</code> spokes are live.</p>
+
+      <h2>Why every orbit divides &phi;(n)</h2>
+
+      <p>Pick any live spoke <code>a</code> and keep multiplying by <code>a</code> modulo <code>n</code>. Because multiplication by <code>a</code> shuffles the <code>&phi;(n)</code> live spokes without ever losing one, the sequence <code>a<sup>1</sup>, a<sup>2</sup>, a<sup>3</sup>, &hellip;</code> must eventually return to <code>1</code>. By <a class="wiki-term" data-wiki="Euler's_theorem" href="https://en.wikipedia.org/wiki/Euler's_theorem" target="_blank" rel="noopener">Euler's theorem</a>, every live spoke satisfies:</p>
+
+      <blockquote><code>a<sup>&phi;(n)</sup> &equiv; 1 (mod n)</code></blockquote>
+
+      <p>That means the length of every spoke's cycle &mdash; its multiplicative order &mdash; always divides <code>&phi;(n)</code>. On <code>n = 15</code>, every live spoke returns to <code>1</code> in 1, 2, or 4 steps, and all of those divide <code>&phi;(15) = 8</code>. Notice that <code>15</code> has no spoke of length 8 because the hidden clock is really two smaller gears of sizes <code>p &minus; 1 = 2</code> and <code>q &minus; 1 = 4</code> turning side by side.</p>
+
+      <h2>Why gcd(e, &phi;(n)) = 1 prevents collisions</h2>
+
+      <p>Encrypting a message <code>x</code> in RSA means raising it to a public lock exponent <code>e</code>: <code>x &rarr; x<sup>e</sup> mod n</code>. For the recipient to unlock the message uniquely, no two live spokes may land on the same ciphertext. Whenever <code>e</code> shares a factor <code>g &gt; 1</code> with <code>&phi;(n)</code>, different spokes collapse onto the same target &mdash; for instance on <code>n = 15</code> with <code>e = 2</code>, both <code>2<sup>2</sup> = 4</code> and <code>7<sup>2</sup> = 49 &equiv; 4</code> land on <code>4</code>, destroying information. When <code>gcd(e, &phi;(n)) = 1</code>, the map is a clean bijection over all live spokes, and only someone who knows the factors <code>p</code> and <code>q</code> can compute <code>&phi;(n)</code> and find the matching private key <code>d</code> with <code>e &middot; d &equiv; 1 (mod &phi;(n))</code> so that <code>(x<sup>e</sup>)<sup>d</sup> &equiv; x (mod n)</code>.</p>
+
+      <p class="tip">Switch to Trace Power Orbits on <code>n = 35</code> (<code>&phi;(35) = 24</code>) and find a spoke whose orbit has length 12, then check why no spoke reaches length 24.</p>
+    </div>
+  </details>
+  <!-- /stamp:math -->
+
+  <p class="byline">
+    Inspired by Martin Gardner's August 1977 column,
+    <a href="https://fermatslibrary.com/s/a-new-kind-of-cipher-that-would-take-millions-of-years-to-break" target="_blank" rel="noopener">A New Kind of Cipher That Would Take Millions of Years to Break</a>
+  </p>
+</main>
+
+<script src="../../assets/wiki-hovercard.js"></script>
+<script src="../../assets/progress.js"></script>
+<script src="totient-clock-core.js"></script>
+<script src="totient-clock.js"></script>
+</body>
+</html>

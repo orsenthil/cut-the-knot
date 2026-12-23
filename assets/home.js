@@ -148,11 +148,11 @@
   function renderSpotlight(game, eyebrowText, animate) {
     if (!game) return;
     currentSpotlight = game;
-    const href = `${game.slug}/index.html`;
+    const href = `games/${game.slug}/index.html`;
 
     const apply = () => {
       spotArtLink.href = href;
-      spotImg.src = `${game.slug}/thumb.svg`;
+      spotImg.src = `games/${game.slug}/thumb.svg`;
       spotEyebrow.textContent = eyebrowText || (game.tags && game.tags[0] ? tagLabel(game.tags[0]) : "Featured puzzle");
       spotTitle.textContent = game.title;
       spotTitle.href = href;
@@ -237,7 +237,7 @@
     const article = node("article", "card");
 
     const img = node("img");
-    img.src = `${game.slug}/thumb.svg`;
+    img.src = `games/${game.slug}/thumb.svg`;
     img.alt = "";
     img.width = 320;
     img.height = 200;
@@ -246,7 +246,7 @@
 
     const h2 = node("h2");
     const link = node("a", "card-link", game.title);
-    link.href = `${game.slug}/index.html`;
+    link.href = `games/${game.slug}/index.html`;
     h2.appendChild(link);
 
     const footer = node("footer");
@@ -365,7 +365,7 @@
     line.hidden = !pick;
     if (pick) {
       const link = node("a", "", pick.game.title);
-      link.href = `${pick.game.slug}/index.html`;
+      link.href = `games/${pick.game.slug}/index.html`;
       const profile = node("a", "", "Your profile");
       profile.href = "profile/index.html";
       line.append("Next for you: ", link, `. ${Recommend.explain(pick, tagLabel)} `, profile);

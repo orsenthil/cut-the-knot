@@ -27,8 +27,9 @@ import { dirname, join } from "node:path";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..");
 const slug = process.argv[2];
-if (!slug || !existsSync(join(REPO, slug, "index.html"))) {
-  console.error("usage: node porting/finish-port.mjs <slug>   (the folder must exist)");
+const gameDir = slug ? join(REPO, "games", slug) : "";
+if (!slug || !existsSync(join(gameDir, "index.html"))) {
+  console.error("usage: node porting/finish-port.mjs <slug>   (games/<slug>/ must exist)");
   process.exit(1);
 }
 
@@ -49,7 +50,8 @@ run(1, "the page's standard parts", "stamp-pages.mjs", [slug]);
 /* 2. nothing left to write */
 step(2, "nothing is still marked TODO(port)");
 const files = [
-  ...readdirSync(join(REPO, slug)).map((f) => join(slug, f)),
+  ...readdirSync(gameDir).map((f) => join("games", slug, f)),
+  `explanations/${slug}.md`,
   `porting/check-${slug}.mjs`,
   `porting/play/${slug}.mjs`,
 ].filter((f) => existsSync(join(REPO, f)) && !statSync(join(REPO, f)).isDirectory() && !/\.(png|gif|jpg|webp)$/.test(f));
@@ -76,12 +78,12 @@ step(5, `porting/verify.sh ${slug}`);
 const gate = spawnSync(join(HERE, "verify.sh"), [slug], { cwd: REPO, stdio: "inherit" });
 if (gate.status !== 0) process.exit(1);
 
-const meta = JSON.parse(readFileSync(join(REPO, slug, "meta.json"), "utf8"));
+const meta = JSON.parse(readFileSync(join(gameDir, "meta.json"), "utf8"));
 console.log(`
 Ready. Play it through once more and look at the screenshot:
   NODE_PATH=$(npm root -g) node porting/play.mjs ${slug}
 Then commit only this port:
-  git add ${slug} assets/games.js porting/manifest.json porting/check-${slug}.mjs porting/play/${slug}.mjs
+  git add games/${slug} explanations/${slug}.md assets/games.js porting/manifest.json porting/check-${slug}.mjs porting/play/${slug}.mjs
   git commit -m "Add ${meta.title} puzzle"
 The commit body says: what the applet was, how faithfully it was ported and how
 that was checked, anything changed on purpose, and what the maths section covers.`);

@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sealed Bids II &mdash; coolmaths</title>
+<meta name="description" content="Everyone secretly values each item, the highest bidder takes it, and cash evens out the shares. Who ends up paying, and who gets paid?">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/games/sealed-bids-applet/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Sealed Bids II">
+<meta property="og:description" content="Everyone secretly values each item, the highest bidder takes it, and cash evens out the shares. Who ends up paying, and who gets paid?">
+<meta property="og:url" content="https://coolmaths.ai/games/sealed-bids-applet/">
+<meta property="og:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Sealed Bids II — coolmaths">
+<meta name="twitter:description" content="Everyone secretly values each item, the highest bidder takes it, and cash evens out the shares. Who ends up paying, and who gets paid?">
+<meta name="twitter:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage {
+    width: 100%;
+    max-width: 46rem;
+    padding: 0.9rem 1rem;
+  }
+  .scroll {
+    overflow-x: auto;
+    max-width: 100%;
+    border-radius: 0.5rem;
+  }
+  table {
+    border-collapse: collapse;
+    min-width: max-content;
+  }
+  th, td {
+    padding: 0.2rem 0.3rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  thead th {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  thead th:first-child, tbody th {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--stage);
+    text-align: left;
+  }
+  tbody th {
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+    white-space: nowrap;
+    padding-right: 0.5rem;
+  }
+  tbody td input {
+    width: 4.25rem;
+    min-height: 2.75rem;
+    padding: 0.2rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.45rem;
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    text-align: right;
+  }
+  tbody td input:focus-visible, button:focus-visible, #namesInput:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  tr.special th {
+    border-top: 1px solid var(--border-strong);
+    color: var(--text);
+    font-weight: 600;
+  }
+  tr.special td {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+  td.negative { color: var(--bad); }
+  td.positive { color: var(--accent); }
+  .hint {
+    margin: 0.6rem 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  #work { margin-top: 0.9rem; }
+  #log {
+    max-height: 18rem;
+    overflow: auto;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--card);
+    font-family: var(--mono);
+    font-size: 0.8rem;
+  }
+  #log p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  #log p.gap { height: 0.5rem; }
+  #log p.head {
+    margin-top: 0.25rem;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  #chart {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 0.75rem;
+    touch-action: none;
+  }
+  #chart .axis { stroke: var(--border-strong); stroke-width: 1; }
+  #chart .name { fill: var(--text); font-size: 10px; font-family: var(--font); text-anchor: start; }
+  #chart .amount { font-size: 10px; font-family: var(--mono); text-anchor: end; }
+  #chart .amount.pay { fill: var(--accent); }
+  #chart .amount.receive { fill: var(--good); }
+  #chart .pay { fill: var(--accent); opacity: 0.75; }
+  #chart .receive { fill: var(--good); opacity: 0.75; }
+  .controls .control-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    gap: 0.6rem;
+  }
+  .controls { width: 100%; min-width: 0; }
+  .spinner {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    max-width: 100%;
+    gap: 0.35rem;
+  }
+  .controls .spinner label, .controls .names label {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .step {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.25rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.5rem;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 1.1rem;
+    cursor: pointer;
+  }
+  .step:hover { background: var(--accent-soft); border-color: var(--accent); }
+  .controls button { min-height: 2.75rem; }
+  .spinner input, #namesInput {
+    min-height: 2.75rem;
+    padding: 0.25rem 0.4rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.5rem;
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+    text-align: center;
+  }
+  .spinner input { width: 4rem; }
+  #namesInput { flex: 1 1 12rem; min-width: 0; max-width: 22rem; text-align: left; }
+  .names { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; max-width: 100%; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) #chart .pay { fill: var(--accent); }
+  }
+</style>
+</head>
+<body data-game="sealed-bids-applet" data-kind="demo">
+<main id="main">
+  <h1>Sealed Bids II</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../../index.html#algorithms">Algorithms</a><a class="tag" href="../../index.html#fractions">Fractions</a><a class="tag" href="../../index.html#logic">Logic</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
+  <div id="rules">
+    <strong>Game:</strong> Several people share a set of things by secret bids: each thing goes to the person who values it most, and cash makes everyone's share fair. There is nothing to win &mdash; see how the money comes out.<br>
+    <strong>How to play:</strong> Type what each thing is worth to each person, then press Fair shares, First settlement and Final settlement in turn to work out who pays whom.
+  </div>
+  <!-- /stamp:rules -->
+
+  <div id="stage" class="stage">
+    <div class="scroll" id="tableScroll">
+      <table id="bidTable" aria-label="Bids: one row per item, one column per player"></table>
+    </div>
+    <p class="hint" id="tableHint">Each cell is what that player thinks the item is worth. A wide table slides sideways.</p>
+    <div id="work" hidden>
+      <div id="log" role="log" aria-live="polite" aria-label="Computations"></div>
+      <svg id="chart" viewBox="0 0 360 120" role="img" aria-label="Cash each player pays or receives"></svg>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="control-row">
+      <div class="spinner">
+        <button id="playersDown" type="button" class="step" aria-label="Remove a player">&minus;</button>
+        <label for="playersInput">Players</label>
+        <input id="playersInput" type="number" min="2" max="40" step="1" inputmode="numeric">
+        <button id="playersUp" type="button" class="step" aria-label="Add a player">+</button>
+      </div>
+      <div class="spinner">
+        <button id="itemsDown" type="button" class="step" aria-label="Remove an item">&minus;</button>
+        <label for="itemsInput">Items</label>
+        <input id="itemsInput" type="number" min="2" max="40" step="1" inputmode="numeric">
+        <button id="itemsUp" type="button" class="step" aria-label="Add an item">+</button>
+      </div>
+    </div>
+    <div class="control-row names">
+      <label for="namesInput">Names</label>
+      <input id="namesInput" type="text" autocomplete="off" spellcheck="false" aria-describedby="namesHint">
+      <button id="namesBtn" type="button">Read names</button>
+      <span id="namesHint" class="hint">Separate names with commas.</span>
+    </div>
+    <div class="control-row">
+      <button id="sharesBtn" type="button" class="primary">Fair shares</button>
+      <button id="firstBtn" type="button" disabled>First settlement</button>
+      <button id="finalBtn" type="button" disabled>Final settlement</button>
+      <button id="restartBtn" type="button" disabled>Start over</button>
+    </div>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <!-- stamp:math -->
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Several people want the same things, and each values them differently. The <a class="wiki-term" data-wiki="Fair_division" href="https://en.wikipedia.org/wiki/Fair_division" target="_blank" rel="noopener">method of sealed bids</a> settles the sharing with money: things go to whoever wants them most, and the payments even out the shares.</p>
+
+      <h2>What counts as a fair share</h2>
+
+      <p>If player <code>p</code> bids <code>a<sub>ip</sub></code> on item <code>i</code>, their total for all the items is <code>&Sigma;<sub>i</sub> a<sub>ip</sub></code>. Their fair share is that total divided by the number of players <code>N</code>:</p>
+
+      <blockquote><code>A<sub>p</sub> = &Sigma;<sub>i</sub> a<sub>ip</sub> / N</code></blockquote>
+
+      <p>It is the average of their own bids, not of everybody's: it is what they think a fair portion of the whole estate is worth. The table's <em>Fair-dollar share</em> row shows it for each player.</p>
+
+      <h2>Who gets what, and who owes whom</h2>
+
+      <p>Each item goes to the highest bidder. When two or more players tie for an item, the applet picks one at random, and says so in the computations. A player's winnings <code>B<sub>p</sub></code> are the bids they won. The difference</p>
+
+      <blockquote><code>D<sub>p</sub> = B<sub>p</sub> &minus; A<sub>p</sub></code></blockquote>
+
+      <p>is positive when they got more than their fair share (they owe it to the estate) and negative when they got less (the estate owes them). The table's <em>Owes to (owed by) estate</em> row shows it.</p>
+
+      <h2>Why the surplus is never negative</h2>
+
+      <p>The total surplus before it is shared out is <code>&Sigma;<sub>p</sub> D<sub>p</sub></code>. The winnings add up to the highest bid for each item, so</p>
+
+      <blockquote><code>&Sigma;<sub>p</sub> D<sub>p</sub> = &Sigma;<sub>i</sub> ( h<sub>i</sub> &minus; &Sigma;<sub>p</sub> a<sub>ip</sub> / N )</code></blockquote>
+
+      <p>where <code>h<sub>i</sub></code> is the highest bid for item <code>i</code>. Each bracket is a maximum minus an average, and a maximum is never smaller than the average of the same numbers. So every bracket is at least 0, and the whole sum is too. It is exactly 0 only when, for every item, all the bids are equal. The page at cut-the-knot states this, and the logic test checks it in exact cents over every small bid table: it never went negative, and it was zero exactly when each item's bids were all equal.</p>
+
+      <h2>Sharing out the surplus</h2>
+
+      <p>The surplus <code>S = &Sigma;<sub>p</sub> D<sub>p</sub> / N</code> is split equally, so a player's final cash is <code>D<sub>p</sub> &minus; S</code>. Adding those over all players gives <code>&Sigma;D<sub>p</sub> &minus; N&middot;S = 0</code>: what is paid equals what is received. The computations print the arithmetic, <code>$4.00-$3.56=$0.44</code>, and the chart draws the final amounts. The applet shows the surplus after the first settlement, not at the end, because the final payments need it.</p>
+
+      <h2>What was checked</h2>
+
+      <p>The logic test compares this port with a second transcription of the applet's own method &mdash; its currency strings parsed back, its &minus;10000 starting bid, its coin flips &mdash; over every bid table with 2 or 3 players and 2 or 3 items and tiny bids (1,386 tables), and on 400 random larger tables. It also checks the option limits (2 to 40 players and items), the tie rule, and the applet's wording. The applet this page re-implements was made to accompany Peter Tannenbaum's <em>Excursions in Modern Mathematics</em> and is reproduced on cut-the-knot with permission from Pearson Education; the code here is written afresh from the method's rules.</p>
+
+      <p class="tip">Give two players the same top bid for one item: the winner is a coin flip, and the computations say so.</p>
+    </div>
+  </details>
+  <!-- /stamp:math -->
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/SocialScience/SealedBids2009.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../../assets/wiki-hovercard.js"></script>
+<script src="../../assets/progress.js"></script>
+<script src="../../assets/geom.js"></script>
+<script src="sealed-bids-applet-core.js"></script>
+<script src="sealed-bids-applet.js"></script>
+</body>
+</html>

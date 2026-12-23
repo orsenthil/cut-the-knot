@@ -2188,7 +2188,7 @@ try {
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto(`http://127.0.0.1:${port}/${slug}/`);
+    await page.goto(`http://127.0.0.1:${port}/games/${slug}/`);
     await page.waitForFunction(() => window.Track);
     if (move) await move(page);
     await page.waitForTimeout(300);

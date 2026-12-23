@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- stamp:head (written by porting/stamp-pages.mjs from meta.json; do not edit) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scrub Tile &mdash; coolmaths</title>
+<meta name="description" content="Ten three-letter words, ten cells in a ring: can you place every word so that neighbours share a letter? One variant has a loop, the other cannot.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://coolmaths.ai/games/scrub-tile/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="coolmaths">
+<meta property="og:title" content="Scrub Tile">
+<meta property="og:description" content="Ten three-letter words, ten cells in a ring: can you place every word so that neighbours share a letter? One variant has a loop, the other cannot.">
+<meta property="og:url" content="https://coolmaths.ai/games/scrub-tile/">
+<meta property="og:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Scrub Tile — coolmaths">
+<meta name="twitter:description" content="Ten three-letter words, ten cells in a ring: can you place every word so that neighbours share a letter? One variant has a loop, the other cannot.">
+<meta name="twitter:image" content="https://coolmaths.ai/assets/icons/icon-512.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/icons/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/icons/icon-180.png">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js"></script>
+<!-- /stamp:head -->
+<style>
+  #stage { width: 100%; max-width: 30rem; padding: 1rem; }
+  #stage, .cell, .word { user-select: none; -webkit-user-select: none; }
+  .ring {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+  .cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 3rem;
+    padding: 0.25rem;
+    border: 1px dashed var(--border-strong);
+    border-radius: 0.6rem;
+    background: transparent;
+    color: var(--ink);
+    font: 700 0.95rem/1.1 var(--font);
+    letter-spacing: 0.06em;
+    overflow-wrap: anywhere;
+    touch-action: none;
+  }
+  .cell:empty::after { content: "\00b7"; color: var(--muted); font-weight: 400; }
+  .cell:hover { background: var(--accent-soft); }
+  .cell-0 { grid-area: 1 / 1; } .cell-1 { grid-area: 1 / 2; }
+  .cell-2 { grid-area: 1 / 3; } .cell-3 { grid-area: 1 / 4; }
+  .cell-4 { grid-area: 2 / 4; } .cell-5 { grid-area: 3 / 4; }
+  .cell-6 { grid-area: 3 / 3; } .cell-7 { grid-area: 3 / 2; }
+  .cell-8 { grid-area: 3 / 1; } .cell-9 { grid-area: 2 / 1; }
+  .cell.filled { border-style: solid; background: var(--surface); }
+  .cell.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--focus); }
+  .cell.over { border-color: var(--accent); background: var(--accent-soft); }
+  .tray-title {
+    margin: 1rem 0 0.4rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+  .tray { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; }
+  .word {
+    min-height: 2.75rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.6rem;
+    background: var(--surface);
+    color: var(--ink);
+    font: 700 0.95rem/1 var(--font);
+    letter-spacing: 0.06em;
+    touch-action: none;
+  }
+  .word.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: 0 0 0 2px var(--focus);
+  }
+  .word[hidden] { display: none; }
+  .drag-ghost {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 50;
+    padding: 0.35rem 0.7rem;
+    border-radius: 0.6rem;
+    background: var(--accent);
+    color: var(--accent-text);
+    font: 700 0.95rem/1 var(--font);
+    letter-spacing: 0.06em;
+    pointer-events: none;
+    box-shadow: var(--shadow-hover);
+  }
+  .variants { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
+  .variants legend { padding: 0 0.3rem; color: var(--muted); font-size: 0.85rem; }
+  .muted { color: var(--muted); }
+  .controls { flex-wrap: wrap; }
+  .controls button { min-height: 2.75rem; }
+</style>
+</head>
+<body data-game="scrub-tile" data-kind="demo">
+<main id="main">
+  <h1>Scrub Tile</h1>
+  <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../../index.html#graph-theory">Graph Theory</a><a class="tag" href="../../index.html#permutations">Permutations</a><a class="tag" href="../../index.html#logic">Logic</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
+  <div id="rules">
+    <strong>Game:</strong> Close the ring: put all ten words in the ten cells so every word touches only words that share a letter with it.<br>
+    <strong>How to play:</strong> Tap a word, then a cell. Tap a filled cell to take its word back. You can also drag a word, or use Tab and the arrow keys.
+  </div>
+  <!-- /stamp:rules -->
+
+  <div id="stage" class="stage">
+    <div id="ring" class="ring" role="group" aria-label="Ten cells in a ring"></div>
+    <p class="tray-title" id="trayTitle">Words to place</p>
+    <div id="tray" class="tray" role="group" aria-labelledby="trayTitle"></div>
+  </div>
+
+  <div class="controls">
+    <fieldset class="variants">
+      <legend>Words</legend>
+      <label><input type="radio" name="variant" value="0" checked> Variant 1 <span class="muted">(HUT, SON)</span></label>
+      <label><input type="radio" name="variant" value="1"> Variant 2 <span class="muted">(HOT, SUN)</span></label>
+    </fieldset>
+    <button id="resetBtn" type="button" class="primary">Reset</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <!-- stamp:math -->
+  <details id="math">
+    <summary>Look for the math</summary>
+    <div class="math-body">
+      <p>Tom Rodgers's scrub tiles are word dominoes: two words may sit side by side only when they share a letter. The ten words here hide a small graph, and the ring of ten cells asks for a loop through it. One of the two word sets has such a loop; the other is a famous graph that has none.</p>
+
+      <h2>Every letter appears exactly twice</h2>
+
+      <p>The ten words hold thirty letters, but only fifteen different ones, and each appears exactly twice: D in DIM and RED, I in DIM and WIT, and so on. That means two words share at most one letter, and every word has exactly three partners. Draw a dot for each word and a line between two dots when the words share a letter: this is a <a class="wiki-term" data-wiki="Graph_(discrete_mathematics)" href="https://en.wikipedia.org/wiki/Graph_(discrete_mathematics)" target="_blank" rel="noopener">graph</a> with ten dots, fifteen lines, and every dot of <a class="wiki-term" data-wiki="Degree_(graph_theory)" href="https://en.wikipedia.org/wiki/Degree_(graph_theory)" target="_blank" rel="noopener">degree</a> three.</p>
+
+      <h2>The ring asks for a Hamiltonian circuit</h2>
+
+      <p>The cells are not a row but a cycle: cell 10 is next to cell 1. Filling them so that neighbours share a letter is a permutation of the words in which every consecutive pair, the last and the first included, is joined. That is exactly a <a class="wiki-term" data-wiki="Hamiltonian_path" href="https://en.wikipedia.org/wiki/Hamiltonian_path" target="_blank" rel="noopener">Hamiltonian circuit</a>: a loop that visits every dot once. The applet checks the closing pair too, so a chain that is merely a path does not count.</p>
+
+      <h2>Variant 1 is the Petersen graph</h2>
+
+      <p>The HUT/SON set gives the <a class="wiki-term" data-wiki="Petersen_graph" href="https://en.wikipedia.org/wiki/Petersen_graph" target="_blank" rel="noopener">Petersen graph</a>, usually drawn as a pentagon with a five-pointed star inside and a spoke from each star point to the pentagon. It has no Hamiltonian circuit. The usual <a class="wiki-term" data-wiki="Pigeonhole_principle" href="https://en.wikipedia.org/wiki/Pigeonhole_principle" target="_blank" rel="noopener">pigeonhole</a> proof counts how often a supposed circuit crosses between pentagon and star: an even number of times. With two crossings the pentagon part and the star part would have the same two ends, but a path through all five points of a pentagon has ends that are neighbours (a step of 1), while in the star the ends are a step of 2 apart. Four crossings need a longer count and fail for the same reason: the two pentagon paths and the two star paths would each have to join pairs of neighbours, and the pairs they need are different. The logic test did not lean on the proof: it tried all 3,628,800 orders of the ten words and found no loop.</p>
+
+      <h2>Variant 2 has six loops</h2>
+
+      <p>With HOT and SUN the graph changes just enough to become Hamiltonian: there are six loops, counting a loop once however it is rotated or reversed. One is DIM&ndash;WIT&ndash;HOT&ndash;MOB&ndash;CUB&ndash;CAR&ndash;SAW&ndash;SUN&ndash;HEN&ndash;RED and back to DIM. The applet's own word list is in exactly that order, so in variant 2 you can simply place the words in the order the tray shows them.</p>
+
+      <p>The page says the second variant is solvable, the first is not, and the first is the Petersen graph. The logic test confirmed all three, by searching every arrangement rather than trusting the page.</p>
+
+      <p class="tip">Fill all ten cells in variant 1 and watch the ring refuse to close. Then try variant 2 and look for where the loop has to pass.</p>
+    </div>
+  </details>
+  <!-- /stamp:math -->
+
+  <p class="byline">
+    Puzzle by
+    <a class="wiki-term" data-wiki="Alexander_Bogomolny" href="https://en.wikipedia.org/wiki/Alexander_Bogomolny" target="_blank" rel="noopener">Alexander Bogomolny</a>
+    (<a href="https://www.cut-the-knot.org/Curriculum/Combinatorics/ScrubTiles.shtml" target="_blank" rel="noopener">cut-the-knot.org</a>)
+  </p>
+</main>
+
+<script src="../../assets/wiki-hovercard.js"></script>
+<script src="../../assets/progress.js"></script>
+<script src="scrub-tile-core.js"></script>
+<script src="scrub-tile.js"></script>
+</body>
+</html>

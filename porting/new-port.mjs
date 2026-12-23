@@ -64,7 +64,7 @@ const coreGlobal = (slug) => slug.split("-").map((w) => w[0].toUpperCase() + w.s
 
 const slug = option("--slug") ?? kebab(appletName);
 if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(slug)) fail(`"${slug}" is not a slug: lowercase letters, digits and hyphens.`);
-if (existsSync(join(REPO, slug))) fail(`${slug}/ already exists.`);
+if (existsSync(join(REPO, "games", slug))) fail(`games/${slug}/ already exists.`);
 
 const title = option("--title") ?? appletName.replace(/([a-z])([A-Z0-9])/g, "$1 $2");
 const kind = option("--kind") ?? (applet.kind === "game" ? "game" : "demo");
@@ -99,9 +99,10 @@ if (!withCore) {
 }
 
 // The next free place on the home page.
-const orders = readdirSync(REPO, { withFileTypes: true })
-  .filter((d) => d.isDirectory() && existsSync(join(REPO, d.name, "meta.json")))
-  .map((d) => JSON.parse(readFileSync(join(REPO, d.name, "meta.json"), "utf8")).order || 0);
+const gamesDir = join(REPO, "games");
+const orders = readdirSync(gamesDir, { withFileTypes: true })
+  .filter((d) => d.isDirectory() && existsSync(join(gamesDir, d.name, "meta.json")))
+  .map((d) => JSON.parse(readFileSync(join(gamesDir, d.name, "meta.json"), "utf8")).order || 0);
 const meta = {
   title,
   blurb: "TODO(port): one or two sentences that pose the challenge, often ending in a question.",
@@ -113,12 +114,12 @@ const meta = {
   added: new Date().toISOString().slice(0, 10),
 };
 
-console.log(`Starting ${slug}/ from applet ${appletName} (${kind}):`);
-write(`${slug}/index.html`, html);
-if (withCore) write(`${slug}/${slug}-core.js`, fill(template("core.js")));
-write(`${slug}/${slug}.js`, ui);
-write(`${slug}/meta.json`, JSON.stringify(meta, null, 2) + "\n");
-write(`${slug}/thumb.svg`, template("thumb.svg"));
+console.log(`Starting games/${slug}/ from applet ${appletName} (${kind}):`);
+write(`games/${slug}/index.html`, html);
+if (withCore) write(`games/${slug}/${slug}-core.js`, fill(template("core.js")));
+write(`games/${slug}/${slug}.js`, ui);
+write(`games/${slug}/meta.json`, JSON.stringify(meta, null, 2) + "\n");
+write(`games/${slug}/thumb.svg`, template("thumb.svg"));
 write(`explanations/${slug}.md`, fill(template("explanation.md")));
 if (withCore) write(`porting/check-${slug}.mjs`, fill(template("check.mjs")));
 write(`porting/play/${slug}.mjs`, fill(template("play.mjs")));

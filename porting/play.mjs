@@ -64,7 +64,7 @@ try {
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => { if (m.type() === "error" && !/wikipedia/.test(m.text())) errors.push(m.text()); });
-    await page.goto(`http://127.0.0.1:${port}/${slug}/`);
+    await page.goto(`http://127.0.0.1:${port}/games/${slug}/`);
     const helpers = {
       page,
       scheme,
