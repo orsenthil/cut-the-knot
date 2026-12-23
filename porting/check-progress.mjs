@@ -138,6 +138,43 @@ check("a page may ask only for time", C.exploredEnough(45, 0, C.exploredRule("45
   equal("visit preserves favorite flag", (await track.progress()).hanoi.favorite, true);
 }
 
+/* --------------------------------------------------------------- leagues */
+
+{
+  equal("0 and 9 plays have no league", [C.leagueFor(0), C.leagueFor(9)], [null, null]);
+  equal("10 and 99 plays are Bronze", [C.leagueFor(10).id, C.leagueFor(99).id], ["bronze", "bronze"]);
+  equal("100 and 999 plays are Silver", [C.leagueFor(100).id, C.leagueFor(999).id], ["silver", "silver"]);
+  equal("1000 and 2500 plays are Gold", [C.leagueFor(1000).id, C.leagueFor(2500).id], ["gold", "gold"]);
+
+  const s14 = C.leagueStatus(14);
+  equal("leagueStatus at 14 plays", [s14.current.id, s14.next.id, s14.next.remaining], ["bronze", "silver", 86]);
+  const s1000 = C.leagueStatus(1000);
+  equal("leagueStatus at Gold has no next", [s1000.current.id, s1000.next], ["gold", null]);
+
+  const track = fresh();
+  track.useBackend(
+    track.memoryBackend({
+      progress: {
+        hanoi: { slug: "hanoi", plays: 9, lastAt: 1 },
+        coins: { slug: "coins", plays: 12, lastAt: 2 },
+        hex7: { slug: "hex7", plays: 140, lastAt: 3 },
+        kayles: { slug: "kayles", plays: 1005, lastAt: 4 },
+        ducci: { slug: "ducci", plays: 25, lastAt: 5 },
+      },
+    }),
+  );
+  const grouped = await track.leagues();
+  equal("Track.leagues groups and sorts by plays", {
+    gold: grouped.gold.map((x) => x.slug),
+    silver: grouped.silver.map((x) => x.slug),
+    bronze: grouped.bronze.map((x) => x.slug),
+  }, {
+    gold: ["kayles"],
+    silver: ["hex7"],
+    bronze: ["ducci", "coins"],
+  });
+}
+
 /* --------------------------------------------------------- local storage */
 
 {

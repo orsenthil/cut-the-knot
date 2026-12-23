@@ -156,6 +156,22 @@ try {
   const suggested = await page.locator("#next .pick h3 a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   check("profile: nothing played is suggested", !suggested.some((h) => /\/(coins|hanoi)\//.test(h)), suggested.join(" "));
   check("profile: favorited game appears in Favorite games", (await page.locator('#favorites .pick h3 a[href$="hanoi/index.html"]').count()) === 1);
+  check("profile: leagues section stays hidden before 10 plays", await page.locator("#leaguesSection").isHidden());
+
+  // Seed Bronze (10), Silver (100), and Gold (1000) play counts and verify rendering
+  await page.evaluate(() => {
+    const r = JSON.parse(localStorage.getItem("coolmaths-profile-v1"));
+    r.progress.hanoi.plays = 12;
+    r.progress.coins.plays = 120;
+    r.progress.kayles.plays = 1005;
+    localStorage.setItem("coolmaths-profile-v1", JSON.stringify(r));
+  });
+  await page.reload();
+  await page.waitForSelector("#leaguesSection:not([hidden])");
+  check("profile: Gold League shows kayles", (await page.locator('.league-group.gold a[href$="kayles/index.html"]').count()) === 1);
+  check("profile: Silver League shows coins", (await page.locator('.league-group.silver a[href$="coins/index.html"]').count()) === 1);
+  check("profile: Bronze League shows hanoi", (await page.locator('.league-group.bronze a[href$="hanoi/index.html"]').count()) === 1);
+  check("profile: played table shows league pills", (await page.locator(".tried .league-pill").count()) === 3);
   check("profile: the header links here", (await page.locator('.site-header nav a[href$="profile/index.html"]').count()) === 1);
   check(
     "profile: no sideways scrolling at 375px",

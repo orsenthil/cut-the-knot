@@ -56,6 +56,32 @@ const Track = (() => {
   /** In `best`, these are better when smaller; every other number when larger. */
   const SMALLER_IS_BETTER = ["moves", "seconds", "flips", "steps"];
 
+  /** Per-game repetition leagues, highest tier first. */
+  const LEAGUES = [
+    { id: "gold", label: "Gold League", minPlays: 1000 },
+    { id: "silver", label: "Silver League", minPlays: 100 },
+    { id: "bronze", label: "Bronze League", minPlays: 10 },
+  ];
+
+  function leagueFor(plays) {
+    const n = Number(plays) || 0;
+    for (const tier of LEAGUES) {
+      if (n >= tier.minPlays) return tier;
+    }
+    return null;
+  }
+
+  function leagueStatus(plays) {
+    const n = Math.max(0, Number(plays) || 0);
+    const current = leagueFor(n);
+    const next = [...LEAGUES].reverse().find((tier) => n < tier.minPlays) || null;
+    return {
+      plays: n,
+      current,
+      next: next ? { ...next, remaining: next.minPlays - n } : null,
+    };
+  }
+
   /* ------------------------------------------------------------ pure logic */
 
   function emptyProgress(slug, at) {
@@ -276,6 +302,19 @@ const Track = (() => {
     );
   }
 
+  /** Resolves to per-game leagues grouped into { gold, silver, bronze }, most-played first. */
+  function leagues() {
+    return backend.readProgress().then((all) => {
+      const grouped = { gold: [], silver: [], bronze: [] };
+      for (const [slug, doc] of Object.entries(all || {})) {
+        const status = leagueStatus(doc && doc.plays);
+        if (status.current) grouped[status.current.id].push({ slug, ...status });
+      }
+      for (const list of Object.values(grouped)) list.sort((a, b) => b.plays - a.plays || a.slug.localeCompare(b.slug));
+      return grouped;
+    });
+  }
+
   /** A new play begins. A play still open, and moved in, is recorded as quit. */
   function start(slug, opts) {
     explicit = true;
@@ -476,6 +515,7 @@ const Track = (() => {
     setFavorite,
     toggleFavorite,
     favorites,
+    leagues,
     start,
     state,
     end,
@@ -490,7 +530,7 @@ const Track = (() => {
     memoryBackend,
     localBackend,
     // Exposed for the logic test and for other backends.
-    core: { STORAGE_KEY, MAX_STATE_CHARS, MAX_SESSIONS, OUTCOMES, EXPLORED, emptyProgress, applyDelta, mergeBest, deltaForEnd, stateFits, exploredRule, exploredEnough },
+    core: { STORAGE_KEY, MAX_STATE_CHARS, MAX_SESSIONS, OUTCOMES, EXPLORED, LEAGUES, leagueFor, leagueStatus, emptyProgress, applyDelta, mergeBest, deltaForEnd, stateFits, exploredRule, exploredEnough },
     /** Tests only: a fixed clock. */
     _setClock(fn) {
       now = fn;

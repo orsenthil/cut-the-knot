@@ -97,6 +97,106 @@
   .tried .done { color: var(--good); font-weight: 600; }
   @media (max-width: 520px) { .tried .wide { display: none; } }
 
+  /* ---------- leagues (Bronze / Silver / Gold) ---------- */
+  :root {
+    --league-gold: #9a6b00;
+    --league-gold-bg: rgba(217, 155, 16, 0.14);
+    --league-silver: #4b5563;
+    --league-silver-bg: rgba(100, 116, 139, 0.14);
+    --league-bronze: #9a4f1f;
+    --league-bronze-bg: rgba(180, 105, 44, 0.14);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --league-gold: #facc15;
+      --league-gold-bg: rgba(250, 204, 21, 0.15);
+      --league-silver: #cbd5e1;
+      --league-silver-bg: rgba(203, 213, 225, 0.14);
+      --league-bronze: #e69d63;
+      --league-bronze-bg: rgba(230, 157, 99, 0.15);
+    }
+  }
+  :root[data-theme="dark"] {
+    --league-gold: #facc15;
+    --league-gold-bg: rgba(250, 204, 21, 0.15);
+    --league-silver: #cbd5e1;
+    --league-silver-bg: rgba(203, 213, 225, 0.14);
+    --league-bronze: #e69d63;
+    --league-bronze-bg: rgba(230, 157, 99, 0.15);
+  }
+
+  .league-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .league-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 12px 10px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  .league-stat b { font-size: 1.35rem; letter-spacing: -0.02em; }
+  .league-stat span { font-size: 0.78rem; font-weight: 600; }
+  .league-stat.gold { background: var(--league-gold-bg); border-color: transparent; color: var(--league-gold); }
+  .league-stat.silver { background: var(--league-silver-bg); border-color: transparent; color: var(--league-silver); }
+  .league-stat.bronze { background: var(--league-bronze-bg); border-color: transparent; color: var(--league-bronze); }
+
+  .league-groups { display: flex; flex-direction: column; gap: 14px; }
+  .league-group {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+  }
+  .league-group h3 {
+    margin: 0 0 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .league-group.gold h3 { color: var(--league-gold); }
+  .league-group.silver h3 { color: var(--league-silver); }
+  .league-group.bronze h3 { color: var(--league-bronze); }
+  .league-group h3 span { font-size: 0.76rem; font-weight: 500; color: var(--muted); }
+  .league-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .league-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+  .league-list li:first-child { padding-top: 0; border-top: none; }
+  .league-list a { color: var(--text); font-weight: 600; text-decoration: none; }
+  .league-list a:hover { color: var(--accent); }
+  .league-meta { color: var(--muted); font-size: 0.8rem; }
+
+  .league-pill {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .league-pill.gold { background: var(--league-gold-bg); color: var(--league-gold); }
+  .league-pill.silver { background: var(--league-silver-bg); color: var(--league-silver); }
+  .league-pill.bronze { background: var(--league-bronze-bg); color: var(--league-bronze); }
+
   .account {
     width: 100%;
     max-width: 860px;
@@ -221,6 +321,12 @@
       <div class="stat"><b id="statTried">0</b><span>played</span></div>
       <div class="stat"><b id="statDone">0</b><span>finished</span></div>
       <div class="stat"><b id="statTime">0 min</b><span>playing</span></div>
+    </section>
+
+    <section id="leaguesSection" aria-labelledby="leaguesHeading" hidden>
+      <h2 id="leaguesHeading">Leagues</h2>
+      <div class="league-summary" id="leagueSummary"></div>
+      <div class="league-groups" id="leagueGroups"></div>
     </section>
 
     <section id="favoritesSection" aria-labelledby="favoritesHeading" hidden>
@@ -379,6 +485,46 @@
     }
   }
 
+  function renderLeagues(played) {
+    const section = $("leaguesSection");
+    const summary = $("leagueSummary");
+    const groupsEl = $("leagueGroups");
+    summary.textContent = "";
+    groupsEl.textContent = "";
+
+    const grouped = { gold: [], silver: [], bronze: [] };
+    for (const [slug, doc] of played) {
+      const status = Track.core.leagueStatus(doc.plays);
+      if (status.current) grouped[status.current.id].push({ slug, game: bySlug.get(slug), ...status });
+    }
+    const totalAwards = grouped.gold.length + grouped.silver.length + grouped.bronze.length;
+    section.hidden = totalAwards === 0;
+    if (totalAwards === 0) return;
+
+    for (const tier of Track.core.LEAGUES) {
+      const items = grouped[tier.id].sort((a, b) => b.plays - a.plays || a.game.title.localeCompare(b.game.title));
+      const stat = node("div", `league-stat ${tier.id}`);
+      stat.append(node("b", "", String(items.length)), node("span", "", `${tier.label} (${tier.minPlays.toLocaleString()}+)`));
+      summary.appendChild(stat);
+
+      if (items.length === 0) continue;
+      const box = node("div", `league-group ${tier.id}`);
+      const h3 = node("h3");
+      h3.append(tier.label, node("span", "", `${tier.minPlays.toLocaleString()}+ plays`));
+      const ul = node("ul", "league-list");
+      for (const item of items) {
+        const li = node("li");
+        const metaText = item.next
+          ? `${item.plays.toLocaleString()} plays \u00b7 ${item.next.remaining.toLocaleString()} to ${item.next.label.replace(" League", "")}`
+          : `${item.plays.toLocaleString()} plays`;
+        li.append(gameLink(item.game), node("span", "league-meta", metaText));
+        ul.appendChild(li);
+      }
+      box.append(h3, ul);
+      groupsEl.appendChild(box);
+    }
+  }
+
   function renderTried(played) {
     const box = $("tried");
     box.textContent = "";
@@ -388,17 +534,23 @@
     }
     const table = node("table", "tried");
     table.innerHTML =
-      '<thead><tr><th>Game</th><th class="n">Finished</th><th class="n wide">Visits</th><th class="n wide">Time</th><th class="n">Last played</th></tr></thead>';
+      '<thead><tr><th>Game</th><th class="n">Plays</th><th class="n">Finished</th><th class="n wide">Time</th><th class="n">Last played</th></tr></thead>';
     const tbody = node("tbody");
     for (const [slug, doc] of played) {
       const tr = node("tr");
       const name = node("td");
       name.appendChild(gameLink(bySlug.get(slug)));
+      const tier = Track.core.leagueFor(doc.plays);
+      if (tier) {
+        const pill = node("span", `league-pill ${tier.id}`, tier.label.replace(" League", ""));
+        pill.title = `${tier.label} (${tier.minPlays.toLocaleString()}+ plays)`;
+        name.appendChild(pill);
+      }
       const finished = node("td", "n" + (doc.completed > 0 ? " done" : ""), doc.completed > 0 ? `${doc.completed}×` : "not yet");
       tr.append(
         name,
+        node("td", "n", String(doc.plays || 0)),
         finished,
-        node("td", "n wide", String(doc.opens || 0)),
         node("td", "n wide", minutes(doc.activeSeconds || 0)),
         node("td", "n", daysAgo(doc.lastAt)),
       );
@@ -500,6 +652,7 @@
       .filter(([slug, doc]) => bySlug.has(slug) && doc.favorite === true)
       .sort((a, b) => (b[1].lastAt || 0) - (a[1].lastAt || 0));
     renderStats(played);
+    renderLeagues(played);
     renderFavorites(favs);
     renderNext(progress);
     renderConcepts(progress);
