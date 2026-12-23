@@ -81,10 +81,12 @@
 <main id="main">
   <h1>Jess Sticks</h1>
   <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#game-strategy">Game Strategy</a><a class="tag" href="../index.html#number-theory">Number Theory</a><a class="tag" href="../index.html#algorithms">Algorithms</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
   <div id="rules">
     <strong>Game:</strong> You and the computer take turns taking sticks from one pile, and whoever must take the last stick loses.<br>
     <strong>How to play:</strong> Say who starts, how many sticks are in the pile and the most anyone may take, then press how many sticks to take.
   </div>
+  <!-- /stamp:rules -->
 
   <div id="stage" class="stage">
     <p id="count"></p>
@@ -99,105 +101,40 @@
 
   <div id="status" role="status" aria-live="polite"></div>
 
+  <!-- stamp:math -->
   <details id="math">
     <summary>Look for the math</summary>
     <div class="math-body">
-      <p>
-        This applet is a demo of Jess, an
-        <a class="wiki-term" data-wiki="Expert_system" href="https://en.wikipedia.org/wiki/Expert_system" target="_blank" rel="noopener">expert system</a>
-        shell: the game is played by a handful of if-then rules over facts,
-        and the computer's move is one of those rules. The game itself is an
-        old one &mdash; one pile of sticks, take a few at a time, and the
-        player forced to take the last stick loses.
-      </p>
+      <p>This applet is a demo of Jess, an <a class="wiki-term" data-wiki="Expert_system" href="https://en.wikipedia.org/wiki/Expert_system" target="_blank" rel="noopener">expert system</a> shell: the game is played by a handful of if-then rules over facts, and the computer's move is one of those rules. The game itself is an old one &mdash; one pile of sticks, take a few at a time, and the player forced to take the last stick loses.</p>
 
       <h2>The last stick loses</h2>
-      <p>
-        This is a
-        <a class="wiki-term" data-wiki="Misère_game" href="https://en.wikipedia.org/wiki/Mis%C3%A8re" target="_blank" rel="noopener">mis&egrave;re game</a>:
-        the usual rule of Nim is turned around, and the player who takes the
-        last object loses. Equivalently, the player who cannot move wins. So a
-        pile of exactly one stick is a loss for whoever is to move, because
-        they must take it. The logic test solves the game from this definition
-        alone and confirms that the applet's rule (<em>You must take the last
-        stick!</em>) is exactly mis&egrave;re play. The cut-the-knot article
-        calls the applet a restricted version of Scoring Mis&egrave;re &mdash;
-        restricted because there is only one pile.
-      </p>
+
+      <p>This is a <a class="wiki-term" data-wiki="Misère_game" href="https://en.wikipedia.org/wiki/Misère_game" target="_blank" rel="noopener">mis&egrave;re game</a>: the usual rule of Nim is turned around, and the player who takes the last object loses. Equivalently, the player who cannot move wins. So a pile of exactly one stick is a loss for whoever is to move, because they must take it. The logic test solves the game from this definition alone and confirms that the applet's rule (<em>You must take the last stick!</em>) is exactly mis&egrave;re play. The cut-the-knot article calls the applet a restricted version of Scoring Mis&egrave;re &mdash; restricted because there is only one pile.</p>
 
       <h2>The safe piles</h2>
-      <p>
-        Write <code>n</code> for the sticks left and <code>m</code> for the
-        largest take. The piles that lose for the player to move are exactly
-        the ones with
-      </p>
-      <blockquote>
-        <code>n &equiv; 1 (mod m + 1)</code>
-      </blockquote>
-      <p>
-        that is, <code>1, m+2, 2m+3, ...</code>. Whatever you take from such a
-        pile, the next player can put it back to <code>1 (mod m+1)</code>, and
-        a pile of one has no escape. From any other pile you can always reach
-        such a pile: if <code>n mod (m+1)</code> is <code>r &ge; 2</code>, take
-        <code>r-1</code>; if <code>r</code> is <code>0</code>, take
-        <code>m</code>. This is the shape of a
-        <a class="wiki-term" data-wiki="Subtraction_game" href="https://en.wikipedia.org/wiki/Subtraction_game" target="_blank" rel="noopener">subtraction game</a>,
-        and the logic test checks it by solving the game for every
-        <code>m</code> from 1 to 10 and every pile up to 100.
-      </p>
+
+      <p>Write <code>n</code> for the sticks left and <code>m</code> for the largest take. The piles that lose for the player to move are exactly the ones with</p>
+
+      <blockquote><code>n &equiv; 1 (mod m + 1)</code></blockquote>
+
+      <p>that is, <code>1, m+2, 2m+3, ...</code>. Whatever you take from such a pile, the next player can put it back to <code>1 (mod m+1)</code>, and a pile of one has no escape. From any other pile you can always reach such a pile: if <code>n mod (m+1)</code> is <code>r &ge; 2</code>, take <code>r-1</code>; if <code>r</code> is <code>0</code>, take <code>m</code>. This is the shape of a <a class="wiki-term" data-wiki="Subtraction_game" href="https://en.wikipedia.org/wiki/Subtraction_game" target="_blank" rel="noopener">subtraction game</a>, and the logic test checks it by solving the game for every <code>m</code> from 1 to 10 and every pile up to 100.</p>
 
       <h2>What the computer does</h2>
-      <p>
-        The computer's rule is one line:
-        <code>move = (n + m) mod (m + 1)</code>, which is the same as
-        <code>(n - 1) mod (m + 1)</code>. When that is not 0, taking that many
-        leaves <code>1 (mod m+1)</code>: a lost pile for you. When it is 0, the
-        computer is already in a lost position and takes 1. That last part is
-        a quirk worth knowing: the Jess program says
-        <code>(mod (random) m) + 1</code>, but Jess's <code>mod</code> cuts
-        both numbers to integers, and <code>random</code> is below 1, so the
-        "random" take is always 1. The test transcribes Jess's
-        <code>mod</code> and <code>selectMove</code> independently and gets
-        the same move for piles 2 to 200 and every maximum from 1 to 10.
-      </p>
+
+      <p>The computer's rule is one line: <code>move = (n + m) mod (m + 1)</code>, which is the same as <code>(n - 1) mod (m + 1)</code>. When that is not 0, taking that many leaves <code>1 (mod m+1)</code>: a lost pile for you. When it is 0, the computer is already in a lost position and takes 1. That last part is a quirk worth knowing: the Jess program says <code>(mod (random) m) + 1</code>, but Jess's <code>mod</code> cuts both numbers to integers, and <code>random</code> is below 1, so the "random" take is always 1. The test transcribes Jess's <code>mod</code> and <code>selectMove</code> independently and gets the same move for piles 2 to 200 and every maximum from 1 to 10.</p>
 
       <h2>Rules all the way down</h2>
-      <p>
-        Nothing in the game is hard-wired in Java: the bridge only draws
-        buttons. The Jess program holds facts &mdash; <code>(phase ...)</code>,
-        <code>(pile-size 6)</code>, <code>(player-move h)</code>,
-        <code>(human-takes 2)</code>, <code>(max-take 5)</code> &mdash; and
-        rules that match them: if the phase is <code>select-pile-size</code>,
-        ask for the size; if a take is valid, subtract it and hand the turn
-        over. The
-        <a class="wiki-term" data-wiki="Rete_algorithm" href="https://en.wikipedia.org/wiki/Rete_algorithm" target="_blank" rel="noopener">Rete</a>
-        network keeps track of which rules match which facts, so a new fact
-        only rechecks the rules it can touch. That is why the same handful of
-        rules can run a game and answer a question.
-      </p>
+
+      <p>Nothing in the game is hard-wired in Java: the bridge only draws buttons. The Jess program holds facts &mdash; <code>(phase ...)</code>, <code>(pile-size 6)</code>, <code>(player-move h)</code>, <code>(human-takes 2)</code>, <code>(max-take 5)</code> &mdash; and rules that match them: if the phase is <code>select-pile-size</code>, ask for the size; if a take is valid, subtract it and hand the turn over. The <a class="wiki-term" data-wiki="Rete_algorithm" href="https://en.wikipedia.org/wiki/Rete_algorithm" target="_blank" rel="noopener">Rete</a> network keeps track of which rules match which facts, so a new fact only rechecks the rules it can touch. That is why the same handful of rules can run a game and answer a question.</p>
 
       <h2>What differs from the applet</h2>
-      <p>
-        Same pile sizes (6 to 39), same largest take (1 to
-        <code>min(10, pile)</code>), same computer move, same messages. Here
-        the pile is drawn as sticks, which the applet never did &mdash; its
-        pile buttons only asked for the starting size, and those two rows of
-        numbered buttons are a drop-down here. One change in the play: the
-        applet's take buttons offered every number up to the maximum even
-        when the pile held no more than that. The Jess rule that accepts a
-        take refuses one that would clear the pile, and nothing asks again,
-        so the applet could wait forever. Here a take is limited to what
-        leaves at least one stick. The program's own comment claims the
-        interface precludes invalid answers; that is true of the pile size
-        and the maximum, but not of the takes.
-      </p>
 
-      <p class="tip">
-        Try a pile of 6 with a largest take of 5. You can win in one move.
-        Then let the computer go first from the same pile.
-      </p>
+      <p>Same pile sizes (6 to 39), same largest take (1 to <code>min(10, pile)</code>), same computer move, same messages. Here the pile is drawn as sticks, which the applet never did &mdash; its pile buttons only asked for the starting size, and those two rows of numbered buttons are a drop-down here. One change in the play: the applet's take buttons offered every number up to the maximum even when the pile held no more than that. The Jess rule that accepts a take refuses one that would clear the pile, and nothing asks again, so the applet could wait forever. Here a take is limited to what leaves at least one stick. The program's own comment claims the interface precludes invalid answers; that is true of the pile size and the maximum, but not of the takes.</p>
+
+      <p class="tip">Try a pile of 6 with a largest take of 5. You can win in one move. Then let the computer go first from the same pile.</p>
     </div>
   </details>
+  <!-- /stamp:math -->
 
   <p class="byline">
     Puzzle by

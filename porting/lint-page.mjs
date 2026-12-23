@@ -319,6 +319,18 @@ function lintSlug(slug, catalogue) {
     }
   }
 
+  /* --------------------------------------------------- 6b. explanations/*.md */
+
+  const mdPath = join(REPO, "explanations", `${slug}.md`);
+  if (!existsSync(mdPath)) {
+    fail(`missing explanations/${slug}.md (rules and Look for the math source)`);
+  } else {
+    if (!/<!-- stamp:rules -->/.test(html)) fail(`#rules is not stamped from explanations/${slug}.md; run: node porting/stamp-pages.mjs ${slug}`);
+    if (!skip.has("math") && !/<!-- stamp:math -->/.test(html)) {
+      fail(`#math is not stamped from explanations/${slug}.md; run: node porting/stamp-pages.mjs ${slug}`);
+    }
+  }
+
   /* --------------------------------------------------------------- 7. order */
 
   const order = [

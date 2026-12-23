@@ -303,10 +303,12 @@
 <main id="main">
   <h1>Forge the Secret Key</h1>
   <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#rsa">RSA Cryptography</a><a class="tag" href="../index.html#algorithms">Algorithms</a><a class="tag" href="../index.html#number-theory">Number Theory</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
   <div id="rules">
     <strong>Game:</strong> Shrink the two live equations until a remainder reaches 1 to forge the secret unlocking key.<br>
     <strong>How to play:</strong> Subtract copies of the smaller row from the larger row without going below zero, or enter the key directly if you spot it.
   </div>
+  <!-- /stamp:rules -->
 
   <div id="stage" class="stage">
     <div class="meta-bar" aria-label="Puzzle parameters">
@@ -377,25 +379,32 @@
 
   <div id="status" role="status" aria-live="polite"></div>
 
+  <!-- stamp:math -->
   <details id="math">
     <summary>Look for the math</summary>
     <div class="math-body">
       <p>In Martin Gardner's August 1977 <em>Scientific American</em> column introducing RSA, Rivest, Shamir, and Adleman publish a public lock <code>(n, e)</code> while keeping the private unlocking exponent <code>d</code> secret. Turning <code>e</code> into <code>d</code> is the exact step you just played: finding a <a class="wiki-term" data-wiki="Modular_multiplicative_inverse" href="https://en.wikipedia.org/wiki/Modular_multiplicative_inverse" target="_blank" rel="noopener">modular multiplicative inverse</a> with the <a class="wiki-term" data-wiki="Extended_Euclidean_algorithm" href="https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm" target="_blank" rel="noopener">Extended Euclidean Algorithm</a>.</p>
 
       <h2>The equation e·d ≡ 1 (mod φ)</h2>
+
       <p>When the modulus is a product of two distinct primes <code>n = p·q</code>, Euler's totient is <code>φ(n) = (p − 1)(q − 1)</code>. By Euler's theorem (and the Chinese Remainder Theorem for multiples of <code>p</code> or <code>q</code>), raising any message <code>M</code> to the power <code>e</code> and then to the power <code>d</code> gives <code>M</code> back whenever:</p>
+
       <blockquote><code>e · d ≡ 1 (mod φ(n))</code> &nbsp;&hArr;&nbsp; <code>e · d + φ(n) · k = 1</code> for some integer <code>k</code>.</blockquote>
+
       <p>Such a <code>d</code> exists precisely when <code>gcd(e, φ(n)) = 1</code>. In Gardner's worked example, <code>p = 47</code>, <code>q = 59</code>, <code>n = 2773</code>, <code>φ = 2668</code>, and <code>e = 17</code>; the unique inverse in <code>1..2667</code> is <code>d = 157</code> because <code>17 · 157 = 2669 = 1 · 2668 + 1</code>.</p>
 
       <h2>Carrying Bézout coefficients through Euclid's steps</h2>
+
       <p>Every row in the game is a triple <code>(r, c<sub>e</sub>, c<sub>φ</sub>)</code> that obeys the invariant <code>r = c<sub>e</sub>·e + c<sub>φ</sub>·φ</code>. We start with two trivial truths: <code>φ = 0·e + 1·φ</code> and <code>e = 1·e + 0·φ</code>. Subtracting <code>q</code> copies of one row from the other subtracts <code>q</code> copies of each coefficient too, so the equation stays true automatically at every step. Using the exact quotient <code>q = ⌊r<sub>large</sub> / r<sub>small</sub>⌋</code> finishes in at most <code>O(log φ)</code> steps — just 2 steps for Gardner's 1977 key and 3 steps for the <code>n = 3233</code> challenge. When a row hits <code>r = 1</code>, its coefficient <code>c<sub>e</sub></code> satisfies <code>c<sub>e</sub>·e ≡ 1 (mod φ)</code>; if <code>c<sub>e</sub></code> is negative (like <code>−367</code> in the challenge), adding <code>φ</code> lands on the positive key <code>d = 2753</code>.</p>
 
       <h2>Why only the keymaker can run this</h2>
+
       <p>The Extended Euclidean Algorithm is blazingly fast — even for 2048-bit RSA numbers it takes a tiny fraction of a millisecond. So why can't an eavesdropper run the same two rows and forge <code>d</code>? Because Row A starts with <code>φ(n) = (p − 1)(q − 1)</code>, and anyone who knows both <code>n</code> and <code>φ(n)</code> can immediately recover <code>p</code> and <code>q</code> from the quadratic <code>x² − (n − φ + 1)x + n = 0</code>. The public only sees <code>(n, e)</code>; without factoring <code>n</code> to find <code>φ(n)</code>, they cannot even write down Row A.</p>
 
       <p class="tip">Try the <strong>Challenge (n = 3233)</strong> puzzle using only <strong>Subtract ×Max</strong>: watch how the final row produces a negative coefficient <code>−367</code> that wraps around modulo <code>3120</code> to become <code>d = 2753</code>.</p>
     </div>
   </details>
+  <!-- /stamp:math -->
 
   <p class="byline">
     Inspired by Martin Gardner's August 1977 column,

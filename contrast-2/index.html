@@ -75,10 +75,12 @@
 <main id="main">
   <h1>Contrast 2</h1>
   <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#paradoxes">Paradoxes</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
   <div id="rules">
     <strong>Game:</strong> This is a picture to explore, not a game to win: every gray rectangle is painted the same shade, but some look lighter than others.<br>
     <strong>How to play:</strong> Move the five sliders to change the stripes, the rectangles and their shades, or press Reset to start again. Drag a small dot, or focus it and use the arrow keys, to hear what is behind a patch.
   </div>
+  <!-- /stamp:rules -->
 
   <div id="stage" class="stage">
     <svg id="board" viewBox="0 0 400 300" role="group"
@@ -117,34 +119,45 @@
 
   <div id="status" role="status" aria-live="polite"></div>
 
+  <!-- stamp:math -->
   <details id="math">
     <summary>Look for the math</summary>
     <div class="math-body">
       <p>This is <a class="wiki-term" data-wiki="White%27s_illusion" href="https://en.wikipedia.org/wiki/White%27s_illusion" target="_blank" rel="noopener">White's illusion</a>, an <a class="wiki-term" data-wiki="Optical_illusion" href="https://en.wikipedia.org/wiki/Optical_illusion" target="_blank" rel="noopener">optical illusion</a> about how we judge <a class="wiki-term" data-wiki="Lightness" href="https://en.wikipedia.org/wiki/Lightness" target="_blank" rel="noopener">lightness</a>. The surprise is that the pixels are easy to describe exactly, while what the eye reports is not.</p>
 
       <h2>One shade, six patches</h2>
+
       <p>The cut-the-knot page says: "The gray rectangles are of the same shade. The ones that appear lighter are drawn within the darker bands." The applet uses one call to <code>SetGrayColor</code> and then fills every patch with that same gray. There is no second color and no hidden shading. The logic test checks all six patches at every slider setting: their gray byte is always the same, and it matches the exact byte that Java's <code>Color(float)</code> computes from the patch-shade slider.</p>
+
       <blockquote><code>gray byte = (int)(v / 100 × 255 + 0.5)</code>, using 32-bit floats</blockquote>
+
       <p>Those floats matter: at 70% Java gives 179, at 90% it gives 230, where rounding in ordinary double precision would give 178 and 229. The test uses the JDK's own answers for all 101 values.</p>
 
       <h2>Where the long edges touch</h2>
+
       <p>Each patch is exactly as tall as its band. Its long top and bottom edges therefore touch the bands above and below it. A patch in a dark band has its long edges against light bands; a patch in a light band has its long edges against dark bands. That is why the page says the same illusion appears "even when their longer sides are in the contact with the lighter bands", and that "the background seems to stretch from left to right rather than vertically".</p>
+
       <p>Edward Adelson explained the effect with T-junctions: patches straddling the stem of a T are grouped for the lightness calculation, while the cross-bar acts like an atmospheric boundary. Bogomolny disagrees. He argues that the eye sees one long item cut by darker bands, made of six rectangles rather than three, and that the perceived shade comes from averaging the visible pieces with the occluding pieces. A test can check the six rectangle positions, but it cannot check what an eye perceives: that part is the claim of the page, not a theorem here.</p>
 
       <h2>What the five scrollbars do</h2>
+
       <p>Transcribed from <code>Contrast2Canvas.Draw</code>, with <code>n = 6</code> bands and a canvas <code>W</code> by <code>H</code> pixels:</p>
+
       <blockquote><code>band height h = round(H × height / 900)</code><br>
       <code>patch half-width r = round(W × (width − 40) / 500)</code><br>
       <code>left column centre = 20 + (width − 40)/3</code><br>
       <code>right column centre = 20 + 2(width − 40)/3</code></blockquote>
+
       <p>The test walks every pair the two size scrollbars allow — <code>W = 0…105</code> and <code>H = 40…105</code>, 6,996 pictures — against a second transcription of the applet's draw loop, and all 1,030,301 triples of the three color scrollbars. One deviation is deliberate: those scrollbars also reach 105, but Java's <code>Color(float)</code> throws above 100, so the old applet stopped repainting. This page caps the shade at white and says so in the status line.</p>
 
       <h2>The upright cousin</h2>
+
       <p>The page's "applet" link points to the sibling applet Contrast4, the version with dark and light bands standing vertical. Its draw loop swaps the two axes: narrow tall bands and narrow tall patches. This port is Contrast2 and keeps the original horizontal bands. The test checks the transposed shapes in 308 configurations so the two applets cannot be confused.</p>
 
       <p class="tip">Try dark band 0%, light band 100% and patch shade 50%, then swap the two band shades: the patches are still the same pixels, but the light ones seem to change places.</p>
     </div>
   </details>
+  <!-- /stamp:math -->
 
   <p class="byline">
     Puzzle by

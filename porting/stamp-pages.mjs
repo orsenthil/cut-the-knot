@@ -34,8 +34,10 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { parseExplanation } from "./lib/markdown.mjs";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
+const EXPLANATIONS = join(REPO, "explanations");
 const site = JSON.parse(readFileSync(join(REPO, "porting", "site.json"), "utf8"));
 
 function readConcepts() {
@@ -104,7 +106,7 @@ const HEAD_LINES = [
   /^[ \t]*<script src="\.\.\/assets\/site\.js"><\/script>[ \t]*\n/im,
 ];
 
-export function stamp(html, slug, meta) {
+export function stamp(html, slug, meta, explanationMd = null) {
   const problems = [];
   let out = html;
 
@@ -151,6 +153,27 @@ export function stamp(html, slug, meta) {
     out = `${out.slice(0, at)}\n${indent}${tagsBlock(meta)}${out.slice(at)}`;
   }
 
+  // Rules & "Look for the math" from explanations/<slug>.md (when present).
+  if (explanationMd !== null) {
+    const { rulesHtml, mathHtml } = parseExplanation(explanationMd);
+    if (rulesHtml) {
+      const rulesMarked = /<!-- stamp:rules -->[\s\S]*?<!-- \/stamp:rules -->/;
+      const rulesUnmarked = /<div\b[^>]*\bid="rules"[^>]*>[\s\S]*?<\/div>/i;
+      const stamped = `<!-- stamp:rules -->\n  ${rulesHtml}\n  <!-- /stamp:rules -->`;
+      if (rulesMarked.test(out)) out = out.replace(rulesMarked, () => stamped);
+      else if (rulesUnmarked.test(out)) out = out.replace(rulesUnmarked, () => stamped);
+      else problems.push('no <div id="rules"> to stamp');
+    }
+    if (mathHtml) {
+      const mathMarked = /<!-- stamp:math -->[\s\S]*?<!-- \/stamp:math -->/;
+      const mathUnmarked = /<details\b[^>]*\bid="math"[^>]*>[\s\S]*?<\/details>/i;
+      const stamped = `<!-- stamp:math -->\n  ${mathHtml}\n  <!-- /stamp:math -->`;
+      if (mathMarked.test(out)) out = out.replace(mathMarked, () => stamped);
+      else if (mathUnmarked.test(out)) out = out.replace(mathUnmarked, () => stamped);
+      else problems.push('no <details id="math"> to stamp');
+    }
+  }
+
   return { html: out, problems };
 }
 
@@ -177,8 +200,10 @@ function main() {
       continue;
     }
     const meta = JSON.parse(readFileSync(join(REPO, slug, "meta.json"), "utf8"));
+    const mdFile = join(EXPLANATIONS, `${slug}.md`);
+    const explanationMd = existsSync(mdFile) ? readFileSync(mdFile, "utf8") : null;
     const before = readFileSync(file, "utf8");
-    const { html, problems } = stamp(before, slug, meta);
+    const { html, problems } = stamp(before, slug, meta, explanationMd);
     if (problems.length) {
       console.error(`${slug}/index.html: ${problems.join("; ")}`);
       failed++;

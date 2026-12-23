@@ -119,6 +119,7 @@ if (withCore) write(`${slug}/${slug}-core.js`, fill(template("core.js")));
 write(`${slug}/${slug}.js`, ui);
 write(`${slug}/meta.json`, JSON.stringify(meta, null, 2) + "\n");
 write(`${slug}/thumb.svg`, template("thumb.svg"));
+write(`explanations/${slug}.md`, fill(template("explanation.md")));
 if (withCore) write(`porting/check-${slug}.mjs`, fill(template("check.mjs")));
 write(`porting/play/${slug}.mjs`, fill(template("play.mjs")));
 

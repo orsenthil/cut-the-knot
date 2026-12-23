@@ -243,10 +243,12 @@
 <main id="main">
   <h1>It's All Greek to Me</h1>
   <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#rsa">RSA Cryptography</a><a class="tag" href="../index.html#number-theory">Number Theory</a><a class="tag" href="../index.html#algorithms">Algorithms</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
   <div id="rules">
     <strong>Game:</strong> Lock and unlock secret messages with the exact RSA cipher from Martin Gardner's 1977 column, or crack an intercepted code as Eve.<br>
     <strong>How to play:</strong> Pick a mission below, tap blocks to raise them to the key power, and finish the transmission or decode the hidden message.
   </div>
+  <!-- /stamp:rules -->
 
   <div id="stage" class="stage">
     <div id="keyBar" class="key-bar" aria-label="Active RSA key parameters"></div>
@@ -319,25 +321,32 @@
 
   <div id="status" role="status" aria-live="polite"></div>
 
+  <!-- stamp:math -->
   <details id="math">
     <summary>Look for the math</summary>
     <div class="math-body">
       <p>In August 1977, Martin Gardner introduced the world to <a class="wiki-term" data-wiki="RSA_(cryptosystem)" href="https://en.wikipedia.org/wiki/RSA_(cryptosystem)" target="_blank" rel="noopener">RSA</a> in <em>Scientific American</em>. Rather than starting with a 129-digit challenge number, he walked readers through a pocket-sized cipher on the phrase <code>ITS ALL GREEK TO ME</code> so anyone with a calculator could see a public-key lock snap shut and open again.</p>
 
       <h2>Turning letters into blocks</h2>
+
       <p>RSA only encrypts numbers, so letters must first become digits. Gardner assigned two digits to each symbol: <code>space = 00</code>, <code>A = 01</code>, <code>B = 02</code>, up to <code>Z = 26</code>. Packing two letters into one block gives a 4-digit integer between <code>0000</code> and <code>2626</code>. An odd-length phrase like <code>ITS ALL GREEK TO ME</code> (19 characters) gets a trailing space so the last block is <code>E␣ → 0500</code>, producing ten blocks starting with <code>IT → 0920</code>.</p>
 
       <h2>Gardner's 1977 key: 2773 = 47 × 59</h2>
+
       <p>Pick two primes <code>p = 47</code> and <code>q = 59</code>. Their product is the public modulus <code>n = 47 × 59 = 2773</code>, and Euler's totient is <code>φ(n) = (47 − 1)(59 − 1) = 46 × 58 = 2668</code>. With public exponent <code>e = 17</code>, the private key is its modular inverse <code>d = 157</code>, because <code>17 × 157 = 2669 = 1 × 2668 + 1 ≡ 1 (mod 2668)</code>. Encryption and decryption both use <a class="wiki-term" data-wiki="Modular_exponentiation" href="https://en.wikipedia.org/wiki/Modular_exponentiation" target="_blank" rel="noopener">modular exponentiation</a>:</p>
+
       <blockquote><code>C = M<sup>17</sup> mod 2773</code> &nbsp;&nbsp;and&nbsp;&nbsp; <code>M = C<sup>157</sup> mod 2773</code></blockquote>
+
       <p>For the first block <code>0920</code>, raising <code>920<sup>17</sup> mod 2773</code> gives <code>0948</code>, and raising <code>948<sup>157</sup> mod 2773</code> lands right back on <code>0920</code>. Anyone who knows <code>p</code> and <code>q</code> can compute <code>φ(n)</code> and <code>d</code> in seconds; that is why Eve wins Mission 3 as soon as she factors <code>n</code>.</p>
 
       <h2>Why block size must stay below n</h2>
+
       <p>Arithmetic modulo <code>n</code> wraps every number into <code>0, 1, …, n − 1</code>. Because Gardner's modulus <code>2773</code> is larger than the biggest 2-letter block <code>ZZ = 2626</code>, every pair of letters has its own unique residue and decrypts without ambiguity. In Mission 3's smaller keys (<code>n = 391</code> and <code>n = 667</code>), a 2-letter block like <code>0920</code> would wrap around modulo <code>n</code> and lose information, so those dispatches pack just 1 letter (<code>00..26 &lt; n</code>) per block instead.</p>
 
       <p class="tip">Try Mission 1 with your own name, then switch to Mission 3 and factor <code>n = 391</code> and <code>n = 667</code> by testing primes near √n.</p>
     </div>
   </details>
+  <!-- /stamp:math -->
 
   <p class="byline">
     Inspired by Martin Gardner's August 1977 column,

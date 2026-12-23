@@ -210,10 +210,12 @@
 <main id="main">
   <h1>The Unforgeable Seal</h1>
   <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#rsa">RSA Cryptography</a><a class="tag" href="../index.html#number-theory">Number Theory</a><a class="tag" href="../index.html#logic">Logic</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
   <div id="rules">
     <strong>Game:</strong> Inspect five signed bank dispatches between Alice and Bob and stamp each one genuine or forged without making two mistakes.<br>
     <strong>How to play:</strong> Apply Bob's private key and Alice's public key in the right order to unpack the seal, compare the result with the claimed message (and any audit memo), then press Accept or Reject.
   </div>
+  <!-- /stamp:rules -->
 
   <div id="stage" class="stage">
     <div class="desk-meta">
@@ -267,29 +269,40 @@
 
   <div id="status" role="status" aria-live="polite"></div>
 
+  <!-- stamp:math -->
   <details id="math">
     <summary>Look for the math</summary>
     <div class="math-body">
       <p>In 1977, Martin Gardner showed readers of <em>Scientific American</em> that the same RSA trapdoor used to hide secrets also creates an unforgeable <a class="wiki-term" data-wiki="Digital_signature" href="https://en.wikipedia.org/wiki/Digital_signature" target="_blank" rel="noopener">digital signature</a>—simply by using the keys in reverse.</p>
 
       <h2>Signing in reverse</h2>
+
       <p>Alice's modulus is <code>n_A = 11 · 13 = 143</code> with <code>φ(143) = 10 · 12 = 120</code>. Her public exponent <code>e_A = 7</code> and private exponent <code>d_A = 103</code> satisfy <code>7 · 103 = 721 ≡ 1 (mod 120)</code>. To sign a message number <code>M</code>, Alice raises it to her <em>private</em> power:</p>
+
       <blockquote><code>S = M<sup>d_A</sup> mod n_A</code></blockquote>
+
       <p>Anyone can check the signature with her public exponent: <code>S<sup>e_A</sup> ≡ M<sup>d_A · e_A</sup> ≡ M (mod n_A)</code>. Because only Alice knows <code>d_A</code>, no one else can produce an <code>S</code> that unpacks to a chosen <code>M</code>. If Mallory changes <code>M = 25</code> to <code>95</code> on the envelope, <code>38<sup>7</sup> mod 143</code> still returns <code>25 ≠ 95</code>.</p>
 
       <h2>Secret and signed at once</h2>
+
       <p>What if Alice wants Bob—and only Bob—to read a signed contract? Bob's key has <code>n_B = 11 · 17 = 187</code>, <code>φ(187) = 160</code>, <code>e_B = 3</code>, and <code>d_B = 107</code> (since <code>3 · 107 = 321 ≡ 1 mod 160</code>). Notice that <code>n_A = 143 &lt; 187 = n_B</code>, so Alice's signature <code>S</code> always fits inside Bob's modulus without wrapping around. Alice signs first and locks second:</p>
+
       <blockquote><code>C = E_B(D_A(M)) = (M<sup>d_A</sup> mod 143)<sup>3</sup> mod 187</code></blockquote>
+
       <p>Like nested envelopes, the outer lock must come off first: Bob computes <code>S = C<sup>107</sup> mod 187</code>, then verifies <code>S<sup>7</sup> mod 143 = M</code>. Applying Alice's public key first scrambles the packet because the two moduli <code>143</code> and <code>187</code> do not commute.</p>
 
       <h2>The multiplicative trap and hashing</h2>
+
       <p>Plain "textbook" RSA has a subtle flaw: modular exponentiation respects multiplication. If Alice signs <code>M₁ = 7</code> (getting <code>S₁ = 123</code>) and <code>M₂ = 9</code> (getting <code>S₂ = 113</code>), then anyone can multiply the two signatures:</p>
+
       <blockquote><code>(S₁ · S₂)<sup>e_A</sup> ≡ S₁<sup>e_A</sup> · S₂<sup>e_A</sup> ≡ M₁ · M₂ (mod n_A)</code></blockquote>
+
       <p>Here <code>(123 · 113) mod 143 = 28</code>, and <code>28<sup>7</sup> mod 143 = 63 = 7 · 9</code>—a valid signature for <code>63</code> forged without Alice's private key! Real systems block this completely by first passing the message through a <a class="wiki-term" data-wiki="Cryptographic_hash_function" href="https://en.wikipedia.org/wiki/Cryptographic_hash_function" target="_blank" rel="noopener">cryptographic hash function</a> <code>H(M)</code> and signing the padded hash instead, because <code>H(M₁) · H(M₂)</code> has no relation to <code>H(M₁ · M₂)</code>.</p>
 
       <p class="tip">On Dispatch 3, try clicking Alice's public key before Bob's private key to see the packet scramble—then press Reset packet and open the outer lock first.</p>
     </div>
   </details>
+  <!-- /stamp:math -->
 
   <p class="byline">
     Inspired by Martin Gardner's 1977 RSA column in <em>Scientific American</em>

@@ -32,6 +32,7 @@ const EXCLUDE_TOP = new Set([
   "classes.zip",
   "classes",
   "docs",
+  "explanations",
   "firebase",
   "instructions.md",
   "mcp",

@@ -72,10 +72,12 @@
 <main id="main">
   <h1>Simpson Parrondo</h1>
   <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#probability">Probability</a><a class="tag" href="../index.html#paradoxes">Paradoxes</a><a class="tag" href="../index.html#curves">Curves</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
   <div id="rules">
     <strong>Game:</strong> A curve collects all the fair pairs of coin chances. Drag the two dots on it and see where a click lands between them. There is nothing to win.<br>
     <strong>How to play:</strong> Drag A, B or the small circle, or focus one and use the arrow keys. Click the picture to drop a line at a right angle, tick Diagonal or Tangent, and use + and &minus; to change the number.
   </div>
+  <!-- /stamp:rules -->
 
   <div id="stage" class="stage">
     <svg id="board" viewBox="0 0 400 300" role="group"
@@ -101,29 +103,36 @@
 
   <div id="status" role="status" aria-live="polite"></div>
 
+  <!-- stamp:math -->
   <details id="math">
     <summary>Look for the math</summary>
     <div class="math-body">
       <p>The cut-the-knot page for this applet has lost its text: the live page and a 2019 copy in the web archive both keep only the title, a picture and the applet itself. So this explanation is read from the applet's own bytecode. It draws one curve in a square, two draggable dots A and B, an optional diagonal and tangent, and on a click a perpendicular from the click to the line AB with two numbers beside it.</p>
 
       <h2>The curve of fair coin games</h2>
+
       <p><a class="wiki-term" data-wiki="Parrondo%27s_paradox" href="https://en.wikipedia.org/wiki/Parrondo%27s_paradox" target="_blank" rel="noopener">Parrondo's paradox</a> is the surprise that two losing games can win when mixed. Its engine is game B: keep a capital and look at it modulo a number M. When it is a multiple of M, toss coin 1, which wins with chance p1; otherwise toss coin 2, which wins with chance p2. A full cycle is M turns, one with coin 1 and M&minus;1 with coin 2, and the game is fair exactly when <code>p1&middot;p2^(M&minus;1) = (1&minus;p1)&middot;(1&minus;p2)^(M&minus;1)</code>. Solving for p1 gives <code>p1 = (1&minus;p2)^P / (p2^P + (1&minus;p2)^P)</code> with <code>P = M&minus;1</code>. That is the applet's curve: the horizontal axis is p1 and the vertical axis is p2. Above the curve p1 is bigger than needed, so the game wins; below it, it loses. It is <em>not</em> the boundary you get by swapping the coins (coin 2 at the multiples): that would be <code>x^P&middot;y = (1&minus;x)^P&middot;(1&minus;y)</code>, a different curve, and the test checks that the two disagree everywhere except the centre.</p>
 
       <h2>What the applet really draws</h2>
+
       <p>The exponent is the canvas field <code>Pow</code>, which starts at 2, and the counter labelled "Modulus" is a <code>CTKNumberCanvas</code> that starts at 3. Those agree at first (3 = 2 + 1), so the opening picture is the modulus-3 curve. But when the counter changes it sends its new value as the event id, and the panel copies that id straight into <code>Pow</code>. So after the first click the exponent equals the counter, and the curve drawn is the fair curve for modulus counter + 1, not counter. The counter wraps between 3 and 20. This off-by-one is kept exactly as the applet has it, and the line under the picture always says which modulus the curve belongs to. <code>DrawGraph</code> also starts its first segment at the corner (0,1) and then samples y = 1/50, 2/50, &hellip;, 1; the test checks that all 51 vertices land on the exact curve.</p>
 
       <h2>Tangent, diagonal and symmetry</h2>
+
       <p>Write <code>f(y) = (1&minus;y)^P / (y^P + (1&minus;y)^P)</code>. Then <code>f(1&minus;y) = 1&minus;f(y)</code>, so a half turn about (1/2, 1/2) leaves the curve unchanged. It passes through that centre, and the slope there is <code>dy/dx = &minus;1/P</code>, because the derivative of f at y = 1/2 is &minus;P. The applet's Tangent draws exactly that <a class="wiki-term" data-wiki="Tangent" href="https://en.wikipedia.org/wiki/Tangent" target="_blank" rel="noopener">tangent</a>, from (0, (P+1)/(2P)) to (1, (P&minus;1)/(2P)). The Diagonal x + y = 1 is the same family with P = 1, that is, modulus 2. For P &gt; 1 the curve lies above the diagonal on the upper-left half and below it on the lower-right half.</p>
 
       <h2>The two numbers beside the line</h2>
+
       <p>Clicking drops a perpendicular from the click point M onto the line AB; call the foot F. The applet then prints <code>&alpha; = [F,B]/[A,B]</code> and <code>&beta; = [A,F]/[A,B]</code>, where <code>[X,Y] = X.x&middot;Y.y &minus; X.y&middot;Y.x</code>. These are the <a class="wiki-term" data-wiki="Barycentric_coordinate_system" href="https://en.wikipedia.org/wiki/Barycentric_coordinate_system" target="_blank" rel="noopener">barycentric coordinates</a> of F in the triangle (origin, A, B): <code>F = &alpha;A + &beta;B</code>. Because F lies on AB, <code>&alpha; + &beta; = 1</code>, so the pair is really one number: how much of A and how much of B. The origin cancels, but the applet computes them in pixel coordinates, so they also depend on the shape of the canvas; the port keeps the applet's margins (50 on the left, 19 on the top) on a 400&times;300 board so the numbers match. When A and B line up with the top-left corner, the applet's 0.01 guard stops it printing; when A = B it would print NaN. The port says either in words instead.</p>
 
       <h2>Why this is Simpson's paradox</h2>
+
       <p>The fairness condition compares weighted <a class="wiki-term" data-wiki="Geometric_mean" href="https://en.wikipedia.org/wiki/Geometric_mean" target="_blank" rel="noopener">geometric means</a>: <code>p1^(1/M)&middot;p2^((M&minus;1)/M) = (1&minus;p1)^(1/M)&middot;(1&minus;p2)^((M&minus;1)/M)</code>. A naive average of the two coins would compare arithmetic means, which is a straight line in the square; the real curve is not that line. The straight line crosses the curve at (1/2, 1/2), so a game that is fair by the average wins on one half of the picture and loses on the other. Two games that are fair can have a mix that wins: the weights the game actually spends in each state are not the 1/M : (M&minus;1)/M you would guess. This reversal of an average is the same trick as <a class="wiki-term" data-wiki="Simpson%27s_paradox" href="https://en.wikipedia.org/wiki/Simpson%27s_paradox" target="_blank" rel="noopener">Simpson's paradox</a>: each part says one thing, the weighted whole says another. On the lower-right half, where the curve bends upward, the chord between two points of the curve lies above it &mdash; a mix of two fair games never loses there, and usually wins.</p>
 
       <p class="tip">Tick Tangent, then drag A and B around (1/2, 1/2) and watch the tangent stay on the curve there. Then put A and B on the lower-right half and click between them: the two weights add to 1.00, and the mixed point is on the winning side.</p>
     </div>
   </details>
+  <!-- /stamp:math -->
 
   <p class="byline">
     Puzzle by

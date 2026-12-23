@@ -49,10 +49,12 @@
 <main id="main">
   <h1>Divergent Spirals</h1>
   <!-- stamp:tags --><div class="tags game-tags" aria-label="Concepts"><a class="tag" href="../index.html#geometry">Geometry</a><a class="tag" href="../index.html#circles">Circles</a><a class="tag" href="../index.html#curves">Curves</a></div><!-- /stamp:tags -->
+  <!-- stamp:rules -->
   <div id="rules">
     <strong>Game:</strong> Watch a ring of curved lines turn, and see spirals appear that were never drawn.<br>
     <strong>How to play:</strong> Press Start to turn the picture; try Fast or Slow, switch direction, and move the two sliders. You can also drag the outside dot, or focus it and use the arrow keys, to turn it by hand.
   </div>
+  <!-- /stamp:rules -->
 
   <div id="stage" class="stage">
     <svg id="board" viewBox="0 0 640 400" role="group"
@@ -78,26 +80,36 @@
 
   <div id="status" role="status" aria-live="polite"></div>
 
+  <!-- stamp:math -->
   <details id="math">
     <summary>Look for the math</summary>
     <div class="math-body">
       <p>This is an <a class="wiki-term" data-wiki="Optical_illusion" href="https://en.wikipedia.org/wiki/Optical_illusion" target="_blank" rel="noopener">optical illusion</a>: a picture made only of arcs convinces your eyes that two <a class="wiki-term" data-wiki="Spiral" href="https://en.wikipedia.org/wiki/Spiral" target="_blank" rel="noopener">spirals</a> are moving. The picture itself never changes shape — only the direction and speed of its turning.</p>
 
       <h2>Only circles are drawn</h2>
+
       <p>The applet starts with <code>N = 4</code> and makes its largest radius from the smaller side of the canvas: <code>R = round(min(width, height)/2 − 20)</code>, snapped down to a multiple of <code>4 × (N+1) = 20</code>. On the 640×400 canvas here that gives <code>R = 180</code>. It then draws one arc per ring, using <code>inc = floor(floor(R / floor(360/Opening)) / (N+1))</code>. With the starting <code>Opening = 45°</code> that is <code>inc = 4</code>, so 44 rings are drawn, with radii <code>4, 8, 12, …, 176</code>.</p>
+
       <blockquote><code>radius = k</code>, &nbsp; <code>start = k × Opening</code>, &nbsp; <code>sweep = Overlap × Opening</code></blockquote>
+
       <p>Each ring's start is the previous ring's start plus <code>Opening</code> degrees, and each <a class="wiki-term" data-wiki="Circle" href="https://en.wikipedia.org/wiki/Circle" target="_blank" rel="noopener">circle</a> is covered for <code>Overlap × Opening</code> degrees — <code>180°</code> at the defaults. The overlap is what links one ring to the next. The logic test transcribes both nested loops, including all six integer arguments of Java's <code>drawArc</code>, and checks all 17 arc angles × 11 overlaps × 12 canvas sizes: 2,244 configurations, thousands of arcs, no disagreement.</p>
 
       <h2>The turn is the trick</h2>
+
       <p>After each tick the original adds <code>π/9</code> radians to the angle in fast mode, or <code>π/17</code> in slow mode, and waits 10&nbsp;ms or 20&nbsp;ms. Counterclockwise subtracts instead of adding. Fast therefore turns <code>(π/9)/10 ÷ (π/17)/20 = 34/9</code> times as quickly as slow, and the two directions have opposite signs; the test checks this tick by tick up to 64 ticks.</p>
+
       <p>The page asks you to watch a fast clockwise turn and says you will see a dark spiral wind inward and a light one flow outward, while a counterclockwise turn makes both seem to converge. Those are claims about <em>perception</em>, which arithmetic cannot prove: your eyes supply the spirals. What can be checked is the drawing that causes them, and the test verifies it: successive rings are turned by exactly <code>Opening</code>, they span exactly <code>Overlap × Opening</code>, and not one spiral curve is ever drawn.</p>
 
       <h2>Little leftovers from the old applet</h2>
+
       <p>Two oddities are worth knowing. The applet's own "info" string still calls it <em>Pythagorean Theorem, Proof #36</em>, copied from another applet; it has nothing to do with this picture. It also contains handlers for a third control (the number of concentric arcs, <code>W</code>) that its panel never creates, so <code>W</code> stays at 1 — this page keeps just the two sliders the applet really showed.</p>
+
       <p>Finally, if a canvas is tiny enough that <code>inc = 0</code>, the original loop would never end. This page shows no arcs in that case instead of hanging. At 90° and overlap 11 the requested sweep is 990°, more than a full turn, so both the applet and this page draw a complete circle.</p>
+
       <p class="tip">Set the arc angle to 10° and the overlap to 11, then start the rotation: many more, much longer arcs make the effect much stronger.</p>
     </div>
   </details>
+  <!-- /stamp:math -->
 
   <p class="byline">
     Puzzle by
