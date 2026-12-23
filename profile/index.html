@@ -381,8 +381,50 @@
     }
   }
 
+  const PROGRESS_CACHE_KEY = "coolmaths-progress-cache";
+  const ACCOUNT_CACHE_KEY = "coolmaths-account-cache";
+
+  function hasCachedAccount() {
+    try {
+      return localStorage.getItem("coolmaths-account") === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function readCachedAccount() {
+    try {
+      return JSON.parse(localStorage.getItem(ACCOUNT_CACHE_KEY) || "null");
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function readCachedProgress() {
+    try {
+      return JSON.parse(localStorage.getItem(PROGRESS_CACHE_KEY) || "null");
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeCachedProgress(progress) {
+    try {
+      localStorage.setItem(PROGRESS_CACHE_KEY, JSON.stringify(progress));
+    } catch (e) {
+      // ignore storage errors
+    }
+  }
+
   async function render() {
-    const progress = await Track.progress();
+    let progress = await Track.progress();
+    const backendName = Track.backend() && Track.backend().name;
+    if (backendName === "firebase") {
+      writeCachedProgress(progress);
+    } else if (hasCachedAccount() && Object.keys(progress).length === 0) {
+      const cached = readCachedProgress();
+      if (cached && typeof cached === "object") progress = cached;
+    }
     const played = Object.entries(progress)
       .filter(([slug, doc]) => bySlug.has(slug) && ((doc.opens || 0) > 0 || (doc.plays || 0) > 0))
       .sort((a, b) => b[1].lastAt - a[1].lastAt);
@@ -398,7 +440,14 @@
   }
 
   $("forget").addEventListener("click", () => {
-    if (window.confirm("Forget everything you have played? This cannot be undone.")) Track.clear();
+    if (window.confirm("Forget everything you have played? This cannot be undone.")) {
+      try {
+        localStorage.removeItem(PROGRESS_CACHE_KEY);
+      } catch (e) {
+        // ignore
+      }
+      Track.clear();
+    }
   });
 
   // Everything kept about the player's play, as one file they can keep.
@@ -442,14 +491,24 @@
   }
 
   async function renderAccount() {
-    const user = account() && account().user;
-    $("signedOut").hidden = Boolean(user);
-    $("signedIn").hidden = !user;
-    $("where").textContent = user ? "What you have played, kept in your account." : "What you have played, kept in this browser.";
-    providerButtons.forEach((b) => (b.disabled = !account()));
-    if (!user) return;
-    $("who").textContent = user.displayName || "a coolmaths player";
-    $("mcpAccess").checked = (await account().getSettings()).mcpAccess;
+    const auth = account();
+    const user = auth && auth.user;
+    const optimistic = !auth && hasCachedAccount();
+    const cached = optimistic ? readCachedAccount() : null;
+    const signedIn = Boolean(user) || optimistic;
+
+    $("signedOut").hidden = signedIn;
+    $("signedIn").hidden = !signedIn;
+    $("where").textContent = signedIn ? "What you have played, kept in your account." : "What you have played, kept in this browser.";
+    providerButtons.forEach((b) => (b.disabled = !auth));
+    if (!signedIn) return;
+
+    const name = (user && user.displayName) || (cached && cached.displayName) || "a coolmaths player";
+    $("who").textContent = name;
+    if (cached && typeof cached.mcpAccess === "boolean") $("mcpAccess").checked = cached.mcpAccess;
+    if (user && auth) {
+      $("mcpAccess").checked = (await auth.getSettings()).mcpAccess;
+    }
   }
 
   providerButtons.forEach((button) => {

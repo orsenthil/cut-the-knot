@@ -224,8 +224,13 @@
     });
     const syncProfileChip = () => {
       let cached = false;
+      let cachedName = "";
       try {
         cached = localStorage.getItem("coolmaths-account") === "1";
+        if (cached) {
+          const info = JSON.parse(localStorage.getItem("coolmaths-account-cache") || "null");
+          if (info && typeof info.displayName === "string") cachedName = info.displayName.trim();
+        }
       } catch (e) {
         // ignore
       }
@@ -233,7 +238,7 @@
       const signedIn = Boolean(user) || (cached && !window.COOLMATHS_AUTH);
       profileChip.hidden = !signedIn;
       if (!signedIn) return;
-      const name = (user && user.displayName && user.displayName.trim()) || "";
+      const name = (user && user.displayName && user.displayName.trim()) || cachedName;
       if (name) {
         profileChip.textContent = name[0].toUpperCase();
         profileChip.title = `${name} — Profile`;
@@ -466,9 +471,32 @@
     };
 
     const syncFav = () => {
-      if (!window.Track || typeof window.Track.progress !== "function") return;
+      if (!window.Track || typeof window.Track.progress !== "function") {
+        try {
+          if (localStorage.getItem("coolmaths-account") === "1") {
+            const cached = JSON.parse(localStorage.getItem("coolmaths-progress-cache") || "null");
+            if (cached && cached[slug] && cached[slug].favorite === true) applyFav(true);
+          }
+        } catch (e) {
+          // ignore
+        }
+        return;
+      }
       window.Track.progress()
-        .then((all) => applyFav(Boolean(all && all[slug] && all[slug].favorite)))
+        .then((all) => {
+          let isFav = Boolean(all && all[slug] && all[slug].favorite);
+          if (!isFav && window.Track.backend && window.Track.backend().name === "local") {
+            try {
+              if (localStorage.getItem("coolmaths-account") === "1") {
+                const cached = JSON.parse(localStorage.getItem("coolmaths-progress-cache") || "null");
+                if (cached && cached[slug] && cached[slug].favorite === true) isFav = true;
+              }
+            } catch (e) {
+              // ignore
+            }
+          }
+          applyFav(isFav);
+        })
         .catch(() => {});
     };
 
@@ -686,19 +714,29 @@
   // Sign-in (assets/auth.js) brings the Firebase SDK with it, so it is only
   // loaded where it is needed: on the pages that offer sign-in (profile/ and
   // signin/), and everywhere once the player has signed in on this browser.
+  // Start it immediately from <head> so module fetching overlaps HTML parsing.
+  let accountScriptAdded = false;
   function loadAccount() {
+    if (accountScriptAdded) return;
     let signedIn = false;
     try {
       signedIn = localStorage.getItem("coolmaths-account") === "1";
     } catch (e) {
       // storage blocked: treat as a guest
     }
-    const offersSignIn = ["profile", "signin"].includes(document.body.dataset.page);
+    const page = document.body && document.body.dataset.page;
+    const offersSignIn =
+      ["profile", "signin"].includes(page) || /\/(profile|signin)(\/|$)/.test(location.pathname);
     if (!signedIn && !offersSignIn) return;
+    accountScriptAdded = true;
+    const preconnect = el("link", { rel: "preconnect", href: "https://www.gstatic.com", crossorigin: "" });
+    document.head.appendChild(preconnect);
     document.head.appendChild(el("script", { type: "module", src: ROOT + "assets/auth.js" }));
   }
 
   window.COOLMATHS_SITE = { root: ROOT, tagLabel, tagLink, currentTheme, setTheme, themePreference, openShareDialog, gameSharePayload };
+
+  loadAccount();
 
   document.addEventListener("DOMContentLoaded", () => {
     buildHeader();

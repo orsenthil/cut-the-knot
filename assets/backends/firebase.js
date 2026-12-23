@@ -125,12 +125,15 @@ export function firebaseBackend({ db, uid, sdk, core }) {
  * account finished loading catches up.
  */
 export async function moveRecord(from, to) {
-  const [progress, sessions, live, liveThere] = await Promise.all([
+  const [progress, sessions, live] = await Promise.all([
     from.readProgress(),
     from.readSessions(),
     from.readLive(),
-    to.readLive(),
   ]);
+  const count = Object.keys(progress).length;
+  if (count === 0 && sessions.length === 0 && !live) return 0;
+
+  const liveThere = live ? await to.readLive() : null;
 
   for (const [slug, record] of Object.entries(progress)) {
     const delta = {
@@ -152,7 +155,7 @@ export async function moveRecord(from, to) {
   if (live && (!liveThere || live.updatedAt > liveThere.updatedAt)) await to.setLive(live);
 
   await from.clear();
-  return Object.keys(progress).length;
+  return count;
 }
 
 /**

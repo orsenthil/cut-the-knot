@@ -31,6 +31,9 @@ import { firebaseBackend, moveRecord, withFallback } from "./backends/firebase.j
 
 /** Set while the player is signed in on this browser; site.js reads it. */
 const SIGNED_IN_KEY = "coolmaths-account";
+const ACCOUNT_CACHE_KEY = "coolmaths-account-cache";
+const PROGRESS_CACHE_KEY = "coolmaths-progress-cache";
+const PROFILE_SYNCED_KEY = "coolmaths-profile-synced";
 const DEFAULT_SETTINGS = { mcpAccess: true, public: false };
 
 /*
@@ -49,7 +52,25 @@ const [{ initializeApp }, authSdk, firestoreSdk] = await Promise.all([
 
 const app = initializeApp(emulators ? { ...firebaseConfig, projectId: emulators.projectId } : firebaseConfig);
 const auth = authSdk.getAuth(app);
-const db = firestoreSdk.getFirestore(app);
+
+// Enable IndexedDB offline persistence on live traffic so repeat page loads
+// read progress/favorites locally in milliseconds instead of waiting on a cold
+// network round-trip. Falls back cleanly in private windows or emulators.
+let db;
+if (!emulators && typeof firestoreSdk.initializeFirestore === "function" && typeof firestoreSdk.persistentLocalCache === "function") {
+  try {
+    const tabManager =
+      typeof firestoreSdk.persistentMultipleTabManager === "function" ? firestoreSdk.persistentMultipleTabManager() : undefined;
+    db = firestoreSdk.initializeFirestore(app, {
+      localCache: firestoreSdk.persistentLocalCache(tabManager ? { tabManager } : {}),
+    });
+  } catch (e) {
+    db = firestoreSdk.getFirestore(app);
+  }
+} else {
+  db = firestoreSdk.getFirestore(app);
+}
+
 if (emulators) {
   authSdk.connectAuthEmulator(auth, emulators.auth, { disableWarnings: true });
   firestoreSdk.connectFirestoreEmulator(db, emulators.firestoreHost, emulators.firestorePort);
@@ -61,9 +82,23 @@ const profileRef = (uid) => doc(db, "users", uid);
 function setFlag(on) {
   try {
     if (on) localStorage.setItem(SIGNED_IN_KEY, "1");
-    else localStorage.removeItem(SIGNED_IN_KEY);
+    else {
+      localStorage.removeItem(SIGNED_IN_KEY);
+      localStorage.removeItem(ACCOUNT_CACHE_KEY);
+      localStorage.removeItem(PROGRESS_CACHE_KEY);
+      sessionStorage.removeItem(PROFILE_SYNCED_KEY);
+    }
   } catch (e) {
     // storage blocked: the profile page still loads this module
+  }
+}
+
+function writeAccountCache(patch) {
+  try {
+    const prev = JSON.parse(localStorage.getItem(ACCOUNT_CACHE_KEY) || "{}");
+    localStorage.setItem(ACCOUNT_CACHE_KEY, JSON.stringify({ ...prev, ...patch }));
+  } catch (e) {
+    // ignore storage errors
   }
 }
 
@@ -88,15 +123,25 @@ const describe = (user) =>
     providers: user.providerData.map((p) => p.providerId),
   };
 
-/** Creates the profile on first sign-in; afterwards only refreshes the name. */
+/** Creates the profile on first sign-in; afterwards refreshes at most once per session. */
 async function saveProfile(user) {
+  try {
+    if (!emulators && sessionStorage.getItem(PROFILE_SYNCED_KEY) === user.uid) return;
+  } catch (e) {
+    // ignore sessionStorage errors
+  }
   const snap = await getDoc(profileRef(user.uid));
   const base = { displayName: user.displayName || "", providers: user.providerData.map((p) => p.providerId), lastSeenAt: Date.now() };
   if (snap.exists()) await setDoc(profileRef(user.uid), base, { merge: true });
   else await setDoc(profileRef(user.uid), { ...base, createdAt: Date.now(), settings: DEFAULT_SETTINGS });
+  try {
+    sessionStorage.setItem(PROFILE_SYNCED_KEY, user.uid);
+  } catch (e) {
+    // ignore
+  }
 }
 
-/** Points Track at the account and moves the browser's record into it. */
+/** Points Track at the account immediately and migrates any pending browser record in the background. */
 async function useAccount(user) {
   const Track = await whenTrack();
   if (!Track) return;
@@ -189,11 +234,14 @@ const api = {
   async getSettings() {
     if (!auth.currentUser) return { ...DEFAULT_SETTINGS };
     const snap = await getDoc(profileRef(auth.currentUser.uid));
-    return { ...DEFAULT_SETTINGS, ...((snap.exists() && snap.data().settings) || {}) };
+    const settings = { ...DEFAULT_SETTINGS, ...((snap.exists() && snap.data().settings) || {}) };
+    writeAccountCache({ mcpAccess: settings.mcpAccess });
+    return settings;
   },
 
   async setMcpAccess(on) {
     const settings = { ...(await api.getSettings()), mcpAccess: Boolean(on) };
+    writeAccountCache({ mcpAccess: settings.mcpAccess });
     await setDoc(profileRef(auth.currentUser.uid), { settings }, { merge: true });
   },
 
@@ -228,18 +276,26 @@ api.ready = new Promise((resolve) => {
 authSdk.onAuthStateChanged(auth, async (user) => {
   api.user = describe(user);
   setFlag(Boolean(user));
+  if (user) {
+    writeAccountCache({ displayName: user.displayName || "" });
+  }
+  // Announce auth state immediately so profile/ and header UI update without
+  // waiting on Firestore profile sync or guest-record migration.
+  firstState();
+  window.dispatchEvent(new Event("authchange"));
+
   try {
     if (user) {
-      await saveProfile(user);
       await useAccount(user);
+      saveProfile(user).catch((err) => {
+        console.warn("coolmaths: could not refresh profile metadata", err);
+      });
     } else {
       await useBrowser();
     }
   } catch (err) {
     console.warn("coolmaths: the account could not be reached; playing on with this browser's record", err);
   }
-  firstState();
-  window.dispatchEvent(new Event("authchange"));
 });
 
 window.COOLMATHS_AUTH = api;
