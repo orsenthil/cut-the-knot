@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-**coolmaths** is a static website of browser ports of Alexander Bogomolny's cut-the-knot.org Java applet puzzles, plus an arithmetic quiz (`maths-quiz/`). It uses plain HTML, CSS and vanilla JS: no build step, no package manager, no framework. The web work lives on the `web` branch. `master` holds the original upload.
+**coolmaths** is a static website of browser ports of Alexander Bogomolny's cut-the-knot.org Java applet puzzles, plus an arithmetic quiz (`maths-quiz/`). It uses plain HTML, CSS and vanilla JS: no build step, no package manager, no framework. The web work lives on the `main` branch. `master` holds the original upload.
 
 `classes.zip` holds the original applets (about 1,300 `.jar`/`.zip` archives under `classes/`). Only the zip is checked in: extract what you need with `unzip classes.zip 'classes/<Name>*' -d <scratch dir>`. Decompiled or extracted Java sources (`*_src/`, e.g. `classes/RFWH_src/`) were made locally for some earlier ports and are not in the repo. The applets are reference material for porting and are not part of the site. Ports aim to reproduce the original behaviour exactly (e.g. `coins/coin-game.js` mirrors `CoinGame.java`'s strategy). `porting/manifest.json` lists every applet with its porting status, and `porting/PLAN.md` describes the porting campaign.
 
