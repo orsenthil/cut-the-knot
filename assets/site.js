@@ -127,6 +127,74 @@
     return a;
   }
 
+  function favTitleCache() {
+    try {
+      return JSON.parse(localStorage.getItem("coolmaths-fav-titles") || "{}") || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function rememberFavTitle(slug, title) {
+    if (!slug || !title) return;
+    try {
+      const map = favTitleCache();
+      if (map[slug] === title) return;
+      map[slug] = title;
+      localStorage.setItem("coolmaths-fav-titles", JSON.stringify(map));
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  function titleForSlug(slug) {
+    if (window.COOLMATHS && Array.isArray(window.COOLMATHS.games)) {
+      const found = window.COOLMATHS.games.find((g) => g.slug === slug);
+      if (found && found.title) return found.title;
+    }
+    const cached = favTitleCache()[slug];
+    if (cached) return cached;
+    return slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+
+  function readCachedFavorites() {
+    const out = [];
+    const seen = new Set();
+    const collect = (progress) => {
+      if (!progress || typeof progress !== "object") return;
+      for (const [slug, doc] of Object.entries(progress)) {
+        if (doc && doc.favorite === true && !seen.has(slug)) {
+          seen.add(slug);
+          out.push([slug, doc.lastAt || 0]);
+        }
+      }
+    };
+    try {
+      if (localStorage.getItem("coolmaths-account") === "1") {
+        collect(JSON.parse(localStorage.getItem("coolmaths-progress-cache") || "null"));
+      }
+      const local = JSON.parse(localStorage.getItem("coolmaths-profile-v1") || "null");
+      if (local && local.progress) collect(local.progress);
+    } catch (e) {
+      // ignore
+    }
+    return out.sort((a, b) => b[1] - a[1]).map(([slug]) => slug);
+  }
+
+  async function currentFavoriteSlugs() {
+    if (window.Track && typeof window.Track.favorites === "function") {
+      try {
+        const list = await window.Track.favorites();
+        if (list.length > 0 || (window.Track.backend && window.Track.backend().name === "firebase")) {
+          return list;
+        }
+      } catch (e) {
+        // fall back to cache
+      }
+    }
+    return readCachedFavorites();
+  }
+
   function buildHeader() {
     const header = el("header", { class: "site-header" });
     header.innerHTML =
@@ -174,6 +242,29 @@
       menu.appendChild(a);
     }
 
+    const favSection = el("div", { class: "menu-favs", hidden: "" });
+    const favHead = el("div", { class: "menu-favs-head" });
+    favHead.appendChild(el("span", {}, `${ICO_HEART} Favorites`));
+    const favAll = el("a", { class: "menu-favs-all", href: `${ROOT}profile/index.html#favoritesSection` }, "View all");
+    favHead.appendChild(favAll);
+    const favList = el("div", { class: "menu-favs-list" });
+    favSection.append(favHead, favList);
+    menu.appendChild(favSection);
+
+    const syncMenuFavs = async () => {
+      const slugs = await currentFavoriteSlugs();
+      favSection.hidden = slugs.length === 0;
+      if (slugs.length === 0) return;
+      favList.textContent = "";
+      for (const slug of slugs.slice(0, 8)) {
+        const a = el("a", { class: "menu-fav-link", href: `${ROOT}${slug}/index.html` });
+        a.textContent = titleForSlug(slug);
+        favList.appendChild(a);
+      }
+    };
+    window.addEventListener("progresschange", syncMenuFavs);
+    window.addEventListener("authchange", syncMenuFavs);
+
     const themeRow = el("div", { class: "menu-theme" });
     themeRow.appendChild(el("span", {}, "Theme"));
     const themeSeg = el("div", { class: "menu-theme-seg", role: "group", "aria-label": "Theme" });
@@ -199,6 +290,7 @@
     const setMenuOpen = (open) => {
       menu.hidden = !open;
       menuBtn.setAttribute("aria-expanded", String(open));
+      if (open) syncMenuFavs();
     };
     menuBtn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -452,8 +544,9 @@
     const slug = document.body.dataset.game;
     if (!slug) return;
 
-    const anchor = document.querySelector(".game-tags") || document.querySelector("main h1, h1");
-    if (!anchor) return;
+    const math = document.getElementById("math");
+    const byline = document.querySelector("main > p.byline, p.byline");
+    const main = document.getElementById("main") || document.querySelector("main") || document.body;
 
     const bar = el("div", { class: "game-actions", role: "group", "aria-label": "Game actions" });
 
@@ -502,9 +595,21 @@
 
     favBtn.addEventListener("click", () => {
       if (!window.Track || typeof window.Track.toggleFavorite !== "function") return;
+      const h1 = document.querySelector("main h1, h1");
+      const title = (h1 && h1.textContent.trim()) || "";
+      if (title) rememberFavTitle(slug, title);
       window.Track.toggleFavorite(slug)
         .then((isFav) => {
           applyFav(isFav);
+          try {
+            if (localStorage.getItem("coolmaths-account") === "1") {
+              const cache = JSON.parse(localStorage.getItem("coolmaths-progress-cache") || "{}") || {};
+              cache[slug] = { ...(cache[slug] || { slug }), favorite: isFav, lastAt: Date.now() };
+              localStorage.setItem("coolmaths-progress-cache", JSON.stringify(cache));
+            }
+          } catch (e) {
+            // ignore
+          }
           if (window.COOLMATHS_NATIVE && window.COOLMATHS_NATIVE.haptic) window.COOLMATHS_NATIVE.haptic("light");
         })
         .catch(() => {});
@@ -518,7 +623,9 @@
     shareBtn.addEventListener("click", () => openShareDialog(shareBtn));
 
     bar.append(favBtn, shareBtn);
-    anchor.insertAdjacentElement("afterend", bar);
+    if (math) math.insertAdjacentElement("afterend", bar);
+    else if (byline) byline.insertAdjacentElement("beforebegin", bar);
+    else main.appendChild(bar);
 
     window.addEventListener("progresschange", syncFav);
     syncFav();
