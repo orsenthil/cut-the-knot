@@ -135,6 +135,52 @@
   .theme-seg button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
   .privacy-link { margin: -14px 0 0; text-align: center; font-size: 0.88rem; }
   .privacy-link a { color: var(--muted); }
+
+  .danger-zone {
+    margin-top: 8px;
+    padding: 16px 18px;
+    border-radius: 16px;
+    border: 1px solid color-mix(in srgb, var(--bad) 35%, var(--border));
+    background: var(--bad-soft);
+    text-align: center;
+  }
+  .danger-zone h2 { margin: 0 0 6px; font-size: 1rem; color: var(--bad); }
+  .danger-zone p { margin: 0 0 12px; font-size: 0.88rem; color: var(--muted); }
+  .danger-btn {
+    border-color: var(--bad);
+    border-bottom-color: color-mix(in srgb, var(--bad) 72%, #000);
+    color: var(--bad);
+    background: var(--card);
+  }
+  .danger-btn:hover:not(:disabled) {
+    background: var(--bad);
+    border-color: var(--bad);
+    color: #ffffff;
+  }
+  .danger-btn.solid {
+    background: var(--bad);
+    border-color: var(--bad);
+    color: #ffffff;
+  }
+  .danger-btn.solid:hover:not(:disabled) {
+    filter: brightness(0.92);
+  }
+  .delete-confirm {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid color-mix(in srgb, var(--bad) 25%, var(--border));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .delete-confirm[hidden] { display: none; }
+  .delete-confirm input {
+    width: min(100%, 14rem);
+    text-align: center;
+    font-family: var(--mono);
+    letter-spacing: 0.06em;
+  }
 </style>
 </head>
 <body data-page="profile">
@@ -156,7 +202,6 @@
       <label class="switch"><input type="checkbox" id="mcpAccess"> Let the coolmaths tutor see my record</label>
       <div class="account-buttons">
         <button type="button" id="signOut">Sign out</button>
-        <button type="button" id="deleteAccount">Delete my account</button>
       </div>
     </div>
     <p id="accountNote" class="account-note" role="status" aria-live="polite"></p>
@@ -203,6 +248,20 @@
       <button type="button" id="forget">Forget my record</button>
     </div>
     <p class="privacy-link"><a href="../privacy/index.html">What coolmaths keeps about you</a></p>
+
+    <section class="danger-zone" id="dangerZone" aria-labelledby="dangerHeading" hidden>
+      <h2 id="dangerHeading">Delete account</h2>
+      <p>Permanently remove your account, saved progress, favorites, and settings.</p>
+      <button type="button" id="deleteAccountStart" class="danger-btn">Delete my account</button>
+      <div class="delete-confirm" id="deleteConfirmBox" hidden>
+        <p><strong>This cannot be undone.</strong> Type <code>DELETE</code> below to confirm.</p>
+        <input type="text" id="deleteConfirmInput" autocomplete="off" spellcheck="false" placeholder="Type DELETE" aria-label="Type DELETE to confirm account deletion">
+        <div class="account-buttons">
+          <button type="button" id="deleteCancel">Cancel</button>
+          <button type="button" id="deleteAccount" class="danger-btn solid" disabled>Permanently delete my account</button>
+        </div>
+      </div>
+    </section>
   </div>
 
 </main>
@@ -499,6 +558,8 @@
 
     $("signedOut").hidden = signedIn;
     $("signedIn").hidden = !signedIn;
+    $("dangerZone").hidden = !signedIn;
+    if (!signedIn) resetDeleteConfirm();
     $("where").textContent = signedIn ? "What you have played, kept in your account." : "What you have played, kept in this browser.";
     providerButtons.forEach((b) => (b.disabled = !auth));
     if (!signedIn) return;
@@ -518,8 +579,32 @@
   $("mcpAccess").addEventListener("change", (e) =>
     attempt(() => account().setMcpAccess(e.target.checked), "That setting could not be saved. Please try again."),
   );
+  function resetDeleteConfirm() {
+    $("deleteConfirmBox").hidden = true;
+    $("deleteAccountStart").hidden = false;
+    $("deleteConfirmInput").value = "";
+    $("deleteAccount").disabled = true;
+  }
+
+  $("deleteAccountStart").addEventListener("click", () => {
+    $("deleteAccountStart").hidden = true;
+    $("deleteConfirmBox").hidden = false;
+    $("deleteConfirmInput").value = "";
+    $("deleteAccount").disabled = true;
+    $("deleteConfirmInput").focus();
+  });
+
+  $("deleteCancel").addEventListener("click", () => {
+    resetDeleteConfirm();
+    $("deleteAccountStart").focus();
+  });
+
+  $("deleteConfirmInput").addEventListener("input", (e) => {
+    $("deleteAccount").disabled = e.target.value.trim() !== "DELETE";
+  });
+
   $("deleteAccount").addEventListener("click", () => {
-    if (!window.confirm("Delete your account and everything you have played? This cannot be undone.")) return;
+    if ($("deleteConfirmInput").value.trim() !== "DELETE") return;
     attempt(() => account().deleteAccount(), "Your account could not be deleted. Please sign in again and retry.");
   });
 

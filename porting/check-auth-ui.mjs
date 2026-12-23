@@ -185,7 +185,10 @@ try {
   await page.waitForFunction(() => document.querySelectorAll(".tried tbody tr").length === 2);
   check("sign-in again: the record is back", true);
 
-  page.once("dialog", (d) => d.accept());
+  await page.click("#deleteAccountStart");
+  check("delete: confirmation button starts disabled", await page.isDisabled("#deleteAccount"));
+  await page.fill("#deleteConfirmInput", "DELETE");
+  check("delete: typing DELETE enables confirmation button", !(await page.isDisabled("#deleteAccount")));
   await page.click("#deleteAccount");
   await page.waitForFunction(() => !document.getElementById("signedOut").hidden);
   await page.evaluate((who) => COOLMATHS_AUTH.signInForTest(who), ADA);
